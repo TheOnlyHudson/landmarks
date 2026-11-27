@@ -1,0 +1,111 @@
+{
+  "id": "florence-cathedral",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "cathedral",
+    "church",
+    "gothic",
+    "renaissance",
+    "dome",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/florence-cathedral.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q191739",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Florence Duomo from Michelangelo hill.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Florence_Duomo_from_Michelangelo_hill.jpg",
+      "author": "Petar Milošević",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Firenze Cattedrale di Santa Maria del Fiore Esterno Facciata 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Firenze_Cattedrale_di_Santa_Maria_del_Fiore_Esterno_Facciata_02.jpg",
+      "author": "Zairon",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Firenze Cattedrale di Santa Maria del Fiore Esterno Facciata 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Firenze_Cattedrale_di_Santa_Maria_del_Fiore_Esterno_Facciata_01.jpg",
+      "author": "Zairon",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Firenze Facciata della Cattedrale di Santa Maria del Fiore.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Firenze_Facciata_della_Cattedrale_di_Santa_Maria_del_Fiore.jpg",
+      "author": "Giuseppe Barberis",
+      "license": "Public domain"
+    },
+    {
+      "title": "Duomo di firenze da terrazza in p. duomo, cupola.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_firenze_da_terrazza_in_p._duomo,_cupola.JPG",
+      "author": "Sailko",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Duomo di firenze da terrazza in p. duomo, tribune morte.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_firenze_da_terrazza_in_p._duomo,_tribune_morte.JPG",
+      "author": "Sailko",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Cathédrale Santa Maria del Fiore - sommet (Florence).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Santa_Maria_del_Fiore_-_sommet_(Florence).jpg",
+      "author": "Gzen92",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Duomo di Firenze, Firenze, Tuscany.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Firenze,_Firenze,_Tuscany.jpg",
+      "author": "RoseHAN",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Santa Maria del Fiore from Palazzo Vecchio-edit.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Santa_Maria_del_Fiore_from_Palazzo_Vecchio-edit.jpg",
+      "author": "Giulio1996Cordignano, edited by MenkinAlRire",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Santa Maria del Fiore vista da Palazzo Vecchio, Firenze (1).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Santa_Maria_del_Fiore_vista_da_Palazzo_Vecchio,_Firenze_(1).jpg",
+      "author": "Stefano Travasci",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Battistero, kampanile & Duomo, Florence, Tuscany, Italy - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Battistero,_kampanile_&_Duomo,_Florence,_Tuscany,_Italy_-_panoramio.jpg",
+      "author": "trolvag",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Florence Cathedral at night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Florence_Cathedral_at_night.jpg",
+      "author": "Max_Ryazanov",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/florence-cathedral.glb",
+  "source": "generators/florence-cathedral.ts"
+}
