@@ -1,0 +1,14 @@
+{
+  "id": "versailles-palace-wings",
+  "name": "Palace of Versailles, North and South Wings",
+  "model": "versailles-palace-wings",
+  "place": "versailles",
+  "lng": 2.121381,
+  "lat": 48.804473,
+  "bearing": 22,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "relation/1149002"
+  ]
+}
