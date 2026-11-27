@@ -1,0 +1,78 @@
+{
+  "id": "venice-st-marks-campanile",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "tower",
+  "tags": [
+    "historic",
+    "bell-tower",
+    "campanile",
+    "religious",
+    "brick"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/venice-st-marks-campanile.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q754194",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Campanile di San Marco con Loggia.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Campanile_di_San_Marco_con_Loggia.jpg",
+      "author": "Wolfgang Moroder",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Campanile della Basilica di San Marco a Venezia cima.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Campanile_della_Basilica_di_San_Marco_a_Venezia_cima.jpg",
+      "author": "Wolfgang Moroder",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Loggetta Sansovino a Venezia.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Loggetta_Sansovino_a_Venezia.jpg",
+      "author": "Wolfgang Moroder",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "(Venice) Doge's Palace and campanile of St. Mark's Basilica facing the sea.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:(Venice)_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg",
+      "author": "Didier Descouens",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Saint Mark's Campanile and Palazzo Ducale, Venice, September 2017 -2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Saint_Mark%27s_Campanile_and_Palazzo_Ducale,_Venice,_September_2017_-2.jpg",
+      "author": "Martin Falbisoner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Venice, Piazza San Marco (from Museo Correr).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venice,_Piazza_San_Marco_(from_Museo_Correr).jpg",
+      "author": "Armin Kleiner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Venezia Basilica di San Marco Nordfassade 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venezia_Basilica_di_San_Marco_Nordfassade_2.jpg",
+      "author": "Zairon",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/venice-st-marks-campanile.glb",
+  "source": "generators/venice-st-marks-campanile.ts"
+}

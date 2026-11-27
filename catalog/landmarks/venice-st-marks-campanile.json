@@ -1,0 +1,28 @@
+{
+  "id": "venice-st-marks-campanile",
+  "name": "St Mark's Campanile",
+  "model": "venice-st-marks-campanile",
+  "place": "venice",
+  "lng": 12.339044,
+  "lat": 45.4340365,
+  "bearing": 340.2,
+  "elevation": 0,
+  "minzoom": 13,
+  "wikidata": "Q754194",
+  "replaces": [
+    "way/252637693",
+    "way/252637717",
+    "way/810570623",
+    "way/810570624",
+    "way/252637696",
+    "way/813983655",
+    "way/252637763",
+    "way/398015281",
+    "way/810570622",
+    "way/252637766",
+    "way/252637694",
+    "way/252637695",
+    "way/252637762",
+    "way/252637750"
+  ]
+}
