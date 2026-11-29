@@ -1,0 +1,72 @@
+{
+  "id": "bangkok-wat-arun",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "temple",
+    "buddhist",
+    "prang"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/bangkok-wat-arun.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q724970",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Wat Arun across the river Sep 2023 morning.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Wat_Arun_across_the_river_Sep_2023_morning.jpg",
+      "author": "Paul_012",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Wat Arun 03-2012-01.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Wat_Arun_03-2012-01.JPG",
+      "author": "Rolf Heinrich, Köln",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Templo Wat Arun, Bangkok, Tailandia, 2013-08-22, DD 04.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_04.jpg",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Templo Wat Arun, Bangkok, Tailandia, 2013-08-22, DD 05.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_05.jpg",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Bangkok along the Chao Phraya and Wat Arun (14881660320).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bangkok_along_the_Chao_Phraya_and_Wat_Arun_(14881660320).jpg",
+      "author": "Clay Gilliland",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Phra Prang Wat Arun Ratchawararam.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Phra_Prang_Wat_Arun_Ratchawararam.jpg",
+      "author": "MOS ss",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/bangkok-wat-arun.glb",
+  "source": "generators/bangkok-wat-arun.ts"
+}
