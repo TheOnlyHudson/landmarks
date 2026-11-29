@@ -1,0 +1,19 @@
+{
+  "id": "edmonton-alberta-legislature",
+  "name": "Alberta Legislature Building",
+  "model": "edmonton-alberta-legislature",
+  "place": "edmonton",
+  "lng": -113.5066195,
+  "lat": 53.5336271,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q4711758",
+  "replaces": [
+    "way/42782487",
+    "way/949845607",
+    "way/949845608",
+    "way/949845609",
+    "way/949845610"
+  ]
+}
