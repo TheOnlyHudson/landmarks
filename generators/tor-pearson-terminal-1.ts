@@ -43,7 +43,10 @@
  *   1": one outline for the hub, all the piers, the Hammerhead and the
  *   bridge link north-east of the south-east pier); building:part
  *   way/1081213253 and way/1081213254 (two small parts inside the
- *   Hammerhead, 2 and 3 levels); 71 aeroway=jet_bridge ways (drawn, not
+ *   Hammerhead, 2 and 3 levels); way/1586432106 (building=yes, 3 levels)
+ *   with building:parts way/1586432107 and way/1586432108, a block mapped
+ *   inside the outline's square appendix at the north-west arm's root,
+ *   drawn as part of the terminal at pier height; 71 aeroway=jet_bridge ways (drawn, not
  *   replaced); aeroway=gate refs (D1-D45 on the west arms, F59-F66 on Pier
  *   F, E/F67-E85 round the Hammerhead, F82-F99 on the south-east arm).
  * - Published (Canadian Consulting Engineer, "Pearson International: new
