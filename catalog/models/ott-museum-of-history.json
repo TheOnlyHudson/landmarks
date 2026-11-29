@@ -1,0 +1,64 @@
+{
+  "id": "ott-museum-of-history",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "museum",
+    "organic-architecture",
+    "postmodern"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "The Canadian Museum of Civilization (40228035045).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Canadian_Museum_of_Civilization_(40228035045).jpg",
+      "author": "Michel Rathwell",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Canadian Museum of History (30397442792).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_History_(30397442792).jpg",
+      "author": "remundo",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Canadian Museum of History (29881703303).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_History_(29881703303).jpg",
+      "author": "remundo",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Gatineau - QC - Museum of Civilisation.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Gatineau_-_QC_-_Museum_of_Civilisation.jpg",
+      "author": "Wladyslaw",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Canadian Museum of History (42410680874).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_History_(42410680874).jpg",
+      "author": "Shawn Kent",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "wikidata": "Q1032269",
+  "detail": "models/ott-museum-of-history.detail.glb",
+  "detailZoom": 16,
+  "file": "models/ott-museum-of-history.glb",
+  "source": "generators/ott-museum-of-history.ts"
+}
