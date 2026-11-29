@@ -1,0 +1,18 @@
+{
+  "id": "halifax-town-clock",
+  "name": "Halifax Town Clock",
+  "model": "halifax-town-clock",
+  "place": "halifax",
+  "lng": -63.5776215,
+  "lat": 44.6474561,
+  "bearing": 338.5,
+  "elevation": 0,
+  "minzoom": 16,
+  "wikidata": "Q1725585",
+  "replaces": [
+    "relation/13640380",
+    "way/305642673",
+    "way/305642674",
+    "way/971383247"
+  ]
+}
