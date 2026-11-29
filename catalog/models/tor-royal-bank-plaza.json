@@ -1,0 +1,70 @@
+{
+  "id": "tor-royal-bank-plaza",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "skyscraper",
+    "office",
+    "skyline",
+    "gold-glass"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Royal Bank Plaza 2025-05-24.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Bank_Plaza_2025-05-24.jpg",
+      "author": "JK Liu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Royal Bank Plaza South Tower, September 13 2025.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Bank_Plaza_South_Tower,_September_13_2025.jpg",
+      "author": "Dillan Payne",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Royal Bank Plaza 2022.jpeg",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Bank_Plaza_2022.jpeg",
+      "author": "Canmenwalker",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Royal Bank Plaza from north-east.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Bank_Plaza_from_north-east.jpg",
+      "author": "Ajsdecepida",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Royal Bank Plaza, Toronto, Ontario (29889523112).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Bank_Plaza,_Toronto,_Ontario_(29889523112).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Royal Bank Plaza Toronto.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Bank_Plaza_Toronto.jpg",
+      "author": "Danielle Scott",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "detail": "models/tor-royal-bank-plaza.detail.glb",
+  "detailZoom": 16,
+  "file": "models/tor-royal-bank-plaza.glb",
+  "source": "generators/tor-royal-bank-plaza.ts"
+}
