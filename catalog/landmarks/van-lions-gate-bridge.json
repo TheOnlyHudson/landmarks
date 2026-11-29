@@ -1,0 +1,18 @@
+{
+  "id": "van-lions-gate-bridge",
+  "name": "Lions Gate Bridge",
+  "model": "van-lions-gate-bridge",
+  "place": "vancouver",
+  "wikidata": "Q124352",
+  "lng": -123.1385884,
+  "lat": 49.31544355,
+  "bearing": 31.03,
+  "elevation": 0,
+  "minzoom": 13,
+  "replaces": [
+    "way/497479013",
+    "way/497479010",
+    "way/497479011",
+    "way/497479012"
+  ]
+}
