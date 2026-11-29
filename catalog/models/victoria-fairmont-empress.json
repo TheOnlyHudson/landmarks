@@ -1,0 +1,52 @@
+{
+  "id": "victoria-fairmont-empress",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "chateau",
+    "historic"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Empress Hotel, Victoria (2012) - 10.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Empress_Hotel,_Victoria_(2012)_-_10.JPG",
+      "author": "Another Believer",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Empress Hotel - Victoria BC - Canada - 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Empress_Hotel_-_Victoria_BC_-_Canada_-_01.jpg",
+      "author": "Adam Jones",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Empress Hotel, Victoria - Nov 17, 2016.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Empress_Hotel,_Victoria_-_Nov_17,_2016.jpg",
+      "author": "Heather Harvey",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "wikidata": "Q1139845",
+  "detail": "models/victoria-fairmont-empress.detail.glb",
+  "detailZoom": 16,
+  "file": "models/victoria-fairmont-empress.glb",
+  "source": "generators/victoria-fairmont-empress.ts"
+}
