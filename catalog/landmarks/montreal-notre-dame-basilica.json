@@ -1,0 +1,15 @@
+{
+  "id": "montreal-notre-dame-basilica",
+  "name": "Notre-Dame Basilica",
+  "model": "montreal-notre-dame-basilica",
+  "place": "montreal",
+  "lng": -73.555992,
+  "lat": 45.504435,
+  "bearing": 116.5,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/4320792"
+  ],
+  "wikidata": "Q887686"
+}
