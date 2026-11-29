@@ -1,0 +1,63 @@
+{
+  "id": "montreal-city-hall",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "government",
+    "second-empire"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Second Empire city hall (1872–1878, rebuilt 1923–1926): grey limestone under steep mansard roofs, corner pavilions with tall chimneys and a central columned porch, clock stage and belfry lantern.",
+  "references": [
+    {
+      "title": "Hôtel de Ville de Montréal, juin 2024.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hôtel_de_Ville_de_Montréal,_juin_2024.jpg",
+      "author": "Pierre5018",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "title": "Montreal City Hall from Vauquelin Square.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Montreal_City_Hall_from_Vauquelin_Square.jpg",
+      "author": "СССР",
+      "license": "CC-BY-SA-2.5-CA"
+    },
+    {
+      "title": "Hotel de ville de Montreal 09.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Hotel_de_ville_de_Montreal_09.JPG",
+      "author": "Jean Gagnon",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "Lieu historique national du Canada de l'Hôtel-de-Ville-de-Montréal 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lieu_historique_national_du_Canada_de_l'Hôtel-de-Ville-de-Montréal_02.jpg",
+      "author": "Mickael Pollard",
+      "license": "CC-BY-SA-2.0"
+    },
+    {
+      "title": "Montreal City Hall Jan 2006.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Montreal_City_Hall_Jan_2006.jpg",
+      "author": "David Iliff",
+      "license": "CC-BY-2.5"
+    }
+  ],
+  "wikidata": "Q1151208",
+  "file": "models/montreal-city-hall.glb",
+  "source": "generators/montreal-city-hall.ts"
+}
