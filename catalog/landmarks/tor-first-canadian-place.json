@@ -1,0 +1,16 @@
+{
+  "id": "tor-first-canadian-place",
+  "name": "First Canadian Place",
+  "model": "tor-first-canadian-place",
+  "place": "toronto",
+  "wikidata": "Q1052475",
+  "lng": -79.3816906,
+  "lat": 43.6487663,
+  "bearing": 343.7,
+  "elevation": 0,
+  "minzoom": 13,
+  "replaces": [
+    "way/27767627",
+    "way/289330446"
+  ]
+}
