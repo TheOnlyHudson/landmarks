@@ -1,0 +1,68 @@
+{
+  "id": "tor-union-station",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "train-station",
+    "beaux-arts",
+    "historic",
+    "national-historic-site"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Union Station Toronto August 2017 03.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Union_Station_Toronto_August_2017_03.jpg",
+      "author": "Arild Vågen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Front Street at Bay Street in Toronto, May 22 2026.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Front_Street_at_Bay_Street_in_Toronto,_May_22_2026.jpg",
+      "author": "Dillan Payne",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Front of Union Station in Toronto, April 3 2026.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Front_of_Union_Station_in_Toronto,_April_3_2026.jpg",
+      "author": "Dillan Payne",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Union Station, Toronto 20260630.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Union_Station,_Toronto_20260630.jpg",
+      "author": "VynedJ",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Union Station Toronto 2026-05-11.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Union_Station_Toronto_2026-05-11.jpg",
+      "author": "JK Liu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Union Station, Toronto (30427373561).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Union_Station,_Toronto_(30427373561).jpg",
+      "author": "remundo",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "file": "models/tor-union-station.glb",
+  "source": "generators/tor-union-station.ts"
+}
