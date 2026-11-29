@@ -1,0 +1,94 @@
+{
+  "id": "van-marine-building",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "art-deco",
+    "skyscraper",
+    "historic",
+    "office"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Marine Building in 1947.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Building_in_1947.jpg",
+      "author": "Major James Skitt Matthews",
+      "license": "Public domain"
+    },
+    {
+      "title": "Marine Building Northeast view.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Building_Northeast_view.jpg",
+      "author": "toh",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Vancouver Marine Building.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Marine_Building.jpg",
+      "author": "Zhatt",
+      "license": "Public domain"
+    },
+    {
+      "title": "Marine Building Vancouver BC.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Building_Vancouver_BC.jpg",
+      "author": "Darren Kirby",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Marine Building, Vancouver (2013) - 01.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Building,_Vancouver_(2013)_-_01.JPG",
+      "author": "Another Believer",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Marine Building Vancouver (86574721).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Building_Vancouver_(86574721).jpg",
+      "author": "Sandra Cohen-Rose and Colin Rose",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Vancouver Doorway (4229945804).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Doorway_(4229945804).jpg",
+      "author": "Tony Hisgett",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Marine Building ground floor plan.png",
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Building_ground_floor_plan.png",
+      "author": "McCarter & Nairne",
+      "license": "Public domain"
+    },
+    {
+      "title": "Marine Building 5th to 10th floor plan.png",
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Building_5th_to_10th_floor_plan.png",
+      "author": "McCarter & Nairne",
+      "license": "Public domain"
+    },
+    {
+      "title": "Marine Building 11th to 15th floor plan.png",
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Building_11th_to_15th_floor_plan.png",
+      "author": "McCarter & Nairne",
+      "license": "Public domain"
+    }
+  ],
+  "detail": "models/van-marine-building.detail.glb",
+  "detailZoom": 16,
+  "file": "models/van-marine-building.glb",
+  "source": "generators/van-marine-building.ts"
+}
