@@ -1,0 +1,66 @@
+{
+  "id": "chichen-itza-el-castillo",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "monument",
+  "tags": [
+    "historic",
+    "pyramid",
+    "maya",
+    "archaeological-site",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/chichen-itza-el-castillo.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q1128327",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Chichen Itza, El Castillo (14180679857).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chichen_Itza,_El_Castillo_(14180679857).jpg",
+      "author": "Arian Zwegers",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "El Castillo, Chichen Itza (14363835661).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:El_Castillo,_Chichen_Itza_(14363835661).jpg",
+      "author": "Arian Zwegers",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Chichen Itza 3.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+      "author": "Daniel Schwen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Chichen-Itza-Castillo-Seen-From-East.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Chichen-Itza-Castillo-Seen-From-East.JPG",
+      "author": "Bjørn Christian Tørrissen",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Templo el Castillo - Chichen Itza-Yucatan-Mexico0222.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Templo_el_Castillo_-_Chichen_Itza-Yucatan-Mexico0222.jpg",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/chichen-itza-el-castillo.glb",
+  "source": "generators/chichen-itza-el-castillo.ts"
+}
