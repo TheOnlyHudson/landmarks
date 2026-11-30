@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f9f8f6">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Look at one landmark model in 3D, from a file or a link.">
+  <title>Model viewer — Landmarks</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('landmarks-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}</script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body>
+  <main class="model-page">
+    <header class="brand-bar">
+      <a class="brand" href="./">
+        <span class="brand-mark"><i data-icon="landmark"></i></span>
+        <span class="brand-text"><strong id="name">Model viewer</strong><small id="stats" role="status">One landmark model in 3D</small></span>
+      </a>
+      <div class="brand-actions">
+        <button id="open" class="button outline" type="button">Open file</button>
+        <input id="file" type="file" accept=".glb" multiple hidden>
+        <button id="theme-toggle" class="icon-button" type="button" role="switch" aria-label="Night mode" aria-checked="false">
+          <span class="theme-sun"><i data-icon="sun"></i></span><span class="theme-moon"><i data-icon="moon"></i></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="viewer-wrap">
+      <model-viewer id="viewer" camera-controls touch-action="none" camera-orbit="-35deg 70deg auto" interaction-prompt="none" autoplay></model-viewer>
+      <form id="start" class="model-start">
+        <h1>Drop a .glb file here</h1>
+        <p class="fine">Drop <code>&lt;id&gt;.glb</code> and <code>&lt;id&gt;.detail.glb</code> together to switch between both LODs. Files stay on your device.</p>
+        <label class="search-field">
+          <i data-icon="link"></i>
+          <input id="url" name="model" type="text" inputmode="url" placeholder="Or paste a link to a .glb file" aria-label="Link to a .glb file" autocomplete="off" spellcheck="false" required>
+        </label>
+        <button class="button primary" type="submit">Open link</button>
+      </form>
+      <div id="model-status" class="model-status" role="status"></div>
+      <div id="lod-control" class="segmented viewer-lod" role="radiogroup" aria-label="Level of detail" hidden>
+        <button type="button" role="radio" data-lod="low" aria-checked="false">Low LOD</button>
+        <button type="button" role="radio" data-lod="detail" aria-checked="true">High LOD</button>
+      </div>
+      <span id="hint" class="viewer-hint" aria-hidden="true" hidden>Drag to orbit · scroll to zoom · right-drag to pan</span>
+    </div>
+    <p id="notice" class="notice" role="status"></p>
+  </main>
+  <noscript><p class="fatal">Enable JavaScript to look at 3D models.</p></noscript>
+</body>
+</html>

@@ -3,7 +3,7 @@ import type { GeoJSONSource } from 'maplibre-gl'
 import '@google/model-viewer'
 import type { ModelViewerElement } from '@google/model-viewer'
 import type { Asset } from '../src/release'
-import { nightGlb } from './night-model'
+import { lightPreview, nightGlb } from './night-model'
 import { applyMapTheme } from './theme'
 import { addTerrain, isTerrainSource, themeTerrain } from './terrain-style'
 import { LandmarkModels, replacementIds } from './map-models'
@@ -251,9 +251,8 @@ async function setPreview(url: string) {
   const controller = new AbortController()
   previewController = controller
   if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = undefined }
-  if (!dark) { viewer.exposure = 1.1; viewer.shadowIntensity = 1; viewer.src = url; return }
-  viewer.exposure = 1
-  viewer.shadowIntensity = 0
+  lightPreview(viewer, dark)
+  if (!dark) { viewer.src = url; return }
   try {
     const response = await fetch(url, { signal: controller.signal })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)

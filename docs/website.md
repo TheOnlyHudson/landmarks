@@ -146,6 +146,34 @@ in the share URL. A missing revision falls back to the current model with an
 explanation. A partial Git checkout or unavailable historical snapshot is noted
 in the inspector.
 
+## Look at one model
+
+[`viewer.html`](https://landmarks.barrelman.dev/viewer.html) shows a single
+model in 3D, published or not, with the same Day and Night lighting as the
+preview. Drag to orbit, scroll or pinch to zoom, and right-drag (or drag with
+two fingers) to pan. Switching LOD or Day / Night keeps the camera where it
+is, so the two can be compared. It does not auto-rotate.
+
+- **From files:** drop `<id>.glb`, `<id>.detail.glb` or both on the page, or use
+  **Open file**. They are read in the browser and not uploaded. Files are drawn
+  as authored, without a placement's bearing.
+- **From a link:** paste one, or put it in the address. A GitHub file page
+  works, as does any `https://` host that lets other sites read its files.
+  Given either LOD, the viewer also looks for the other beside it, by name.
+
+```text
+https://landmarks.barrelman.dev/viewer.html?model=<url of the .glb>&bearing=<degrees>&scale=<n>
+```
+
+`bearing` and `scale` are optional. They are the landmark's values from
+`catalog/landmarks/<id>.json`, and turn and size the model as on the map,
+which also sets the side its light falls on.
+
+`bun run viewer <id>` opens the same page for a model in your checkout, placed
+from the catalog, without building the site. `bun run viewer-links` prints
+links for a pull request; see
+[the technical reference](reference.md#batch-pull-requests).
+
 ## When something cannot load
 
 If one collection fails to load, the other can still be browsed. Refresh to
