@@ -46,7 +46,7 @@ test('per-vertex floodlight masks produce different night colors', () => {
 test('map theme changes colors in place and restores original style expressions exactly', () => {
   const paints: unknown[][] = []
   const layers = [{ id: 'land', paint: { 'fill-color': '#f0f0f0' } }, { id: 'labels', paint: { 'text-color': ['match', ['get', 'class'], 'city', '#333333', '#777777'] } }]
-  const map = { getStyle: () => ({ layers }), getLayer: () => true, setPaintProperty: (...args: unknown[]) => paints.push(args) } as unknown as LibreMap
+  const map = { getStyle: () => ({ layers }), getLayer: () => true, setPaintProperty: (...args: unknown[]) => { if (!String(args[1]).endsWith('-transition')) paints.push(args) } } as unknown as LibreMap
   applyMapTheme(map, true)
   expect(paints[0][2]).not.toBe('#f0f0f0')
   applyMapTheme(map, false)
