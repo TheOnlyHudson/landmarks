@@ -149,25 +149,38 @@ in the inspector.
 ## Look at one model
 
 [`viewer.html`](https://landmarks.barrelman.dev/viewer.html) shows a single
-model in 3D, published or not, with the same Day and Night lighting as the
-preview. Drag to orbit, scroll or pinch to zoom, and right-drag (or drag with
-two fingers) to pan. Switching LOD or Day / Night keeps the camera where it
-is, so the two can be compared. It does not auto-rotate.
+model, published or not, in two views. Both have Day and Night lighting, and
+switching LOD or Day / Night keeps the camera where it is.
+
+- **Model** shows it alone, lit like the preview, without auto-rotation. Drag
+  to orbit, scroll or pinch to zoom, and right-drag (or drag with two fingers)
+  to pan.
+- **Map** stands it at its catalog position on this site's own map, with the
+  same basemap, terrain, buildings and bridge decks, and the buildings it
+  replaces cut out. Use it to check the position, the bearing and how the
+  model meets the ground. It shows the height above sea level of the model's
+  floor (y = 0), split into the height worked out from the terrain and the
+  placement's `elevation`. The LOD is the one selected, not chosen by zoom.
+
+Open a model in one of two ways:
 
 - **From files:** drop `<id>.glb`, `<id>.detail.glb` or both on the page, or use
-  **Open file**. They are read in the browser and not uploaded. Files are drawn
-  as authored, without a placement's bearing.
+  **Open file**. Add `catalog/landmarks/<id>.json` to place the model; without
+  it, the model is drawn as authored and **Map** is off. Files are read in the
+  browser and not uploaded. Files alone have no building outlines, so a new
+  landmark's buildings are removed only where their OSM IDs match.
 - **From a link:** paste one, or put it in the address. A GitHub file page
   works, as does any `https://` host that lets other sites read its files.
   Given either LOD, the viewer also looks for the other beside it, by name.
+  For a model in a copy of this repository, the placement and the building
+  outlines come from the same commit.
 
 ```text
-https://landmarks.barrelman.dev/viewer.html?model=<url of the .glb>&bearing=<degrees>&scale=<n>
+https://landmarks.barrelman.dev/viewer.html?model=<url of the .glb>&landmark=<placement id>
 ```
 
-`bearing` and `scale` are optional. They are the landmark's values from
-`catalog/landmarks/<id>.json`, and turn and size the model as on the map,
-which also sets the side its light falls on.
+`landmark` is optional. It is needed only when the placement isn't named after
+its model, as when one model is placed twice.
 
 `bun run viewer <id>` opens the same page for a model in your checkout, placed
 from the catalog, without building the site. `bun run viewer-links` prints

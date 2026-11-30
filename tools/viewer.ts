@@ -1,17 +1,19 @@
 /**
  * Look at one model in the website's 3D viewer, without building the site.
  *
- *   bun run viewer [id|model.glb] [--bearing <deg>] [--port <n>] [--no-open]
+ *   bun run viewer [id|model.glb] [--port <n>] [--no-open]
  *
  * Serves `web/viewer.html` on this computer only and opens it in the
  * browser, with both LODs when the model has them. An id is looked up in the
  * catalog, as a landmark or a model, and drawn turned and scaled as it is
- * placed. An id that isn't in the catalog yet (a file in models/), or a .glb
- * path, is drawn as authored unless --bearing is given. With no model, the
- * page opens empty, to drop files onto.
+ * placed, with a Map view that stands it on the website's terrain and
+ * basemap. An id that isn't in the catalog yet (a file in models/), or a
+ * .glb path, is drawn as authored, without the map. With no model, the page
+ * opens empty, to drop files onto.
  *
- * Models are read again on every request: reload the page after running a
- * generator. Restart the command after changing anything in web/.
+ * Models and catalog entries are read again on every request: reload the
+ * page after changing one. Restart the command after changing the code in
+ * web/. The map needs an internet connection.
  *
  * Not `bun tools/view.ts`, which renders a still image to match a photo. The
  * script can't be called `view`: Bun would run `preview` first, as its
@@ -34,25 +36,22 @@ const option = (name: string) => {
   const n = Number(value)
   return value && Number.isFinite(n) ? n : fail(`${name} needs a number`)
 }
-const bearingArg = option('--bearing')
 const port = option('--port')
 const noOpen = args.includes('--no-open')
 const [what, ...extra] = args.filter((a) => a !== '--no-open')
-if (extra.length || what?.startsWith('-')) fail('usage: bun run viewer [id|model.glb] [--bearing <deg>] [--port <n>] [--no-open]')
+if (extra.length || what?.startsWith('-')) fail('usage: bun run viewer [id|model.glb] [--port <n>] [--no-open]')
 
 const served = new Map<string, string>()
 const query = new URLSearchParams()
 if (what) {
   let file = resolve(what)
-  let bearing = bearingArg ?? 0
-  let scale = 1
+  let landmark: string | undefined
   if (!what.endsWith('.glb')) {
     const catalog = readCatalog(ROOT)
     const placed = catalog.landmarks.find((l) => l.id === what) ?? catalog.landmarks.find((l) => l.model === what)
     const model = catalog.models.find((m) => m.id === (placed?.model ?? what))
     file = join(ROOT, model?.file ?? `models/${what}.glb`)
-    bearing = bearingArg ?? placed?.bearing ?? 0
-    scale = placed?.scale ?? 1
+    landmark = placed?.id
   }
   if (!existsSync(file)) fail(`no model at ${file}`)
   // Both LODs, whichever was named. They are looked for on each request, so one built later shows on reload.
@@ -61,8 +60,10 @@ if (what) {
   const address = (path: string) => `models/${encodeURIComponent(basename(path))}`
   for (const path of [low, low.replace(/\.glb$/, '.detail.glb')]) served.set(`/${address(path)}`, path)
   query.set('model', address(file))
-  if (bearing) query.set('bearing', String(bearing))
-  if (scale !== 1) query.set('scale', String(scale))
+  if (landmark) {
+    query.set('landmark', landmark)
+    for (const path of [`catalog/landmarks/${landmark}.json`, 'web/replacement-footprints.json']) served.set(`/${path}`, join(ROOT, path))
+  }
 }
 
 const bundle = await Bun.build({
@@ -73,6 +74,7 @@ const bundle = await Bun.build({
 if (!bundle.success) fail(bundle.logs.join('\n'))
 const script = await bundle.outputs[0].text()
 for (const file of ['viewer.html', 'style.css', 'favicon.svg']) served.set(`/${file}`, join(ROOT, 'web', file))
+for (const file of ['maplibre-gl.css', 'maplibre-gl-worker.mjs']) served.set(`/${file}`, join(ROOT, 'node_modules/maplibre-gl/dist', file))
 
 async function respond(request: Request): Promise<Response> {
   const { pathname } = new URL(request.url)

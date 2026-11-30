@@ -401,6 +401,16 @@ model-viewer { width: 100%; height: 100%; --progress-bar-color: var(--primary); 
   background: var(--viewer); text-align: center;
 }
 .model-start h1 { font-size: 20px; font-weight: 600; letter-spacing: -.02em }
+/* Inside the viewer, not filling the window, and clear of its other controls. */
+.model-page #map { position: absolute }
+.model-page .viewer-view { position: absolute; left: 10px; top: 10px }
+.model-page .viewer-view button:disabled { opacity: .5; cursor: not-allowed }
+.model-page .viewer-floor {
+  position: absolute; left: 10px; top: 52px; max-width: calc(100% - 70px); padding: 6px 10px; border-radius: var(--radius);
+  background: var(--card); border: 1px solid var(--border); font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.model-page .maplibregl-ctrl-top-right { top: 10px; right: 10px }
+.model-page .maplibregl-ctrl-bottom-right { right: 0; bottom: 0 }
 body.dropping .model-page .viewer-wrap { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft) }
 
 /* Phones and small tablets: a full-screen map under one draggable bottom sheet,

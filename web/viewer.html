@@ -9,6 +9,7 @@
   <title>Model viewer — Landmarks</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('landmarks-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}</script>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./maplibre-gl.css">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./viewer.js"></script>
 </head>
@@ -21,7 +22,7 @@
       </a>
       <div class="brand-actions">
         <button id="open" class="button outline" type="button">Open file</button>
-        <input id="file" type="file" accept=".glb" multiple hidden>
+        <input id="file" type="file" accept=".glb,.json" multiple hidden>
         <button id="theme-toggle" class="icon-button" type="button" role="switch" aria-label="Night mode" aria-checked="false">
           <span class="theme-sun"><i data-icon="sun"></i></span><span class="theme-moon"><i data-icon="moon"></i></span>
         </button>
@@ -30,9 +31,10 @@
 
     <div class="viewer-wrap">
       <model-viewer id="viewer" camera-controls touch-action="none" camera-orbit="-35deg 70deg auto" interaction-prompt="none" autoplay></model-viewer>
+      <div id="map" role="region" aria-label="The model on the map" hidden></div>
       <form id="start" class="model-start">
         <h1>Drop a .glb file here</h1>
-        <p class="fine">Drop <code>&lt;id&gt;.glb</code> and <code>&lt;id&gt;.detail.glb</code> together to switch between both LODs. Files stay on your device.</p>
+        <p class="fine">Drop <code>&lt;id&gt;.glb</code> and <code>&lt;id&gt;.detail.glb</code> together to switch between both LODs. Add <code>catalog/landmarks/&lt;id&gt;.json</code> to see the model on the map. Files stay on your device.</p>
         <label class="search-field">
           <i data-icon="link"></i>
           <input id="url" name="model" type="text" inputmode="url" placeholder="Or paste a link to a .glb file" aria-label="Link to a .glb file" autocomplete="off" spellcheck="false" required>
@@ -44,6 +46,11 @@
         <button type="button" role="radio" data-lod="low" aria-checked="false">Low LOD</button>
         <button type="button" role="radio" data-lod="detail" aria-checked="true">High LOD</button>
       </div>
+      <div id="view-control" class="segmented viewer-view" role="radiogroup" aria-label="View" hidden>
+        <button type="button" role="radio" data-view="model" aria-checked="true">Model</button>
+        <button type="button" role="radio" data-view="map" aria-checked="false">Map</button>
+      </div>
+      <p id="floor" class="viewer-floor" role="status" hidden></p>
       <span id="hint" class="viewer-hint" aria-hidden="true" hidden>Drag to orbit · scroll to zoom · right-drag to pan</span>
     </div>
     <p id="notice" class="notice" role="status"></p>

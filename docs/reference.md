@@ -18,7 +18,8 @@ every tool in `tools/`, see [`workflow.md`](workflow.md).
 | `src/` | The release build: validation, placement baking, the published format |
 | `test/` | Tests for the build and the catalog |
 | `web/app.ts`, `index.html`, `style.css` | Collection browser and model inspector |
-| `web/viewer.html`, `viewer.ts`, `viewer-source.ts` | Standalone 3D viewer for one model, from files or a link |
+| `web/landmark-map.ts` | The map setup the website and the standalone viewer share |
+| `web/viewer.html`, `viewer.ts`, `viewer-source.ts` | Standalone viewer for one model, alone or on the map, from files or a link |
 | `tools/viewer.ts`, `viewer-links.ts`, `src/viewer-link.ts` | Open that viewer locally, and link to it from a pull request |
 | `web/credits.ts` | Contributor profiles, GitHub avatars, and initials |
 | `web/model-details.ts`, `src/model-info.ts` | Metadata presentation and GLB statistics |
@@ -382,8 +383,8 @@ park, usually 20 to 50 models.
 
 - **3D viewer links, if you like.** After pushing the models, put the output of
   `bun run viewer-links` under the sheets. Each link opens a landmark at that
-  commit in the website's viewer, so a reviewer can look at it from any side
-  without a checkout. Links from a fork work once its pull request is open.
+  commit in the website's viewer, so a reviewer can look at it from any side,
+  and on the map's terrain, without a checkout. Links from a fork work once its pull request is open.
   They add to the contact sheets and don't replace them. Like the sheets,
   redo them after any change to a model.
 

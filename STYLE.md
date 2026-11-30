@@ -486,8 +486,8 @@ south-west three-quarter (the usual phone view), the north-east, above, and
 at phone sizes of 200 and 80 px. Give it PNG photos to get side-by-side
 comparisons. For a photo that matches none of the fixed views, render the
 model from the photo's side with `bun tools/view.ts` and pair the two with
-`bun tools/montage.ts`. `bun run viewer <id>` opens the model in 3D, to look
-for faults the fixed views miss. Look at every view and check:
+`bun tools/montage.ts`. `bun run viewer <id>` opens the model in 3D and on
+the map, to look for faults the fixed views miss. Look at every view and check:
 
 - the silhouette and proportions match the photos;
 - the colours match the photos, material by material;

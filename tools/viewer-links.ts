@@ -6,8 +6,8 @@
  *   bun run viewer-links <id ...>   these landmarks (placement or model ids)
  *
  * Links name the current commit, as contact sheets do, so commit and push the
- * models first and run it again after changing one. Each link carries its
- * placement's bearing and scale, so the model faces and is lit as on the map.
+ * models first and run it again after changing one. Each link names its
+ * landmark, so the viewer places the model from that commit's catalog.
  */
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
@@ -39,11 +39,11 @@ if (!picked.length) fail('this branch changes no landmarks; commit them first, o
 const models = new Map(catalog.models.map((m) => [m.id, m]))
 const files = picked.flatMap((l) => {
   const { file, detail } = models.get(l.model)!
-  return [file, ...(detail ? [detail] : []), `catalog/landmarks/${l.id}.json`]
+  return [file, ...(detail ? [detail] : []), `catalog/landmarks/${l.id}.json`, 'web/replacement-footprints.json']
 })
 // A link shows the commit, so work that isn't in it would be missing.
 const uncommitted = git('status', '--porcelain', '--', ...new Set(files))
 if (uncommitted) fail(`commit these first, the links show the commit:\n${uncommitted}`)
 
 const commit = git('rev-parse', 'HEAD')
-for (const l of picked) console.log(`- [${l.name}](${viewerLink(models.get(l.model)!.file, commit, l)})`)
+for (const l of picked) console.log(`- [${l.name}](${viewerLink(models.get(l.model)!.file, commit, l.id)})`)
