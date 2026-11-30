@@ -136,12 +136,15 @@ export function drumSat(K: Kit, top: Part, ring: XY[], z1: number, dome: number,
   const n = detail ? 6 : 3
   for (let i = 0; i <= n; i++) { const t = i / n; prof.push([Math.max(0.01, (r - 0.3) * Math.cos((Math.PI / 2) * t)), z1 + dome * Math.sin((Math.PI / 2) * t)]) }
   lathe(top, c[0], c[1], prof, seg)
-  // the glazed gate-level band, set just proud of the drum
-  const k = detail ? 24 : 12
-  for (let i = 0; i < k; i++) {
-    const a0 = ((i + 0.08) / k) * 2 * Math.PI, a1 = ((i + 0.92) / k) * 2 * Math.PI, rr = r + 0.06
-    const P = (a: number, z: number): V3 => [c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a), z]
-    K.win.quad(P(a0, zg), P(a1, zg), P(a1, z1 - 2), P(a0, z1 - 2))
+  // the glazed gate-level band, set just proud of the drum: one pane on each
+  // of the drum's flat faces, so none stands off the wall
+  for (let i = 0; i < seg; i++) {
+    const A = (i / seg) * 2 * Math.PI, B = ((i + 1) / seg) * 2 * Math.PI, m = (A + B) / 2
+    const at = (t: number, z: number): V3 => {
+      const x = c[0] + r * (Math.cos(A) + (Math.cos(B) - Math.cos(A)) * t), y = c[1] + r * (Math.sin(A) + (Math.sin(B) - Math.sin(A)) * t)
+      return [x + 0.06 * Math.cos(m), y + 0.06 * Math.sin(m), z]
+    }
+    K.win.quad(at(0.08, zg), at(0.92, zg), at(0.92, z1 - 2), at(0.08, z1 - 2))
   }
   return { c, r }
 }

@@ -84,7 +84,8 @@ import { PALETTE, finish } from './palette'
 import { clean, clip, cap, walls, area, type XY } from './clt-terminal'
 import { panelRow, mullions, bandRow, len2, clipBox, writeModel } from './la-lax-tom-bradley-terminal'
 import { despur, simplify } from './tokyo-haneda-terminal-1'
-import { newKit, kitMaterials, jetBridge, type Kit } from './frankfurt-airport-terminal-1'
+import { newKit, kitMaterials, inRing, type Kit } from './frankfurt-airport-terminal-1'
+import { gateBridge } from './airport-jet-bridge'
 
 export const ANCHOR = { lng: 135.244789, lat: 34.434513 }
 export const BEARING = 51
@@ -139,15 +140,16 @@ export function spurBridge(K: Kit, s: XY[], z: number, detail: boolean, n: numbe
   for (const q of s) { const d = len2(q, root); if (d > dmax) { dmax = d; far = q } }
   if (dmax < 3) return
   const u: XY = [(far[0] - root[0]) / dmax, (far[1] - root[1]) / dmax]
-  const w = Math.max(3, Math.min(4.4, len2(a, b)))
   const tip: XY = [root[0] + u[0] * (dmax - 0.3), root[1] + u[1] * (dmax - 0.3)]
-  // the spur itself, drawn as a raised link (its walls stop above the apron)
-  const nn: XY = [-u[1] * w / 2, u[0] * w / 2]
-  let q: XY[] = [[root[0] - nn[0], root[1] - nn[1]], [tip[0] - nn[0], tip[1] - nn[1]], [tip[0] + nn[0], tip[1] + nn[1]], [root[0] + nn[0], root[1] + nn[1]]]
-  if (area(q) < 0) q = q.reverse()
-  walls(K.metal, q, z, z + 3.4); cap(K.metal, q, z + 3.4); cap(K.metal, q, z, false)
-  if (detail) for (const [x, y] of [tip]) walls(K.metal, [[x - 0.5, y - 0.5], [x + 0.5, y - 0.5], [x + 0.5, y + 0.5], [x - 0.5, y + 0.5]], 0, z)
-  if (dmax < 20) jetBridge(K.metal, tip, u, z, detail ? 15 : 14, (n % 2 ? 1 : -1) * 20, detail, 3.2, 3.2, avoid)
+  // the spur is the bridge's first leg; a short spur carries on, turned 20 degrees, to the cab
+  const line: XY[] = [root, tip]
+  if (dmax < 20) {
+    const t = ((n % 2 ? 1 : -1) * 20 * Math.PI) / 180, k: XY = [u[0] * Math.cos(t) - u[1] * Math.sin(t), u[0] * Math.sin(t) + u[1] * Math.cos(t)], L = detail ? 15 : 14
+    const end: XY = [tip[0] + k[0] * L, tip[1] + k[1] * L]
+    // keep off neighbouring OSM buildings
+    if (![0.3, 0.65, 1].some((f) => avoid.some((r) => inRing([tip[0] + (end[0] - tip[0]) * f, tip[1] + (end[1] - tip[1]) * f], r)))) line.push(end)
+  }
+  gateBridge(K.metal, line, z, detail)
 }
 
 // ---------------------------------------------------------------------------

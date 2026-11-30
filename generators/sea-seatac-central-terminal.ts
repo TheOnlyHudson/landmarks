@@ -72,7 +72,8 @@
 import { Part, type V3 } from './mesh'
 import { finish, windowVariant } from './palette'
 import { walls, cap, clean, area, type XY } from './clt-terminal'
-import { clipBox, jetBridges, orient, writeModel } from './la-lax-tom-bradley-terminal'
+import { clipBox, orient, writeModel } from './la-lax-tom-bradley-terminal'
+import { wallBridges } from './airport-jet-bridge'
 import { band } from './dc-iad-main-terminal'
 
 export const ANCHOR = { lng: -122.301432, lat: 47.443158 }
@@ -206,13 +207,16 @@ export function build(detail: boolean) {
   // the departures face: tall glazing from the drive (7 m) to the roof
   const face = offset(C, -0.06)
   for (let i = 0; i < face.length - 1; i++) band(P.win, face[i + 1], face[i], 7.6, 15.6, { bay: 40, gap: 0, out: 0 })
-  // clerestory windows on both sides of the raised band
-  const e0 = offset(C, 23), e1 = offset(C, 43)
-  for (let i = 0; i < e0.length - 1; i++) {
-    band(P.win, e0[i + 1], e0[i], 17.6, 21.2, { bay: 40, gap: 0, out: -0.06 })
-    band(P.win, e1[i], e1[i + 1], 17.6, 21.2, { bay: 40, gap: 0, out: -0.06 })
+  // clerestory windows on both long sides of the raised band, on its own
+  // (cleaned) wall edges so no pane stands off the wall
+  const e0 = offset(C, 23), e1 = offset(C, 43), ends = [e0[0], e0.at(-1)!, e1[0], e1.at(-1)!]
+  const atEnd = (q: XY) => ends.some((e) => Math.hypot(q[0] - e[0], q[1] - e[1]) < 1)
+  for (let i = 0; i < r2.length; i++) {
+    const a = r2[i], b = r2[(i + 1) % r2.length]
+    if (atEnd(a) && atEnd(b)) continue
+    band(P.win, a, b, 17.6, 21.2, { bay: 40, gap: 0, out: 0.06 })
   }
-  void r1; void r2
+  void r1
   // --- the Central Terminal: dark glass on its round face, white roof edge
   const hall = clean(HALL, 0.3)
   walls(P.wall, hall, BASE, 23.6)
@@ -252,7 +256,7 @@ export function build(detail: boolean) {
   glaze(P.win, af, 12.2, 16.8, detail ? 6 : 30, 12)
   for (const r0 of SMALL) mass(P, r0, 0, 7.0)
   // --- jet bridges, floor at the gate level
-  jetBridges(P.bridge, orient(JB, [MAIN, CGATES]), 5.4, detail, 3.4, 3.4)
+  wallBridges(P.bridge, orient(JB, [MAIN, CGATES]), [MAIN, CGATES], 5.4, detail)
   return [
     { part: P.wall, material: SEA.wall },
     { part: P.roof, material: SEA.roof },

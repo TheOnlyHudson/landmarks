@@ -120,9 +120,9 @@ export function build(detail: boolean) {
   const dh = clean(P_DOM, 0.4)
   raised(P, dh, Z_PIER, Z_DOM, detail)
   // the rotunda at Pier D's root
-  lathe(P.wall, ROTUNDA[0], ROTUNDA[1], [[0.01, Z_PIER], [38, Z_PIER], [38, 21], [0.01, 21]], detail ? 32 : 16)
-  lathe(P.win, ROTUNDA[0], ROTUNDA[1], [[38.06, Z_PIER + 1], [38.06, 20]], detail ? 32 : 16)
-  lathe(P.flat, ROTUNDA[0], ROTUNDA[1], [[38.3, 21], [38.3, 21.8], [22, 24], [0.01, 25]], detail ? 32 : 16)
+  lathe(P.wall, ROTUNDA[0], ROTUNDA[1], [[0.01, Z_PIER], [38, Z_PIER], [38, 21], [0.01, 21]], detail ? 32 : 12)
+  lathe(P.win, ROTUNDA[0], ROTUNDA[1], [[38.06, Z_PIER + 1], [38.06, 20]], detail ? 32 : 12)
+  lathe(P.flat, ROTUNDA[0], ROTUNDA[1], [[38.0, 21], [38.3, 21], [38.3, 21.8], [22, 24], [0.01, 25]], detail ? 32 : 12)
   // the Fairmont: a white podium over the terminal roof, then the slab of dark
   // blue-green glass, floor lines every two storeys, a white roof edge
   const ht = clean(P_HOTEL, 0.4), ZG = 17
@@ -138,7 +138,7 @@ export function build(detail: boolean) {
   // a small unnamed building (way/1160009252) straddling the international outline's edge: a plain 6 m box
   { const r = clean(B1160009252, 0.2); walls(P.wall, r, 0, 6); cap(P.flat, r, 6) }
   // roof lights along the piers
-  for (const [a, b] of SPINES) roofLights(G, inPoly(a, dom) ? dom : intl, a, b, Z_PIER, detail ? 18 : 48)
+  for (const [a, b] of SPINES) roofLights(G, inPoly(a, dom) ? dom : intl, a, b, Z_PIER, detail ? 18 : 72)
   attachedBridges(P.flat, ownBridges(JB, [DOM, INTL]), [dom, intl], Z_JB, detail)
   const parts: Array<{ part: Part; material: MaterialSpec }> = [
     { part: P.roof, material: { name: 'window-2', color: 0x46717a, roughness: 0.3 } },

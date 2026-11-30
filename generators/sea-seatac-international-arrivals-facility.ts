@@ -104,7 +104,8 @@ export function build(detail: boolean) {
   glaze(P.win, h, 14.0, 16.8, detail ? 6 : 20, 10)
   const mid = mass(P, clipConvex(hall, [[17.6, -73], [100, -73], [100, -33], [17.6, -33]]), 18.0, 21.4)
   glaze(P.win, mid, 18.8, 20.4, detail ? 6 : 20, 8)
-  const south = mass(P, clipConvex(iaf, [[17.6, -150], [100, -150], [100, -73], [17.6, -73]]), 18.0, 25.2)
+  // the tall south end runs down to the base roof (it reaches past the hall's step)
+  const south = mass(P, clipConvex(iaf, [[17.6, -150], [100, -150], [100, -73], [17.6, -73]]), 13.2, 25.2)
   glaze(P.win, south, 18.8, 23.6, detail ? 6 : 16, 8)
   // --- the walkway: a white box 25.9-33.5 m with a glass band on both sides
   const walk = clean(WALK, 0.3)

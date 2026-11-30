@@ -109,7 +109,7 @@ export function build(detail: boolean) {
   P.dark.cap(oct(7.2, 95.6, A_CAB), false)
   P.dark.cap(oct(2.2, 98.4, A_CAB), true)
   // antennas on the roof
-  for (const [x, y] of [[1.2, 0.6], [-1.0, -0.8]] as XY[]) solid(P.dark, P.dark, [[x - 0.15, y - 0.15], [x + 0.15, y - 0.15], [x + 0.15, y + 0.15], [x - 0.15, y + 0.15]], 98.0, 99.8)
+  for (const [x, y] of [[1.2, 0.6], [-1.0, -0.8]] as XY[]) solid(P.dark, P.dark, [[x - 0.15, y - 0.15], [x + 0.15, y - 0.15], [x + 0.15, y + 0.15], [x - 0.15, y + 0.15]], 98.3, 99.8)
   // --- the base building (way/1112600057), two storeys, lidar 9.4
   const base: XY[] = [[-13.4, -12.7], [-13.8, -53.4], [5.3, -53.7], [5.7, -13.0]]
   solid(P.dark, P.roof, base, 0, 9.4) // dark charcoal cladding (Famartin's sign photo)

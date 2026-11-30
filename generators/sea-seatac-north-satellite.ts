@@ -50,7 +50,8 @@
  */
 import { Part, type V3 } from './mesh'
 import { walls, cap, clean, area, type XY } from './clt-terminal'
-import { clipBox, jetBridges, orient, writeModel } from './la-lax-tom-bradley-terminal'
+import { clipBox, orient, writeModel } from './la-lax-tom-bradley-terminal'
+import { wallBridges } from './airport-jet-bridge'
 import { band } from './dc-iad-main-terminal'
 import { SEA, glaze } from './sea-seatac-central-terminal'
 
@@ -108,7 +109,7 @@ export function build(detail: boolean) {
     P.glass.quad([xb, Y1, z0], [xa, Y1, z0], [xa, Y1, za], [xb, Y1, zb])
   }
   // --- jet bridges, floor at the gate level
-  jetBridges(P.bridge, orient(JB, [OUTLINE]), 5.4, detail, 3.4, 3.4)
+  wallBridges(P.bridge, orient(JB, [OUTLINE]), [OUTLINE], 5.4, detail)
   return [
     { part: P.wall, material: SEA.wall },
     { part: P.roof, material: SEA.roof },

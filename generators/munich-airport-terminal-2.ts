@@ -75,7 +75,7 @@ export function build(detail: boolean) {
   const east = clip(ring, -1, LEAN, -FACE)
   const pier = clip(clip(ring, 1, -LEAN, FACE), -1, 0, 2)
   const [westF, pierBody] = [clip(pier, 1, 0, 13), clip(pier, -1, 0, -13)]
-  M(pierBody, 0, 16, { glaze: [[5.2, 14.8]], fascia: 1.2, bay: 11, gap: 1.0, upper: [[17, 28.6]] })
+  M(pierBody, 0, 16, { glaze: [[5.2, 14.8]], fascia: 1.2, bay: 11, gap: 1.0 })
   // fingers west of the pier (outside the hall's y band)
   for (const [y0, y1] of [[-600, -100], [95, 600]]) M(clean(clipBox(westF, -10, y0, 13, y1), 0.3), 0, 9, { glaze: [[1.4, 7.6]], fascia: 0.8, bay: 9 })
   M(clean(clipBox(westF, -10, -100, 13, 95), 0.3), 0, 16, { fascia: 0 })

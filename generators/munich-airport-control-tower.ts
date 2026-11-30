@@ -62,19 +62,19 @@ export function build() {
   lathe(rim, 0, 0, [[7.4, 41.1], [8.2, 41.4], [8.2, 42.4], [0.01, 42.4]], S)
   lathe(glass, 0, 0, [[10.2, 42.4], [10.8, 47.8]], S)
   lathe(rim, 0, 0, [[0.01, 42.4], [10.2, 42.4]].reverse() as XY[], S)
-  lathe(rim, 0, 0, [[10.8, 47.8], [11.2, 47.8], [11.2, 49.3], [0.01, 49.3]], S)
+  lathe(rim, 0, 0, [[10.8, 47.8], [11.2, 47.8], [12.4, 49.3], [0.01, 49.3]], S) // the soffit out to the big cab's foot
   // the big cab, leaning out, its white rim and sloping roof
   lathe(glass, 0, 0, [[12.4, 49.3], [15.1, 60.5]], S)
   lathe(rim, 0, 0, [[15.1, 60.5], [15.4, 60.5], [15.4, 61.4], [13.2, 62.6], [0.01, 62.6]], S)
   // the upper cab and its cap
   lathe(glass, 0, 0, [[8.0, 63], [9.4, 70.8]], S)
-  lathe(rim, 0, 0, [[7.8, 62.6], [7.8, 63]], S)
+  lathe(rim, 0, 0, [[7.8, 62.6], [7.8, 63], [8.0, 63]], S)
   lathe(rim, 0, 0, [[9.4, 70.8], [9.6, 70.8], [9.6, 71.4], [7.6, 72.3], [0.01, 72.3]], S)
   // radar mast and antennas
   lathe(steel, 0, 0, [[1.4, 72.3], [1.4, 74.2], [0.01, 74.2]], 8)
   steel.quad([-2.6, -0.25, 74.2], [2.6, -0.25, 74.2], [2.6, -0.25, 74.8], [-2.6, -0.25, 74.8])
   steel.quad([2.6, 0.25, 74.2], [-2.6, 0.25, 74.2], [-2.6, 0.25, 74.8], [2.6, 0.25, 74.8])
-  for (const [x, y] of [[-5.5, 2], [5.6, -1.5], [1, 6]] as XY[]) walls(steel, [[x - 0.12, y - 0.12], [x + 0.12, y - 0.12], [x + 0.12, y + 0.12], [x - 0.12, y + 0.12]], 72, 78)
+  for (const [x, y] of [[-5.5, 2], [5.6, -1.5], [1, 6]] as XY[]) walls(steel, [[x - 0.12, y - 0.12], [x + 0.12, y - 0.12], [x + 0.12, y + 0.12], [x - 0.12, y + 0.12]], 72.2, 78)
   // four dark slot windows up the top of the shaft, on the diagonals
   for (const a of [45, 135, 225, 315]) {
     const t = (a * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t), r = 5.12, h = 0.45
@@ -86,7 +86,9 @@ export function build() {
     const w = 0.35
     steel.sweep([[[x0, y0, z0], [x0 + w, y0, z0], [x0 + w, y0 + w, z0], [x0, y0 + w, z0]], [[x1, y1, z1], [x1 + w, y1, z1], [x1 + w, y1 + w, z1], [x1, y1 + w, z1]]])
   }
-  lad(-12.5, 9.5, 59.5, -8.5, 6.2, 41.5)
+  // along the big cab's lean, 0.4 m off the glass, from its rim down to the soffit
+  const d: XY = [-12.5 / 15.7, 9.5 / 15.7]
+  lad(15.5 * d[0] - 0.17, 15.5 * d[1] - 0.17, 60.5, 11.4 * d[0] - 0.17, 11.4 * d[1] - 0.17, 48.4)
   return [
     { part: white, material: finish('muc-tower-white', 0xeeeeea) },
     { part: glass, material: { name: 'window', color: 0x4f5f6e, roughness: 0.35 } },

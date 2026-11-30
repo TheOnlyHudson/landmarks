@@ -111,6 +111,7 @@ export function build(detail: boolean) {
   // --- the top block: white, with two glazed bands, bevelled at the top
   white.loft([sq(F + 0.6, ZF), sq(F + 0.6, 74.5), sq(F + 0.1, 75)])
   white.cap(sq(F + 0.6, ZF), false)
+  white.cap(sq(F + 0.1, 75), true) // the cab stands on it
   for (let f = 0; f < 4; f++) {
     const a = (f * Math.PI) / 2, n: XY = [Math.cos(a), Math.sin(a)], u: XY = [-n[1], n[0]]
     for (const [z0, z1] of [[68.6, 70.4], [71.6, 73.4]]) {

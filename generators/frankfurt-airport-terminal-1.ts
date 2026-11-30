@@ -75,6 +75,7 @@ import { PALETTE, finish } from './palette'
 import { clean, clip, cap, walls, area, lathe, inset, type XY } from './clt-terminal'
 import { panelRow, mullions, bandRow, len2, clipBox, writeModel } from './la-lax-tom-bradley-terminal'
 import { simplify } from './tokyo-haneda-terminal-1'
+import { gateBridge, skewLine } from './airport-jet-bridge'
 
 export type { XY }
 // ---------------------------------------------------------------------------
@@ -223,27 +224,12 @@ export function stubs(r: XY[], o: { minW?: number; maxW?: number; minL?: number;
  * its post at the gate end, the drive leg with its wheel post near the far
  * end, and the wider cab.
  */
-export function jetBridge(p: Part, tip: XY, out: XY, z: number, len: number, skew: number, detail: boolean, W = 3.2, H = 3.2, avoid: XY[][] = []) {
-  const t = (skew * Math.PI) / 180, u: XY = [out[0] * Math.cos(t) - out[1] * Math.sin(t), out[0] * Math.sin(t) + out[1] * Math.cos(t)]
+export function jetBridge(p: Part, tip: XY, out: XY, z: number, len: number, skew: number, detail: boolean, _W = 3.2, _H = 3.2, avoid: XY[][] = []) {
+  const line = skewLine(tip, out, len, skew)
   // keep off neighbouring OSM buildings (ground-service sheds, walkways)
-  for (let k = 0.3; k <= 1.01; k += 0.35) if (avoid.some((r) => inRing([tip[0] + out[0] * 2.2 + u[0] * len * k, tip[1] + out[1] * 2.2 + u[1] * len * k], r))) return
-  const leg = (a: XY, b: XY, w: number, h: number, zz: number, bottom: boolean) => {
-    const L = len2(a, b); if (L < 0.5) return
-    const d: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nn: XY = [-d[1] * w / 2, d[0] * w / 2]
-    let q: XY[] = [[a[0] - nn[0], a[1] - nn[1]], [b[0] - nn[0], b[1] - nn[1]], [b[0] + nn[0], b[1] + nn[1]], [a[0] + nn[0], a[1] + nn[1]]]
-    if (area(q) < 0) q = q.reverse()
-    walls(p, q, zz, zz + h); cap(p, q, zz + h); if (bottom) cap(p, q, zz, false)
-  }
-  const r0: XY = [tip[0] + out[0] * 2.2, tip[1] + out[1] * 2.2]
-  const end: XY = [r0[0] + u[0] * len, r0[1] + u[1] * len]
-  if (!detail) { leg(tip, end, W, H, z, false); return }
-  leg(tip, r0, W, H, z, true)
-  lathe(p, r0[0], r0[1], [[0.01, z - 0.3], [2.4, z - 0.3], [2.4, z + H + 0.3], [0.01, z + H + 0.3]], 10)
-  lathe(p, r0[0], r0[1], [[0.6, 0], [0.6, z - 0.3]], 8)
-  leg(r0, [end[0] - u[0] * 2.6, end[1] - u[1] * 2.6], W, H, z, true)
-  leg([end[0] - u[0] * 2.8, end[1] - u[1] * 2.8], end, W + 1.2, H + 0.4, z - 0.2, true)
-  const c: XY = [end[0] - u[0] * 6, end[1] - u[1] * 6]
-  walls(p, [[c[0] - 0.9, c[1] - 0.9], [c[0] + 0.9, c[1] - 0.9], [c[0] + 0.9, c[1] + 0.9], [c[0] - 0.9, c[1] + 0.9]], 0, z)
+  const r0 = line[1], end = line[2]
+  for (let k = 0.3; k <= 1.01; k += 0.35) if (avoid.some((r) => inRing([r0[0] + (end[0] - r0[0]) * k, r0[1] + (end[1] - r0[1]) * k], r))) return
+  gateBridge(p, line, z, detail)
 }
 
 /** An open canopy outside edge a->b (outside to the right): a slab `depth` deep, `t` thick at z, on posts. */
@@ -351,16 +337,18 @@ export function build(detail: boolean) {
     }
     for (let y = -60; y < 400; y += 120) { const q = orientedRect([-45, y], [0, 1], [-1, 0], 24, 9); if (fits(q, h, 2)) { walls(K.metal, q, 18 + lh, 21.2 + lh); cap(K.metal, q, 21.2 + lh) } }
     const slab = clean(clipBox(h, -151, -95, -101, 395), 0.3)
-    if (slab.length >= 3) M(slab, 18, 33, { upper: [[19.6, 25.4], [26.8, 32]], fascia: 1.0, bay: 12, lift: lh })
+    if (slab.length >= 3) {
+      M(slab, 18, 33, { upper: [[19.6, 25.4], [26.8, 32]], fascia: 1.0, bay: 12, lift: lh })
+      // its roof plant, on this hall's part of the slab at this hall's lift
+      const ys = slab.map((p) => p[1])
+      spinePlant(K.metal, slab, 33 + lh, Math.max(1, Math.round((Math.max(...ys) - Math.min(...ys)) / 120)), [34, 14, 3.6])
+    }
     // the departures canopy along the landside curb
     for (let i = 0; i < h.length; i++) {
       const a = h[i], b = h[(i + 1) % h.length]
-      if (a[0] < -160 && b[0] < -160 && len2(a, b) > 20) canopy(K.trim, a, b, 8, 12 + lh, 0.9, detail ? 9 : 18, detail)
+      if (a[0] < -160 && b[0] < -160 && len2(a, b) > 20) canopy(K.trim, a, b, 8, 12 + lh, 0.9, detail ? 9 : 0, detail)
     }
   }
-  // the slab's roof plant
-  const slabR: XY[] = [[-150, -90], [-102, -90], [-102, 390], [-150, 390]]
-  spinePlant(K.metal, slabR, 33 + up(slabR), 4, [34, 14, 3.6])
 
   // --- Pier B: the banded centre block, the arms and the tiered heads
   const pierB = clip(B[0], -1, 0, -HALL_X)

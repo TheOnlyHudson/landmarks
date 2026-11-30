@@ -47,7 +47,8 @@
  */
 import { Part } from './mesh'
 import { walls, cap, clean, area, lathe, type XY } from './clt-terminal'
-import { clipBox, jetBridges, orient, writeModel } from './la-lax-tom-bradley-terminal'
+import { clipBox, orient, writeModel } from './la-lax-tom-bradley-terminal'
+import { wallBridges } from './airport-jet-bridge'
 import { SEA, glaze } from './sea-seatac-central-terminal'
 
 export const ANCHOR = { lng: -122.30217, lat: 47.438835 }
@@ -87,7 +88,7 @@ export function build(detail: boolean) {
   lathe(P.wall, -9, 6, [[0.01, 16.5], [9.0, 16.5], [9.0, 18.7], [0.01, 18.7]], detail ? 24 : 14)
   lathe(P.trim, -9, 6, [[9.05, 18.7], [9.05, 19.5], [0.01, 19.5]], detail ? 24 : 14)
   // --- jet bridges, floor at the gate level
-  jetBridges(P.bridge, orient(JB, [OUTLINE]), 5.4, detail, 3.4, 3.4)
+  wallBridges(P.bridge, orient(JB, [OUTLINE]), [OUTLINE], 5.4, detail)
   return [
     { part: P.wall, material: SEA.wall },
     { part: P.roof, material: SEA.roof },

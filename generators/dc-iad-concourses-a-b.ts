@@ -61,7 +61,8 @@
 import { Part, type V3 } from './mesh'
 import { finish } from './palette'
 import { walls, cap, clean, area, type XY } from './clt-terminal'
-import { clipBox, runs, cross, jetBridges, orient } from './la-lax-tom-bradley-terminal'
+import { clipBox, runs, cross, orient } from './la-lax-tom-bradley-terminal'
+import { wallBridges } from './airport-jet-bridge'
 import { IAD, newParts, materials, solid, band, writeModel, type Parts } from './dc-iad-main-terminal'
 
 export const ANCHOR = { lng: -77.4492948, lat: 38.9487601 }
@@ -142,7 +143,9 @@ export function build(detail: boolean) {
   const T: XY[] = [[117.8, -28.7], [117.7, -41.0], [130.2, -41.1], [130.2, -28.8]]
   solid(P.concrete, null, T, 11.9, 31.4)
   solid(P.win, null, T.map(([x, y]) => [x + (x < 124 ? -0.3 : 0.3), y + (y < -35 ? -0.3 : 0.3)] as XY), 31.4, 35.4)
-  solid(P.dark, P.roof, T.map(([x, y]) => [x + (x < 124 ? -0.6 : 0.6), y + (y < -35 ? -0.6 : 0.6)] as XY), 35.4, 36.6)
+  solid(P.dark, P.roof, T.map(([x, y]) => [x + (x < 124 ? -0.6 : 0.6), y + (y < -35 ? -0.6 : 0.6)] as XY), 35.4, 36.6, true)
+  // the cab's floor slab, closing the step from the shaft out to the glass
+  solid(P.concrete, P.concrete, T.map(([x, y]) => [x + (x < 124 ? -0.3 : 0.3), y + (y < -35 ? -0.3 : 0.3)] as XY), 31.0, 31.4, true)
   // --- Concourse A: the tall link, the west block, the long low wing, the fingers
   blockOf(P, clipBox(A, 424.4, -6, 465, 4), 14.9, detail, onLine(424.4, 0))
   blockOf(P, clipBox(A, 465, -31, 514.5, 19), 7.7, detail, onLine(514.5, 0))
@@ -155,7 +158,7 @@ export function build(detail: boolean) {
     for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 12) band(P.win, a, b, 2.6, 3.9, { bay: detail ? 5 : 10, gap: 0.8 }) }
   }
   // --- jet bridges (floor at the gate level)
-  jetBridges(P.dark, orient(JB, [AB, A]), 5.4, detail, 3.4, 3.4)
+  wallBridges(P.dark, orient(JB, [AB, A]), [AB, A], 5.4, detail)
   return materials(P, { dark: finish('iad-jet-bridge', 0x5d6267, 0.6), concrete: finish('iad-concourse-wall', 0xe3e1db), roof: finish('iad-concourse-roof', 0xbcbfc0) })
 }
 

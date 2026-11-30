@@ -86,6 +86,14 @@ export function build(detail: boolean) {
   // the thin white roof edge projecting 1.6 m all round the bar
   const barEave: XY[] = [[-38.1 + 0.0089 * -305, -305], [21.9 + 0.0095 * -305, -305], [21.9 + 0.0095 * 308, 308], [-38.1 + 0.0089 * 308, 308]]
   walls(K.trim, barEave, 17.7, 18.5); cap(K.trim, barEave, 17.7, false)
+  // its top: a 1.6 m ring at 18.5 with an inner lip down to the bar's roof at 18
+  const lean = (y: number): [number, number] => [-36.5 + 0.0089 * y, 20.3 + 0.0095 * y]
+  const inner: XY[] = [[lean(-303.4)[0], -303.4], [lean(-303.4)[1], -303.4], [lean(306.4)[1], 306.4], [lean(306.4)[0], 306.4]]
+  for (let i = 0; i < 4; i++) {
+    const a = barEave[i], b = barEave[(i + 1) % 4], c = inner[(i + 1) % 4], d = inner[i]
+    K.trim.quad([a[0], a[1], 18.5], [b[0], b[1], 18.5], [c[0], c[1], 18.5], [d[0], d[1], 18.5])
+    K.trim.quad([c[0], c[1], 18], [d[0], d[1], 18], [d[0], d[1], 18.5], [c[0], c[1], 18.5])
+  }
   // the raised middle of the roof, its sides glazed as clerestories
   const ridge = clean(clipBox(bar, -24, -298, 6, 298), 0.3)
   M(ridge, 18, 22, { upper: [[18.6, 21.2]], fascia: 0.8, bay: 14 })
@@ -102,7 +110,7 @@ export function build(detail: boolean) {
   const T = TWR[0], cx = (Math.min(...T.map((p) => p[0])) + Math.max(...T.map((p) => p[0]))) / 2, cy = (Math.min(...T.map((p) => p[1])) + Math.max(...T.map((p) => p[1]))) / 2
   const sq = (h: number): XY[] => [[cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h], [cx - h, cy + h]]
   walls(K.wall, sq(7), 25.5, 30); cap(K.roof, sq(7), 30)
-  walls(K.glass, sq(7.4), 30, 39, sq(10.4))
+  walls(K.glass, sq(7), 30, 39, sq(10.4))
   walls(K.trim, sq(10.7), 39, 40.2); cap(K.roof, sq(10.7), 40.2); cap(K.trim, sq(10.7), 39, false)
   for (const [dx, dy, h] of [[-3, 2, 43.4], [2.5, -3, 42.6]] as [number, number, number][]) lathe(K.metal, cx + dx, cy + dy, [[0.18, 40.2], [0.18, h], [0.01, h]], 6)
   // gate houses on both sides, 10 m, each with a jet bridge from its outer end

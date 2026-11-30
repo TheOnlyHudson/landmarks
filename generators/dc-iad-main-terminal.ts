@@ -355,16 +355,17 @@ function tier(P: Parts, cx: number, cy: number, hx: number, hy: number, z0: numb
 /** The 1962 tower on the airside block: flared shaft, two crossed slab tiers, cab, radome. */
 function oldTower(P: Parts, detail: boolean) {
   const cx = -0.6, cy = -101.2, base = 7.9
-  // the shaft: square, straight-sided, then flaring hard under the tiers (photos)
+  // the shaft: square, straight-sided, then flaring hard under the tiers (photos),
+  // ending flush with tier 1's underside
   const seg = detail ? 8 : 4
   const rings: V3[][] = [sq(cx, cy, 4.0, 4.0, base), sq(cx, cy, 4.3, 4.3, 25)]
-  for (let i = 1; i <= seg; i++) { const t = i / seg, h = 4.3 + 2.9 * t ** 2.4; rings.push(sq(cx, cy, h, h, 25 + 9.6 * t)) }
+  for (let i = 1; i <= seg; i++) { const t = i / seg, h = 4.3 + 2.1 * t ** 2.4; rings.push(sq(cx, cy, h, h, 25 + 9.6 * t)) }
   P.concrete.loft(rings)
   // tier 1, long in y (lidar 16 x 24.5); tier 2 crossed, long in x (24 x 17)
   tier(P, cx, cy - 0.5, 8, 12.25, 34.6, 39.3)
-  tier(P, cx, cy - 1.2, 12, 8.5, 39.5, 44.0)
+  tier(P, cx, cy - 1.2, 12, 8.5, 39.3, 44.0)
   // the cab: a dark stem, the glazed cab leaning out, its dark roof
-  solid(P.dark, null, sq(cx, cy, 5.4, 5.4, 0).map(([x, y]) => [x, y] as XY), 44.0, 46.3)
+  solid(P.dark, P.dark, sq(cx, cy, 5.4, 5.4, 0).map(([x, y]) => [x, y] as XY), 44.0, 46.3)
   P.win.loft([sq(cx, cy, 5.0, 5.0, 46.3), sq(cx, cy, 5.9, 5.9, 52.3)])
   P.dark.loft([sq(cx, cy, 6.6, 6.6, 52.3), sq(cx, cy, 6.6, 6.6, 52.8), sq(cx, cy, 4.2, 4.2, 53.6)])
   P.dark.cap(sq(cx, cy, 6.6, 6.6, 52.3), false)

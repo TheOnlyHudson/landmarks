@@ -117,7 +117,8 @@
 import { Part, type V3, type MaterialSpec } from './mesh'
 import { PALETTE, finish } from './palette'
 import { clean, cap, walls, lathe, area, type XY } from './clt-terminal'
-import { surface, panelRow, mullions, bandRow, jetBridges, orient, writeModel, len2, newParts, type Parts } from './la-lax-tom-bradley-terminal'
+import { surface, panelRow, mullions, bandRow, orient, writeModel, len2, newParts, type Parts } from './la-lax-tom-bradley-terminal'
+import { wallBridges } from './airport-jet-bridge'
 
 export type { XY }
 
@@ -207,30 +208,13 @@ export function ownBridges(lines: XY[][], rings: XY[][], d = 4): XY[][] {
 
 /**
  * Jet bridges fixed to the wall: each line's building end moved onto the
- * nearest point of the `rings` and 0.6 m into it, so no gap shows. Low: one box per
- * bridge, 4 m wide and 4.2 m deep, bridges whose roots crowd within 7 m of
- * one already drawn left out; detail: every bridge with its legs, rotundas
- * and cab (the LAX kit).
+ * nearest point of the `rings` (gateBridge sets it into the wall). Low: one
+ * box per bridge, bridges whose roots crowd within 7 m of one already drawn
+ * left out; detail: every bridge with its legs, rotundas and cab (the shared
+ * airport-jet-bridge).
  */
 export function attachedBridges(p: Part, lines: XY[][], rings: XY[][], z: number, detail: boolean) {
-  const near = (q: XY): XY => {
-    let best: XY = q, d = Infinity
-    for (const ring of rings) for (let i = 0; i < ring.length; i++) {
-      const a = ring[i], b = ring[(i + 1) % ring.length], L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1
-      const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / L2))
-      const c: XY = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])], e = len2(c, q)
-      if (e < d) { d = e; best = c }
-    }
-    return best
-  }
-  const kept: XY[] = [], out: XY[][] = []
-  for (const l of lines) {
-    const c = near(l[0]), u: XY = [l[1][0] - c[0], l[1][1] - c[1]], L = Math.hypot(u[0], u[1]) || 1
-    const root: XY = [c[0] - (u[0] / L) * 0.6, c[1] - (u[1] / L) * 0.6]
-    if (!detail && kept.some((k) => len2(k, root) < 7)) continue
-    kept.push(root); out.push([root, ...l.slice(1)])
-  }
-  jetBridges(p, out, z, detail, 4.0, 4.2)
+  wallBridges(p, lines, rings, z, detail, { crowd: 7 })
 }
 
 /** Rooftop plant: boxes every `step` along a->b (where inside `ring`), on a roof at z. */
@@ -390,7 +374,7 @@ function apronTower(P: Parts, detail: boolean) {
   lathe(P.win, x, y, [[0.01, 50.8], [8.8, 50.8], [8.8, 53.2], [0.01, 53.2]], seg) // the drum's dark window band
   lathe(P.wall, x, y, [[0.01, 53.2], [8.75, 53.2], [8.75, 59.5], [6.25, 59.8], [0.01, 59.8]], seg)
   lathe(P.roof, x, y, [[0.01, 59.8], [6.25, 59.8], [6.25, 63.5], [0.01, 63.5]], seg) // the neck
-  lathe(P.win, x, y, [[0.01, 63.3], [8.4, 63.3], [9.1, 69], [0.01, 69]], seg) // the cab, leaning out
+  lathe(P.win, x, y, [[0.01, 63.5], [8.4, 63.5], [9.1, 69], [0.01, 69]], seg) // the cab, leaning out
   lathe(P.trim, x, y, [[0.01, 68.9], [9.5, 68.9], [9.5, 69.6], [7.5, 70], [0.01, 70]], seg)
   for (const [dx, dy, h] of [[2, 1, 74], [-2.5, -1, 73], [0.5, -3, 72.5]] as [number, number, number][]) lathe(P.trim, x + dx, y + dy, [[0.01, 70], [0.16, 70], [0.1, h], [0.01, h]], 6)
 }
@@ -399,7 +383,7 @@ export function build(detail: boolean) {
   const P = newParts(), G = new Part()
   const T = detail ? clean(T1MAIN(), 0.35) : denub(clean(T1MAIN(), 1.0))
   // piers and the whole footprint: pale walls, the glazed gate level, the white fascia
-  outlineBlock(P, T, 0, Z_PIER, { glass: [[4.2, 8.6], [10.2, 16.8]], detail, fascia: 1.3, minEdge: detail ? 6 : 18, bay: detail ? 6 : 24 })
+  outlineBlock(P, T, 0, Z_PIER, { glass: [[4.2, 8.6], [10.2, 16.8]], detail, fascia: 1.3, minEdge: detail ? 6 : 18, bay: detail ? 7 : 24 })
   // the hub's liner floors
   const hub = hubRing()
   walls(P.wall, hub, Z_PIER, Z_LINER); cap(P.flat, hub, Z_LINER)
