@@ -3,10 +3,9 @@
  * bun generators/hamburg-heinrich-hertz-turm.ts
  *
  * Writes the low model and the detail model (from zoom 16). The detail model
- * is the same tower with its antennas and dishes, the see-through lattice
- * mast in its wire cage, the platform and pod railings, the ladder rungs on
- * the upper shaft, the gallery on the saucer, its 16 vents and the window
- * posts.
+ * is the same tower with its rod antennas, small dishes and panel antennas
+ * and the see-through lattice mast in its wire cage, drawn thick and sparse.
+ * No railings, ladders, window posts or vents (STYLE.md).
  *
  * The 1965-68 television tower by Fritz Trautwein, Rafael Behn and Fritz
  * Leonhardt: a tapering concrete shaft painted white, a three-floor
@@ -63,16 +62,15 @@
  *   south); the same pattern shows in the 2023 and August 2026 photos from the
  *   south-east. Which of them stand on the near and far side of the shaft is
  *   estimated (alternated).
- * - The five large drum dishes: from "Heinrich-hertz-tower-part.jpg"
- *   (February 2020). Its camera position is not recorded and no 2023-26 photo
- *   (all from the south and east) shows them, so they are placed on the north
- *   side. Their bearings are estimated, and they may since have been removed.
- *   Photos from 2010-15 show many more dishes, which are not modelled.
+ * - The large drum dishes of the February 2020 close-up are left out: no 2023-26
+ *   photo shows them.
  * - Mast: six legs, bracing, panel antennas and side arms read off the 2015
  *   and 2026 photos; member sizes are thicker than life and the bay count is
  *   simplified. The cage is drawn with 18 wires.
- * - Roof platform boxes, ladder column count and railing posts: simplified.
- * Left out: the crane's jib, cameras and small fittings, the vents under the
+ * - Roof platform boxes: simplified.
+ * Left out (review feedback, STYLE.md): railings, ladders, window posts, vents
+ * and the openings under the widest platform; the saucer has one solid parapet
+ * band. The crane's jib, cameras and small fittings, the vents under the
  * restaurant pod, the name plaque. The low model has none of the detail.
  *
  * Colours (daylight photos): white paint on the shaft and pods, a greyer
@@ -196,14 +194,6 @@ function strut(p: Part, a: V3, b: V3, w: number) {
 function hoop(p: Part, r: number, z: number, w: number, n: number) {
   lathe([[r + w, z - w], [r + w, z + w], [r - w, z + w], [r - w, z - w], [r + w, z - w]], () => p, n, 1)
 }
-/** Posts and a top rail round a deck. */
-function railing(p: Part, r: number, z: number, h: number, posts: number, sides = 40) {
-  hoop(p, r, z + h, 0.07, sides)
-  for (let i = 0; i < posts; i++) {
-    const deg = (i / posts) * 360
-    strut(p, at(deg, r, z - 0.05), at(deg, r, z + h), 0.065)
-  }
-}
 /** A box standing at bearing `deg`: `w` across, `t` deep, from z0 to z1. */
 function box(p: Part, deg: number, r: number, w: number, t: number, z0: number, z1: number) {
   const out = toward(deg), side = toward(deg + 90)
@@ -249,9 +239,9 @@ async function build(low: boolean) {
   const glass = new Part() // pod windows
   const red = new Part()   // mast red
   const lamps = new Part() // obstruction lights
-  const steel = new Part() // detail: antennas, railings, cage, ladders
+  const steel = new Part() // detail: antennas, cage
 
-  const SHAFT_K = low ? 24 : 40, POD_K = low ? 32 : 56, DISC_K = low ? 24 : 40
+  const SHAFT_K = 24, POD_K = 32, DISC_K = 24
 
   // ── The shaft below the restaurant pod: a concave taper ──
   turned(SHAFT[0], [[white, ...SHAFT.slice(1)]], SHAFT_K)
@@ -299,22 +289,22 @@ async function build(low: boolean) {
     let z0 = s.from
     for (const [p, top] of s.bands) {
       prism(p, z0, top, 0.42, 0.42, 6, false)
-      const bays = Math.max(1, Math.round((top - z0) / 2.3))
+      const bays = Math.max(1, Math.round((top - z0) / 4.6))
       for (let b = 0; b < bays; b++) {
         const a = z0 + ((top - z0) * b) / bays, c = z0 + ((top - z0) * (b + 1)) / bays
         for (let i = 0; i < 6; i++) {
           const d = i * 60, e = d + 60
-          strut(p, at(d, R, a), at(d, R, c), 0.2)
-          strut(p, at(d, R, c), at(e, R, c), 0.11)
-          strut(p, at(d, R, a), at(e, R, c), 0.11)
-          strut(p, at(e, R, a), at(d, R, c), 0.11)
+          strut(p, at(d, R, a), at(d, R, c), 0.24)
+          strut(p, at(d, R, c), at(e, R, c), 0.16)
+          strut(p, at(d, R, a), at(e, R, c), 0.16)
+          strut(p, at(e, R, a), at(d, R, c), 0.16)
         }
       }
       z0 = top
     }
-    for (let i = 0; i < 18; i++) strut(steel, at(i * 20, CAGE, s.from + 1.2), at(i * 20, CAGE, s.to), 0.045)
-    const hoops = Math.round((s.to - s.from) / 3)
-    for (let i = 1; i <= hoops; i++) hoop(steel, CAGE, s.from + ((s.to - s.from) * i) / hoops - 0.05, 0.045, 18)
+    for (let i = 0; i < 9; i++) strut(steel, at(i * 40, CAGE, s.from + 1.2), at(i * 40, CAGE, s.to), 0.15)
+    const hoops = Math.round((s.to - s.from) / 6)
+    for (let i = 1; i <= hoops; i++) hoop(steel, CAGE, s.from + ((s.to - s.from) * i) / hoops - 0.05, 0.15, 9)
   }
 
   // ── Antenna: two six-sided lattice sections, a mid platform, a slim mast ──
@@ -392,60 +382,8 @@ async function build(low: boolean) {
 
   // ── Everything only the detail model has ──
   if (!low) {
-    // Window posts on the saucer's ribbon window and the restaurant's two bands.
-    const posts = (n: number, r0: number, z0: number, r1: number, z1: number) => {
-      for (let i = 0; i < n; i++) {
-        const deg = (i / n) * 360, side = toward(deg + 90), out = toward(deg)
-        const P = (r: number, z: number, s: number) => add(at(deg, r + 0.06, z), side, s)
-        white.tri(P(r0, z0, -0.09), P(r0, z0, 0.09), P(r1, z1, 0.09), undefined, undefined, undefined, [out, out, out])
-        white.tri(P(r0, z0, -0.09), P(r1, z1, 0.09), P(r1, z1, -0.09), undefined, undefined, undefined, [out, out, out])
-      }
-    }
-    posts(80, 19.0, 151.9, 19.0, 153.05)
-    posts(56, 13.45, 124.0, 13.65, 126.3)
-    posts(56, 14.4, 128.1, 14.6, 129.6)
-
-    // The 16 vents round the saucer's underside.
-    const run = CONE.r1 - CONE.r0, rise = CONE.z1 - CONE.z0, slope = Math.hypot(run, rise)
-    for (let i = 0; i < 16; i++) {
-      const deg = 180 + i * 22.5, out = toward(deg), side = toward(deg + 90), r = 14.4
-      const n: V3 = [(out[0] * rise) / slope, (out[1] * rise) / slope, -run / slope]
-      const up: V3 = [(out[0] * run) / slope, (out[1] * run) / slope, rise / slope]
-      const c = add(at(deg, r, CONE.z0 + ((r - CONE.r0) * rise) / run), n, 0.08)
-      const rim = circle(c, side, up, 0.45, 10)
-      for (let k = 1; k < 9; k++) steel.tri(rim[0], rim[k], rim[k + 1], undefined, undefined, undefined, [n, n, n])
-    }
-
-    // Saucer roof: the rim railing, an inner rail, and the gallery on its posts.
-    railing(steel, 19.05, 154.45, 1.25, 72, 56)
-    railing(steel, 10.0, 156.95, 0.6, 20)
-    lathe([[3.8, 158.05], [6.6, 158.05], [6.6, 158.4], [3.8, 158.4]], () => grey, 32, 1)
-    railing(steel, 6.5, 158.4, 1.15, 28, 32)
-    for (let i = 0; i < 16; i++) strut(steel, at(i * 22.5, 6.35, 157.5), at(i * 22.5, 6.35, 158.1), 0.12)
-
-    // Platform railings.
-    PLATFORMS.slice(0, -1).forEach(([z, R]) => railing(steel, R - 0.35, z, 1.15, 28))
-    // The openings under the widest platform, near its rim.
-    const [wideZ, wideR] = PLATFORMS[1]
-    for (let i = 0; i < 12; i++) {
-      const deg = i * 30 + 15, r = wideR - 1.5, drop = (wideR - 0.4 - r) / (wideR - 0.4 - upperR(wideZ - PLATFORM_DEPTH))
-      const z = wideZ - 1.1 - drop * (PLATFORM_DEPTH - 1.1)
-      box(steel, deg, r, 0.55, 0.35, z - 0.1, z + 0.05)
-    }
-
-    // Ladder columns up the upper shaft: dense on the lower sections, four
-    // on the top two.
-    let foot = 158.5
-    PLATFORMS.forEach(([z], section) => {
-      const head = z - PLATFORM_DEPTH
-      const columns = section < 4 ? 16 : 4
-      for (let i = 0; i < columns; i++) {
-        const deg = (i / columns) * 360 + 11
-        strut(steel, at(deg, upperR(foot) + 0.07, foot), at(deg, upperR(head) + 0.07, head), 0.05)
-        for (let h = foot + 0.5; h < head - 0.2; h += 0.95) box(steel, deg, upperR(h) + 0.17, 0.5, 0.34, h, h + 0.1)
-      }
-      foot = z
-    })
+    // The saucer's rim: one low solid parapet band.
+    lathe([[19.4, 154.15], [19.4, 155.1], [19.1, 155.1], [19.1, 154.15]], () => white, POD_K, 1)
 
     // Rod antennas: [platform, bearing, height, white lower half]. East-west
     // positions and heights measured; near or far side alternated.
@@ -460,23 +398,14 @@ async function build(low: boolean) {
       const r = R - 0.75, base = at(deg, r, z), knee = at(deg, r, z + h * 0.4)
       strut(pale ? white : steel, base, knee, pale ? 0.26 : 0.16)
       strut(steel, knee, at(deg, r, z + h * 0.8), 0.16)
-      strut(steel, at(deg, r, z + h * 0.8), at(deg, r, z + h), 0.11)
-      for (let k = 0; k < 3; k++) strut(steel, add(base, toward(deg + k * 120), 0.55), at(deg, r, z + 1.1), 0.07)
-      // Short cross-arms up the rod.
-      for (let y = z + 1.8; y < z + h - 0.3; y += 0.8) strut(steel, add([0, 0, y], at(deg, r, 0), 1), add(at(deg, r, y), toward(deg + 90), 0.3), 0.04)
+      strut(steel, at(deg, r, z + h * 0.8), at(deg, r, z + h), 0.16)
     }
-    // The side boom on the westernmost rod of the second-widest platform.
-    const [boomZ, boomR] = PLATFORMS[1]
-    strut(steel, at(245, boomR - 0.75, boomZ + 2.6), at(262, boomR + 1.3, boomZ + 2.6), 0.07)
-
     // A dish on a tripod at bearing `deg`, facing outward or toward `aim`.
     const dish = (i: number, deg: number, r: number, lift: number, radius: number, face: Part, aim = deg) => {
       const z = PLATFORMS[i][0], c = at(deg, r, z + lift), out = toward(aim)
       drum(face, face === steel ? steel : grey, c, out, radius, radius * 0.75)
       const mast = add(at(deg, r, z), out, -radius * 0.55)
-      strut(steel, mast, add(mast, [0, 0, 1], lift + radius * 0.4), 0.13)
-      strut(steel, add(mast, [0, 0, 1], lift), add(c, out, -radius * 0.3), 0.1)
-      for (let k = 0; k < 3; k++) strut(steel, add(mast, toward(aim + 60 + k * 120), 0.5), add(mast, [0, 0, 1], Math.min(0.9, lift)), 0.07)
+      strut(steel, mast, add(mast, [0, 0, 1], lift + radius * 0.4), 0.15)
     }
     // The small dishes on the lowest platform (2023-26 photos).
     dish(0, 237, 7.6, 1.55, 0.55, steel)
@@ -485,17 +414,10 @@ async function build(low: boolean) {
     dish(0, 181, 7.4, 0.8, 0.25, white)
     // A small dish on the third platform from the top.
     dish(2, 177, 9.4, 0.75, 0.42, grey)
-    // The large drums of the 2020 close-up, on the north side (bearings estimated).
-    dish(0, 2, 8.0, 2.0, 0.7, white, 5)
-    dish(1, 46, 10.6, 2.0, 1.05, white, 18)
-    dish(1, 46, 10.6, 3.9, 0.68, white, 18)
-    dish(1, 285, 11.2, 1.8, 1.15, white, 325)
-    box(grey, 285, 10.7, 1.5, 1.1, PLATFORMS[1][0] + 0.05, PLATFORMS[1][0] + 1.0)
-    dish(1, 330, 4.6, 2.4, 0.35, white)
     // Panel antennas seen on the third platform.
     for (const deg of [330, 22, 96]) {
       const [z, R] = PLATFORMS[2]
-      strut(steel, at(deg, R - 0.5, z), at(deg, R - 0.5, z + 2.6), 0.09)
+      strut(steel, at(deg, R - 0.5, z), at(deg, R - 0.5, z + 2.6), 0.15)
       box(white, deg, R - 0.35, 0.4, 0.18, z + 1.4, z + 3.0)
     }
 
@@ -505,25 +427,12 @@ async function build(low: boolean) {
     box(grey, 197, 6.0, 1.1, 0.8, roofZ + 0.9, roofZ + 1.9)
     box(white, 178, 5.2, 2.2, 1.4, roofZ, roofZ + 1.7)
     box(white, 178, 5.2, 1.0, 0.9, roofZ + 1.7, roofZ + 2.5)
-    box(steel, 112, 5.2, 0.9, 0.9, roofZ + 1.1, roofZ + 2.1)
-    railing(red, 3.5, 206.6, 1.0, 16, 24)
 
-    // Mast: panel antennas in the lower section's white band, side arms in the
-    // upper section's white bands, the rails on its two rings and the boom
-    // beside the top mast.
-    for (let i = 0; i < 8; i++)
-      for (const [z, p] of [[211.1, i % 2 ? white : red], [214.3, i % 2 ? red : white]] as const) {
-        const deg = i * 45 + 10
-        box(p, deg, 2.2, 0.42, 0.22, z, z + 2.6)
-        strut(steel, at(deg, 1.5, z + 1.3), at(deg, 2.15, z + 1.3), 0.06)
-      }
-    for (const [z0, z1] of [[225.2, 228.4], [235.4, 240.5]])
-      for (let z = z0; z <= z1; z += 1.6)
-        for (let i = 0; i < 6; i++) strut(white, at(i * 60 + 30, 1.35, z), at(i * 60 + 30, 2.95, z), 0.09)
-    railing(steel, 3.8, 224.2, 1.0, 18, 24)
-    railing(red, 2.6, 247.1, 0.7, 12, 24)
-    strut(steel, at(270, 0.9, 251.0), at(270, 2.4, 251.0), 0.09)
-    strut(steel, at(270, 2.4, 247.8), at(270, 2.4, 251.2), 0.09)
+    // Mast: panel antennas in the lower section's white band.
+    for (let i = 0; i < 4; i++) {
+      const deg = i * 90 + 10
+      box(i % 2 ? red : white, deg, 2.2, 0.5, 0.3, 211.1, 213.7)
+    }
   }
 
   const used = [
