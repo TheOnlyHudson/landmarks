@@ -15,9 +15,8 @@
  *   statue way/1408425950 (tourism=artwork, marble, by Juan José Sicre;
  *   artist tag Enrique Luis Varela) on the north terrace, x -7.3…-2,
  *   y 33.5…39.3 — not a building, so not in `replaces`.
- * - Published: tower 109 m (Wikipedia, "José Martí Memorial"), grey
- *   marble, built 1953–1958 on the Loma de los Catalanes; the seated Martí
- *   statue 18 m including its base.
+ * - Published: grey marble, built 1953–1958 on the Loma de los
+ *   Catalanes (Wikipedia, "José Martí Memorial").
  * - Photos (Wikimedia Commons; looked at, not traced):
  *   from the plaza, Eric Marshall, CC BY 3.0,
  *     https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Mart%C3%AD_Memorial_-_panoramio.jpg;
@@ -28,22 +27,49 @@
  *   tower close-up looking up an arm, Stan J. Klimas, CC BY-SA 3.0,
  *     https://commons.wikimedia.org/wiki/File:Cuba_habana_revolution_star.JPG.
  *
+ * - Published (heights): the tower 109 m (Wikipedia); the mirador 129 m
+ *   above sea level (es.wikipedia "Monumento a José Martí"); the statue
+ *   18 m, white marble, carved in situ by Juan José Sicre, with six
+ *   columns for the six old provinces round it; its terrace is the
+ *   rallies' tribune.
+ * - More photos (Wikimedia Commons, EVIDENCE): frontal from the plaza,
+ *   Memorial José Martí (533604914).jpg, Leandro Neumann Ciuffo, CC BY
+ *   2.0; José-Martí-Denkmal Havanna 1973 PD.jpg, Bin im Garten, CC BY-SA
+ *   3.0; the statue's pedestal and
+ *   columns, Marti statue.jpg (Yomangani, public domain) and
+ *   JoseMartiMemorial-Havana-1.jpg (FDBK, CC BY-SA 3.0).
+ *
  * Numbers
- * - Platform: OSM outline, top at 10 m above the lowest ground under it,
- *   in two terraces (estimated from the plaza photo; the map's z12 terrain
- *   puts the hilltop 6–8 m above the footprint's edges).
- * - Tower: 109 m (published) from the platform, to 119 (OSM's 120); star
- *   points taper from r 15 to about r 10.8 at the top (0.72, from the
- *   frontal photo's base and top widths); a projecting ledge on every point
- *   each 5.2 m (21 ledges counted on the photos), each a projecting plate whose
- *   underside and front are drawn darker, as they read in the photos; the points stop at 113.5,
- *   the inner core star rises to 119 with the mast to 123.5 (estimated).
- * - Statue: 18 m (published), seated, facing the plaza; plinth 7 m, the
- *   figure to 23.8 (a sixth of the tower, as in the photos), drawn as a
- *   few bold masses in a whiter marble than the tower.
+ * - Rework (2026-12): the old model read 109 m as the tower above a 10 m
+ *   platform, topping out at 123.5 m. Measured on the frontal photo
+ *   against the 18 m statue, the tower is about 93 m above its terrace
+ *   and the terrace 11–12 m above the plaza: 109 m is the whole, ground
+ *   to the mast's tip. The approved form (star plan, taper, 20 stacked
+ *   bands, crown) is kept and scaled to it: terraces to 6.5 and 11 m,
+ *   points to 102, the core to 106, the lantern and mast to 109 (photo
+ *   proportions: shoulders 0.93, core 0.97 of the height).
+ * - Platform: OSM outline, top at 11 m above the lowest ground under it,
+ *   in two terraces (the map's z12 terrain puts the hilltop 6–8 m above
+ *   the footprint's edges); the tribune is run forward from the base's
+ *   notch at the terrace's height to carry the statue.
+ * - Tower: star points at radius 13.5 m, inner corners at 6.3 m: OSM's
+ *   part way/1203463943 has 15 and 7, but the frontal photo, at the scale
+ *   that makes the whole 109 m, shows the shaft 25 m across its points
+ *   at the foot (28.5 m for r 15), so the part likely takes in the
+ *   plinth; tapering to 0.72; a projecting ledge on every point
+ *   every 4.55 m (20 bands, counted on the photos), its underside and
+ *   front drawn darker as they read in the photos.
+ * - Statue: 18 m with its pedestal (published): pedestal 7.7 m with a
+ *   rounded front (0.43 of the whole, close-ups), then the draped rock
+ *   and lap, the forearm across the knee, the torso leaning forward and
+ *   the bowed head, as rounded lofted masses in a whiter marble. Six
+ *   columns 4.5 m tall (a quarter of the statue, photos), three down
+ *   each side of the tribune.
  *
  * Doubts: the crown's exact steps are read from photos looking up; the
- * terraces and stairs of the platform are simplified to two tiers.
+ * stairs up the bays either side of the tribune are not drawn (the
+ * tribune is a plain block); the statue's place is the tribune's middle,
+ * 6 m nearer the tower than OSM's artwork way, as the photos show it.
  * Terrain: Mapterhorn z12 here; see the report.
  *
  * Night: the tower is floodlit white (`_FLOODLIGHT` on the marble), the
@@ -123,14 +149,14 @@ function terrace(ring: XY[], z0: number, z1: number) {
   }
   for (const [a, b, c] of triangulate(ring)) tri(base, [...ring[a], z1], [...ring[b], z1], [...ring[c], z1])
 }
-terrace(BASE, 0, 6)
-const PT = 10 // platform top
+terrace(BASE, 0, 6.5)
+const PT = 11 // platform top
 // The upper terrace: a five-pointed star about the tower, inside the base.
 const UPPER: XY[] = Array.from({ length: 10 }, (_, k) => {
   const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 === 0 ? 27 : 17
   return [-1.0 + r * Math.cos(a), -0.1 + r * Math.sin(a)] as XY
 })
-terrace(UPPER, 6, PT)
+terrace(UPPER, 6.5, PT)
 
 // ---------------------------------------------------------------------------
 // The tower: a five-pointed star in plan, tapering, a ledge on every point
@@ -146,7 +172,7 @@ const star = (ro: number, ri: number, z: number): V3[] => {
   }
   return pts
 }
-const R0 = 15, RI0 = 7, TAPER = 0.72, TOPPT = 113.5, CORE_TOP = 119
+const R0 = 13.5, RI0 = 6.3, TAPER = 0.72, TOPPT = 102, CORE_TOP = 106, TIP = 109
 const rAt = (z: number) => 1 - (1 - TAPER) * ((z - PT) / (TOPPT - PT))
 {
   // Stacked plates (the close-up looking up an arm): each band's face
@@ -175,39 +201,57 @@ const rAt = (z: number) => 1 - (1 - TAPER) * ((z - PT) / (TOPPT - PT))
   loft(ledge, core1, lip)
   fan(ledge, lip, [TC[0], TC[1], CORE_TOP])
   // The mast and its little lantern.
-  box(metal, TC[0] - 0.9, TC[0] + 0.9, TC[1] - 0.9, TC[1] + 0.9, CORE_TOP, CORE_TOP + 1.6)
-  box(metal, TC[0] - 0.25, TC[0] + 0.25, TC[1] - 0.25, TC[1] + 0.25, CORE_TOP + 1.6, CORE_TOP + 4.5)
+  box(metal, TC[0] - 0.9, TC[0] + 0.9, TC[1] - 0.9, TC[1] + 0.9, CORE_TOP, CORE_TOP + 1.2)
+  box(metal, TC[0] - 0.25, TC[0] + 0.25, TC[1] - 0.25, TC[1] + 0.25, CORE_TOP + 1.2, TIP)
 }
 
 // ---------------------------------------------------------------------------
-// The statue: Sicre's seated Martí on its plinth, facing the plaza (+y)
-// at OSM's artwork position, about a sixth of the tower's height. Bold
-// masses: plinth, the rock seat, the lap and knees projecting forward over
-// the shins, the torso leaning forward, the bowed head. Drawn about 1.5×
-// wider than OSM's small artwork way, to the photos' proportion.
+// The statue: Sicre's seated Martí, facing the plaza (+y) at OSM's
+// artwork position, 18 m with its pedestal (published). From the
+// close-ups: a tall pedestal (7.7 m, 0.43 of the whole) with a rounded
+// front; on it the figure seated forward on a draped rock, the lap and
+// knees a broad rounded mass, the right forearm laid across the knee, the
+// torso leaning forward, the head bowed. Each mass is a lofted rounded
+// section (12 sides), not a box. Six short marble columns stand round the
+// front in an arc, three a side (published: they stand for the six old
+// provinces; photos: about a quarter of the statue's height).
 {
-  const cx = -4.6, cy = 35.8
-  /** A loft between two axis-aligned rectangles [x0, x1, y0, y1, z], capped on top. */
-  const block = (a: number[], b: number[], p = statue) => {
-    const r = (q: number[]): V3[] => [[q[0], q[2], q[4]], [q[1], q[2], q[4]], [q[1], q[3], q[4]], [q[0], q[3], q[4]]]
-    const A = r(a), B = r(b)
-    loft(p, A, B)
-    quad(p, B[0], B[1], B[2], B[3])
+  const cx = -4.6, cy = 29.6, z0 = PT
+  // The tribune: the statue's terrace, level with the tower's foot, run
+  // forward from the base's notch over the statue's place (OSM artwork
+  // way/1408425950 reaches y 39.3); the stairs climb the bays either side.
+  box(base, -9.4, 0.2, 21.0, 36.5, 0, PT)
+  /** A rounded rectangle ring: half-widths hx (x), hy (y), corner radius r, at height z, centred (x, y). */
+  const rr = (x: number, y: number, hx: number, hy: number, r: number, z: number): V3[] => {
+    const out: V3[] = [], q = 3
+    const cs: [number, number, number][] = [[hx - r, hy - r, 0], [-(hx - r), hy - r, Math.PI / 2], [-(hx - r), -(hy - r), Math.PI], [hx - r, -(hy - r), 1.5 * Math.PI]]
+    for (const [ox, oy, a0] of cs) for (let k = 0; k <= q - 1; k++) {
+      const a = a0 + (k * Math.PI) / 2 / (q - 1)
+      out.push([x + ox + r * Math.cos(a), y + oy + r * Math.sin(a), z])
+    }
+    return out
   }
-  const R = (x0: number, x1: number, y0: number, y1: number, z: number) => [cx + x0, cx + x1, cy + y0, cy + y1, z]
-  block(R(-5, 5, -4.4, 4.2, 0), R(-5, 5, -4.4, 4.2, 7), base) // plinth
-  block(R(-4.4, 4.4, -3.8, 1.2, 7), R(-4.0, 4.0, -3.6, 0.6, 11)) // the rock he sits on
-  block(R(-3.8, 3.8, 1.0, 3.9, 7), R(-3.5, 3.5, 1.4, 3.9, 12.2)) // shins, a little forward
-  block(R(-4.0, 4.0, -3.0, 4.1, 11), R(-3.8, 3.8, -2.8, 4.3, 13.4)) // lap and knees, projecting
-  block(R(-3.6, 3.6, -3.0, 0.6, 13.4), R(-2.9, 2.9, -1.6, 1.6, 20.2)) // torso, leaning forward
-  block(R(-4.0, 4.0, 1.4, 4.0, 13.2), R(-3.7, 3.7, 1.6, 3.8, 14.4)) // the arm lying across the knee
-  block(R(-1.1, 1.1, -0.6, 1.2, 20.2), R(-1.0, 1.0, -0.4, 1.4, 21.0)) // neck
-  // Head, bowed forward: a rounded octagonal mass.
-  const hx = cx, hy = cy + 0.9, hz = 21.0, r = 1.6
-  const ring = (rr: number, zz: number, dy = 0): V3[] => Array.from({ length: 8 }, (_, k) => [hx + rr * Math.cos((k * Math.PI) / 4), hy + dy + rr * Math.sin((k * Math.PI) / 4), zz] as V3)
-  loft(statue, ring(r * 0.75, hz), ring(r, hz + 1.1, 0.2))
-  loft(statue, ring(r, hz + 1.1, 0.2), ring(r * 0.8, hz + 2.3, 0.1))
-  fan(statue, ring(r * 0.8, hz + 2.3, 0.1), [hx, hy, hz + 2.8])
+  const mass = (p: Part, rings: V3[][], cap = true) => {
+    for (let i = 0; i < rings.length - 1; i++) loft(p, rings[i], rings[i + 1])
+    if (cap) { const t = rings[rings.length - 1]; const c: V3 = [t.reduce((s2, q) => s2 + q[0], 0) / t.length, t.reduce((s2, q) => s2 + q[1], 0) / t.length, t[0][2]]; fan(p, t, c) }
+  }
+  // Pedestal: 9 × 8.6 m, its front corners well rounded, to 7.7 m.
+  mass(statue, [rr(cx, cy, 3.6, 3.8, 1.5, z0), rr(cx, cy, 3.6, 3.8, 1.5, z0 + 7.0), rr(cx, cy, 3.45, 3.65, 1.4, z0 + 7.7)])
+  // The draped rock and lap: broad and rounded, projecting forward over the front.
+  mass(statue, [rr(cx, cy - 0.3, 3.3, 3.4, 1.6, z0 + 7.7), rr(cx, cy + 0.3, 3.3, 3.6, 1.8, z0 + 9.6), rr(cx, cy + 0.6, 3.0, 3.2, 1.8, z0 + 11.2), rr(cx, cy + 0.4, 2.7, 2.7, 1.5, z0 + 12.0)])
+  // The forearm across the knee, a rounded bar.
+  mass(statue, [rr(cx + 0.3, cy + 2.3, 2.5, 0.7, 0.55, z0 + 11.4), rr(cx + 0.3, cy + 2.4, 2.5, 0.7, 0.55, z0 + 12.6)])
+  // Torso, leaning forward, narrowing to the shoulders.
+  mass(statue, [rr(cx, cy - 0.4, 2.5, 1.8, 1.1, z0 + 12.0), rr(cx, cy + 0.1, 2.4, 1.6, 1.0, z0 + 14.5), rr(cx, cy + 0.5, 2.2, 1.4, 0.9, z0 + 16.0), rr(cx, cy + 0.6, 0.9, 0.8, 0.55, z0 + 16.3)], false)
+  // Neck and head, bowed forward.
+  mass(statue, [rr(cx, cy + 0.6, 0.6, 0.6, 0.45, z0 + 16.2), rr(cx, cy + 0.8, 0.85, 1.0, 0.7, z0 + 16.8), rr(cx, cy + 1.1, 0.95, 1.1, 0.8, z0 + 17.5), rr(cx, cy + 1.0, 0.7, 0.8, 0.6, z0 + 18.0)])
+  // Six columns, three down each side of the tribune beside and ahead of
+  // the statue, 4.5 m tall (photos).
+  for (const y of [31.0, 33.2, 35.4]) for (const x of [-8.6, -0.6]) {
+    const ring = (z: number, r: number): V3[] => Array.from({ length: 10 }, (_, k) => [x + r * Math.cos((k * 2 * Math.PI) / 10), y + r * Math.sin((k * 2 * Math.PI) / 10), z] as V3)
+    loft(statue, ring(z0, 0.7), ring(z0 + 4.5, 0.7))
+    fan(statue, ring(z0 + 4.5, 0.7), [x, y, z0 + 4.6])
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -228,7 +272,7 @@ const triangles = parts.reduce((s, { part }) => s + part.triangles, 0)
 if (triangles > 5000) throw new Error(`Triangle budget exceeded: ${triangles}`)
 const glb = writeGlb('Memorial José Martí', parts, {
   license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at the ground anchor',
-  bearing: 24, osm: 'way/23876175', height: 123.5,
+  bearing: 24, osm: 'way/23876175', height: TIP,
 })
 if (glb.length > 256000) throw new Error(`File budget exceeded: ${glb.length}`)
 const out = new URL('../models/hav-jose-marti-memorial.glb', import.meta.url).pathname
