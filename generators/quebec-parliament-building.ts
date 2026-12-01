@@ -65,13 +65,22 @@
  * placement of the intermediate pavilions is from the photos, not a plan;
  * the 26 statues are drawn as bronze niches, not figures; the Fontaine des
  * Abénaquis and the agora are left to the map.
+ *
+ * Joins and flicker pass: the bronze statue niches sit on the wall (low) or
+ * on the pilasters (detail) instead of 0.22 m in the air; the base-storey
+ * openings are 0.05 m off the rusticated base; the upper surrounds are flat
+ * frames round the panes; windows with no wall (where the ground rises into
+ * the cornice) are left out; the bell-roof lucarne windows are 0.05 m off
+ * their faces; the clock tower's windows and dial are 0.06 m out. The
+ * granite columns before the tower door are symmetric about it (they were
+ * 1.1 m off to the east).
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
 import { cbox, grow, hip, qf, rect, tf, type Rect } from './dc-white-house'
 import { ngon, ngonPrism, spire } from './dc-national-cathedral'
 import {
-  HIGH, LOW, band, chimney, dormer, edgeFace, farch, fblock, fp, fpanel, gridGround, newMats, polyHip, rectFace, rectRing, walls, windows, writeModel,
+  HIGH, LOW, band, chimney, dormer, edgeFace, farch, fblock, ffan, fp, fpanel, gridGround, newMats, polyHip, rectFace, rectRing, walls, windows, writeModel,
   type Face, type Lod, type Mats, type XY,
 } from './quebec-chateau-frontenac'
 
@@ -130,25 +139,58 @@ function facade(M: Mt, f: Face, z1: number, L: Lod, o: { bays?: number; statues?
   fpanel(M.stone, f, 0, f.len, z2, z2 + 0.5, 0.18)
   for (let b = 0; b < nb; b++) {
     const c = m + (span * (b + 0.5)) / nb
+    // (the base-storey openings 0.05 m off the 0.12 m rusticated base: at
+    // 0.15 they lay 0.03 m off it and flickered)
     if (o.door !== undefined && Math.abs(c - o.door) < span / nb / 2) {
-      farch(M.lit, f, c - 1.3, c + 1.3, g, g + 4.6, 0.15, 6)
-    } else if (L.detail) farch(M.win, f, c - 0.8, c + 0.8, g + 1.2, g + 4.5, 0.15, 6)
-    else fpanel(M.win, f, c - 0.75, c + 0.75, g + 1.2, g + 4.2, 0.15)
+      farch(M.lit, f, c - 1.3, c + 1.3, g, g + 4.6, 0.17, 6)
+    } else if (L.detail) farch(M.win, f, c - 0.8, c + 0.8, g + 1.2, g + 4.5, 0.17, 6)
+    else fpanel(M.win, f, c - 0.75, c + 0.75, g + 1.2, g + 4.2, 0.17)
     // a window per storey on this low building (round-headed on the piano
-    // nobile), with stone between them; no tall strips
+    // nobile), with stone between them; no tall strips. (A window is left
+    // out where the ground rises so high that it has no wall: they were
+    // drawn upside down, facing in, behind the cornice.)
     const zm = (z1g + z2) / 2
     farch(M.win, f, c - 0.85, c + 0.85, z1g + 1.1, zm - 0.6, 0.06, L.detail ? 6 : 3)
     fpanel(M.win, f, c - 0.8, c + 0.8, zm + 0.7, z2 - 0.8, 0.06)
-    fpanel(M.win, f, c - 0.75, c + 0.75, z2 + 1.1, z1 - 1.8, 0.06)
+    if (z1 - 1.8 - (z2 + 1.1) > 0.8) fpanel(M.win, f, c - 0.75, c + 0.75, z2 + 1.1, z1 - 1.8, 0.06)
     // pilasters between bays
     if (b > 0 && L.detail) fblock(M.stone, f, c - span / nb / 2 - 0.3, c - span / nb / 2 + 0.3, z1g + 0.6, z1 - 1.1, 0.18, false)
     if (o.statues && b % 2 === 1) {
-      // a recessed statue niche in bronze between the windows of the piano nobile
-      const s = c - span / nb / 2
-      farch(M.cu, f, s - 0.45, s + 0.45, z1g + 1.6, zm + 0.4, 0.22, L.detail ? 6 : 3)
+      // a statue niche in bronze between the windows of the piano nobile: on
+      // the wall (low) or on the pilaster's face (detail); it stood 0.22 m
+      // off the wall, in the air in the low model and 0.04 m off the
+      // pilaster in the detail one
+      const s = c - span / nb / 2, hw = L.detail ? 0.25 : 0.45
+      farch(M.cu, f, s - hw, s + hw, z1g + 1.6, zm + 0.4, L.detail ? 0.24 : 0.06, L.detail ? 6 : 3)
     }
-    if (L.detail) fpanel(M.stone, f, c - 1.15, c + 1.15, z1g + 0.9, z2 - 0.6, 0.03)
+    if (L.detail) surround(M, f, c, z1g, zm, z2)
   }
+}
+
+/**
+ * The stone surround of a bay's two upper windows (detail model): a flat
+ * frame 0.12 m out with the windows' own outlines as its openings, the
+ * arch's spandrels filled. It was a filled panel 0.03 m out behind the
+ * panes, within centimetres of wall and panes, flickering.
+ */
+function surround(M: Mt, f: Face, c: number, z1g: number, zm: number, z2: number) {
+  const d = 0.12, x0 = c - 1.15, x1 = c + 1.15, a = c - 0.85, b = c + 0.85, za = z1g + 0.9, zt = z2 - 0.6
+  fpanel(M.stone, f, x0, a, za, zt, d)
+  fpanel(M.stone, f, b, x1, za, zt, d)
+  fpanel(M.stone, f, a, b, za, z1g + 1.1, d)
+  fpanel(M.stone, f, a, b, zm - 0.6, zm + 0.7, d)
+  fpanel(M.stone, f, a, b, z2 - 0.8, zt, d)
+  // the round head's spandrels: the farch above has 6 segments, radius 0.85
+  const r = 0.85, top = zm - 0.6, spring = top - r, seg = 6
+  const arcPt = (k: number): XY => [c + r * Math.cos((Math.PI * k) / seg), spring + r * Math.sin((Math.PI * k) / seg)]
+  const right: XY[] = [[b, top]], left: XY[] = [[a, top]]
+  for (let k = 0; k <= seg / 2; k++) right.push(arcPt(k))
+  for (let k = seg / 2; k <= seg; k++) left.push(arcPt(k))
+  ffan(M.stone, f, right, d)
+  ffan(M.stone, f, left, d)
+  // and the side strips beside the middle window (0.8 wide, the frame's 0.85)
+  fpanel(M.stone, f, a, c - 0.8, zm + 0.7, z2 - 0.8, d)
+  fpanel(M.stone, f, c + 0.8, b, zm + 0.7, z2 - 0.8, d)
 }
 
 /** A mansard: steep lower slope from the cornice to a flat top, dormers in it. */
@@ -204,7 +246,8 @@ function bell(M: Mt, r: Rect, z0: number, z1: number, L: Lod) {
       const c = F.len * (k + 0.5) / n
       const zl = z0 + 0.3, g = (z1 - z0) / ins, d = 0.5
       fpanel(M.stone, F, c - 1.1, c + 1.1, zl, zl + 3.0, -d + 0.4 / g)
-      farch(M.win, F, c - 0.55, c + 0.55, zl + 0.4, zl + 2.6, -d + 0.45 / g, L.detail ? 6 : 3)
+      // (0.05 m off the lucarne's face: it was 0.05/g, under 0.02 m on the steep roof)
+      farch(M.win, F, c - 0.55, c + 0.55, zl + 0.4, zl + 2.6, -d + 0.4 / g + 0.05, L.detail ? 6 : 3)
     }
   }
 }
@@ -302,29 +345,33 @@ function build(L: Lod): Mt {
       if (side === 's') {
         farch(M.lit, f, c - 1.6, c + 1.6, g, g + 5.2, 0.15, 6)
         // the portico: granite columns either side of the door, an entablature
-        for (const s of L.detail ? [1.9, 2.9, 7.3, 8.3] : [2.4, 7.8]) {
-          const p = fp(f, s, 0, 1.4)
+        // (set symmetrically about the door, c = 4.0 on the 8 m tower face:
+        // they were placed for a 10.2 m face, centred 1.1 m east of the door,
+        // the east pair standing past the tower's corner; the entablature now
+        // reaches over the outer columns)
+        for (const t of L.detail ? [-2.78, -2.0, 2.0, 2.78] : [-2.2, 2.2]) {
+          const p = fp(f, c + t, 0, 1.4)
           ngonPrism(M.cu, p[0], p[1], 0.38, L.detail ? 10 : 6, 0, g + 5.6, { top: false })
         }
-        fblock(M.stone, f, 1.2, f.len - 1.2, g + 5.6, g + 6.6, 2.0, true, true)
+        fblock(M.stone, f, c - 3.4, c + 3.4, g + 5.6, g + 6.6, 2.0, true, true)
         // statues in niches flanking the windows above (bronze)
         for (const s of [c - 2.6, c + 2.6]) {
           farch(M.cu, f, s - 0.6, s + 0.6, g + 8.0, g + 12.2, 0.12, 5)
           farch(M.cu, f, s - 0.55, s + 0.55, g + 15.0, g + 19.0, 0.12, 5)
         }
-        farch(M.win, f, c - 1.0, c + 1.0, g + 7.6, g + 12.6, 0.08, 5)
-        fpanel(M.win, f, c - 0.9, c + 0.9, g + 14.6, g + 19.4, 0.08)
+        farch(M.win, f, c - 1.0, c + 1.0, g + 7.6, g + 12.6, 0.06, 5)
+        fpanel(M.win, f, c - 0.9, c + 0.9, g + 14.6, g + 19.4, 0.06)
       } else {
-        farch(M.win, f, c - 1.0, c + 1.0, g + 7.6, g + 12.6, 0.08, 5)
-        if (side !== 'n') fpanel(M.win, f, c - 0.9, c + 0.9, g + 14.6, g + 19.4, 0.08)
+        farch(M.win, f, c - 1.0, c + 1.0, g + 7.6, g + 12.6, 0.06, 5)
+        if (side !== 'n') fpanel(M.win, f, c - 0.9, c + 0.9, g + 14.6, g + 19.4, 0.06)
       }
-      fpanel(M.win, f, c - 1.0, c + 1.0, CORNICE + 0.8, 29.6, 0.08)
-      farch(M.win, f, c - 0.9, c + 0.9, 31.6, 35.4, 0.08, 5)
+      fpanel(M.win, f, c - 1.0, c + 1.0, CORNICE + 0.8, 29.6, 0.06)
+      farch(M.win, f, c - 0.9, c + 0.9, 31.6, 35.4, 0.06, 5)
       // the clock face
       const pts = ngon(0, 0, 1.5, 12, 0)
       for (let k = 0; k < 12; k++) {
         const a = pts[k], b = pts[(k + 1) % 12]
-        tf(M.lit, fp(f, c, 39.4, 0.1), fp(f, c + a[0], 39.4 + a[1], 0.1), fp(f, c + b[0], 39.4 + b[1], 0.1), [f.n[0], f.n[1], 0])
+        tf(M.lit, fp(f, c, 39.4, 0.06), fp(f, c + a[0], 39.4 + a[1], 0.06), fp(f, c + b[0], 39.4 + b[1], 0.06), [f.n[0], f.n[1], 0])
       }
     }
     // round corner turrets at the top stage, with little domes

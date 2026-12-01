@@ -225,6 +225,84 @@ export function archWall(face: Part, inner: Part, back: Part | null, side: Side,
   rectF(face, cur, a1, z0, z1)
 }
 
+// Flat details on a wall flicker on the map when two of them are stacked a
+// few centimetres apart (a trim disc under a window disc, tracery bars on
+// the glass): the depth buffer can't tell them apart at map distance. So
+// nothing here is stacked: rings are drawn as rings round their windows,
+// and anything in front of glass is a solid piece standing well clear.
+
+const SIDE_N: Record<Side, V3> = { n: [0, 1, 0], s: [0, -1, 0], e: [1, 0, 0], w: [-1, 0, 0] }
+const onWall = (side: Side, at: number) => {
+  const ns = side === 'n' || side === 's', n = SIDE_N[side], sgn = ns ? n[1] : n[0]
+  return { n, ns, sgn, P: (a: number, z: number, d: number): V3 => (ns ? [a, at + sgn * d, z] : [at + sgn * d, a, z]) }
+}
+
+/** A flat ring r0..r1 (an annulus) set d off a wall: a stone surround round a round window, never under it. */
+export function ringFace(p: Part, side: Side, at: number, a: number, z: number, r0: number, r1: number, seg: number, d = 0.05) {
+  const { n, P } = onWall(side, at)
+  for (let k = 0; k < seg; k++) {
+    const t0 = (2 * Math.PI * k) / seg, t1 = (2 * Math.PI * (k + 1)) / seg
+    const c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1)
+    qf(p, P(a + r0 * c0, z + r0 * s0, d), P(a + r1 * c0, z + r1 * s0, d), P(a + r1 * c1, z + r1 * s1, d), P(a + r0 * c1, z + r0 * s1, d), n)
+  }
+}
+
+/** A solid stone ring r0..r1 standing d out from glass: tracery round an oculus. */
+export function ringSolid(p: Part, side: Side, at: number, a: number, z: number, r0: number, r1: number, seg: number, d: number) {
+  const { n, P } = onWall(side, at)
+  ringFace(p, side, at, a, z, r0, r1, seg, d)
+  for (let k = 0; k < seg; k++) {
+    const t0 = (2 * Math.PI * k) / seg, t1 = (2 * Math.PI * (k + 1)) / seg, tm = (t0 + t1) / 2
+    for (const [r, s] of [[r1, 1], [r0, -1]] as const) {
+      const A = P(a + r * Math.cos(t0), z + r * Math.sin(t0), 0), B = P(a + r * Math.cos(t1), z + r * Math.sin(t1), 0)
+      const C = P(a + r * Math.cos(t1), z + r * Math.sin(t1), d), D = P(a + r * Math.cos(t0), z + r * Math.sin(t0), d)
+      const radial: V3 = onWall(side, at).ns ? [Math.cos(tm) * s, 0, Math.sin(tm) * s] : [0, Math.cos(tm) * s, Math.sin(tm) * s]
+      void n; qf(p, A, B, C, D, radial)
+    }
+  }
+}
+
+/** Solid tracery bars d deep on the glass of a window a0..a1, z0..z1. */
+export function traceryBars(p: Part, side: Side, at: number, a0: number, a1: number, z0: number, z1: number, lights: number, bar = 0.2, transoms: number[] = [], d = 0.25) {
+  const w = a1 - a0
+  for (let k = 1; k < lights; k++) { const c = a0 + (w * k) / lights; block(p, side, at, c - bar / 2, c + bar / 2, z0, z1, d) }
+  for (const z of transoms) block(p, side, at, a0 + 0.05, a1 - 0.05, z - bar / 2, z + bar / 2, d)
+}
+
+/** The outline of a pointed lancet a0..a1, z0..z1 as (along, up) points, sill first, round the head. */
+function lancetOutline(a0: number, a1: number, z0: number, z1: number, seg: number): [number, number][] {
+  const w = a1 - a0, h = (w * Math.sqrt(3)) / 2, spring = Math.max(z0, z1 - h)
+  const pts: [number, number][] = [[a0, z0], [a1, z0], [a1, spring]]
+  for (let k = 1; k <= seg; k++) { const t = (Math.PI / 3) * (k / seg); pts.push([a0 + w * Math.cos(t), spring + w * Math.sin(t)]) }
+  for (let k = seg - 1; k >= 0; k--) { const t = (Math.PI / 3) * (k / seg); pts.push([a1 - w * Math.cos(t), spring + w * Math.sin(t)]) }
+  return pts
+}
+
+/** A solid pointed door: its face d out from the plane, with its edges back to it, so it never lies on the panel behind. */
+export function lancetSolid(p: Part, side: Side, at: number, a0: number, a1: number, z0: number, z1: number, d: number, seg: number) {
+  outlineSolid(p, side, at, lancetOutline(a0, a1, z0, z1, seg), d)
+}
+/** The outline of a round-headed arch a0..a1, z0..z1 as (along, up) points, sill first. */
+function roundOutline(a0: number, a1: number, z0: number, z1: number, seg: number): [number, number][] {
+  const r = (a1 - a0) / 2, spring = Math.max(z0, z1 - r), am = (a0 + a1) / 2
+  const pts: [number, number][] = [[a0, z0], [a1, z0]]
+  for (let k = 0; k <= seg; k++) { const t = (Math.PI * k) / seg; pts.push([am + r * Math.cos(t), spring + r * Math.sin(t)]) }
+  return pts
+}
+/** A solid round-headed slab (a window surround or a door) d out from the plane. */
+export function archSolid(p: Part, side: Side, at: number, a0: number, a1: number, z0: number, z1: number, d: number, seg: number) {
+  outlineSolid(p, side, at, roundOutline(a0, a1, z0, z1, seg), d)
+}
+function outlineSolid(p: Part, side: Side, at: number, pts: [number, number][], d: number) {
+  const { n, ns, P } = onWall(side, at)
+  const cx = pts.reduce((s, q) => s + q[0], 0) / pts.length, cz = pts.reduce((s, q) => s + q[1], 0) / pts.length
+  for (let k = 1; k < pts.length - 1; k++) tf(p, P(pts[0][0], pts[0][1], d), P(pts[k][0], pts[k][1], d), P(pts[k + 1][0], pts[k + 1][1], d), n)
+  for (let k = 0; k < pts.length; k++) {
+    const A = pts[k], B = pts[(k + 1) % pts.length], ma = (A[0] + B[0]) / 2 - cx, mz = (A[1] + B[1]) / 2 - cz
+    qf(p, P(A[0], A[1], 0), P(B[0], B[1], 0), P(B[0], B[1], d), P(A[0], A[1], d), ns ? [ma, 0, mz] : [0, ma, mz])
+  }
+}
+
 /** A floodlight mask: walls lit, upward faces barely. */
 export const flood = (k = 1) => (_p: V3, n: V3) => (n[2] > 0.6 ? 0.12 : k)
 
@@ -273,6 +351,8 @@ const G = ground(TERRAIN, 70, 10, 0.6)
 type M = { stone: Part; trim: Part; roof: Part; win: Part; door: Part; shadow: Part }
 
 const XO = 20.4 // the nave's half width
+/** How far a core stands behind the back panels of the openings cut in front of it. */
+const GAP = 0.15
 const YF = -53.3, YT = -41.3, YC = -52.6 // tower fronts, tower backs, the front between them
 const YR = 50 // the rear wall
 const TI = 11.5 // the towers' inner edge
@@ -303,12 +383,15 @@ function build(detail: boolean): M {
   // ---- The nave: a core inset D, wall layers with real window openings,
   // cornice, parapet and the low hipped roof with its flat top.
   const NAVE = rect(-XO, XO, YT, YR)
-  cbox(m.stone, rect(-XO + D, XO - D, YT, YR - D), 0, EAVE, { top: false })
+  // the core stands 0.15 behind the openings' back panels (GAP), never on them
+  cbox(m.stone, rect(-XO + D + GAP, XO - D - GAP, YT, YR - D - GAP), 0, EAVE, { top: false })
   cbox(m.trim, grow(NAVE, 0.35), EAVE - 0.6, EAVE, { top: false, bottom: true })
   cbox(m.stone, grow(NAVE, 0.15), EAVE, EAVE + 1.2, { top: m.trim })
   hip(m.roof, grow(NAVE, -0.6), EAVE + 1.2, RIDGE, 7.5, m.roof, 7.5)
   if (detail) {
-    for (const s of ['e', 'w'] as const) merlons(m.stone, s, s === 'e' ? XO + 0.15 : -XO - 0.15, YT + 1, YR - 1, EAVE + 1.2, 0.9, 1.0)
+    // side merlons, stopping short of the gabled bay (whose face is in the same plane)
+    const gb = YT + 1.5 * ((YR - YT) / 8)
+    for (const s of ['e', 'w'] as const) for (const [a0, a1] of [[YT + 1, gb - 4.8], [gb + 4.8, YR - 1]]) merlons(m.stone, s, s === 'e' ? XO + 0.15 : -XO - 0.15, a0, a1, EAVE + 1.2, 0.9, 1.0)
     merlons(m.stone, 'n', YR + 0.15, -XO + 1, XO - 1, EAVE + 1.2, 0.9, 1.0)
   }
 
@@ -324,30 +407,32 @@ function build(detail: boolean): M {
       if (s > 0 && c > -18 && c < -9) continue // the side porch's bay
       holes.push({ c, w: 6.0, zb: 14.2, zt: 29.8 })
     }
-    archWall(m.stone, m.stone, m.win, side, at, YT, YR, 0, EAVE - 0.6, holes, D, seg, hood)
+    // two bands: the small lancets low down, the great windows over the sill course; both real openings
+    const lows: Hole[] = holes.map((h) => { const g = G(at, h.c), zt = Math.min(Math.max(g + 8, 11.5), 13.0); return { c: h.c, w: 2.4, zb: Math.min(g + 2.6, zt - 4), zt } })
+    archWall(m.stone, m.stone, m.win, side, at, YT, YR, 0, 13.5, detail ? lows : [], D, seg, hood) // the small lancets only up close
+    archWall(m.stone, m.stone, m.win, side, at, YT, YR, 13.5, EAVE - 0.6, holes, D, seg, hood)
     for (let k = 0; k < NB; k++) {
       const c = YT + (k + 0.5) * bay
       if (s > 0 && c > -18 && c < -9) continue
-      const g = G(at, c)
-      lancet(m.win, side, at, c - 1.2, c + 1.2, g + 2.6, Math.max(g + 8, 11.5), 0.06, seg)
-      panel(m.trim, side, at, c - 3.3, c + 3.3, 13.5, 14.2, 0.14) // the sill course
+      block(m.trim, side, at, c - 3.3, c + 3.3, 13.5, 14.2, 0.14) // the sill course
       if (detail) {
+        // stone tracery standing clear of the glass: three lights, a transom, the oculus ring
         const back = at - s * D
-        tracery(m.trim, side, back, c - 3.0, c + 3.0, 14.2, 29.8 - 5.2, 3, 0.2, [21.0])
-        roundWin(m.trim, side, back, c, 27.0, 1.1, 12, 0.09)
-        roundWin(m.win, side, back, c, 27.0, 0.75, 12, 0.11)
-        lancet(m.trim, side, back, c - 1.0, c + 1.0, 22.4, 25.6, 0.08, 4)
-        lancet(m.win, side, back, c - 0.7, c + 0.7, 22.6, 25.2, 0.1, 4)
+        traceryBars(m.trim, side, back, c - 3.0, c + 3.0, 14.2, 29.8 - 5.2, 3, 0.2, [21.0])
+        ringSolid(m.trim, side, back, c, 27.0, 0.75, 1.1, 12, 0.25)
       }
     }
     // buttress shafts on the bay lines, each with its pinnacle
-    for (let k = 1; k <= NB; k++) {
+    for (let k = 1; k < NB; k++) { // the corner shaft is the rear's
       const y = YT + k * bay
       const n = detail ? 8 : 6
+      const gable = k === 1 || k === 2 // the gabled bay's flanking pinnacles, taller
       if (detail) setoff(m.stone, side, at, y - 1.0, y + 1.0, 0, 9.0, 1.3)
-      ngonPrism(m.stone, s * (XO + 0.6), y, 1.0, n, 0, EAVE + 1.6, { top: false })
-      ngonPrism(m.trim, s * (XO + 0.6), y, 1.2, n, EAVE + 1.2, EAVE + 1.9, { top: false, bottom: true })
-      spire(m.trim, ngon(s * (XO + 0.6), y, 1.0, n, EAVE + 1.9), [s * (XO + 0.6), y, EAVE + 6.5])
+      ngonPrism(m.stone, s * (XO + 0.6), y, 1.0, n, 0, gable ? EAVE + 7 : EAVE + 1.6, { top: false })
+      if (!gable) {
+        ngonPrism(m.trim, s * (XO + 0.6), y, 1.2, n, EAVE + 1.2, EAVE + 1.9, { top: false, bottom: true })
+        spire(m.trim, ngon(s * (XO + 0.6), y, 1.0, n, EAVE + 1.9), [s * (XO + 0.6), y, EAVE + 6.5])
+      } else spire(m.trim, ngon(s * (XO + 0.6), y, 1.0, n, EAVE + 7), [s * (XO + 0.6), y, EAVE + 12])
       if (detail) {
         for (const z of [14.0, 22.0]) ngonPrism(m.trim, s * (XO + 0.6), y, 1.2, n, z - 0.4, z, { top: true, bottom: true })
         // mid-bay pinnacles on the parapet
@@ -367,10 +452,6 @@ function build(detail: boolean): M {
       qf(m.roof, [xo, c - hw - 0.3, z0 - 0.2], [xi, c - hw - 0.3, z0 - 0.2], [xi, c, z1 + 0.3], [xo, c, z1 + 0.3], [0, -1, 1.2])
       qf(m.roof, [xo, c + hw + 0.3, z0 - 0.2], [xi, c + hw + 0.3, z0 - 0.2], [xi, c, z1 + 0.3], [xo, c, z1 + 0.3], [0, 1, 1.2])
       lancet(m.win, side, xo, c - 1.3, c + 1.3, z0 + 0.6, z0 + 5.6, 0.06, seg)
-      for (const y of [c - hw - 0.6, c + hw + 0.6]) {
-        ngonPrism(m.stone, s * (XO + 0.6), y, 1.0, detail ? 8 : 6, EAVE, EAVE + 7, { top: false })
-        spire(m.trim, ngon(s * (XO + 0.6), y, 1.0, detail ? 8 : 6, EAVE + 7), [s * (XO + 0.6), y, EAVE + 12])
-      }
       if (detail) {
         // crockets as small knobs up the gable's edges, a finial at the top
         for (let k = 1; k < 5; k++) for (const e of [-1, 1]) {
@@ -385,8 +466,8 @@ function build(detail: boolean): M {
   // The rear end: three great lancets cut into the wall, shafts between.
   archWall(m.stone, m.stone, m.win, 'n', YR, -XO, XO, 0, EAVE - 0.6, [-12.5, 0, 12.5].map((c) => ({ c, w: 6.0, zb: 9.5, zt: 29.5 })), D, seg, hood)
   if (detail) for (const c of [-12.5, 0, 12.5]) {
-    tracery(m.trim, 'n', YR - D, c - 3.0, c + 3.0, 9.5, 29.5 - 5.2, 4, 0.2, [16, 22.5])
-    roundWin(m.trim, 'n', YR - D, c, 26.6, 1.2, 12, 0.09)
+    traceryBars(m.trim, 'n', YR - D, c - 3.0, c + 3.0, 9.5, 29.5 - 5.2, 4, 0.2, [16, 22.5])
+    ringSolid(m.trim, 'n', YR - D, c, 26.6, 0.8, 1.2, 12, 0.25)
   }
   for (const x of [-6.25, 6.25, -XO, XO]) {
     const n = detail ? 8 : 6
@@ -422,7 +503,9 @@ function build(detail: boolean): M {
   {
     const DP = 2.4, DN = 1.2 // the portal and niche depths
     const TOPS = gF + 35.5
-    cbox(m.stone, rect(-TI, TI, YC + DP, YT), 0, TOPS, { top: m.roof })
+    cbox(m.stone, rect(-TI, TI, YC + DP + GAP, YT), 0, TOPS, { top: m.roof })
+    // close the top between the front wall and the core (else the screen is open from above)
+    qf(m.roof, [-TI, YC + 0.6, TOPS], [TI, YC + 0.6, TOPS], [TI, YC + DP + GAP, TOPS], [-TI, YC + DP + GAP, TOPS], [0, 0, 1])
     const cs = [-7.0, 0, 7.0]
     archWall(m.stone, m.stone, m.shadow, 's', YC, -TI, TI, 0, gF + 18.0, cs.map((c) => ({ c, w: 5.4, zb: gF, zt: gF + 17 })), DP, seg, hood, 0.45)
     archWall(m.stone, m.stone, m.shadow, 's', YC, -TI, TI, gF + 18.0, TOPS, cs.map((c) => ({ c, w: 3.8, zb: gF + 20.5, zt: gF + 31 })), DN, seg, hood)
@@ -437,8 +520,8 @@ function build(detail: boolean): M {
     for (const a of [-10.4, -3.5, 3.5, 10.4]) setoff(m.trim, 's', YC, a - 0.6, a + 0.6, 0, gF + 17.6, 0.7)
     // the doors at the back of the porch, and the statues in the niches
     for (const c of cs) {
-      lancet(m.door, 's', YC + DP, c - 1.7, c + 1.7, gF, gF + 6.8, 0.06, seg)
-      if (detail) panel(m.trim, 's', YC + DP, c - 0.09, c + 0.09, gF, gF + 6.0, 0.1)
+      lancetSolid(m.door, 's', YC + DP, c - 1.7, c + 1.7, gF, gF + 6.8, 0.3, seg)
+      if (detail) block(m.trim, 's', YC + DP - 0.3, c - 0.09, c + 0.09, gF, gF + 6.0, 0.15)
       const yS = YC + DN - 0.55
       cbox(m.trim, rect(c - 0.8, c + 0.8, yS - 0.5, yS + 0.5), gF + 20.5, gF + 21.6, { top: true })
       if (detail) {
@@ -451,7 +534,7 @@ function build(detail: boolean): M {
     if (detail) {
       // blind tracery panels between the niches
       for (const c of [-3.5, 3.5, -10.0, 10.0]) {
-        lancet(m.shadow, 's', YC, c - 0.55, c + 0.55, gF + 22.0, gF + 29.0, 0.05, 4)
+        lancet(m.shadow, 's', YC, c - 0.55, c + 0.55, gF + 22.0, gF + 28.6, 0.05, 4) // ends where the cap begins
         lancet(m.trim, 's', YC, c - 0.75, c + 0.75, gF + 28.6, gF + 30.0, 0.03, 4)
       }
     }
@@ -465,7 +548,7 @@ function build(detail: boolean): M {
     const T = s < 0 ? rect(-XO, -TI, YF, YT) : rect(TI, XO, YF, YT)
     const cx = (T.x0 + T.x1) / 2, cy = (T.y0 + T.y1) / 2
     const TOP = gF + 59.5
-    cbox(m.stone, grow(T, -DT), 0, TOP, { top: m.roof })
+    cbox(m.stone, grow(T, -DT - GAP), 0, TOP, { top: m.roof })
     const W = 3.0
     const low: Hole[] = [{ c: 0, w: W, zb: gF + 6.6, zt: gF + 15.5 }, { c: 0, w: W, zb: gF + 22.0, zt: gF + 31.5 }]
     const high: Hole[] = [{ c: 0, w: W, zb: gF + 35.2, zt: gF + 44.0 }, { c: 0, w: W, zb: gF + 52.8, zt: gF + 59.0 }]
@@ -478,22 +561,19 @@ function build(detail: boolean): M {
     ]
     for (const [side, at, a0, a1, hs] of faces) {
       const c = side === 's' || side === 'n' ? cx : cy
-      const back = side === 's' || side === outer ? true : detail
-      if (back) archWall(m.stone, m.stone, m.win, side, at, a0, a1, 0, TOP, hs, DT, seg, hood)
-      else {
-        // the faces seen least (behind and toward the nave): flush lancets in the low model
-        archWall(m.stone, m.stone, null, side, at, a0, a1, 0, TOP, [], DT)
-        for (const h of hs) lancet(m.win, side, at, c - W / 2, c + W / 2, h.zb, h.zt, 0.06, seg)
-      }
-      roundWin(m.trim, side, at, c, gF + 49.0, 1.75, detail ? 16 : 10, 0.05)
-      roundWin(m.win, side, at, c, gF + 49.0, 1.35, detail ? 16 : 10, 0.08)
+      // every face's lancets are real openings (flat glass on the face flickered)
+      archWall(m.stone, m.stone, m.win, side, at, a0, a1, 0, TOP, hs, DT, side === 's' || side === outer ? seg : Math.min(seg, 2), hood)
+      // the round window: a stone ring round it, a boss in the middle (detail), side by side, never stacked
+      const rs = detail ? 16 : 10
+      ringFace(m.trim, side, at, c, gF + 49.0, 1.35, 1.75, rs, 0.05)
       if (detail) {
+        ringFace(m.win, side, at, c, gF + 49.0, 0.45, 1.35, rs, 0.05)
+        roundWin(m.trim, side, at, c, gF + 49.0, 0.45, 10, 0.05)
         for (const h of hs) {
           const back = side === 's' ? at + DT : side === 'n' ? at - DT : side === 'e' ? at - DT : at + DT
-          tracery(m.trim, side, back, c - W / 2, c + W / 2, h.zb, h.zt - 2.6, 2, 0.2, h.zt - h.zb > 8 ? [(h.zb + h.zt) / 2 - 0.5] : [])
+          traceryBars(m.trim, side, back, c - W / 2, c + W / 2, h.zb, h.zt - 2.6, 2, 0.2, h.zt - h.zb > 8 ? [(h.zb + h.zt) / 2 - 0.5] : [])
         }
-        roundWin(m.trim, side, at, c, gF + 49.0, 0.45, 10, 0.11)
-      }
+      } else roundWin(m.win, side, at, c, gF + 49.0, 1.35, rs, 0.05)
     }
     for (const z of [gF + 18.5, gF + 33, gF + 46, gF + 52]) cbox(m.trim, grow(T, 0.35), z - 0.6, z, { top: true, bottom: true })
     cbox(m.trim, grow(T, 0.5), TOP, TOP + 1.0, { top: m.roof, bottom: true })

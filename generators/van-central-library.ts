@@ -78,6 +78,14 @@
  * Doubts: the inner faces of the ring and the light wells are simplified;
  * the federal tower's facades are drawn as plain precast grids; the
  * concourse wall's profile is estimated from two street photos.
+ *
+ * Flicker fix: the colonnade's glazing stands at the back of its openings,
+ * on the ellipse's inner line, where OSM puts the gallery ring's outer
+ * wall too (within a few cm either side); the ring's corners there are set
+ * back to stand at least 0.35 m behind the glass (setBack). On the detail
+ * model the lintels' back faces lay in the glass's plane; where the glass
+ * is behind them they have none, and glazing that would run into a lintel
+ * stops under it.
  */
 import { Part, writeGlb, type V3 } from './mesh'
 import { PALETTE, finish, type Swatch } from './palette'
@@ -150,11 +158,14 @@ function arcade(q: Q, at: (s: number) => [XY, XY], L: number, o: {
     const top = Math.min(o.top(k * step), o.top((k + 1) * step))
     const [o0, i0] = at(s0), [o1, i1] = at(s1)
     const lv = o.levels(sm).filter((z) => z < top - 1.2)
-    for (const z of lv) block(q.pc, o0, o1, i0, i1, z, z + 1.3, o.D ? 'fbtd' : 'ft')
+    // glazing at the back of the openings, from the ground to glazedTo,
+    // stopped under any lintel it would run into
+    let gz = Math.min(o.glazedTo(sm), top - 1.0)
+    for (const z of lv) if (z < gz && gz < z + 1.3) gz = z
+    // lintels: no back face where the glazing is behind them (it lay in the glass's plane)
+    for (const z of lv) block(q.pc, o0, o1, i0, i1, z, z + 1.3, o.D ? (z + 1.3 <= gz + 1e-6 && gz > o.base(sm) + 1 ? 'ftd' : 'fbtd') : 'ft')
     // the coping over the bay
     block(q.pc, o0, o1, i0, i1, top - 1.0, top, 'fbtd')
-    // glazing at the back of the openings, from the ground to glazedTo
-    const gz = Math.min(o.glazedTo(sm), top - 1.0)
     if (gz > o.base(sm) + 1) {
       const P = (v: XY, z: number): V3 => [v[0], v[1], z]
       const ref: V3 = [(i0[0] + i1[0]) / 2 + (i0[0] + i1[0] - o0[0] - o1[0]) / 2, (i0[1] + i1[1]) / 2 + (i0[1] + i1[1] - o0[1] - o1[1]) / 2, 0]
@@ -230,6 +241,24 @@ const TOWER: [XY[], number, boolean][] = [
   [[[28.1, 25.2], [24.5, 23.3], [22.2, 27.9], [25.7, 29.9]], 60, false],
 ]
 
+// the elliptical colonnade wall: centre, semi-axes, depth, and its arc
+const ELL = { cx: -8.2, cy: -5.1, A: 34.6, B: 46.4, d: 3.0, t0: (48 * Math.PI) / 180, t1: (313 * Math.PI) / 180 }
+/**
+ * The gallery ring's corners that OSM puts on (or a few cm either side of)
+ * the colonnade's inner line, where its glazing stands: pulled in so the
+ * ring's wall stands at least 0.35 m behind that glass and never on it.
+ */
+function setBack(r: XY[]): XY[] {
+  const { cx, cy, A, B, d, t0, t1 } = ELL, a = A - d, b = B - d
+  return r.map(([x, y]) => {
+    const u = (x - cx) / a, v = (y - cy) / b, rr = Math.hypot(u, v)
+    let t = Math.atan2(v, u); if (t < 0) t += 2 * Math.PI
+    if (t < t0 + 0.04 || t > t1 - 0.04) return [x, y] as XY // the arc's ends: in its end piers
+    const R = Math.hypot(a * Math.cos(t), b * Math.sin(t)), want = 1 - 0.35 / R
+    return rr > want ? ([cx + ((x - cx) * want) / rr, cy + ((y - cy) * want) / rr] as XY) : ([x, y] as XY)
+  })
+}
+
 function build(D: boolean): Array<{ part: Part; material: Swatch }> {
   const q: Q = { pc: new Part(), win: new Part(), glass: new Part(), roof: new Part(), green: new Part() }
 
@@ -239,7 +268,7 @@ function build(D: boolean): Array<{ part: Part; material: Swatch }> {
   const P8 = pathOf(EAST, 8.6, false)
   const segAt = (i: number) => EAST.slice(0, i + 1).reduce((a, v, k) => (k ? a + Math.hypot(v[0] - EAST[k - 1][0], v[1] - EAST[k - 1][1]) : 0), 0)
   const east8 = EAST.map((_, i) => P8.at(segAt(i))[1]).filter((_, i) => EAST[i][1] > -40)
-  const RING2 = ccw([...east8, [15.3, -38.8], [11.8, -36.2], [7.6, -40.9], [3.1, -44.3], [-1.5, -46.4], [-6.7, -47.5], [-11.9, -47.5], [-17.3, -46.3], [-21.8, -44.2], [-24.0, -42.4], [-26.1, -40.9], [-29.7, -37.0], [-30.8, -34.9], [-31.6, -33.1], [-34.4, -27.5], [-36.2, -22.7], [-37.4, -17.8], [-38.2, -13.0], [-38.9, -7.9], [-38.8, -2.6], [-38.3, 2.5], [-37.3, 7.7], [-35.8, 12.8], [-34.2, 17.6], [-32.1, 22.8], [-30.5, 25.3], [-29.7, 26.6], [-26.1, 30.4], [-21.8, 34.0], [-17.1, 35.9], [-12.6, 37.0], [-7.3, 37.4], [-1.7, 36.2], [2.4, 34.4], [6.5, 31.5], [11.1, 26.6], [14.8, 29.5]] as XY[])
+  const RING2 = ccw([...east8, ...setBack([[15.3, -38.8], [11.8, -36.2], [7.6, -40.9], [3.1, -44.3], [-1.5, -46.4], [-6.7, -47.5], [-11.9, -47.5], [-17.3, -46.3], [-21.8, -44.2], [-24.0, -42.4], [-26.1, -40.9], [-29.7, -37.0], [-30.8, -34.9], [-31.6, -33.1], [-34.4, -27.5], [-36.2, -22.7], [-37.4, -17.8], [-38.2, -13.0], [-38.9, -7.9], [-38.8, -2.6], [-38.3, 2.5], [-37.3, 7.7], [-35.8, 12.8], [-34.2, 17.6], [-32.1, 22.8], [-30.5, 25.3], [-29.7, 26.6], [-26.1, 30.4], [-21.8, 34.0], [-17.1, 35.9], [-12.6, 37.0], [-7.3, 37.4], [-1.7, 36.2], [2.4, 34.4], [6.5, 31.5], [11.1, 26.6], [14.8, 29.5]] as XY[])])
   walls(q.pc, RING2, 0, 29.0)
   cap(q.roof, RING2, 29.0)
   // the ring's glazing toward the concourse
@@ -274,8 +303,7 @@ function build(D: boolean): Array<{ part: Part; material: Swatch }> {
 
   // ---- the elliptical colonnade wall, west, 40 m ----
   {
-    const cx = -8.2, cy = -5.1, A = 34.6, B = 46.4, d = 3.0
-    const t0 = (48 * Math.PI) / 180, t1 = (313 * Math.PI) / 180
+    const { cx, cy, A, B, d, t0, t1 } = ELL
     // arc length by sampling
     const N = 400, sTab: number[] = [0]
     const E = (t: number, k: number): XY => [cx + (A - k) * Math.cos(t), cy + (B - k) * Math.sin(t)]

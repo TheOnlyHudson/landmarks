@@ -63,6 +63,18 @@
  *  - St Lawrence Market -f.jpg, Geo Swan, public domain
  * No commercial imagery, no 3D tiles, no 3D city model; no lidar in Canada.
  *
+ * Fix (see-through holes): the roof stopped at the monitor's walls, so the
+ * strip between the south end's arch and the monitor (x +-7.2, y -53.4 to
+ * -51.5) was open to the sky; the hall's north end was open between the
+ * Front St wings' tops (19 m) and the arch (to 24.8 m); the centre block's
+ * gable had no back (south) triangle, open above the hall roof; and the
+ * eaves' overhangs were single faces, see-through from below. The arch now
+ * runs across under the monitor, the north end has a clad arched face like
+ * the south one, the gable has both ends, and the overhangs have undersides.
+ * Both arched ends now take their tops from the roof's own chords (they
+ * were sampled at other x and left slivers under the roof), and the vents'
+ * feet follow the roof (vent(), local here) so they still sit on it.
+ *
  * Doubts: the west side is seen only end-on; its entrance pavilion mirrors
  * the east one (Swan's photo shows one there). The Front St wings' height
  * and the centre block's width are estimated from photos. The interior
@@ -89,6 +101,34 @@ const GAL = 4.0 // the gallery's deck
 /** The roof's height at x: a half-ellipse from the eaves to the crown, steep at the eaves as the end shows it. */
 const xc = (XW + XE) / 2, half = (XE - XW) / 2, rise = CROWN - EAVE
 const archZ = (x: number) => EAVE + rise * Math.sqrt(Math.max(0, 1 - ((x - xc) / half) ** 2))
+const MZ0 = archZ(MX) - 0.2 // the monitor's walls start here
+
+/** The roof's cross-section: x samples from eave to eave (the overhangs, the slopes, the arch under the monitor) and their heights. */
+const span: number[] = (() => {
+  const N = 9, west: number[] = []
+  for (let k = 0; k <= N; k++) west.push(XW - 0.5 + (half - MX + 0.5) * (k / N)) // XW-0.5 .. xc-MX
+  const mid: number[] = []
+  for (let k = 1; k < 6; k++) mid.push(xc - MX + (2 * MX * k) / 6)
+  return [...west, ...mid, ...west.map(x => 2 * xc - x).reverse()]
+})()
+const prof = (x: number) => (Math.abs(x - xc) > half ? EAVE - 0.3 : archZ(x))
+/** The roof as built: straight chords between the samples. */
+function roofZ(x: number) {
+  for (let k = 0; k < span.length - 1; k++) if (x <= span[k + 1] || k === span.length - 2) {
+    const t = (x - span[k]) / (span[k + 1] - span[k])
+    return prof(span[k]) + (prof(span[k + 1]) - prof(span[k])) * t
+  }
+  return EAVE
+}
+/** A vent stack whose foot follows the roof just under its surface (so it sits on it, not in the air). */
+function vent(p: Part, x0: number, y0: number, x1: number, y1: number, z1: number) {
+  const b0 = roofZ(x0) - 0.1, b1 = roofZ(x1) - 0.1
+  p.quad([x0, y0, b0], [x1, y0, b1], [x1, y0, z1], [x0, y0, z1])
+  p.quad([x1, y0, b1], [x1, y1, b1], [x1, y1, z1], [x1, y0, z1])
+  p.quad([x1, y1, b1], [x0, y1, b0], [x0, y1, z1], [x1, y1, z1])
+  p.quad([x0, y1, b0], [x0, y0, b0], [x0, y0, z1], [x0, y1, z1])
+  p.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1])
+}
 
 function build() {
   const brick = new Part(), stone = new Part(), metal = new Part(), clad = new Part(), green = new Part(), win = new Part()
@@ -99,29 +139,39 @@ function build() {
   course(green, hall, EAVE - 0.6, 0.6, 0.45) // the green eave flashing
 
   // ---- the segmental roof from eave to the monitor, and the arched ends ----
-  const xs: number[] = []
-  const N = 9
-  for (let k = 0; k <= N; k++) xs.push(XW - 0.5 + ((XW - 0.5 + (half + 0.5 - MX)) - (XW - 0.5)) * (k / N))
-  const west = xs, east = xs.map(x => 2 * xc - x).reverse()
-  const prof = (x: number) => (Math.abs(x - xc) > half ? EAVE - 0.3 : archZ(x))
-  for (const side of [west, east]) for (let k = 0; k < side.length - 1; k++) {
-    const x0 = side[k], x1 = side[k + 1]
+  // the arch runs on under the monitor, so the hall is closed even where the
+  // monitor doesn't cover it (the strip at the south end, YS-0.4..YS+1.5)
+  for (let k = 0; k < span.length - 1; k++) {
+    const x0 = span[k], x1 = span[k + 1]
     metal.quad([x0, YS - 0.4, prof(x0)], [x1, YS - 0.4, prof(x1)], [x1, YN, prof(x1)], [x0, YN, prof(x0)])
+    // the underside of the overhang over the south end, seen from the gallery
+    metal.quad([x0, YS - 0.4, prof(x0)], [x0, YS + 0.1, prof(x0)], [x1, YS + 0.1, prof(x1)], [x1, YS - 0.4, prof(x1)])
+  }
+  // the underside of the side eaves' overhang
+  for (const [x0, x1] of [[span[0], span[1]], [span[span.length - 2], span[span.length - 1]]]) {
+    metal.quad([x0, YS - 0.4, prof(x0)], [x0, YN, prof(x0)], [x1, YN, prof(x1)], [x1, YS - 0.4, prof(x1)])
   }
   // the south end: the arched face above the eave, brown ribbed cladding
   {
-    const pts: XY[] = []
-    for (let k = 0; k <= 16; k++) { const x = XW + ((XE - XW) * k) / 16; pts.push([x, archZ(x)]) }
-    for (let k = 0; k < 16; k++) {
-      const [x0, z0] = pts[k], [x1, z1] = pts[k + 1]
-      clad.quad([x0, YS, EAVE], [x1, YS, EAVE], [x1, YS, z1], [x0, YS, z0])
+    // the ends' tops follow the roof's own chords (the same x samples), so no
+    // sliver opens between a face and the roof
+    const ex = [XW, ...span.slice(1, -1), XE], ez = ex.map(roofZ)
+    for (let k = 0; k < ex.length - 1; k++) {
+      const x0 = ex[k], x1 = ex[k + 1]
+      clad.quad([x0, YS, EAVE], [x1, YS, EAVE], [x1, YS, ez[k + 1]], [x0, YS, ez[k]])
+      // the north end's arch, the same cladding, closing the hall where it
+      // rises over the Front St wings (19 m; the arch reaches 24.8 m); under
+      // the monitor it stops at the monitor's own north wall
+      const inMon = x0 >= xc - MX - 1e-6 && x1 <= xc + MX + 1e-6
+      const t0 = inMon ? MZ0 : ez[k], t1 = inMon ? MZ0 : ez[k + 1]
+      clad.quad([x1, YN, EAVE], [x0, YN, EAVE], [x0, YN, t0], [x1, YN, t1])
     }
     // the sign: a long green board across the end
     green.quad([-9.5, YS - 0.08, 15.0], [9.5, YS - 0.08, 15.0], [9.5, YS - 0.08, 17.0], [-9.5, YS - 0.08, 17.0])
   }
   // ---- the clerestory monitor along the ridge ----
   {
-    const z0 = archZ(MX) - 0.2
+    const z0 = MZ0
     const r = rectR(-MX + xc, YS + 1.5, MX + xc, YN)
     walls(green, r, z0, MTOP)
     gable(metal, metal, -MX + xc, YS + 1.5, MX + xc, YN, MTOP, MTOP + 0.8, 'y', 0.3, 0.2)
@@ -133,7 +183,7 @@ function build() {
     // the vents along the roof: small stacks on each slope
     for (const x of [-14.5, 14.5]) for (let k = 0; k < 8; k++) {
       const y = YS + 8 + k * 11.5, z = archZ(x)
-      box(clad, clad, x + xc - 0.5, y - 0.5, x + xc + 0.5, y + 0.5, z - 0.5, z + 1.8)
+      vent(clad, x + xc - 0.5, y - 0.5, x + xc + 0.5, y + 0.5, z + 1.8)
     }
   }
 
@@ -230,7 +280,7 @@ function build() {
     // the centre block: 16 m wide, a little proud, its gable to the street
     const cx0 = 6.0, cx1 = 22.5, cy1 = 54.0, cm = (cx0 + cx1) / 2
     box(brick, null, cx0, y0, cx1, cy1, 0, 24.0)
-    gable(metal, brick, cx0, y0, cx1, cy1, 24.0, 28.0, 'y', 0.3, 0.3, [false, true])
+    gable(metal, brick, cx0, y0, cx1, cy1, 24.0, 28.0, 'y', 0.3, 0.3) // both gable ends: the back one shows over the hall roof
     // copper coping on the gable's edges
     bar(green, [cx0 - 0.1, cy1 + 0.15, 23.9], [cm, cy1 + 0.15, 28.1], 0.5, 0.4)
     bar(green, [cm, cy1 + 0.15, 28.1], [cx1 + 0.1, cy1 + 0.15, 23.9], 0.5, 0.4)

@@ -46,6 +46,21 @@
  *    Mark's and Vellut's views; the Scottish tower close up (Simonparis9,
  *    Maestroso simplo at night); the east side and conservatory arcade
  *    (Laslovarga).
+ *  - ground (fix, doorway partly covered): the map puts the model's y = 0
+ *    0.3 m under the lowest ground under its footprint (the far south-east
+ *    and south-west corners), and its drawn terrain rises ~1.1 m from there
+ *    to the forecourt (terrain.ts check), so the forecourt stands ~1.4 m
+ *    above the base. The porch's pointed carriage arch and its side arches
+ *    started at 0.2 m, so the bottom 1.2 m of the doorway was under the
+ *    ground. Worse, the left (west) half of the pointed arch was wound
+ *    to face into the porch, so the map culled it and the doorway read as
+ *    a half arch, as if covered; its triangles are now wound outward.
+ *    Following STYLE.md, the openings now start at that side's
+ *    real ground: the porch arches at 1.6 m (GROUND; the pointed arch keeps
+ *    its 6.6 m apex), the ground-floor window row at 2.0 m, the garden
+ *    terrace arches at 1.4 m and the conservatory arcade at 1.8 m. The
+ *    walls still run down to y = 0, so nothing floats; elevation stays 0
+ *    (nothing unmapped under the castle, no sunken base).
  *  - colours: walls grey-brown rubble (#8d8379 in shade), dressed stone
  *    pale buff (parapets, porch, bays, chimneys), roofs dark red tile,
  *    pulled to the palette's lightness.
@@ -81,7 +96,9 @@ const GLASS = PALETTE.glass
 
 type Q = { stone: Part; trim: Part; roof: Part; win: Part; glass: Part }
 
-const ROWS: Row[] = [{ z0: 1.4, z1: 4.4 }, { z0: 5.8, z1: 9.2 }, { z0: 10.6, z1: 13.4 }]
+/** The forecourt and most of the ring stand ~1.4 m above the drawn base (see Ground below), so the ground-floor sills start at 2.0. */
+const GROUND = 1.6
+const ROWS: Row[] = [{ z0: 2.0, z1: 4.6 }, { z0: 5.8, z1: 9.2 }, { z0: 10.6, z1: 13.4 }]
 
 /** Merlons along ring r (counter-clockwise) standing on z, `pitch` apart. */
 function merlons(p: Part, r: XY[], z: number, h: number, w: number, pitch: number, t = 0.6, closed = true) {
@@ -243,19 +260,21 @@ function build(D: boolean) {
     merlons(q.trim, [[px1, py1], [px0, py1], [px0, py0]], 7.6, 1.0, 1.0, 2.0, 0.6, false)
     merlons(q.trim, [[px1, py0], [px1, py1]], 7.6, 1.0, 1.0, 2.0, 0.6, false)
     const a: XY = [px1, py1], b: XY = [px0, py1], { P } = onWall(a, b), c = (px1 - px0) / 2
-    // pointed arch (two arcs) on the north face, flush
+    // pointed arch (two arcs) on the north face, flush; the left arc's
+    // triangles are wound to face out like the right one's (they faced the
+    // wall, so the map culled the arch's west half)
     const R = 2.0, zs = 3.6, rr = R * 1.6, n = D ? 8 : 5
-    q.win.quad(P(c - R, 0.2, 0.06), P(c + R, 0.2, 0.06), P(c + R, zs, 0.06), P(c - R, zs, 0.06))
+    q.win.quad(P(c - R, GROUND, 0.06), P(c + R, GROUND, 0.06), P(c + R, zs, 0.06), P(c - R, zs, 0.06))
     const th = Math.acos((rr - R) / rr)
     for (let k = 0; k < n; k++) {
       const t0 = Math.PI - (th * k) / n, t1 = Math.PI - (th * (k + 1)) / n, cl = c - R + rr
-      q.win.tri(P(c, zs, 0.06), P(cl + rr * Math.cos(t0), zs + rr * Math.sin(t0), 0.06), P(cl + rr * Math.cos(t1), zs + rr * Math.sin(t1), 0.06))
+      q.win.tri(P(c, zs, 0.06), P(cl + rr * Math.cos(t1), zs + rr * Math.sin(t1), 0.06), P(cl + rr * Math.cos(t0), zs + rr * Math.sin(t0), 0.06))
       const u0 = (th * k) / n, u1 = (th * (k + 1)) / n, cr = c + R - rr
       q.win.tri(P(c, zs, 0.06), P(cr + rr * Math.cos(u0), zs + rr * Math.sin(u0), 0.06), P(cr + rr * Math.cos(u1), zs + rr * Math.sin(u1), 0.06))
     }
     // side arches
-    arch(q.win, [px0, py1], [px0, py0], 1.6, 4.6, 0.2, 3.2, D ? 8 : 4)
-    arch(q.win, [px1, py0], [px1, py1], 2.6, 5.6, 0.2, 3.2, D ? 8 : 4)
+    arch(q.win, [px0, py1], [px0, py0], 1.6, 4.6, GROUND, 3.6, D ? 8 : 4)
+    arch(q.win, [px1, py0], [px1, py1], 2.6, 5.6, GROUND, 3.6, D ? 8 : 4)
     // corner turret-buttresses
     for (const x of [px0, px1]) {
       cylinder(q.trim, x, py1, 0.8, 0, 9.4, D ? 10 : 6)
@@ -279,7 +298,7 @@ function build(D: boolean) {
     cylinder(q.trim, cx, cy, 4.3, 30.0, 31.0, seg)
     cone(q.roof, cx, cy, 4.5, 31.0, 37.5, seg)
     bar(q.trim, [cx, cy, 37.1], [cx, cy, 38.8], 0.3)
-    ringWindows(q, cx, cy, 4.75, [[2.0, 4.6], [6.4, 9.2], [11.0, 13.4], [17.0, 19.6]], D ? 5 : 4, -Math.PI * 0.95, Math.PI * 1.4)
+    ringWindows(q, cx, cy, 4.75, [[2.2, 4.6], [6.4, 9.2], [11.0, 13.4], [17.0, 19.6]], D ? 5 : 4, -Math.PI * 0.95, Math.PI * 1.4)
   }
   // ---- the round west tower: crenellated, to 27 ----
   {
@@ -314,7 +333,7 @@ function build(D: boolean) {
     box(q.stone, null, 5.4, -21.4, 15.8, -15.8, 0, 5.0)
     cap(q.roof, rectR(5.4, -21.4, 15.8, -15.8), 5.0)
     merlons(q.trim, [[5.4, -21.4], [15.8, -21.4]], 5.0, 0.9, 1.0, 2.0, 0.6, false)
-    for (let k = 0; k < 3; k++) arch(q.win, [5.4, -21.4], [15.8, -21.4], 1.0 + k * 3.3, 3.2 + k * 3.3, 0.4, 2.9, D ? 8 : 4)
+    for (let k = 0; k < 3; k++) arch(q.win, [5.4, -21.4], [15.8, -21.4], 1.0 + k * 3.3, 3.2 + k * 3.3, 1.4, 3.2, D ? 8 : 4)
   }
   {
     // the conservatory: a pale arcaded wing with a glass roof, its east end rounded
@@ -327,7 +346,7 @@ function build(D: boolean) {
     for (let i = 0; i < ring.length - 1; i++) {
       const a = ring[i], b = ring[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1])
       const n = Math.max(1, Math.floor(L / 3.4))
-      for (let k = 0; k < n; k++) { const s0 = (L / n) * k + 0.5, s1 = (L / n) * (k + 1) - 0.5; if (s1 - s0 > 1) arch(q.win, a, b, s0, s1, 0.8, 5.6 - (s1 - s0) / 2, D ? 8 : 4) }
+      for (let k = 0; k < n; k++) { const s0 = (L / n) * k + 0.5, s1 = (L / n) * (k + 1) - 0.5; if (s1 - s0 > 1) arch(q.win, a, b, s0, s1, 1.8, 5.6 - (s1 - s0) / 2, D ? 8 : 4) }
     }
     cap(q.stone, inset(ring, 0.2), 6.6)
     // the glass lantern over the conservatory's dome

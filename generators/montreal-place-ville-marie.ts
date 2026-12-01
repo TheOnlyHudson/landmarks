@@ -56,6 +56,10 @@
  * Night: windows glow (`window-2`), the lobby (`entrance`), the beacon
  * (`lamp`).
  *
+ * Fix pass: the parapet now has its flat top between the bevel and the
+ * roof well; a 0.6 m slot was open there, and the roof, its well and the
+ * beacon touched nothing.
+ *
  * Doubts: OSM's 174 m part height and the published 188 m disagree; the
  * podium is drawn as one plain stone block to the outline's square;
  * the arm-end crease is shallow and estimated from one photo.
@@ -119,6 +123,12 @@ export function build(): Array<{ part: Part; material: MaterialSpec }> {
   }
   const well = cross(1.1)
   walls(alu, [...well].reverse(), TOP - 1.2, TOP)
+  // The parapet's flat top, from the bevel in to the roof well (an open
+  // gap without it).
+  for (let i = 0; i < lip.length; i++) {
+    const a = lip[i], b = lip[(i + 1) % lip.length], c = well[(i + 1) % well.length], d = well[i]
+    alu.quad([a[0], a[1], TOP], [b[0], b[1], TOP], [c[0], c[1], TOP], [d[0], d[1], TOP])
+  }
   capStar(roof, well, TOP - 1.2)
   // The underside of the overhang over the lobby.
   capStar(alu, outer, LOBBY, false)

@@ -53,12 +53,19 @@
  * in the brief as green copper, but every daylight photo shows it near
  * black, so it is charcoal; the north (lake) front is seen only from far
  * away.
+ *
+ * Joins and flicker pass: the drum's loggias and columns sit on its faces and
+ * the round piers on its corners (they were swapped, the loggias buried); the
+ * attic pediments are solid gables run into the dome; the lantern's cap is
+ * closed under and meets its columns; in the detail model the oculi sit
+ * between the ribs; the low model's end windows are on its real end walls;
+ * window surrounds are flat frames 0.12 m out (`lean`, for the 1.5 MB cap).
  */
 import { Part, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
 import {
   newKit, block, wins, pilasters, portico, colonnade, dome, domeProfile, writeLods, balustrade, ngonFaces,
-  box, faceX, faceY, lathe, disc, flatShape, archShape, arc, type Row, type XY, type Face,
+  box, faceX, faceY, lathe, disc, flatShape, extrudeShape, archShape, arc, type Row, type XY, type Face,
 } from './edmonton-alberta-legislature'
 
 const LNG = -104.6151571, LAT = 50.4324732
@@ -72,6 +79,7 @@ const C: XY = [-0.1, 2.4] // the dome's axis (OSM ways 1296767953-964)
 
 function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   const K = newKit(D)
+  K.lean = true // flat window surrounds: solid ones put the detail model over 1.5 MB
   const opt = { top: TOP, base: 1.2, belt: 5.4, parapet: PAR }
   // the long east-west range, its end pavilions and end bays
   block(K, -80.8, -8.9, 80.6, 12.9, opt)
@@ -93,7 +101,9 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   for (const [x0, x1] of [[-60.1, -16.1], [16.4, 60.2]]) { wins(K, faceY(12.9, 1), x0, x1, 11, ROWS); wins(K, faceY(-8.9, -1), x0, x1, 11, ROWS) }
   for (const [x0, x1, y0, y1] of [[-72.4, -60.1, -10.0, 15.8], [60.2, 72.5, -10.6, 15.8]]) { wins(K, faceY(y1, 1), x0, x1, 3, ROWS); wins(K, faceY(y0, -1), x0, x1, 3, ROWS) }
   for (const [x0, x1] of [[-80.8, -72.4], [72.5, 80.6]]) { wins(K, faceY(12.9, 1), x0, x1, 2, ROWS); wins(K, faceY(-8.9, -1), x0, x1, 2, ROWS) }
-  wins(K, faceX(-82.5, -1), -2.8, 6.8, 2, ROWS); wins(K, faceX(82.7, 1), -2.8, 6.8, 2, ROWS)
+  // (the end bays are built only in the detail model; the low one's end
+  // windows were drawn on their missing walls, 1.8-2.2 m out in the air)
+  wins(K, faceX(D ? -82.5 : -80.8, -1), -2.8, 6.8, 2, ROWS); wins(K, faceX(D ? 82.7 : 80.6, 1), -2.8, 6.8, 2, ROWS)
   wins(K, faceX(-16.7, -1), 23.9, 38.9, 4, ROWS); wins(K, faceX(16.0, 1), 23.9, 38.9, 4, ROWS)
   wins(K, faceY(38.9, 1), -16.7, -8.3, 2, ROWS); wins(K, faceY(38.9, 1), 7.9, 16.0, 2, ROWS); wins(K, faceY(42.1, 1), -8.3, 7.9, 4, ROWS)
   wins(K, faceX(-21.3, -1), -31.0, -13.2, 5, ROWS); wins(K, faceX(20.8, 1), -31.0, -13.2, 5, ROWS)
@@ -119,7 +129,10 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   const oct = (r: number, z: number): V3[] => Array.from({ length: 8 }, (_, k) => { const a = ((k + 0.5) / 8) * 2 * Math.PI; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z] as V3 })
   K.stone.loft([oct(R, Z0), oct(R, Z1)])
   // the drum faces: a dark loggia, three columns in antis, a cornice
-  for (const { f, len } of ngonFaces(cx, cy, R, 8)) {
+  // (`oct` has its faces centred on k * 45 deg, so the face frames are turned
+  // -22.5 deg; the loggias were on the corners, buried in the drum, and the
+  // corner piers stood mid-face)
+  for (const { f, len } of ngonFaces(cx, cy, R, 8, -Math.PI / 8)) {
     flatShape(K.win, f, [[-len * 0.36, Z0 + 1.6], [len * 0.36, Z0 + 1.6], [len * 0.36, Z1 - 1.6], [-len * 0.36, Z1 - 1.6]], 0.05)
     for (const t of [-0.22, 0, 0.22]) {
       const s = t * len, P = (d: number): XY => [f.o[0] + -f.n[1] * s + f.n[0] * d, f.o[1] + f.n[0] * s + f.n[1] * d]
@@ -129,7 +142,7 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   }
   // rounded corner piers standing proud at each angle
   for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * 2 * Math.PI, x = cx + Math.cos(a) * (R - 0.2), y = cy + Math.sin(a) * (R - 0.2)
+    const a = ((k + 0.5) / 8) * 2 * Math.PI, x = cx + Math.cos(a) * (R - 0.2), y = cy + Math.sin(a) * (R - 0.2)
     lathe(K.stone, x, y, [[0.95, Z0], [0.95, Z1]], D ? 12 : 6)
   }
   K.trim.loft([oct(R + 0.9, Z1 - 1.2), oct(R + 0.9, Z1)])
@@ -137,8 +150,10 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   // the attic with a small pediment over each face
   const A1 = Z1 + 3.4
   K.stone.loft([oct(R - 0.4, Z1), oct(R - 0.4, A1)])
-  for (const { f, len } of ngonFaces(cx, cy, R - 0.4, 8)) {
-    flatShape(K.trim, f, [[-len * 0.22, Z1 + 0.2], [len * 0.22, Z1 + 0.2], [0, A1 + 1.4]], 0.15)
+  // (each pediment is a solid gable run back into the dome: it was a flat
+  // triangle 0.15 m off the attic, standing in the air above it)
+  for (const { f, len } of ngonFaces(cx, cy, R - 0.4, 8, -Math.PI / 8)) {
+    extrudeShape(K.trim, f, [[-len * 0.22, Z1 + 0.2], [len * 0.22, Z1 + 0.2], [0, A1 + 1.4]], -0.6, 0.15)
     if (D) flatShape(K.win, f, archShape(0, 0.9, Z1 + 0.6, Z1 + 1.9, 8), 0.2)
   }
   // the dome: near-black copper, sixteen ribs, two rows of oculi
@@ -147,7 +162,8 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   for (const [t, n] of [[0.25, 8], [0.55, 8]] as [number, number][]) {
     const i = Math.round(t * (prof.length - 1)), [r, z] = prof[i]
     for (let k = 0; k < n; k++) {
-      const a = ((k + 0.5) / n) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a)
+      // (between the ribs: in the detail model's sixteen ribs they sat on one)
+      const a = ((k + (D ? 0.25 : 0.5)) / n) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a)
       const f: Face = { o: [cx + c * (r + 0.15), cy + s * (r + 0.15), 0], n: [c, s] }
       flatShape(K.trim, f, arc(0, z, 0.45, 0, 360, D ? 10 : 6).slice(0, -1), 0.05)
     }
@@ -157,7 +173,10 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   lathe(K.dome, cx, cy, [[2.4, zr - 0.2], [2.4, zr + 0.5], [1.6, zr + 0.6]], 16)
   disc(K.dome, cx, cy, 1.6, zr + 0.6, 16)
   lathe(K.dome, cx, cy, [[1.3, zr + 0.6], [1.3, zr + 3.6]], 12)
-  colonnade(K.dome, cx, cy, 1.7, 8, zr + 0.6, zr + 3.6, 0.22, D)
+  // (the cap's underside is closed and the columns reach it: the cap and
+  // finial stood 0.2 m over the columns on an open ring)
+  colonnade(K.dome, cx, cy, 1.7, 8, zr + 0.6, zr + 3.8, 0.22, D)
+  disc(K.dome, cx, cy, 1.9, zr + 3.6, 12, false)
   lathe(K.dome, cx, cy, [[1.9, zr + 3.6], [1.9, zr + 4.1], [1.2, zr + 4.5], [0.7, zr + 5.2], [0.35, 52.4], [0.5, 52.7], [0.01, 53.0]], 12)
 
   const wallLit = (p: V3, n: V3) => (n[2] > 0.7 ? 0.2 : 0.6 + 0.4 * Math.min(1, p[2] / 40))

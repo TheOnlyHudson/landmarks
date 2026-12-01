@@ -48,6 +48,13 @@
  *  - Le marché Bonsecours1.jpg, The Cosmonaut, CC BY-SA 2.5 ca (dome)
  * Facts: Wikipedia (Bonsecours Market). OSM © OpenStreetMap contributors.
  *
+ * Fix pass: the two trim rings under the drum and under the dome are
+ * closed on top, so the drum and the dome stand on them (an open 0.25-
+ * 0.5 m ring showed through, and the drum and dome floated); the centre
+ * block's cornice is a ledge round its roof instead of a lid stacked on
+ * it; the river door has no window panel behind it and sits 5 cm off the
+ * wall; the portico doors stop under the string course.
+ *
  * Doubts: no published heights, all scaled from photos with the column
  * height assumed; the end pavilions are drawn alike at both ends; window
  * counts are regularised; the roof plan has no aerial (hips assumed).
@@ -164,12 +171,22 @@ function build(): M {
   {
     const C = rect(-9.8, 9.8, -9.8, 10.4)
     cbox(m.stone, C, 0, S(16), { top: m.roof })
-    cbox(m.trim, grow(C, 0.4), S(15.3), S(16), { top: true, bottom: true })
+    // cornice: its top is a ledge round the roof, not a second lid over it
+    cbox(m.trim, grow(C, 0.4), S(15.3), S(16), { top: false, bottom: true })
+    {
+      const O = grow(C, 0.4), z = S(16)
+      const i: V3[] = [[C.x0, C.y0, z], [C.x1, C.y0, z], [C.x1, C.y1, z], [C.x0, C.y1, z]]
+      const o: V3[] = [[O.x0, O.y0, z], [O.x1, O.y0, z], [O.x1, O.y1, z], [O.x0, O.y1, z]]
+      for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; qf(m.trim, o[k], o[j], i[j], i[k], [0, 0, 1]) }
+    }
     // river-side pediment
     tf(m.trim, [-9.9, 10.8, S(11)], [9.9, 10.8, S(11)], [0, 10.8, S(14.6)], [0, 1, 0])
     cbox(m.trim, rect(-10.2, 10.2, 10.4, 10.8), S(10.4), S(11), { top: true, bottom: true })
-    bays(m, 'n', 10.4, -8.6, 8.6, 5, 1.5, bandsN, gN)
-    roundArch(m.door, 'n', 10.4, -1.6, 1.6, 0.4, 4.6, 0.07, 6)
+    // (no window behind the river door: the centre bay's lowest band is left out)
+    bays(m, 'n', 10.4, -8.6, 8.6, 5, 1.5, bandsN.slice(1), gN)
+    bays(m, 'n', 10.4, -8.6, -1.72, 2, 1.5, bandsN.slice(0, 1), gN)
+    bays(m, 'n', 10.4, 1.72, 8.6, 2, 1.5, bandsN.slice(0, 1), gN)
+    roundArch(m.door, 'n', 10.4, -1.6, 1.6, 0.4, 4.6, 0.05, 6)
     // the portico: six Doric columns, entablature, pediment
     const Y0 = -13.3
     for (let k = 0; k < 6; k++) column(m.trim, -8.2 + k * 3.28, Y0 + 0.9, 0.55, S(0.3), S(8.0), 10)
@@ -178,7 +195,7 @@ function build(): M {
     tf(m.trim, [-9.9, Y0, S(9.8)], [9.9, Y0, S(9.8)], [0, Y0, S(13.5)], [0, -1, 0])
     qf(m.roof, [-10.1, Y0 - 0.2, S(9.8)], [0, Y0 - 0.2, S(13.6)], [0, -9.8, S(13.6)], [-10.1, -9.8, S(9.8)], [-1, 0, 2.7])
     qf(m.roof, [10.1, Y0 - 0.2, S(9.8)], [0, Y0 - 0.2, S(13.6)], [0, -9.8, S(13.6)], [10.1, -9.8, S(9.8)], [1, 0, 2.7])
-    for (const x of [-4.9, 0, 4.9]) panel(m.door, 's', -9.8, x - 1.0, x + 1.0, S(0.3), S(4.4), 0.05)
+    for (const x of [-4.9, 0, 4.9]) panel(m.door, 's', -9.8, x - 1.0, x + 1.0, S(0.3), S(3.8), 0.05) // under the string course
     bays(m, 's', -9.8, -8.6, 8.6, 5, 1.4, [[S(5.2), S(7.4)]], () => 0)
     // corner stacks on the dome block
     for (const x of [-8.3, 8.3]) cbox(m.stone, rect(x - 0.9, x + 0.9, -8.6, -6.8), S(16), S(17.6), { top: m.roof })
@@ -186,7 +203,7 @@ function build(): M {
     const cy = 0.3, R = 7.6
     const D = (k: number) => S(16 + (k - 16) * 1.25)
     ngonPrism(m.stone, 0, cy, R + 0.3, 16, D(16), D(18.5), { top: false })
-    ngonPrism(m.trim, 0, cy, R + 0.5, 16, D(18.3), D(18.8), { top: false, bottom: true })
+    ngonPrism(m.trim, 0, cy, R + 0.5, 16, D(18.3), D(18.8), { top: true, bottom: true }) // closed: the drum stands on it
     ngonPrism(m.trim, 0, cy, R, 16, D(18.8), D(24.2), { top: false })
     for (let k = 0; k < 16; k++) {
       if (k % 2) continue
@@ -200,7 +217,7 @@ function build(): M {
         tf(m.win, P(0, z1 - w), P(w * Math.cos(t0), z1 - w + w * Math.sin(t0)), P(w * Math.cos(t1), z1 - w + w * Math.sin(t1)), [nx, ny, 0])
       }
     }
-    ngonPrism(m.trim, 0, cy, R + 0.55, 16, D(24.2), D(24.9), { top: false, bottom: true })
+    ngonPrism(m.trim, 0, cy, R + 0.55, 16, D(24.2), D(24.9), { top: true, bottom: true }) // closed: the dome stands on it
     lathe(m.tin, 0, cy, [[R + 0.3, D(24.9)], [R + 0.1, D(25.6)], [R - 0.4, D(27.4)], [R - 1.5, D(29.1)], [R - 3.0, D(30.4)], [1.6, D(31.0)], [0, D(31.1)]], 16, Math.PI / 16)
     for (let k = 0; k < 6; k++) {
       const a = (k / 6) * 2 * Math.PI

@@ -85,10 +85,20 @@
  * north side and the apse are seen only obliquely; the clerestory and apse
  * windows are simplified to round lights; the steeples' crockets, statues
  * and the lucarnes of the needles are left out or drawn as bands.
+ *
+ * Flicker pass: window and door surrounds are frames round their lights,
+ * all 0.06 m off the wall (they were filled panels 3 cm off the stone with
+ * the glass 3 cm over them); the tracery (mullions, transoms, the Y forks)
+ * is solid bars standing 0.15 m clear of the glass; the clock dials are a
+ * pale face inside a ring of glass, side by side, not a face over a disc of
+ * glass; the towers' string courses run 0.2 m into the front and the aisle
+ * so their ends no longer lie in the walls' planes. (The kit's lancet and
+ * round-head outlines are copied here, since ott-west-block keeps them
+ * private.)
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
-import { cbox, rect, qf, tf, ngon, ngonPrism, spire, segFace, fp, N3, fpanel, flancet, fround, type Face, type XY } from './ott-west-block'
+import { cbox, rect, qf, tf, ngon, ngonPrism, spire, segFace, fp, N3, fpanel, fbar, type Face, type XY } from './ott-west-block'
 import { gable } from './dc-white-house'
 
 const BEARING = 329
@@ -121,29 +131,73 @@ function rf(x0: number, x1: number, y0: number, y1: number, side: 'n' | 's' | 'e
   return segFace([x0, y1], [x0, y0])
 }
 
-/** A pointed window with its stone surround and (in detail) tracery: two or three lights, Y fork. */
-function gothicWindow(K: K, f: Face, s: number, w: number, z0: number, z1: number, lights = 2) {
-  flancet(K.trim, f, s - w / 2 - 0.3, s + w / 2 + 0.3, z0 - 0.25, z1 + 0.35, 0.03, K.D ? 3 : 1)
-  flancet(K.win, f, s - w / 2, s + w / 2, z0, z1, 0.06, K.D ? 3 : 1)
-  if ((K.D || w > 4) && lights > 1) {
-    const spring = z1 - (w * Math.sqrt(3)) / 2
-    for (let i = 1; i < lights; i++) {
-      const m = s - w / 2 + (w * i) / lights
-      fpanel(K.trim, f, m - 0.08, m + 0.08, z0, spring + 0.3, 0.09)
-    }
-    // transom and the fork of the Y under the arch
-    fpanel(K.trim, f, s - w / 2, s + w / 2, (z0 + spring) / 2 - 0.08, (z0 + spring) / 2 + 0.08, 0.09)
-    const a = fp(f, s - w / 4, spring + 0.3, 0.09), b = fp(f, s + w / 4, spring + 0.3, 0.09), c = fp(f, s, z1 - 0.5, 0.09)
-    for (const [p, q] of [[a, c], [b, c]] as [V3, V3][])
-      qf(K.trim, [p[0] - 0.08 * f.u[0], p[1] - 0.08 * f.u[1], p[2]], [p[0] + 0.08 * f.u[0], p[1] + 0.08 * f.u[1], p[2]], [q[0] + 0.08 * f.u[0], q[1] + 0.08 * f.u[1], q[2]], [q[0] - 0.08 * f.u[0], q[1] - 0.08 * f.u[1], q[2]], N3(f))
+// Outlines as (along, z) rings, as the kit draws its lights (ott-west-block's
+// own helpers are private), so a surround can be drawn as a frame round its
+// light rather than a filled panel under it.
+function lancetPts(s0: number, s1: number, z0: number, z1: number, seg: number): XY[] {
+  const w = s1 - s0, h = (w * Math.sqrt(3)) / 2, spring = Math.max(z0, z1 - h)
+  const pts: XY[] = [[s0, z0], [s1, z0], [s1, spring]]
+  for (let k = 1; k <= seg; k++) { const t = (Math.PI / 3) * (k / seg); pts.push([s0 + w * Math.cos(t), spring + w * Math.sin(t)]) }
+  for (let k = seg - 1; k >= 1; k--) { const t = (Math.PI / 3) * (k / seg); pts.push([s1 - w * Math.cos(t), spring + w * Math.sin(t)]) }
+  pts.push([s0, spring])
+  return pts
+}
+function roundPts(s0: number, s1: number, z0: number, z1: number, seg: number): XY[] {
+  const r = (s1 - s0) / 2, spring = Math.max(z0, z1 - r), m = (s0 + s1) / 2
+  const pts: XY[] = [[s0, z0], [s1, z0]]
+  for (let k = 0; k <= seg; k++) { const t = (Math.PI * k) / seg; pts.push([m + r * Math.cos(t), spring + r * Math.sin(t)]) }
+  return pts
+}
+/** A flat outline on a face (a fan from its first point). */
+function ffan(p: Part, f: Face, pts: XY[], d: number) {
+  for (let i = 1; i < pts.length - 1; i++) tf(p, fp(f, ...pts[0], d), fp(f, ...pts[i], d), fp(f, ...pts[i + 1], d), N3(f))
+}
+/** The band between an outer and an inner outline of the same shape: a surround beside its light, never under it. */
+function fframe(p: Part, f: Face, outer: XY[], inner: XY[], d: number) {
+  for (let i = 0; i < outer.length; i++) {
+    const j = (i + 1) % outer.length
+    if (Math.abs(outer[i][1] - outer[j][1]) < 1e-6 && Math.abs(inner[i][1] - outer[i][1]) < 1e-6 && Math.abs(inner[j][1] - outer[j][1]) < 1e-6) continue // a sill on the ground line: no band
+    qf(p, fp(f, ...outer[i], d), fp(f, ...outer[j], d), fp(f, ...inner[j], d), fp(f, ...inner[i], d), N3(f))
+  }
+}
+/** A solid stroke of tracery from (s, z) a to b: its front d1 out, its sides back to d0. */
+function fstroke(p: Part, f: Face, a: XY, b: XY, hw: number, d0: number, d1: number) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ps = (-(b[1] - a[1]) / L) * hw, pz = ((b[0] - a[0]) / L) * hw
+  const P = (q: XY, k: number, d: number) => fp(f, q[0] + k * ps, q[1] + k * pz, d)
+  qf(p, P(a, 1, d1), P(a, -1, d1), P(b, -1, d1), P(b, 1, d1), N3(f))
+  for (const k of [1, -1]) {
+    const nn: V3 = [f.u[0] * ps * k, f.u[1] * ps * k, pz * k]
+    qf(p, P(a, k, d0), P(a, k, d1), P(b, k, d1), P(b, k, d0), nn)
   }
 }
 
-/** A round-headed doorway: leaves, a fanlight and a stone surround. */
+/** Where lights and their surrounds lie off the wall (house style), and how far tracery stands clear of the light. */
+const LIGHT = 0.06, CLEAR = 0.15
+
+/** A pointed window with its stone surround and (in detail) tracery: two or three lights, Y fork. */
+function gothicWindow(K: K, f: Face, s: number, w: number, z0: number, z1: number, lights = 2) {
+  const seg = K.D ? 3 : 1
+  fframe(K.trim, f, lancetPts(s - w / 2 - 0.3, s + w / 2 + 0.3, z0 - 0.25, z1 + 0.35, seg), lancetPts(s - w / 2, s + w / 2, z0, z1, seg), LIGHT)
+  ffan(K.win, f, lancetPts(s - w / 2, s + w / 2, z0, z1, seg), LIGHT)
+  if ((K.D || w > 4) && lights > 1) {
+    // tracery as solid bars standing CLEAR in front of the light
+    const spring = z1 - (w * Math.sqrt(3)) / 2, d = LIGHT + CLEAR
+    for (let i = 1; i < lights; i++) {
+      const m = s - w / 2 + (w * i) / lights
+      fbar(K.trim, f, m - 0.08, m + 0.08, z0, spring + 0.3, d)
+    }
+    // transom and the fork of the Y under the arch
+    fbar(K.trim, f, s - w / 2, s + w / 2, (z0 + spring) / 2 - 0.08, (z0 + spring) / 2 + 0.08, d)
+    for (const a of [[s - w / 4, spring + 0.3], [s + w / 4, spring + 0.3]] as XY[]) fstroke(K.trim, f, a, [s, z1 - 0.5], 0.08, LIGHT, d)
+  }
+}
+
+/** A round-headed doorway: leaves, a fanlight and a stone surround framing them. */
 function doorway(K: K, f: Face, s: number, w: number, h: number) {
-  fround(K.trim, f, s - w / 2 - 0.45, s + w / 2 + 0.45, FLOOR, FLOOR + h + 0.5, 0.03, K.D ? 8 : 4)
-  fpanel(K.door, f, s - w / 2, s + w / 2, FLOOR, FLOOR + h - w / 2, 0.06)
-  fround(K.win, f, s - w / 2, s + w / 2, FLOOR + h - w / 2, FLOOR + h, 0.06, K.D ? 8 : 4)
+  const seg = K.D ? 8 : 4
+  fframe(K.trim, f, roundPts(s - w / 2 - 0.45, s + w / 2 + 0.45, FLOOR, FLOOR + h + 0.5, seg), roundPts(s - w / 2, s + w / 2, FLOOR, FLOOR + h, seg), LIGHT)
+  fpanel(K.door, f, s - w / 2, s + w / 2, FLOOR, FLOOR + h - w / 2, LIGHT)
+  ffan(K.win, f, roundPts(s - w / 2, s + w / 2, FLOOR + h - w / 2, FLOOR + h, seg), LIGHT)
 }
 
 /** A buttress against a face: a stepped stone pier, capped by a tin pinnacle. */
@@ -172,8 +226,12 @@ function steeple(K: K, cx: number, cy: number) {
     for (let k = 0; k < seg; k++) {
       const t0 = (2 * Math.PI * k) / seg, t1 = (2 * Math.PI * (k + 1)) / seg
       const P = (r: number, t: number): V3 => [c[0] + f.u[0] * r * Math.cos(t), c[1] + f.u[1] * r * Math.cos(t), c[2] + r * Math.sin(t)]
-      tf(K.win, c, P(1.35, t0), P(1.35, t1), N3(f))
-      if (D) tf(K.trim, [c[0] + f.n[0] * 0.03, c[1] + f.n[1] * 0.03, c[2]], [P(0.9, t0)[0] + f.n[0] * 0.03, P(0.9, t0)[1] + f.n[1] * 0.03, P(0.9, t0)[2]], [P(0.9, t1)[0] + f.n[0] * 0.03, P(0.9, t1)[1] + f.n[1] * 0.03, P(0.9, t1)[2]], N3(f))
+      // the dial: a pale face in a ring of glass, side by side in one plane
+      // (the face lay 3 cm over a full disc of glass)
+      if (D) {
+        qf(K.win, P(0.9, t0), P(1.35, t0), P(1.35, t1), P(0.9, t1), N3(f))
+        tf(K.trim, c, P(0.9, t0), P(0.9, t1), N3(f))
+      } else tf(K.win, c, P(1.35, t0), P(1.35, t1), N3(f))
     }
   }
   // corner pinnacles on the clock stage, running up beside the belfry
@@ -191,7 +249,7 @@ function steeple(K: K, cx: number, cy: number) {
     const a = ring0[k], b = ring0[(k + 1) % n]
     const f = segFace([a[0], a[1]], [b[0], b[1]])
     const L = f.len
-    flancet(K.win, f, L * 0.22, L * 0.78, CLOCK + 0.7, BELFRY - 0.7, 0.05, D ? 2 : 1)
+    ffan(K.win, f, lancetPts(L * 0.22, L * 0.78, CLOCK + 0.7, BELFRY - 0.7, D ? 2 : 1), 0.05)
     // gablet over the opening, bold so it reads
     const g0 = fp(f, -0.05, BELFRY + 0.5, 0.3), g1 = fp(f, L + 0.05, BELFRY + 0.5, 0.3), g2 = fp(f, L / 2, BELFRY + 2.0, 0.3)
     tf(K.tin, g0, g1, g2, N3(f))
@@ -205,7 +263,7 @@ function steeple(K: K, cx: number, cy: number) {
   for (let k = 0; k < n; k++) {
     const a = ring1[k], b = ring1[(k + 1) % n]
     const f = segFace([a[0], a[1]], [b[0], b[1]])
-    flancet(K.win, f, f.len * 0.2, f.len * 0.8, BELFRY + 1.8, LANTERN - 1.6, 0.05, D ? 2 : 1)
+    ffan(K.win, f, lancetPts(f.len * 0.2, f.len * 0.8, BELFRY + 1.8, LANTERN - 1.6, D ? 2 : 1), 0.05)
     const g0 = fp(f, 0, LANTERN, 0.25), g1 = fp(f, f.len, LANTERN, 0.25), g2 = fp(f, f.len / 2, LANTERN + 1.5, 0.25)
     tf(K.tin, g0, g1, g2, N3(f))
   }
@@ -345,7 +403,9 @@ function build(D: boolean): K {
     gothicWindow(K, of, of.len / 2, 1.5, FLOOR + 18.4, FLOOR + 23.0, 2)
     // string course at the impost level
     if (D) for (const z of [FLOOR + 7.4, FLOOR + 17.6]) {
-      cbox(K.trim, rect(XF - 0.12, XT, y0, y1), z, z + 0.3, { top: true, bottom: true })
+      // 0.12 m proud on the west and outer faces; its ends run 0.2 m on
+      // into the front and the aisle, so no end lies in a wall's plane
+      cbox(K.trim, rect(XF - 0.12, XT + 0.2, sgn > 0 ? y0 - 0.2 : y0 - 0.12, sgn > 0 ? y1 + 0.12 : y1 + 0.2), z, z + 0.3, { top: true, bottom: true })
     }
     steeple(K, cx, cy)
   }

@@ -66,6 +66,12 @@
  * Night: the lattice is washed in light (_FLOODLIGHT); the museum's glazing
  * is `window-2` and glows.
  *
+ * Flicker fix (2026-12): the decks' grey walking surface was a sheet 3 cm
+ *   over the white slab in the low model (and 5 cm in the detail one); it
+ *   is now a solid pad 0.15 m thick in both. The glazed block's glass top
+ *   was level with its corner columns' tops; it now stops 0.2 m under the
+ *   cap.
+ *
  * Doubts: the interior's plan and heights are estimated from photos (no OSM
  * parts, no drawings); the breakdown of the real sphere differs in detail
  * from a plain icosahedral one; the terrain's 5 m rise to the east may be
@@ -217,8 +223,9 @@ function interior(k: Kit, detail: boolean) {
   // A deck: a white slab with its fascia, and a grey walking surface on top.
   const slab = (x0: number, y0: number, x1: number, y1: number, z: number, t = 1.4) => {
     box(k.white, x0, y0, x1, y1, z - t, z, true)
-    if (detail) box(k.deck, x0 + 0.4, y0 + 0.4, x1 - 0.4, y1 - 0.4, z, z + 0.05)
-    else k.deck.quad([x0 + 0.4, y0 + 0.4, z + 0.03], [x1 - 0.4, y0 + 0.4, z + 0.03], [x1 - 0.4, y1 - 0.4, z + 0.03], [x0 + 0.4, y1 - 0.4, z + 0.03])
+    // The walking surface is a solid pad standing 0.15 m on the slab, not a
+    // skin a few cm over it (which flickered against the slab's top).
+    box(k.deck, x0 + 0.4, y0 + 0.4, x1 - 0.4, y1 - 0.4, z, z + 0.15)
   }
   const column = (x: number, y: number, z1: number, w = 0.9) => box(k.white, x - w / 2, y - w / 2, x + w / 2, y + w / 2, g(x, y), z1)
 
@@ -230,7 +237,8 @@ function interior(k: Kit, detail: boolean) {
   slab(-4, -20, 20, -6, 13)
   // The tall glazed block on the north side (blue-green glass in a white frame).
   const gx0 = -1, gx1 = 15, gy0 = 7, gy1 = 21
-  box(k.glass, gx0 + 0.3, gy0 + 0.3, gx1 - 0.3, gy1 - 0.3, g(7, 14), 31.5)
+  // The glass stops 0.2 m under the cap, clear of the corner columns' tops.
+  box(k.glass, gx0 + 0.3, gy0 + 0.3, gx1 - 0.3, gy1 - 0.3, g(7, 14), 31.3)
   box(k.white, gx0, gy0, gx1, gy1, 31.5, 33)
   for (const [x, y] of [[gx0, gy0], [gx1, gy0], [gx1, gy1], [gx0, gy1]]) column(x + (x === gx0 ? 0.5 : -0.5), y + (y === gy0 ? 0.5 : -0.5), 31.5, 1.2)
   // The white block to the west with its round water tank.

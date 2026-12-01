@@ -73,6 +73,13 @@
  *  - Harbour Centre + Seabus ramp (5587022183).jpg, Guilhem Vellut, CC BY 2.0
  * No commercial imagery, no 3D tiles; no lidar in Canada.
  *
+ * Fix pass: the mast's three discs are rings whose inner edge is on the
+ * mast (as discs centred on its axis they touched nothing); the detail
+ * model's saucer mullions are solid bars 0.18 m out from the glass, not
+ * strips 6 cm over it; the elevator slot's glass stops either side of the
+ * core pier instead of running on behind it; the slot and core glass sit
+ * 5 cm off their walls.
+ *
  * Doubts: the north-east and north-west faces are seen only from afar; the
  * podium is simplified to OSM's blocks; the saucer's band heights are
  * estimated; the Hastings-side ground (+6 m) is read from the map terrain.
@@ -198,18 +205,20 @@ function build(D: boolean): Array<{ part: Part; material: Swatch }> {
   bayRow(q.win, [-23.0, -21.2], [slot0, -21.2], 3, bw, groups.filter(([a]) => a > 26))
   bayRow(q.win, [slot1, -21.2], [12.6, -21.2], 3, bw, groups.filter(([a]) => a > 26))
   // the elevator slot: the shaft wall behind is glass, two elevator tracks in it, a beige core pier between
-  panel(q.win, [slot0, -19.4], [slot1, -19.4], 0.3, slot1 - slot0 - 0.3, 22, 116, 0.04)
+  // (the glass either side of the core pier, not behind it)
+  panel(q.win, [slot0, -19.4], [slot1, -19.4], 0.3, -6.2 - slot0, 22, 116, 0.05)
+  panel(q.win, [slot0, -19.4], [slot1, -19.4], -4.0 - slot0, slot1 - slot0 - 0.3, 22, 116, 0.05)
   block(q.con, null, rect(-6.2, -21.0, -4.0, -19.4), 20, 116, 0)
   // the cabs, mid-run (detail: two, one up and one down)
   for (const [x, z] of (D ? [[-8.2, 58], [-2.0, 92]] : [[-8.2, 62]]) as [number, number][]) {
     block(q.white, q.white, rect(x - 1.3, -21.2, x + 1.3, -19.5), z, z + 3.2, 0.2)
-    if (D) panel(q.win, [x - 1.3, -21.2], [x + 1.3, -21.2], 0.3, 2.3, z + 0.6, z + 2.8, 0.04)
+    if (D) panel(q.win, [x - 1.3, -21.2], [x + 1.3, -21.2], 0.3, 2.3, z + 0.6, z + 2.8, 0.05)
   }
 
   // ---- the core under the saucer and the elevator shaft, 116-139 m ----
   block(q.con, null, rect(-9.8, -21.2, -0.3, -11.5), 116, 128, 0)
   walls(q.con, rect(-9.8, -23.6, -0.5, -21.2), 116, 130)
-  panel(q.win, [-9.8, -23.6], [-0.5, -23.6], 0.6, 8.7, 116, 129, 0.04)
+  panel(q.win, [-9.8, -23.6], [-0.5, -23.6], 0.6, 8.7, 116, 129, 0.05)
   // track slot continues on the core's face up to the saucer
   cap(q.roof, rect(-9.8, -23.6, -0.5, -21.2), 130)
 
@@ -234,13 +243,18 @@ function build(D: boolean): Array<{ part: Part; material: Swatch }> {
     const n = 48
     for (let k = 0; k < n; k++) {
       const a = (k / n) * 2 * Math.PI, da = 0.14 / r1
-      const P = (r: number, z: number, t: number): V3 => [cx + (r + 0.06) * Math.cos(t), cy + (r + 0.06) * Math.sin(t), z]
+      // solid bars standing 0.18 m out from the glass: face and sides
+      const P = (r: number, z: number, t: number, o = 0.18): V3 => [cx + (r + o) * Math.cos(t), cy + (r + o) * Math.sin(t), z]
       q.con.quad(P(r0, z0, a - da), P(r0, z0, a + da), P(r1, z1, a + da), P(r1, z1, a - da))
+      q.con.quad(P(r0, z0, a + da, 0), P(r1, z1, a + da, 0), P(r1, z1, a + da), P(r0, z0, a + da))
+      q.con.quad(P(r1, z1, a - da, 0), P(r0, z0, a - da, 0), P(r0, z0, a - da), P(r1, z1, a - da))
     }
   }
   // the mast with three discs, 156-177 m
   lathe(cx, cy, [[0, 156], [0.9, 156], [0.6, 176.8], [0, 177.2]], () => q.white, D ? 12 : 8)
-  for (const z of [160, 166.5, 172.5]) lathe(cx, cy, [[0, z], [1.9, z], [1.9, z + 1.0], [0, z + 1.0]], () => q.white, D ? 16 : 10)
+  // the discs are rings round the mast, their inner edge on it
+  const rM = (z: number) => 0.9 - (0.3 * (z - 156)) / 20.8 - 0.03
+  for (const z of [160, 166.5, 172.5]) lathe(cx, cy, [[rM(z), z], [1.9, z], [1.9, z + 1.0], [rM(z + 1), z + 1.0]], () => q.white, D ? 16 : 10)
 
   return [
     { part: q.con, material: CONCRETE },

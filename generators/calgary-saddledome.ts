@@ -63,6 +63,14 @@
  * Published: CPCI (cpci.ca, project of the month January 2013); Wikipedia
  * "Scotiabank Saddledome". OSM: way/4397328. No lidar in Canada.
  *
+ * Fix pass: the edge's red light line is set flush in the fascia (it was a
+ * strip laid 5 cm over it); the detail model's cladding ribs are solid
+ * bars 0.18 m proud, broken round the round windows; the round windows
+ * each sit on one flat facet in a bay between piers, 5 cm off it (see
+ * the code); the two entrance canopies by the west drum run into the drum and
+ * stand on two posts each instead of hanging free. The glazed band is set
+ * in the cladding, which stops above and below it.
+ *
  * Doubts: the roof heights and the axis bearing are photo estimates
  * (±2 m, ±10 degrees); the positions of the stair towers and cylinders
  * are read from three views and may be off by 10-15 degrees; the north
@@ -164,8 +172,9 @@ function build(L: Lod) {
     conc.quad(P(R_EDGE - 0.3, a0, e0 + 0.3), P(R_EDGE, a0, e0), P(R_EDGE, a1, e1), P(R_EDGE - 0.3, a1, e1 + 0.3))
     // fascia: concrete, then the red line, then concrete
     conc.quad(P(R_EDGE, a0, e0 - 1.0), P(R_EDGE, a1, e1 - 1.0), P(R_EDGE, a1, e1), P(R_EDGE, a0, e0))
-    red.quad(P(R_EDGE + 0.05, a0, e0 - 1.5), P(R_EDGE + 0.05, a1, e1 - 1.5), P(R_EDGE + 0.05, a1, e1 - 1.0), P(R_EDGE + 0.05, a0, e0 - 1.0))
-    conc.quad(P(R_EDGE, a0, e0 - EDGE_D), P(R_EDGE, a1, e1 - EDGE_D), P(R_EDGE, a1, e1 - 1.0), P(R_EDGE, a0, e0 - 1.0))
+    // (the red line is set flush in the fascia, not laid over it)
+    red.quad(P(R_EDGE, a0, e0 - 1.5), P(R_EDGE, a1, e1 - 1.5), P(R_EDGE, a1, e1 - 1.0), P(R_EDGE, a0, e0 - 1.0))
+    conc.quad(P(R_EDGE, a0, e0 - EDGE_D), P(R_EDGE, a1, e1 - EDGE_D), P(R_EDGE, a1, e1 - 1.5), P(R_EDGE, a0, e0 - 1.5))
     // soffit, sloping up and in to the wall top
     conc.quad(P(R_WALL_TOP, a0, e0 - EDGE_D - 0.6), P(R_WALL_TOP, a1, e1 - EDGE_D - 0.6), P(R_EDGE, a1, e1 - EDGE_D), P(R_EDGE, a0, e0 - EDGE_D))
   }
@@ -175,10 +184,12 @@ function build(L: Lod) {
   for (let k = 0; k < S; k++) {
     const a0 = A(k), a1 = A(k + 1)
     const t0 = edgeZ(a0) - EDGE_D - 0.6, t1 = edgeZ(a1) - EDGE_D - 0.6
-    clad.quad(P(R_WALL_BOT, a0, Z_CON), P(R_WALL_BOT, a1, Z_CON), P(R_WALL_TOP, a1, t1), P(R_WALL_TOP, a0, t0))
-    // glazed band near the foot of the cladding
-    const g = (z: number) => R_WALL_BOT + (R_WALL_TOP - R_WALL_BOT) * ((z - Z_CON) / ((t0 + t1) / 2 - Z_CON))
-    win.quad(P(g(10) + 0.06, a0, 10), P(g(10) + 0.06, a1, 10), P(g(11.6) + 0.06, a1, 11.6), P(g(11.6) + 0.06, a0, 11.6))
+    // glazed band near the foot of the cladding, set in it on its own
+    // slope: the cladding stops above and below it, nothing behind it
+    const g = (z: number, t: number) => R_WALL_BOT + (R_WALL_TOP - R_WALL_BOT) * ((z - Z_CON) / (t - Z_CON))
+    clad.quad(P(R_WALL_BOT, a0, Z_CON), P(R_WALL_BOT, a1, Z_CON), P(g(10, t1), a1, 10), P(g(10, t0), a0, 10))
+    win.quad(P(g(10, t0), a0, 10), P(g(10, t1), a1, 10), P(g(11.6, t1), a1, 11.6), P(g(11.6, t0), a0, 11.6))
+    clad.quad(P(g(11.6, t0), a0, 11.6), P(g(11.6, t1), a1, 11.6), P(R_WALL_TOP, a1, t1), P(R_WALL_TOP, a0, t0))
     // concourse band: a concrete ring 6.2-8.4 m standing out to r 66
     conc.quad(P(66, a0, 6.2), P(66, a1, 6.2), P(66, a1, Z_CON), P(66, a0, Z_CON))
     conc.quad(P(66, a0, Z_CON), P(66, a1, Z_CON), P(R_WALL_BOT, a1, Z_CON), P(R_WALL_BOT, a0, Z_CON))
@@ -213,8 +224,17 @@ function build(L: Lod) {
   if (L.detail) {
     // A pale band round the drum's top and its entrance canopy.
     cylinder(conc, 245, 68, 14.15, 16.8, 18, towerSeg * 2)
-    radialBox(conc, 245 - 17, 70, 79, 9, 12, 12.8)
-    radialBox(conc, 245 + 17, 70, 79, 9, 12, 12.8)
+    // (at 13 degrees off the drum's axis, so their inner ends run into it)
+    for (const b of [245 - 13, 245 + 13]) {
+      radialBox(conc, b, 70, 79, 9, 12, 12.8)
+      // two posts under its outer corners
+      const a = deg(b), u: [number, number] = [Math.cos(a), Math.sin(a)], v: [number, number] = [-u[1], u[0]]
+      for (const s0 of [-8.5, 8.5]) {
+        const Q = (r: number, s: number, z: number): V3 => [u[0] * r + v[0] * s, u[1] * r + v[1] * s, z]
+        const c = [Q(78.1, s0 - 0.25, 0), Q(78.6, s0 - 0.25, 0), Q(78.6, s0 + 0.25, 0), Q(78.1, s0 + 0.25, 0)]
+        for (let i = 0; i < 4; i++) { const A1 = c[i], B1 = c[(i + 1) % 4]; conc.quad(A1, B1, [B1[0], B1[1], 12], [A1[0], A1[1], 12]) }
+      }
+    }
   }
 
   // --- Saddledome sign: a red loop standing on the edge at both low points.
@@ -258,28 +278,66 @@ function build(L: Lod) {
       }
     }
     // Round windows on the west face (two rows, as on the west entrance).
-    for (const [z, list] of [[24, [-28, -20, -12, -4, 4, 12, 20, 28]], [33, [-8, 0, 8]]] as [number, number[]][]) {
-      for (const db of list) {
-        const a = deg(245 + db)
-        const top = edgeZ(a) - EDGE_D - 0.6
-        if (z > top - 2) continue
-        const rr = R_WALL_BOT + (R_WALL_TOP - R_WALL_BOT) * ((z - Z_CON) / (top - Z_CON)) + 0.08
-        const u: V3 = [Math.cos(a), Math.sin(a), 0], v: V3 = [-u[1], u[0], 0]
-        const n = 12, R = 1.6, c: V3 = [u[0] * rr, u[1] * rr, z]
-        const ring: V3[] = []
-        for (let i = 0; i < n; i++) { const t = (i / n) * 2 * Math.PI; ring.push([c[0] + v[0] * R * Math.cos(t), c[1] + v[1] * R * Math.cos(t), c[2] + R * Math.sin(t)]) }
+    // Each sits on one flat facet of the faceted cladding: in the bay
+    // between two piers, on the facet beside the bay's centre line, its
+    // corners laid on that facet's own two triangles and 5 cm out along
+    // their normals (it was drawn on the true curve, three facets wide,
+    // straddling the piers in places, up to 0.12 m off and 3 degrees out).
+    const RW = 1.1, wins: { a: number; z: number }[] = []
+    for (const [z, bays] of [[24, [225, 236.25, 247.5, 258.75, 270]], [33, [236.25, 247.5, 258.75]]] as [number, number[]][]) {
+      for (const b of bays) {
+        const k = Math.floor(deg(b) / (2 * Math.PI / S) + 1e-6), a0 = A(k), a1 = A(k + 1)
+        const t0 = edgeZ(a0) - EDGE_D - 0.6, t1 = edgeZ(a1) - EDGE_D - 0.6
+        if (z + RW > Math.min(t0, t1) - 1) continue
+        // the facet's upper cladding quad, as drawn above: triangles (p, q, r) and (p, r, d)
+        const g = (zz: number, t: number) => R_WALL_BOT + (R_WALL_TOP - R_WALL_BOT) * ((zz - Z_CON) / (t - Z_CON))
+        const pa = P(g(11.6, t0), a0, 11.6), pb = P(g(11.6, t1), a1, 11.6), pc = P(R_WALL_TOP, a1, t1), pd = P(R_WALL_TOP, a0, t0)
+        const T = [[pa, pb, pc], [pa, pc, pd]]
+        const am = (a0 + a1) / 2, nf: V3 = [Math.cos(am), Math.sin(am), 0], e = nrm(sub(P(1, a1, 0), P(1, a0, 0)))
+        const lean = Math.atan((R_WALL_TOP - R_WALL_BOT) / ((t0 + t1) / 2 - Z_CON))
+        const hit = (sx: number, zz: number): V3 => {
+          // a ray out along the facet's normal from inside, onto whichever triangle it meets
+          const O: V3 = [nf[0] * 50 + e[0] * sx, nf[1] * 50 + e[1] * sx, zz]
+          for (const [A0, B0, C0] of T) {
+            const e1 = sub(B0, A0), e2 = sub(C0, A0), pv = crs(nf, e2), det = e1[0] * pv[0] + e1[1] * pv[1] + e1[2] * pv[2]
+            const tv = sub(O, A0), uu = (tv[0] * pv[0] + tv[1] * pv[1] + tv[2] * pv[2]) / det
+            const qv = crs(tv, e1), vv = (nf[0] * qv[0] + nf[1] * qv[1] + nf[2] * qv[2]) / det
+            if (uu < -1e-6 || vv < -1e-6 || uu + vv > 1 + 1e-6) continue
+            const d = (e2[0] * qv[0] + e2[1] * qv[1] + e2[2] * qv[2]) / det, n = nrm(crs(e1, e2))
+            return [O[0] + nf[0] * d + n[0] * 0.05, O[1] + nf[1] * d + n[1] * 0.05, O[2] + n[2] * 0.05]
+          }
+          throw new Error('round window off its facet')
+        }
+        const n = 12, ring: V3[] = []
+        for (let i = 0; i < n; i++) { const t = (i / n) * 2 * Math.PI; ring.push(hit(RW * Math.cos(t), z + RW * Math.sin(t) * Math.cos(lean))) }
         for (let i = 1; i < n - 1; i++) win.tri(ring[0], ring[i], ring[i + 1])
+        wins.push({ a: am, z })
       }
     }
-    // Vertical ribs of the corrugated cladding, every third of a bay.
+    // Vertical ribs of the corrugated cladding, every third of a bay;
+    // broken where a round window sits under them.
     for (let k = 0; k < 96; k++) {
       if (k % 3 === 0) continue
       const a = ((k + 0.5) / 96) * 2 * Math.PI + deg(360 / 64) - deg(0)
       const top = edgeZ(a) - EDGE_D - 0.8
       const u: [number, number] = [Math.cos(a), Math.sin(a)], v: [number, number] = [-u[1], u[0]]
       const Q = (r: number, s: number, z: number): V3 => [u[0] * r + v[0] * s, u[1] * r + v[1] * s, z]
-      const w = 0.2, o = 0.12
-      clad.quad(Q(R_WALL_BOT + o, -w, Z_CON), Q(R_WALL_BOT + o, w, Z_CON), Q(R_WALL_TOP + o, w, top), Q(R_WALL_TOP + o, -w, top))
+      const rz = (z: number) => R_WALL_BOT + (R_WALL_TOP - R_WALL_BOT) * ((z - Z_CON) / (top - Z_CON))
+      // Solid ribs standing 0.18 m proud.
+      const w = 0.2, o = 0.18
+      const cuts = wins.filter((q) => Math.abs(Math.atan2(Math.sin(q.a - a), Math.cos(q.a - a))) * R_WALL_TOP < RW + w + 0.3).map((q) => [q.z - RW - 0.3, q.z + RW + 0.3]).sort((x, y) => x[0] - y[0])
+      let z0 = Z_CON
+      for (const [c0, c1] of [...cuts, [top, top]]) {
+        const z1 = Math.min(c0, top)
+        if (z1 > z0 + 0.1) {
+          clad.quad(Q(rz(z0) + o, -w, z0), Q(rz(z0) + o, w, z0), Q(rz(z1) + o, w, z1), Q(rz(z1) + o, -w, z1))
+          clad.quad(Q(rz(z0), -w, z0), Q(rz(z0) + o, -w, z0), Q(rz(z1) + o, -w, z1), Q(rz(z1), -w, z1))
+          clad.quad(Q(rz(z0) + o, w, z0), Q(rz(z0), w, z0), Q(rz(z1), w, z1), Q(rz(z1) + o, w, z1))
+          if (z1 < top) clad.quad(Q(rz(z1) + o, -w, z1), Q(rz(z1) + o, w, z1), Q(rz(z1), w, z1), Q(rz(z1), -w, z1))
+          if (z0 > Z_CON) clad.quad(Q(rz(z0), -w, z0), Q(rz(z0), w, z0), Q(rz(z0) + o, w, z0), Q(rz(z0) + o, -w, z0))
+        }
+        z0 = Math.max(z0, c1)
+      }
     }
   }
 

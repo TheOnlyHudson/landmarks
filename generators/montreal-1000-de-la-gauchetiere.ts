@@ -65,6 +65,11 @@
  *
  * Night: windows glow (`window-2`, the crown `window-3`, lit in the night photo); the hall's glass roof stays dark.
  *
+ * Flicker fix (2026-12): the core block filling the shaft was a plain
+ *   rectangle whose walls lay in the outer faces of the four glazed corners
+ *   (granite against glass from the podium to 169 m); it is now notched at
+ *   those corners, 0.3 m behind the glass.
+ *
  * Doubts: OSM's part heights are followed as tagged; the crown's slopes are
  * simplified to two planes per side with their glass strip; the 4 m street
  * offset is read from the terrain at the tower.
@@ -184,7 +189,11 @@ export function build(): Array<{ part: Part; material: MaterialSpec }> {
     prism(p.kind === 'glass' ? glassWall : granite, p.ring, z0, z1)
   }
   const core: XY[] = [[-24.2, -23.0], [13.3, -23.0], [13.3, 23.3], [-24.2, 23.3]]
-  prism(granite, core, 0, CROWN0, null)
+  // The core is drawn notched at the four glazed corners, 0.3 m behind the
+  // glass, so its walls never lie in the glass corners' outer faces (the
+  // full rectangle above is kept for the window panels' layout).
+  const coreDrawn: XY[] = [[-20.7, -23.0], [9.8, -23.0], [9.8, -19.8], [13.3, -19.8], [13.3, 19.6], [9.9, 19.6], [9.9, 23.3], [-20.4, 23.3], [-20.4, 19.9], [-24.2, 19.9], [-24.2, -19.5], [-20.7, -19.5]]
+  prism(granite, coreDrawn, 0, CROWN0, null)
 
   // Window panels on the granite: one per bay (about 3.6 m) and three
   // floors, wherever the wall is not buried in a neighbouring solid.

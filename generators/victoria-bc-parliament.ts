@@ -87,6 +87,13 @@
  * the main dome's proportions are photo-scaled; carved detail, gables,
  * chimneys and the many small turret shafts are simplified to OSM's blocks;
  * the bulbs are far sparser than the real thousands.
+ *
+ * Joins and flicker pass: the main drum has a cornice lip the dome stands on
+ * (dome, lantern and statue floated over an open ring); its round windows
+ * face out and sit on its facets; the two small centre domes are seated on
+ * their hipped roofs; the lantern has no finial inside Vancouver's statue; the
+ * low model's rib light strips stand clear of the copper; the entrance arch is
+ * 0.06 m off its wall.
  */
 import { Part, type MaterialSpec, type V3 } from './mesh'
 import { finish } from './palette'
@@ -224,7 +231,11 @@ type K = { D: boolean; stone: Part; roof: Part; copper: Part; win: Part; gold: P
 
 let parts: P[] = []
 /** Photo-scaled changes to OSM (see header): the main dome taller, its lantern and statue raised with it. */
-const OVERRIDE: Record<number, [number, number, number]> = { 256936103: [32.5, 22.5, 10], 256936105: [36, 32.5, 1.6], 256936110: [22.5, 17, 0] }
+// The two small domes on the front and rear centre blocks' hipped roofs are
+// seated on those roofs (OSM's min_height 21 / 20.5 left them hanging inside
+// the roof, touching nothing): on the flat cap at 22, and where the narrow
+// rear cap meets its slopes at 21.
+const OVERRIDE: Record<number, [number, number, number]> = { 256936103: [32.5, 22.5, 10], 256936105: [36, 32.5, 1.6], 256936110: [22.5, 17, 0], 256936097: [24.5, 22, 1], 256936115: [24.5, 21, 1] }
 const partsFor = (D: boolean): P[] => PARTS.map(([id, h, min, shape, rh, dir, r]) => {
   const o = OVERRIDE[id]
   if (o) [h, min, rh] = o
@@ -291,14 +302,21 @@ function domeOn(K: K, p: P, z0in: number, main = false) {
     // the main dome is narrower than OSM's ring (about 12 m across on the front
     // photo) and stands on a short drum with round windows
     R = 6.0
-    lathe(K.stone, cx, cy, [[6.4, z0], [6.4, z0 + 0.5], [5.5, z0 + 0.6], [5.5, z0 + 2.0], [5.8, z0 + 2.1], [5.8, z0 + 2.5], [5.4, z0 + 2.5]], K.D ? 24 : 12)
+    // (the drum's top cornice runs out to 6.3 m so the dome's foot, 6.24 m,
+    // stands on it: it overhung an open 5.8 m ring, the whole dome, lantern
+    // and statue floating; the drum's facets are turned so a window sits
+    // square on every other one, and the windows face out: they faced in,
+    // 0.07-0.16 m off the facets)
+    const dsg = K.D ? 24 : 16, da = 22.5 - 180 / dsg
+    lathe(K.stone, cx, cy, [[6.4, z0], [6.4, z0 + 0.5], [5.5, z0 + 0.6], [5.5, z0 + 2.0], [5.8, z0 + 2.1], [5.8, z0 + 2.4], [6.3, z0 + 2.5], [5.4, z0 + 2.5]], dsg, da, da + 360)
+    const apo = 5.5 * Math.cos(Math.PI / dsg) + 0.05
     for (let k = 0; k < 8; k++) {
-      const a = ((k + 0.5) / 8) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), r = 0.45, ox = cx + c * 5.52, oy = cy + s * 5.52, zc = z0 + 1.3
+      const a = ((k + 0.5) / 8) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), r = 0.45, ox = cx + c * apo, oy = cy + s * apo, zc = z0 + 1.3
       const sg = K.D ? 8 : 4
       for (let j = 0; j < sg; j++) {
         const t0 = (2 * Math.PI * j) / sg, t1 = (2 * Math.PI * (j + 1)) / sg
         const Q = (t: number): V3 => [ox - s * r * Math.cos(t), oy + c * r * Math.cos(t), zc + r * Math.sin(t)]
-        K.win.tri([ox, oy, zc], Q(t1), Q(t0))
+        K.win.tri([ox, oy, zc], Q(t0), Q(t1))
       }
     }
     z0 += 2.5
@@ -313,7 +331,9 @@ function domeOn(K: K, p: P, z0in: number, main = false) {
   prof[prof.length - 1][0] = 0
   lathe(K.copper, cx, cy, prof, seg, 22.5, 382.5)
   // a small finial on every dome
-  if (K.D) lathe(K.copper, cx, cy, [[R * 0.12 + 0.1, p.h - 0.05], [R * 0.08 + 0.05, p.h + R * 0.35], [0.01, p.h + R * 0.55]], 8)
+  // (not on the lantern, where Captain Vancouver stands: the finial stood
+  // inside the statue's legs, the two surfaces flickering)
+  if (K.D && p.id !== 256936105) lathe(K.copper, cx, cy, [[R * 0.12 + 0.1, p.h - 0.05], [R * 0.08 + 0.05, p.h + R * 0.35], [0.01, p.h + R * 0.55]], 8)
   else if (big) lathe(K.copper, cx, cy, [[R * 0.1 + 0.1, p.h - 0.05], [0.01, p.h + R * 0.5]], 4)
   // light lines up the ribs (detail: all domes; low: the big ones) and round the base
   const ribs = 8
@@ -321,7 +341,11 @@ function domeOn(K: K, p: P, z0in: number, main = false) {
     const a = ((k + 0.5) / ribs) * 2 * Math.PI + (22.5 * Math.PI) / 180
     for (let i = 0; i < prof.length - 1; i++) {
       const [r0, z0_] = prof[i], [r1, z1] = prof[i + 1]
-      const A: V3 = [cx + Math.cos(a) * (r0 + 0.08), cy + Math.sin(a) * (r0 + 0.08), z0_], B: V3 = [cx + Math.cos(a) * (r1 + 0.08), cy + Math.sin(a) * (r1 + 0.08), z1]
+      // (the low model's strips stand 0.18 m out along the dome's normal: at
+      // 0.08 m sideways they lay on its crown within 0.05 m of the copper)
+      const L = Math.hypot(r1 - r0, z1 - z0_) || 1, o = K.D ? 0.08 : 0.18
+      const nr = K.D ? 1 : (z1 - z0_) / L, nz = K.D ? 0 : (r0 - r1) / L
+      const A: V3 = [cx + Math.cos(a) * (r0 + o * nr), cy + Math.sin(a) * (r0 + o * nr), z0_ + o * nz], B: V3 = [cx + Math.cos(a) * (r1 + o * nr), cy + Math.sin(a) * (r1 + o * nr), z1 + o * nz]
       if (K.D) { if (i % 2 === 0) bead(K.lamp, A, 0.22) }
       else {
         const t: XY = [-Math.sin(a) * 0.18, Math.cos(a) * 0.18]
@@ -404,7 +428,8 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   }
   // the main entrance arch on the north front (photos): a tall round arch
   {
-    const y = 36.05, w = 4.2, z0 = 0, zs = 6.2, seg = D ? 10 : 5
+    // (0.06 m out from the front wall at y 35.97; it was 0.08)
+    const y = 36.03, w = 4.2, z0 = 0, zs = 6.2, seg = D ? 10 : 5
     const pts: [number, number][] = [[-w / 2 - 0.5, z0], [w / 2 - 0.5, z0], [w / 2 - 0.5, zs]]
     for (let j = 1; j < seg; j++) { const t = (Math.PI * j) / seg; pts.push([-0.5 + (w / 2) * Math.cos(t), zs + (w / 2) * Math.sin(t)]) }
     pts.push([-w / 2 - 0.5, zs])

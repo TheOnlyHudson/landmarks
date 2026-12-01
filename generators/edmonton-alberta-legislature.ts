@@ -62,11 +62,22 @@
  * Doubts: all heights but the total are photo-scaled; the south and west
  * fronts are seen only obliquely (the south front's columns are inferred
  * from the plan and the NE photo); the chamber dome's form is a guess.
+ *
+ * Joins and flicker pass: the kit's window surrounds are solid frames 0.15 m
+ * proud round the pane (`surround`; flat 0.12 m frames with `lean`), not filled
+ * panels behind it; parapet roofs close the coping and cornice tops (they left
+ * see-through slots); portico entablature and attic tops no longer stack
+ * under their roofs; belts stand 0.2 m proud. Here: the drum's windows sit on
+ * its faces and the buttresses on its corners (they were swapped, the windows
+ * buried), the dormers stand between the ribs with their oculi on their
+ * fronts, the lantern cornice is closed under and meets its columns, the
+ * chamber drum stands on the south arm's roof, the south portico shows the
+ * windows behind its columns (a loggia panel lay over them).
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
 import { box, gable, bays, faceX, faceY, sOf, qf } from './atl-georgia-state-capitol'
-import { type XY, type Face, flatShape, onFace, lathe, disc, archShape, arc, extrudeShape } from './sea-tacoma-union-station'
+import { type XY, type Face, flatShape, onFace, lathe, disc, archShape, archBand, arc, extrudeShape, ccw, chamfer as chamferXY, rect as rectXY } from './sea-tacoma-union-station'
 
 export { box, gable, bays, faceX, faceY, sOf, qf, flatShape, onFace, lathe, disc, archShape, arc, extrudeShape }
 export type { XY, Face }
@@ -78,8 +89,13 @@ export type { XY, Face }
 // sits on the Georgia and Tacoma capitols' helpers. The model below is only
 // built when this file is run directly.
 
-/** One build's parts: `D` is the detail model. */
-export type Kit = { D: boolean; stone: Part; trim: Part; roof: Part; win: Part; dome: Part; accent: Part }
+/**
+ * One build's parts: `D` is the detail model; `lean` draws window surrounds
+ * as flat frames, to save bytes; `closed` caps the base and belt courses,
+ * the column plinths and the balustrade rails, which are otherwise open
+ * boxes that can be seen into from above.
+ */
+export type Kit = { D: boolean; stone: Part; trim: Part; roof: Part; win: Part; dome: Part; accent: Part; lean?: boolean; closed?: boolean }
 export const newKit = (D: boolean): Kit => ({ D, stone: new Part(), trim: new Part(), roof: new Part(), win: new Part(), dome: new Part(), accent: new Part() })
 
 /** A storey of windows: sill and head heights, width, and whether round-headed. */
@@ -96,16 +112,63 @@ export function wins(K: Kit, f: Face, a: number, b: number, n: number, rows: Row
       const sc = s0 + step0 * (k + 0.5)
       flatShape(K.win, f, r.arch ? archShape(sc, r.w, r.z0, r.z1 - r.w / 2, K.D ? 8 : 3) : [[sc - r.w / 2, r.z0], [sc + r.w / 2, r.z0], [sc + r.w / 2, r.z1], [sc - r.w / 2, r.z1]], 0.06)
     }
-    if (K.D) {
-      // a pale stone surround behind each window
-      const step = (s1 - s0) / n
-      for (let k = 0; k < n; k++) {
-        const sc = s0 + step * (k + 0.5), w = r.w + 0.5
-        const poly: XY[] = r.arch ? archShape(sc, w, r.z0 - 0.25, r.z1 - r.w / 2, 8) : [[sc - w / 2, r.z0 - 0.3], [sc + w / 2, r.z0 - 0.3], [sc + w / 2, r.z1 + 0.35], [sc - w / 2, r.z1 + 0.35]]
-        flatShape(K.trim, f, poly, 0.03)
-      }
-    }
+    // a pale stone surround round each window (detail model)
+    if (K.D) for (let k = 0; k < n; k++) surround(K.trim, f, s0 + step0 * (k + 0.5), r, 0.25, K.lean ? 0.12 : 0.15, !K.lean)
   }
+}
+
+/**
+ * A window's stone surround as a solid frame standing 0.15 m proud of the
+ * wall, its opening the pane's own outline: jambs and head (an arch band on a
+ * round-headed window) and a sill. Not a filled panel behind the pane, which
+ * would lie within a few centimetres of both wall and pane and flicker.
+ * `solid` false leaves out its sides: a flat frame 0.12 m out, clear of the
+ * wall and of the pane (0.06), for a model short of bytes.
+ */
+export function surround(p: Part, f: Face, sc: number, r: Row, b = 0.25, d = 0.15, solid = true) {
+  const relief = (p: Part, f: Face, poly: XY[], d: number) => (solid ? reliefShape(p, f, poly, d) : flatShape(p, f, poly, d))
+  const w = r.w / 2, W = w + b
+  if (r.arch) {
+    relief(p, f, archBand(sc, r.z1 - w, w, W, r.z0, 8), d)
+    relief(p, f, [[sc - W, r.z0 - b], [sc + W, r.z0 - b], [sc + W, r.z0], [sc - W, r.z0]], d)
+  } else {
+    relief(p, f, [[sc - W, r.z0], [sc - w, r.z0], [sc - w, r.z1], [sc + w, r.z1], [sc + w, r.z0], [sc + W, r.z0], [sc + W, r.z1 + b + 0.1], [sc - W, r.z1 + b + 0.1]], d)
+    relief(p, f, [[sc - W, r.z0 - b - 0.05], [sc + W, r.z0 - b - 0.05], [sc + W, r.z0], [sc - W, r.z0]], d)
+  }
+}
+
+/** A shape standing d proud of face f: its front and the sides that can be seen from above (undersides left out). */
+export function reliefShape(p: Part, f: Face, poly: XY[], d: number) {
+  const q = ccw(poly)
+  flatShape(p, f, q, d)
+  for (let i = 0; i < q.length; i++) {
+    const a = q[i], b = q[(i + 1) % q.length], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (L < 1e-6 || (a[0] - b[0]) / L < -0.6) continue // outward normal (dz, -ds) points down
+    p.quad(onFace(f, a[0], a[1], 0), onFace(f, b[0], b[1], 0), onFace(f, b[0], b[1], d), onFace(f, a[0], a[1], d))
+  }
+}
+
+/**
+ * A rectangular slab on face f, s0..s1 along it, z0..z1, standing d0..d1 out:
+ * front, ends and (optionally) top and underside. Where a roof is laid over
+ * its top, `top` false leaves out the hidden face that would flicker under it.
+ */
+export function slab(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, d0: number, d1: number, top = true, bottom = true) {
+  const P = (s: number, z: number, d: number) => onFace(f, s, z, d)
+  const n: V3 = [f.n[0], f.n[1], 0], t: V3 = [-f.n[1], f.n[0], 0]
+  qf(p, P(s0, z0, d1), P(s1, z0, d1), P(s1, z1, d1), P(s0, z1, d1), n)
+  qf(p, P(s1, z0, d0), P(s1, z0, d1), P(s1, z1, d1), P(s1, z1, d0), t)
+  qf(p, P(s0, z0, d0), P(s0, z0, d1), P(s0, z1, d1), P(s0, z1, d0), [-t[0], -t[1], 0])
+  if (top) qf(p, P(s0, z1, d0), P(s1, z1, d0), P(s1, z1, d1), P(s0, z1, d1), [0, 0, 1])
+  if (bottom) qf(p, P(s0, z0, d0), P(s1, z0, d0), P(s1, z0, d1), P(s0, z0, d1), [0, 0, -1])
+}
+
+/** A box turned to angle `a` (radians) about its centre (cx, cy): `hr` half-depth along a, `ht` half-width across; walls and a top. */
+export function obox(p: Part, top: Part | null, cx: number, cy: number, a: number, hr: number, ht: number, z0: number, z1: number) {
+  const c = Math.cos(a), s = Math.sin(a)
+  const ring = (z: number): V3[] => [[-hr, -ht], [hr, -ht], [hr, ht], [-hr, ht]].map(([u, v]) => [cx + c * u - s * v, cy + s * u + c * v, z] as V3)
+  p.loft([ring(z0), ring(z1)])
+  if (top) top.cap(ring(z1), true)
 }
 
 /** Pilasters (flat relief strips) along a face between bays, z0..z1 (detail model). */
@@ -129,17 +192,28 @@ export function block(K: Kit, x0: number, y0: number, x1: number, y1: number, o:
   const top = o.top
   box(K.stone, null, x0, y0, x1, y1, 0, top - 1.2, 0.25)
   if (o.base) box(K.trim, null, x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, 0, o.base, 0.2)
-  if (o.belt && K.D) box(K.trim, null, x0 - 0.12, y0 - 0.12, x1 + 0.12, y1 + 0.12, o.belt, o.belt + 0.5, 0.15)
+  // `closed`: a steep stone wash (60 deg) from the base course up to the
+  // wall closes the slot between them; steep, so where the ground rises over
+  // the base it is not a buried roof
+  if (o.base && K.closed) K.trim.loft([
+    chamferXY(rectXY(x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15), 0.2).map(([x, y]) => [x, y, o.base!] as V3),
+    chamferXY(rectXY(x0, y0, x1, y1), 0.25).map(([x, y]) => [x, y, o.base! + 0.26] as V3),
+  ])
+  // (0.2 proud: at 0.12 it lay within 0.1 m of the loggia panels it crosses)
+  if (o.belt && K.D) box(K.trim, K.closed ? K.trim : null, x0 - 0.2, y0 - 0.2, x1 + 0.2, y1 + 0.2, o.belt, o.belt + 0.5, 0.15)
   // the cornice, projecting and bevelled
-  box(K.trim, o.parapet ? null : (o.roofPart === undefined ? K.roof : o.roofPart), x0 - 0.45, y0 - 0.45, x1 + 0.45, y1 + 0.45, top - 1.2, top, 0.35)
+  // (under a parapet the cornice's top is closed in trim, so its ledge is
+  // not an open slot onto the ground below)
+  box(K.trim, o.parapet ? K.trim : (o.roofPart === undefined ? K.roof : o.roofPart), x0 - 0.45, y0 - 0.45, x1 + 0.45, y1 + 0.45, top - 1.2, top, 0.35)
   if (o.parapet) {
     const p = o.parapet
-    // a parapet ring standing on the cornice, the roof sunk inside it
-    box(K.stone, null, x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, top, top + p, 0.15)
-    box(K.trim, null, x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3, top + p - 0.25, top + p, 0.1)
-    if (K.D) balustrade(K, x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, top + p - 0.25)
+    // a parapet ring standing on the cornice; the roof closes its whole top,
+    // coping and all (it was laid inside the coping, leaving a see-through
+    // slot round every roof)
     const rp = o.roofPart === undefined ? K.roof : o.roofPart
-    if (rp) qf(rp, [x0 + 0.2, y0 + 0.2, top + p + 0.01], [x1 - 0.2, y0 + 0.2, top + p + 0.01], [x1 - 0.2, y1 - 0.2, top + p + 0.01], [x0 + 0.2, y1 - 0.2, top + p + 0.01], [0, 0, 1])
+    box(K.stone, null, x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, top, top + p, 0.15)
+    box(K.trim, rp, x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3, top + p - 0.25, top + p, 0.1)
+    if (K.D) balustrade(K, x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, top + p - 0.25)
   }
 }
 
@@ -156,6 +230,7 @@ export type PorticoOpt = {
   steps?: number // a flight of steps this deep in front
   floor?: number // the ground the steps come down to (default 0)
   wall?: boolean // a dark recessed loggia wall behind the columns
+  atticRoofFrom?: number // where the attic's roof starts out from the wall (default -0.3)
 }
 /**
  * A giant-order portico on face f, centred at world coordinate sc along it,
@@ -193,19 +268,19 @@ export function portico(K: Kit, f: Face, sc: number, w: number, o: PorticoOpt) {
   for (const c of pos) {
     const C = P(c, 0, dc)
     const seg = D ? 12 : 8
-    box(K.trim, null, C[0] - o.r * 1.3, C[1] - o.r * 1.3, C[0] + o.r * 1.3, C[1] + o.r * 1.3, o.zBase, o.zBase + 0.6, 0.08)
+    box(K.trim, K.closed ? K.trim : null, C[0] - o.r * 1.3, C[1] - o.r * 1.3, C[0] + o.r * 1.3, C[1] + o.r * 1.3, o.zBase, o.zBase + 0.6, 0.08)
     lathe(K.trim, C[0], C[1], [[o.r, o.zBase + 0.6], [o.r * 0.86, zc - 1.0]], seg)
     if (D) lathe(K.trim, C[0], C[1], [[o.r * 0.86, zc - 1.0], [o.r * 1.2, zc - 0.35]], seg)
     box(K.trim, null, C[0] - o.r * 1.35, C[1] - o.r * 1.35, C[0] + o.r * 1.35, C[1] + o.r * 1.35, zc - 0.35, zc, 0.06)
   }
   // entablature
-  extrudeShape(K.trim, f, [[s - w / 2, zc], [s + w / 2, zc], [s + w / 2, ze], [s - w / 2, ze]], -0.3, o.depth + 0.2)
+  slab(K.trim, f, s - w / 2, s + w / 2, zc, ze, -0.3, o.depth + 0.2, false)
   flatTop(K.roof, f, s - w / 2, s + w / 2, -0.3, o.depth + 0.2, ze)
   if (D) extrudeShape(K.trim, f, [[s - w / 2 - 0.2, ze - 0.6], [s + w / 2 + 0.2, ze - 0.6], [s + w / 2 + 0.2, ze], [s - w / 2 - 0.2, ze]], o.depth + 0.2, o.depth + 0.55)
   let zt = ze
   if (o.attic) {
-    extrudeShape(K.stone, f, [[s - w / 2 + 0.3, ze], [s + w / 2 - 0.3, ze], [s + w / 2 - 0.3, ze + o.attic], [s - w / 2 + 0.3, ze + o.attic]], -0.3, o.depth - 0.1)
-    flatTop(K.roof, f, s - w / 2 + 0.3, s + w / 2 - 0.3, -0.3, o.depth - 0.1, ze + o.attic)
+    slab(K.stone, f, s - w / 2 + 0.3, s + w / 2 - 0.3, ze, ze + o.attic, -0.3, o.depth - 0.1, false)
+    flatTop(K.roof, f, s - w / 2 + 0.3, s + w / 2 - 0.3, o.atticRoofFrom ?? -0.3, o.depth - 0.1, ze + o.attic)
     zt = ze + o.attic
   }
   if (o.ped) gable(K.trim, K.roof, f, s - w / 2 - 0.2, s + w / 2 + 0.2, zt, zt + o.ped, o.depth + 0.3, 1.5, false)
@@ -222,7 +297,7 @@ export function balustrade(K: Kit, x0: number, y0: number, x1: number, y1: numbe
   }
   run(x0, y0, x1, y0); run(x1, y0, x1, y1); run(x1, y1, x0, y1); run(x0, y1, x0, y0)
   for (const [ax, ay, bx, by] of [[x0, y0, x1, y0], [x1, y0, x1, y1], [x0, y1, x1, y1], [x0, y0, x0, y1]])
-    box(K.trim, null, Math.min(ax, bx) - 0.18, Math.min(ay, by) - 0.18, Math.max(ax, bx) + 0.18, Math.max(ay, by) + 0.18, z + h, z + h + 0.22, 0)
+    box(K.trim, K.closed ? K.trim : null, Math.min(ax, bx) - 0.18, Math.min(ay, by) - 0.18, Math.max(ax, bx) + 0.18, Math.max(ay, by) + 0.18, z + h, z + h + 0.22, 0)
 }
 
 /** A horizontal top between d0 and d1 out from face f, s0..s1 along it. */
@@ -374,13 +449,17 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   wins(K, faceY(20.9, 1), -10.5, 10.9, 5, ROWS.slice(1))
   wins(K, faceY(20.9, 1), -6.5, 6.9, 3, [{ z0: BASE + 0.4, z1: 7.4, w: 2.2, arch: true }])
   // giant columns in antis on the end pavilions' outer faces, flat attic
-  portico(K, faceX(-51.4, -1), 8.2, 20.0, { n: 6, zBase: BASE, colH: 14.2, r: 0.75, depth: 3.2, ent: 3.3, attic: 1.2 })
-  portico(K, faceX(51.3, 1), 8.4, 20.0, { n: 6, zBase: BASE, colH: 14.2, r: 0.75, depth: 3.2, ent: 3.3, attic: 1.2 })
-  // the south front: four columns in antis under a flat attic
-  portico(K, faceY(-45.9, -1), 0.2, 18.0, { n: 4, zBase: BASE, colH: 14.2, r: 0.75, depth: 2.6, ent: 3.3, attic: 1.0 })
+  // (the attics' roofs start past the pavilions' cornice, whose top is at the
+  // same height)
+  portico(K, faceX(-51.4, -1), 8.2, 20.0, { n: 6, zBase: BASE, colH: 14.2, r: 0.75, depth: 3.2, ent: 3.3, attic: 1.2, atticRoofFrom: 0.45 })
+  portico(K, faceX(51.3, 1), 8.4, 20.0, { n: 6, zBase: BASE, colH: 14.2, r: 0.75, depth: 3.2, ent: 3.3, attic: 1.2, atticRoofFrom: 0.45 })
+  // the south front: four columns in antis under a flat attic, the windows
+  // showing between them (a dark loggia panel was drawn over the windows)
+  portico(K, faceY(-45.9, -1), 0.2, 18.0, { n: 4, zBase: BASE, colH: 14.2, r: 0.75, depth: 2.6, ent: 3.3, attic: 1.0, wall: false })
 
   // the chamber in the south arm (OSM way/949845608): a low drum and dome
-  lathe(K.stone, -0.6, -28.2, [[9.6, TOP], [9.6, TOP + 1.4]], D ? 32 : 20)
+  // (the drum stands on the arm's roof, TOP + PAR, not 1 m down inside it)
+  lathe(K.stone, -0.6, -28.2, [[9.6, TOP + PAR], [9.6, TOP + 1.4]], D ? 32 : 20)
   lathe(K.roof, -0.6, -28.2, domeProfile(9.8, TOP + 1.4, 1.8, 0.5, D ? 6 : 3), D ? 32 : 20)
 
   // ---- the dome stack (photo-scaled from D. Benjamin Miller's front view and
@@ -400,14 +479,18 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   // a cornice; the dome springs above it
   const DR = 9.4, DZ0 = 26.8, DZ1 = 35.4
   loftOct(K.stone, DR, DZ0, DR, DZ1)
-  for (const { f, len } of ngonFaces(cx, cy, DR, 8)) {
-    flatShape(K.win, f, archShape(0, Math.min(1.9, len * 0.36), DZ0 + 1.6, DZ1 - 2.6, D ? 10 : 6), 0.06)
-    if (D) flatShape(K.trim, f, archShape(0, Math.min(2.6, len * 0.48), DZ0 + 1.3, DZ1 - 2.6, 10), 0.03)
+  // (the faces of the octagon `oct` are centred on k * 45 deg, so the
+  // windows' frames are turned -22.5 deg to sit on them; they were set on the
+  // corners, buried inside the drum, with the buttresses mid-face)
+  for (const { f, len } of ngonFaces(cx, cy, DR, 8, -Math.PI / 8)) {
+    const ww = Math.min(1.9, len * 0.36)
+    flatShape(K.win, f, archShape(0, ww, DZ0 + 1.6, DZ1 - 2.6, D ? 8 : 6), 0.06)
+    if (D) surround(K.trim, f, 0, { z0: DZ0 + 1.6, z1: DZ1 - 2.6 + ww / 2, w: ww, arch: true }, 0.35)
   }
-  // corner buttresses with paired pilasters, standing proud of the drum
+  // corner buttresses with paired pilasters on the octagon's corners
   for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * 2 * Math.PI, x = cx + Math.cos(a) * (DR + 0.1), y = cy + Math.sin(a) * (DR + 0.1)
-    box(K.trim, null, x - 0.9, y - 0.9, x + 0.9, y + 0.9, DZ0, DZ1 - 0.6, 0.2)
+    const a = ((k + 0.5) / 8) * 2 * Math.PI
+    obox(K.trim, K.trim, cx + Math.cos(a) * (DR + 0.1), cy + Math.sin(a) * (DR + 0.1), a, 0.9, 0.9, DZ0, DZ1 - 0.6)
   }
   loftOct(K.trim, DR + 0.6, DZ1 - 0.8, DR + 0.6, DZ1)
   loftOct(K.trim, DR + 0.6, DZ1, DR - 0.3, DZ1 + 0.4, true)
@@ -415,19 +498,24 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   const prof = domeProfile(8.4, DZ1 + 0.4, 9.6, 2.5, D ? 10 : 6, 1.1)
   dome(K.dome, K.trim, cx, cy, prof, D ? 32 : 16, 8, D ? 0.4 : 0.5, 0.35, 22.5)
   for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * 2 * Math.PI + Math.PI / 8 + (22.5 * Math.PI) / 180 - Math.PI / 8, c = Math.cos(a), s = Math.sin(a)
-    const x = cx + c * 8.1, y = cy + s * 8.1
+    // between the ribs (which stand over the drum's corners), over each face;
+    // the dormer is turned to face out, its oculus on its front face (it
+    // straddled a rib, square to the axes, the oculus up to 0.6 m off it)
+    const a = (k / 8) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a)
     // a dormer with a round window, set into the dome's foot
-    box(K.dome, null, x - 1.0, y - 1.0, x + 1.0, y + 1.0, DZ1 + 0.4, DZ1 + 2.6, 0.3)
-    const f: Face = { o: [cx + c * 9.15, cy + s * 9.15, 0], n: [c, s] }
-    flatShape(K.win, f, arc(0, DZ1 + 1.5, 0.6, 0, 360, D ? 12 : 6).slice(0, -1), 0.08)
+    obox(K.dome, K.dome, cx + c * 8.1, cy + s * 8.1, a, 1.0, 1.0, DZ1 + 0.4, DZ1 + 2.6)
+    const f: Face = { o: [cx + c * 9.1, cy + s * 9.1, 0], n: [c, s] }
+    flatShape(K.win, f, arc(0, DZ1 + 1.5, 0.6, 0, 360, D ? 12 : 6).slice(0, -1), 0.06)
   }
   // the lantern: a ring of columns, a cornice, a small ribbed cupola and finial
   const LZ = prof[prof.length - 1][1]
   lathe(K.trim, cx, cy, [[2.9, LZ - 0.3], [2.9, LZ + 0.6]], 16)
   disc(K.trim, cx, cy, 2.9, LZ + 0.6, 16)
   lathe(K.stone, cx, cy, [[1.6, LZ + 0.6], [1.6, 52.2]], 12)
-  colonnade(K.trim, cx, cy, 2.4, 8, LZ + 0.6, 52.2, 0.3, D)
+  // (the columns' capitals now meet the cornice's closed underside; the
+  // cupola stood 0.2 m clear of them over an open ring)
+  colonnade(K.trim, cx, cy, 2.4, 8, LZ + 0.6, 52.4, 0.3, D)
+  disc(K.trim, cx, cy, 2.8, 52.2, 16, false)
   lathe(K.trim, cx, cy, [[2.8, 52.2], [2.8, 52.9], [2.0, 53.2], [2.0, 53.6]], 16)
   lathe(K.dome, cx, cy, [[2.0, 53.6], [1.6, 54.8], [0.9, 55.7], [0.35, 56.0]], 12)
   lathe(K.trim, cx, cy, [[0.35, 56.0], [0.3, 56.4], [0.12, 57.0], [0.01, 57.2]], 8)

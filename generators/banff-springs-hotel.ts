@@ -74,12 +74,33 @@
  * interpretation of the photos; the east and south service wings are seen
  * only from far away; all heights are photo-scaled; Mapterhorn is coarse
  * on this steep site, so the downhill wings' storey bases are approximate.
+ *
+ * Windows (rework): every pane is placed here, not by the kit's block(),
+ * and drawn only where it sits 0.06 m off its own wall and clear of every
+ * other solid (the blocks with their bands, cornices and roofs, the corner
+ * turrets, the lower mass, the drum), sampled every 0.15 m down the pane
+ * from 0.005 to 0.36 m off the wall, and above the drawn ground. Before,
+ * panes were buried in the lower mass and in neighbouring blocks, crossed
+ * the bands and the eaves (the low model's 7.4 m panels ran up into the
+ * roof), lay a few cm off or behind other walls (flicker), stepped up the
+ * slope along the lower mass's walls, and on the drum stood 0.14-0.37 m
+ * off its 12- or 24-sided wall on a true circle. Storeys are now 3.6 m,
+ * level, from 1 m over each block's ground up to its upper band (eleven in
+ * the tower, eight in the wings), on one grid for the lower mass, and on
+ * down every wall to 0.9 m over the drawn terrain under each pane (the
+ * walls below that are in the hill); the low model one panel per two
+ * storeys; the drum's panes sit on its flat faces. The dormers (their
+ * option had been swallowed by a comment, so none were drawn) are drawn
+ * here standing on the cornice in the wall's plane, upright, their roofs
+ * running back to meet the slope; dormers and stepped gables are left out
+ * where their faces would stand inside a neighbouring block. Chimneys stay
+ * off (the kit's chimney cap lies on its stack's top).
  */
 import { Part, type MaterialSpec, type V3 } from './mesh'
 import { finish } from './palette'
 import { triangulate } from './chi-aon-center'
 import { simplify } from './dc-national-cathedral'
-import { newCh, block, rectBlk, spineBlk, turret, frontGable, writeLods, box, type Ch, type Blk, type XY } from './victoria-fairmont-empress'
+import { newCh, block, rectBlk, spineBlk, sideFrame, turret, frontGable, writeLods, box, type Ch, type Blk, type XY } from './victoria-fairmont-empress'
 
 const LNG = -115.5615598, LAT = 51.164127, BEARING = 331
 
@@ -158,20 +179,161 @@ const SPECS: Spec[] = [
   { name: 'east link', k: rectBlk(43, 57, -70, -62), h: 12, roof: 4 },
 ]
 
+// The lowest drawn ground under the footprint, which the map sets at y = 0.
+const B0 = Math.min(...SPECS.flatMap((s) => {
+  const { c, u, hl, hw } = s.k
+  return [[1, 1], [-1, 1], [-1, -1], [1, -1], [0, 0]].map(([a, b]) => ground(c[0] + u[0] * a * hl - u[1] * b * hw, c[1] + u[1] * a * hl + u[0] * b * hw))
+}))
+
 const OUT: XY[] = simplify(OUTLINE, 1.2)
-function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
-  const K = newCh(D)
+const OUT_TRIS = triangulate(OUT)
+const OUT_TOP = OUT.map(([x, y]) => ground(x, y) - B0 + 13)
+
+/** The lower mass's flat-ish roof height over (x, y), or -1 outside it. */
+function massTop(x: number, y: number): number {
+  for (const [i, j, k] of OUT_TRIS) {
+    const A = OUT[i], B = OUT[j], C = OUT[k]
+    const det = (B[1] - C[1]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[1] - C[1])
+    const l1 = ((B[1] - C[1]) * (x - C[0]) + (C[0] - B[0]) * (y - C[1])) / det
+    const l2 = ((C[1] - A[1]) * (x - C[0]) + (A[0] - C[0]) * (y - C[1])) / det, l3 = 1 - l1 - l2
+    if (l1 >= -1e-9 && l2 >= -1e-9 && l3 >= -1e-9) return l1 * OUT_TOP[i] + l2 * OUT_TOP[j] + l3 * OUT_TOP[k]
+  }
+  return -1
+}
+
+// Every solid a window could be buried in or cross: the blocks (walls,
+// bands, cornice, hipped roof), the corner turrets, the lower mass and the
+// drum. A pane is drawn only where it sits clear of all of them.
+type Solid = (x: number, y: number, z: number) => boolean
+const DRUM = { cx: -46, cy: 10, R: 9 }
+function solids(D: boolean): Solid[] {
+  const out: Solid[] = []
   for (const s of SPECS) {
-    const g = ground(...s.k.c) - BASE0
-    const rows: Array<[number, number]> = []
-    const step = D ? 3.1 : 9.3
-    for (let z = g + 1.6; z < g + s.h - 2.6; z += step) rows.push([z, z + (D ? 1.8 : 7.4)])
-    const r = block(K, s.k, g + s.h, {
-      bands: [g + 3.2, g + s.h - 3.4], rows, bay: D ? 3.2 : 4.8,
-      ridge: g + s.h + s.roof, slope: Math.max(1.25, s.roof / (s.k.hw - 0.1)), // pointed hips and full ridges, as in the photos dormers: s.dormers && (D || s.h >= 29) ? (D ? 3.4 : 7.5) : 0, dormerScale: s.h >= 24 ? 1.7 : 1.2, chimneys: D ? 3 : 0,
+    const g = ground(...s.k.c) - B0, { c, u, hl, hw } = s.k
+    const eave = g + s.h, slope = Math.max(1.25, s.roof / (hw - 0.1))
+    const d = Math.min(hw - 0.05, s.roof / slope), zr = eave + d * slope
+    const bands = [g + 3.2, g + s.h - 3.4]
+    out.push((x, y, z) => {
+      const dx = x - c[0], dy = y - c[1], ss = Math.abs(dx * u[0] + dy * u[1]), tt = Math.abs(-dx * u[1] + dy * u[0])
+      let m = 0
+      for (const b of bands) if (z >= b - 0.04 && z <= b + 0.44) m = 0.15
+      if (z >= eave - 0.64 && z <= eave + 0.04) m = 0.38
+      const inner = Math.min(hl - ss, hw - tt)
+      if (z <= eave) return inner > -m && z >= 0
+      return inner > -0.33 && z < Math.min(zr + 0.03, eave + 0.03 + ((inner + 0.33) / (d + 0.3)) * (zr - eave))
     })
+    if (s.h >= (D ? 24 : 29)) for (const [a, b] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
+      const x0 = c[0] + u[0] * a * hl - u[1] * b * hw, y0 = c[1] + u[1] * a * hl + u[0] * b * hw
+      const r = s.name === 'tower' ? 1.7 : 1.4, z0 = g + s.h - 8, z1 = g + s.h + 1.5, tip = g + s.h + (s.name === 'tower' ? 12 : 9)
+      // the drum, its trim ring, and its copper cone up to the tip
+      out.push((x, y, z) => {
+        const q = Math.hypot(x - x0, y - y0)
+        if (z > z1) return z <= tip && q < (r + 0.33) * (tip - z) / (tip - z1) + 0.03
+        return z >= z0 && q < r + (z >= z1 - 0.44 ? 0.33 : 0.03)
+      })
+    }
+  }
+  out.push((x, y, z) => { const t = massTop(x, y); return t > 0 && z >= 0 && z < t })
+  const gd = ground(DRUM.cx, DRUM.cy) - B0
+  const dn = D ? 24 : 12
+  out.push((x, y, z) => {
+    // the drum is a many-sided wall: measure along the normal of the face the point is over
+    const a = Math.atan2(y - DRUM.cy, x - DRUM.cx), f = (Math.floor(((a / (2 * Math.PI)) * dn + dn) % dn) + 0.5) * ((2 * Math.PI) / dn)
+    const q = (x - DRUM.cx) * Math.cos(f) + (y - DRUM.cy) * Math.sin(f), ap = Math.cos(Math.PI / dn)
+    return z >= 0 && ((z <= gd + 9 && q < DRUM.R * ap) || (z >= gd + 8.99 && z <= gd + 10 && q < (DRUM.R + 0.3) * ap + 0.01))
+  })
+  return out
+}
+
+/**
+ * A window pane 0.06 m off a wall: o is the wall point at the pane's left
+ * foot, u the unit run along the wall, n the outward normal; w wide, z0..z1.
+ * Drawn only if it is clear of every solid (sampled down both edges and
+ * the middle every 0.15 m, from 0.005 to 0.36 m off its wall) and above
+ * the ground (0.9 m or more over the terrain grid under the pane).
+ */
+function pane(K: Ch, S: Solid[], o: XY, u: XY, n: XY, w: number, z0: number, z1: number) {
+  const P = (s: number, z: number, d = 0.06): V3 => [o[0] + u[0] * s + n[0] * d, o[1] + u[1] * s + n[1] * d, z]
+  const nz = Math.ceil((z1 - z0) / 0.15), grid: number[][] = []
+  for (let i = 0; i <= nz; i++) for (const s of [0.02, w / 2, w - 0.02]) grid.push([s, z0 + 0.02 + ((z1 - z0 - 0.04) * i) / nz])
+  for (const [s, z] of grid) {
+    const [x, y] = P(s, z)
+    if (z0 < ground(x, y) - B0 + 0.9) return // about a metre over the drawn ground under it
+    for (const d of [0.005, 0.03, 0.06, 0.09, 0.11, 0.16, 0.26, 0.36]) { const p = P(s, z, d); if (S.some((f) => f(p[0], p[1], p[2]))) return }
+  }
+  K.win.quad(P(0, z0), P(w, z0), P(w, z1), P(0, z1))
+}
+
+/** True when every point is clear of every solid. */
+const clear = (S: Solid[], pts: V3[]) => pts.every((p) => !S.some((f) => f(p[0], p[1], p[2])))
+
+/**
+ * A gabled dormer standing on the cornice in the plane of the wall below it
+ * (side f of a block), with its window upright in its face and its roof
+ * running back until it meets the main roof's slope `sl`.
+ */
+function dormer(K: Ch, f: ReturnType<typeof sideFrame>, s: number, sc: number, eave: number, sl: number) {
+  const w = 1.5 * sc, h = 1.6 * sc, zb = eave, zt = zb + h, zp = zt + w * 1.1
+  const P = (ss: number, z: number, d: number) => f.P(ss, z, d)
+  const back = (z: number) => -((z - eave) / sl - 0.3 + 0.25) // where the main roof reaches z, a little beyond
+  K.trim.quad(P(s - w / 2, zb, 0), P(s + w / 2, zb, 0), P(s + w / 2, zt, 0), P(s - w / 2, zt, 0))
+  K.trim.tri(P(s - w / 2, zt, 0), P(s + w / 2, zt, 0), P(s, zp, 0))
+  // cheeks, down to the roof's slope
+  for (const sd of [-1, 1]) {
+    const A = P(s + (sd * w) / 2, zb, 0), B = P(s + (sd * w) / 2, zt, 0), C = P(s + (sd * w) / 2, zt, back(zt))
+    if (sd > 0) K.trim.tri(A, C, B); else K.trim.tri(A, B, C)
+  }
+  K.win.quad(P(s - w / 2 + 0.3, zb + 0.3 * sl + 0.2, 0.06), P(s + w / 2 - 0.3, zb + 0.3 * sl + 0.2, 0.06), P(s + w / 2 - 0.3, zt - 0.2, 0.06), P(s - w / 2 + 0.3, zt - 0.2, 0.06))
+  const e = 0.15, R0 = P(s, zp + 0.05, 0.2), R1 = P(s, zp + 0.05, back(zp))
+  K.roof.quad(P(s - w / 2 - e, zt - 0.08, 0.2), R0, R1, P(s - w / 2 - e, zt - 0.08, back(zt)))
+  K.roof.quad(R0, P(s + w / 2 + e, zt - 0.08, 0.2), P(s + w / 2 + e, zt - 0.08, back(zt)), R1)
+}
+
+function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
+  const K = newCh(D), S = solids(D)
+  for (const s of SPECS) {
+    const g = ground(...s.k.c) - B0
+    const slope = Math.max(1.25, s.roof / (s.k.hw - 0.1)) // pointed hips and full ridges, as in the photos
+    const r = block(K, s.k, g + s.h, { bands: [g + 3.2, g + s.h - 3.4], rows: [], ridge: g + s.h + s.roof, slope })
+    // Storeys of 3.6 m from 1 m over the block's own ground, up to the upper
+    // band (eleven in the tower, eight in the wings), and on down the slope
+    // where its walls stand on lower ground (each pane kept only where it is
+    // 0.9 m or more over the terrain under it); the low model draws one
+    // panel per two storeys. Bays as the photos' regular rhythm, every pane
+    // upright in its own wall's plane.
+    const rows: Array<[number, number]> = []
+    if (D) { for (let z = g + 1.0 - 3.6 * Math.floor((g + 1.0) / 3.6); z + 2.0 <= g + s.h - 3.8; z += 3.6) rows.push([z, z + 2.0]) }
+    else for (let z = g + 4.4 - 7.2 * Math.floor((g + 4.4) / 7.2); z + 5.6 <= g + s.h - 3.8; z += 7.2) rows.push([z, z + 5.6]) // clear of the lower band
+    const gab: number[] = []
+    if (s.h >= 24 && s.k.hl > 15) for (const t of D ? [-0.5, 0.5] : [0]) gab.push(s.k.hl + t * s.k.hl)
+    for (let side = 0; side < 4; side++) {
+      const f = sideFrame(s.k, side), bay = D ? 3.2 : 4.8, n = Math.max(1, Math.floor((f.L - 1.0) / bay))
+      const w = Math.min(1.5, (f.L / n) * 0.45)
+      for (const [z0, z1] of rows) for (let i = 0; i < n; i++) {
+        const sc = (f.L * (i + 0.5)) / n - w / 2
+        pane(K, S, [f.a[0] + f.u[0] * sc, f.a[1] + f.u[1] * sc], f.u, f.n, w, z0, z1)
+      }
+    }
     // steep stepped gables on the long faces of the big blocks (photos)
-    if (s.h >= 24 && s.k.hl > 15) for (const side of D ? [0, 2] : [0]) for (const t of D ? [-0.5, 0.5] : [0]) frontGable(K, s.k, side, s.k.hl + t * s.k.hl, 5.2, r.eave, r.eave + 6.5)
+    // (not where the face would stand inside a neighbouring block or its roof)
+    for (const side of D ? [0, 2] : [0]) for (const sg of gab) {
+      const f = sideFrame(s.k, side)
+      if (clear(S, [0.5, 1.5, 4].flatMap((d) => [f.P(sg, r.eave + 1, d), f.P(sg, r.eave + 4, d), f.P(sg - 2, r.eave + 1, d), f.P(sg + 2, r.eave + 1, d), f.P(sg, r.eave + 6.5, d)])))
+        frontGable(K, s.k, side, sg, 5.2, r.eave, r.eave + 6.5)
+    }
+    // rows of gabled dormers along the long sides
+    if (s.dormers && (D || s.h >= 29)) for (const side of [0, 2]) {
+      const f = sideFrame(s.k, side), sc = s.h >= 24 ? 1.7 : 1.2, sp = D ? 3.4 : 7.5, w = 1.5 * sc
+      const reach = (1.6 * sc + w * 1.1) / slope + 0.5, lo = reach + w, hi = f.L - reach - w
+      const m = Math.floor((hi - lo) / sp) + 1
+      for (let i = 0; i < m; i++) {
+        const ss = (lo + hi) / 2 + (i - (m - 1) / 2) * sp
+        if (gab.some((q) => Math.abs(q - ss) < 2.6 + w / 2 + 0.5)) continue
+        const zt = r.eave + 1.6 * sc
+        if (!clear(S, [0.4, 1.5, 4].flatMap((d) => [f.P(ss, r.eave + 1, d), f.P(ss - w / 2, zt, d), f.P(ss + w / 2, zt, d), f.P(ss, zt + w * 1.1, d)]))) continue
+        dormer(K, f, ss, sc, r.eave, (r.zr - r.eave) / (Math.min(s.k.hw - 0.05, s.roof / slope) + 0.3))
+      }
+    }
     // corner turrets with tall copper cones on the tower and pavilions
     if (s.h >= (D ? 24 : 29)) {
       const { c, u, hl, hw } = s.k
@@ -183,39 +345,46 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   }
   // The whole outline as one continuous lower mass, so the blocks join as
   // the real hotel does: walls from y = 0 to 13 m above the ground at each
-  // corner, a flat dark roof.
+  // corner, a dark roof. Its windows run in level 3.6 m storeys on one grid
+  // for the whole mass (1 m, 4.6 m, ... over the model's y = 0), every pane
+  // kept where it stands 0.9 m or more over the terrain under it and 1 m
+  // under the mass's top there, so the rows run on down a sloping wall.
   {
-    const r = OUT
-    const top = r.map(([x, y]) => ground(x, y) - BASE0 + 13)
+    const r = OUT, top = OUT_TOP
     for (let i = 0; i < r.length; i++) {
       const j = (i + 1) % r.length, a = r[i], b = r[j]
       K.wall.quad([a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], top[j]], [a[0], a[1], top[i]])
       const L = Math.hypot(b[0] - a[0], b[1] - a[1])
-      if (L < 4) continue
-      const n: XY = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], m = Math.floor(L / (D ? 3.2 : 4.8))
-      for (const dz of D ? [3.2, 6.3, 9.4] : [4.0]) for (let k = 0; k < m; k++) {
-        const s0 = (L * (k + 0.5)) / m - 0.7, s1 = s0 + 1.4
-        const P = (s: number, z: number): V3 => [a[0] + ((b[0] - a[0]) * s) / L + n[0] * 0.06, a[1] + ((b[1] - a[1]) * s) / L + n[1] * 0.06, z]
-        const za = top[i] - 13 + dz, zb = top[j] - 13 + dz, t = (k + 0.5) / m, zz = za + (zb - za) * t
-        K.win.quad(P(s0, zz), P(s1, zz), P(s1, zz + (D ? 1.8 : 6)), P(s0, zz + (D ? 1.8 : 6)))
+      if (L < 2.4) continue
+      const u: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n: XY = [u[1], -u[0]], m = Math.max(1, Math.floor(L / (D ? 3.2 : 4.8)))
+      const lid = (t: number) => top[i] + (top[j] - top[i]) * (t / L) - 1.0
+      const hi = Math.max(top[i], top[j])
+      for (let z0 = 1.0; z0 < hi; z0 += D ? 3.6 : 7.2) {
+        const z1 = z0 + (D ? 2.0 : 5.6)
+        for (let k = 0; k < m; k++) {
+          const s0 = (L * (k + 0.5)) / m - 0.7
+          if (z1 > Math.min(lid(s0), lid(s0 + 1.4))) continue
+          pane(K, S, [a[0] + u[0] * s0, a[1] + u[1] * s0], u, n, 1.4, z0, z1)
+        }
       }
     }
-    for (const [i, j, k] of triangulate(r)) K.roof.tri([r[i][0], r[i][1], top[i]], [r[j][0], r[j][1], top[j]], [r[k][0], r[k][1], top[k]])
+    for (const [i, j, k] of OUT_TRIS) K.roof.tri([r[i][0], r[i][1], top[i]], [r[j][0], r[j][1], top[j]], [r[k][0], r[k][1], top[k]])
   }
 
   // the round two-storey drum on the west front (photo: a curved stone wall
-  // with a terrace on top, between the tower and the south wing)
+  // with a terrace on top, between the tower and the south wing); its
+  // windows on the flat faces of the many-sided wall
   {
-    const cx = -46, cy = 10, R = 9, g = ground(cx, cy) - BASE0, n = D ? 24 : 12
+    const { cx, cy, R } = DRUM, g = ground(cx, cy) - B0, n = D ? 24 : 12
     const ring = (r: number, z: number): V3[] => Array.from({ length: n }, (_, i) => { const a = (i / n) * 2 * Math.PI; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z] as V3 })
     K.wall.loft([ring(R, 0), ring(R, g + 9)])
     K.trim.loft([ring(R + 0.3, g + 9), ring(R + 0.3, g + 10)])
     K.roof.cap(ring(R + 0.3, g + 10), true)
+    const ap = R * Math.cos(Math.PI / n)
     for (let i = 0; i < n; i++) {
       const a = ((i + 0.5) / n) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a)
       if (c > 0.3) continue // the side against the building
-      const P = (t: number, z: number): V3 => [cx + c * (R + 0.06) - s * t, cy + s * (R + 0.06) + c * t, z]
-      K.win.quad(P(-0.6, g + 3), P(0.6, g + 3), P(0.6, g + 7), P(-0.6, g + 7))
+      pane(K, S, [cx + c * ap + s * 0.6, cy + s * ap - c * 0.6], [-s, c], [c, s], 1.2, g + 3, g + 7)
     }
   }
 
@@ -229,11 +398,6 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   ]
 }
 
-// The lowest drawn ground under the footprint, which the map sets at y = 0.
-const BASE0 = Math.min(...SPECS.flatMap((s) => {
-  const { c, u, hl, hw } = s.k
-  return [[1, 1], [-1, 1], [-1, -1], [1, -1], [0, 0]].map(([a, b]) => ground(c[0] + u[0] * a * hl - u[1] * b * hw, c[1] + u[1] * a * hl + u[0] * b * hw))
-}))
 
 void box
 await writeLods('banff-springs-hotel', 'Fairmont Banff Springs', build, { bearing: BEARING, elevation: 0, height: 62, anchor: [LNG, LAT] })

@@ -108,6 +108,13 @@
  * mapped; the entrance pavilion's heights are photo-scaled; the curatorial
  * wing (way/68588666, a separate building joined by a bridge) is not part of
  * this model; flat roof colours are a guess from OSM's tag.
+ *
+ * Flicker pass: the detail model's steel frame on the Great Hall's glass
+ * roofs is centred on each eave, 0.3 m deep (0.15 m above and below the
+ * roof), not a bar lying on the roof; the colonnade's transom bars stand
+ * 0.15-0.23 m clear of its glass (they half sank into it) and clear of the
+ * piers' backs; the Great Hall's portal pier by the colonnade's west end is
+ * set 0.2 m west, out of the colonnade glass's plane.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish, windowVariant } from './palette'
@@ -243,6 +250,15 @@ const OTHER: Row[] = [
 // What each OSM part is drawn as.
 const GLASS_BLOCKS = new Set([1040748919, 1040748921, 1040748922, 1040748907, 1040748918, 1040748917, 1040748908, 1040748909, 1040748904, 1040748920, 1040748923, 1040748910])
 const CONCRETE = new Set([1040748914, 1040748915, 1040748916])
+/**
+ * Rooftop skylights: OSM gives these two only a glass roof (no glass walls;
+ * way/1040748904 has building:colour lightgrey), standing 18 m up on the
+ * gallery roof. Their low walls are light grey, the roof glass, so the back
+ * (north) shows no glass wall where there is none.
+ */
+const SKYLIGHTS = new Set([1040748904, 1040748921])
+/** Parts OSM stands on way/1040748926 at 18 m, which this model lowers to 14 m (see HEIGHT); they come down with it. */
+const ON_LOWERED = new Set([1040748921, 1040748922])
 /** Heights changed from OSM, with the reason in the header. */
 const HEIGHT: Record<number, number> = { 1040748918: 12.5, 1040748914: 12.5, 1040748915: 12.5, 1040748916: 12.5, 1040748924: 9, 1040748912: 9.5, 1040748911: 9.5, 1041012164: 9, 1040748926: 14 }
 const PLINTH = 4.5
@@ -262,7 +278,8 @@ function parts(): P[] {
   for (const [id, h, min, shape, rh, dir, r] of GH)
     out.push(h > 21.5 ? { id, h: DECK, min, shape: 'flat', rh: 0, dir: 0, r, kind: 'gh' } : { id, h: h + GH_LIFT, min, shape, rh, dir, r, kind: 'gh' })
   for (const [id, h, min, shape, rh, dir, r] of OTHER) if (id !== 1040748907)
-    out.push({ id, h: HEIGHT[id] ?? h, min, shape, rh, dir, r, kind: GLASS_BLOCKS.has(id) ? 'glass' : CONCRETE.has(id) ? 'concrete' : 'granite', frame: id === 1040748903 })
+    // parts standing on the long granite block (way/1040748926) go down with it (18 -> 14 m)
+    out.push({ id, h: (HEIGHT[id] ?? h) - (ON_LOWERED.has(id) ? 4 : 0), min: min - (ON_LOWERED.has(id) ? 4 : 0), shape, rh, dir, r, kind: GLASS_BLOCKS.has(id) ? 'glass' : CONCRETE.has(id) ? 'concrete' : 'granite', frame: id === 1040748903 })
   return out
 }
 
@@ -494,7 +511,7 @@ function build(D: boolean) {
       }
       lo = [Math.max(p.min, covA[1]), Math.max(p.min, covB[1])]
       if (ta - lo[0] < 0.05 && tb - lo[1] < 0.05) continue
-      const wallPart = p.kind === 'granite' ? M.granite : p.kind === 'concrete' ? M.trim : p.frame ? M.roof : M.win
+      const wallPart = p.kind === 'granite' ? M.granite : p.kind === 'concrete' ? M.trim : p.frame || SKYLIGHTS.has(p.id) ? M.roof : M.win
       if (p.kind === 'gh') {
         // granite plinth, glass above
         const s0 = Math.min(PLINTH, ta), s1 = Math.min(PLINTH, tb)
@@ -515,7 +532,10 @@ function build(D: boolean) {
         // the glazing frame of every glass facet
         for (let i = 0; i < n; i++) {
           const a = p.r[i], b = p.r[(i + 1) % n]
-          bar(M.frame, [a[0], a[1], wallTop(p, a) + 0.08], [b[0], b[1], wallTop(p, b) + 0.08], 0.22, 0.16)
+          // centred on the eave, 0.3 deep: its top 0.15 m over the glass
+          // roof and its bottom 0.15 m under it (a 0.16 m bar sitting on the
+          // roof lay in the roof's plane)
+          bar(M.frame, [a[0], a[1], wallTop(p, a)], [b[0], b[1], wallTop(p, b)], 0.22, 0.3)
         }
       }
     } else pitched(p, M, D)
@@ -537,6 +557,9 @@ function build(D: boolean) {
     const sx = n.reduce((s, v) => s + v[0], 0), sy = n.reduce((s, v) => s + v[1], 0), L = Math.hypot(sx, sy)
     if (L < 0.5) continue // a re-entrant step: no pier
     const o: XY = [q[0] + (sx / L) * 1.6, q[1] + (sy / L) * 1.6]
+    // the pier by the colonnade's west end stood with its face in the plane
+    // of the colonnade's glass (y -44.71 from x -14.05): set it just west
+    if (o[0] + PW > -14.1 && o[0] - PW < 70.8 && Math.abs(o[1] - PW + 44.71) < 0.1) o[0] = -14.1 - PW
     // one pier per bay: skip corners of the small diagonal steps
     if ([...pierAt.values()].some((p) => len2(p, o) < 4.5)) continue
     pierAt.set(k, o)
@@ -561,7 +584,9 @@ function build(D: boolean) {
     } else pier(M.trim, x, CY - 1.3, 0.6, 1.1, 0, CTOP)
   }
   bar(M.trim, [CX0 - 0.6, CY - 1.3, CTOP - 0.55], [CX1 + 0.6, CY - 1.3, CTOP - 0.55], 2.2, 1.1)
-  if (D) for (let z = 3.6; z < 18; z += 3.6) bar(M.frame, [-14, CY - 0.05, z], [70.8, CY - 0.05, z], 0.12, 0.22)
+  // transom bars before the glass (y -44.71 to -44.63): solid, 0.15 m or
+  // more clear of it and 6 cm clear of the piers' backs (y -44.8)
+  if (D) for (let z = 3.6; z < 18; z += 3.6) bar(M.frame, [-14, -44.93, z], [70.8, -44.93, z], 0.14, 0.22)
 
   // --- The entrance pavilion (way/1040748907 on 1040748918): a glass box,
   // a hipped glass skirt up to the octagonal drum, the drum and its cap.
@@ -611,11 +636,17 @@ async function write(file: string, parts: Array<{ part: Part; material: Material
 function transoms(p: Part, a: XY, b: XY, za0: number, zb0: number, za1: number, zb1: number, step: number, t = 0.28) {
   const L = len2(a, b)
   if (L < 1.2) return
-  const n: XY = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], o = 0.06
+  // solid bars standing o out from the glass, with top and bottom faces
+  // (flat bands 6 cm over the glass flickered on the map)
+  const n: XY = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], o = 0.2
   for (let z = Math.ceil((Math.min(za0, zb0) + 0.5) / step) * step; z < Math.min(za1, zb1) - 0.6; z += step) {
     if (z < Math.max(za0, zb0) + 0.3) continue
+    if (z < 7.5) continue // the ground rises up to 7 m round the site: no bars buried in it
     const A: V3 = [a[0] + n[0] * o, a[1] + n[1] * o, z], B: V3 = [b[0] + n[0] * o, b[1] + n[1] * o, z]
+    const A0: V3 = [a[0], a[1], z], B0: V3 = [b[0], b[1], z]
     p.quad(A, B, [B[0], B[1], z + t], [A[0], A[1], z + t])
+    p.quad([A0[0], A0[1], z + t], [A[0], A[1], z + t], [B[0], B[1], z + t], [B0[0], B0[1], z + t])
+    p.quad(A0, B0, B, A)
   }
 }
 

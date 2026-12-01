@@ -46,6 +46,11 @@
  *  - Montreal City Hall Jan 2006.jpg, David Iliff, CC BY 2.5 (night)
  * Facts: Wikipedia (Montreal City Hall). OSM © OpenStreetMap contributors.
  *
+ * Fix pass: the ring under the belfry's domed cap is closed on top, so
+ * the cap and finial stand on it (they floated over an open 0.35 m
+ * ring); the clock stage's lead top, hidden 0.1 m under its cornice's
+ * top, is gone; the dormers' windows sit 5 cm off their faces (8 cm).
+ *
  * Doubts: the roof colour after the 2019–2024 restoration rests on one
  * photo; the rear and end facades are simplified to the front's rhythm;
  * dormers are simple pedimented boxes; the porch columns are two tiers of
@@ -103,7 +108,7 @@ function dormer(m: M, side: Side, at: number, c: number, z0: number, w = 1.8, h 
   tf(m.trim, P(c - w / 2 - 0.15, z0 + h, 0.05), P(c + w / 2 + 0.15, z0 + h, 0.05), P(c, z0 + h + 0.9, 0.05), ns ? [0, sgn, 0] : [sgn, 0, 0])
   qf(m.roof, P(c - w / 2 - 0.15, z0 + h, 0.05), P(c, z0 + h + 0.9, 0.05), P(c, z0 + h + 0.9, -d), P(c - w / 2 - 0.15, z0 + h, -d), ns ? [-1, 0, 1] : [0, -1, 1])
   qf(m.roof, P(c + w / 2 + 0.15, z0 + h, 0.05), P(c, z0 + h + 0.9, 0.05), P(c, z0 + h + 0.9, -d), P(c + w / 2 + 0.15, z0 + h, -d), ns ? [1, 0, 1] : [0, 1, 1])
-  roundArch(m.win, side, at + sgn * 0.02, c - w / 2 + 0.35, c + w / 2 - 0.35, z0 + 0.3, z0 + h - 0.3, 0.06, 4)
+  roundArch(m.win, side, at, c - w / 2 + 0.35, c + w / 2 - 0.35, z0 + 0.3, z0 + h - 0.3, 0.05, 4)
 }
 
 function build(): M {
@@ -190,7 +195,7 @@ function build(): M {
     wins(m, 's', YC, [-2.6, 0, 2.6], 1.4, [[H(11.6), H(16.0)], [H(18.3), H(21.6)]], () => 0)
     // the clock stage with its pediment
     const K = rect(-4.6, 4.6, YC + 0.4, YC + 6.4)
-    cbox(m.stone, K, CW - 2, H(32.5), { top: m.dark })
+    cbox(m.stone, K, CW - 2, H(32.5), { top: false }) // the cornice's top closes it
     cbox(m.trim, grow(K, 0.35), H(32.0), H(32.6), { top: true, bottom: true })
     tf(m.trim, [K.x0 - 0.35, K.y0 - 0.35, H(32.6)], [K.x1 + 0.35, K.y0 - 0.35, H(32.6)], [0, K.y0 - 0.35, H(34.4)], [0, -1, 0])
     qf(m.dark, [K.x0 - 0.35, K.y0 - 0.35, H(32.6)], [0, K.y0 - 0.35, H(34.4)], [0, K.y1, H(34.4)], [K.x0 - 0.35, K.y1, H(32.6)], [-1, 0, 2])
@@ -212,7 +217,7 @@ function build(): M {
       const c = ns ? 0 : cy
       roundArch(m.win, side, at, c - 1.0, c + 1.0, H(35.0), H(38.6), 0.05, 4)
     }
-    cbox(m.trim, grow(L, 0.35), H(39.3), H(39.9), { top: false, bottom: true })
+    cbox(m.trim, grow(L, 0.35), H(39.3), H(39.9), { top: true, bottom: true }) // closed: the cap stands on it
     lathe(m.dark, 0, cy, [[2.65, H(39.9)], [2.4, H(41.0)], [1.8, H(42.6)], [0.9, H(44.0)], [0.4, H(44.5)], [0, H(44.6)]], 8, Math.PI / 8)
     ngonPrism(m.dark, 0, cy, 0.42, 6, H(44.4), H(46.0), { top: false })
     spire(m.dark, ngon(0, cy, 0.42, 6, H(46.0)), [0, cy, H(52)])

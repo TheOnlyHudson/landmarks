@@ -134,24 +134,51 @@ export const N3 = (f: Face): V3 => [f.n[0], f.n[1], 0]
 export function fpanel(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, d = 0.05) {
   qf(p, fp(f, s0, z0, d), fp(f, s1, z0, d), fp(f, s1, z1, d), fp(f, s0, z1, d), N3(f))
 }
+/** A solid bar standing d out from a face: front, ends, top and bottom (back against the wall). */
+export function fbar(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, d: number) {
+  const u: V3 = [f.u[0], f.u[1], 0], N = N3(f)
+  qf(p, fp(f, s0, z0, d), fp(f, s1, z0, d), fp(f, s1, z1, d), fp(f, s0, z1, d), N)
+  qf(p, fp(f, s0, z0, 0), fp(f, s0, z0, d), fp(f, s0, z1, d), fp(f, s0, z1, 0), [-u[0], -u[1], 0])
+  qf(p, fp(f, s1, z0, 0), fp(f, s1, z0, d), fp(f, s1, z1, d), fp(f, s1, z1, 0), u)
+  qf(p, fp(f, s0, z1, 0), fp(f, s1, z1, 0), fp(f, s1, z1, d), fp(f, s0, z1, d), [0, 0, 1])
+  qf(p, fp(f, s0, z0, 0), fp(f, s1, z0, 0), fp(f, s1, z0, d), fp(f, s0, z0, d), [0, 0, -1])
+}
 function fan(p: Part, f: Face, pts: XY[], d: number) {
   for (let i = 1; i < pts.length - 1; i++) tf(p, fp(f, ...pts[0], d), fp(f, ...pts[i], d), fp(f, ...pts[i + 1], d), N3(f))
 }
-/** A pointed (equilateral) lancet, flat on the face. */
-export function flancet(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, d = 0.05, seg = 2) {
+function lancetPts(s0: number, s1: number, z0: number, z1: number, seg: number): XY[] {
   const w = s1 - s0, h = (w * Math.sqrt(3)) / 2, spring = Math.max(z0, z1 - h)
   const pts: XY[] = [[s0, z0], [s1, z0], [s1, spring]]
   for (let k = 1; k <= seg; k++) { const t = (Math.PI / 3) * (k / seg); pts.push([s0 + w * Math.cos(t), spring + w * Math.sin(t)]) }
   for (let k = seg - 1; k >= 1; k--) { const t = (Math.PI / 3) * (k / seg); pts.push([s1 - w * Math.cos(t), spring + w * Math.sin(t)]) }
   pts.push([s0, spring])
-  fan(p, f, pts, d)
+  return pts
 }
-/** A round-headed (semicircular) light, z0..z1 overall. */
-export function fround(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, d = 0.05, seg = 6) {
+function roundPts(s0: number, s1: number, z0: number, z1: number, seg: number): XY[] {
   const r = (s1 - s0) / 2, spring = Math.max(z0, z1 - r), m = (s0 + s1) / 2
   const pts: XY[] = [[s0, z0], [s1, z0]]
   for (let k = 0; k <= seg; k++) { const t = (Math.PI * k) / seg; pts.push([m + r * Math.cos(t), spring + r * Math.sin(t)]) }
-  fan(p, f, pts, d)
+  return pts
+}
+/** A pointed (equilateral) lancet, flat on the face. */
+export function flancet(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, d = 0.05, seg = 2) {
+  fan(p, f, lancetPts(s0, s1, z0, z1, seg), d)
+}
+/** A round-headed (semicircular) light, z0..z1 overall. */
+export function fround(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, d = 0.05, seg = 6) {
+  fan(p, f, roundPts(s0, s1, z0, z1, seg), d)
+}
+/**
+ * A stone surround as a frame: the band between an outer and an inner
+ * outline of the same shape (and point count), so it lies beside the light
+ * it frames, never under it. (A filled surround 2 cm behind the light
+ * flickered on the map.)
+ */
+function fframe(p: Part, f: Face, outer: XY[], inner: XY[], d: number) {
+  for (let i = 0; i < outer.length; i++) {
+    const j = (i + 1) % outer.length
+    qf(p, fp(f, ...outer[i], d), fp(f, ...outer[j], d), fp(f, ...inner[j], d), fp(f, ...inner[i], d), N3(f))
+  }
 }
 /** A flat triangle gable standing on a face (a gable wall's top). */
 export function fgable(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, d = 0) {
@@ -171,10 +198,13 @@ export function bays(K: K, f: Face, n: number, rows: Row[], m = 0.8, s0 = 0, s1 
         else fpanel(K.win, f, a, b, r.z0, r.z1)
       }
       if (K.D && r.kind !== 's') {
-        // a pale stone surround behind the light
-        const h = 0.22
-        if (r.kind === 'l') flancet(K.trim, f, c - r.w / 2 - h, c + r.w / 2 + h, r.z0 - 0.15, r.z1 + h * 1.2, 0.03, 2)
-        else fround(K.trim, f, c - r.w / 2 - h, c + r.w / 2 + h, r.z0 - 0.15, r.z1 + h, 0.03, 6)
+        // a pale stone surround round the light (round the pair, for paired lights)
+        // (paired lights rise higher at their outer edges than one light the pair's width,
+        // so the frame's opening is raised to clear them)
+        const h = 0.22, a = c - r.w / 2, b = c + r.w / 2
+        const zt = r.pair ? r.z1 + (r.kind === 'l' ? 0.433 : 0.25) * r.w : r.z1
+        if (r.kind === 'l') fframe(K.trim, f, lancetPts(a - h, b + h, r.z0 - 0.15, zt + h * 1.2, 2), lancetPts(a, b, r.z0, zt, 2), 0.05)
+        else fframe(K.trim, f, roundPts(a - h, b + h, r.z0 - 0.15, zt + h, 6), roundPts(a, b, r.z0, zt, 6), 0.05)
       }
       if (r.pair && K.D) { const g = 0.25; one(c - r.w / 2, c - g / 2); one(c + g / 2, c + r.w / 2) }
       else one(c - r.w / 2, c + r.w / 2)
@@ -249,7 +279,8 @@ export function range(K: K, r: Rect, o: RangeOpt) {
     if (K.D) {
       // string courses and the piers between bays
       const f = face(r, side), m = 0.8, L = f.len - 2 * m
-      for (const z of [o.eave * 0.37, o.eave * 0.67]) fpanel(K.trim, f, 0.1, f.len - 0.1, z - 0.18, z + 0.18, 0.08)
+      // solid bands 0.2 proud (flat ones 3 cm over the windows flickered)
+      for (const z of [o.eave * 0.37, o.eave * 0.67]) fbar(K.trim, f, 0.1, f.len - 0.1, z - 0.18, z + 0.18, 0.2)
       for (let k = 0; k <= n; k++) {
         const s = m + (L * k) / n
         const a = fp(f, s - 0.35, 0, 0), b = fp(f, s + 0.35, 0, 0.3)
@@ -297,11 +328,11 @@ export function frontispiece(K: K, f: Face, s0: number, s1: number, proud: numbe
   const [w0, w1] = o.window ?? [eave * 0.42, eave * 0.95]
   flancet(K.win, fr, m - w * 0.22, m + w * 0.22, w0, w1, 0.05, K.D ? 3 : 2)
   if (K.D) {
-    for (const k of [-1, 0, 1]) fpanel(K.trim, fr, m + k * w * 0.09 - 0.09, m + k * w * 0.09 + 0.09, w0, w1 - w * 0.2, 0.08)
+    for (const k of [-1, 0, 1]) fbar(K.trim, fr, m + k * w * 0.09 - 0.09, m + k * w * 0.09 + 0.09, w0, w1 - w * 0.2, 0.25) // solid mullions, clear of the glass
     flancet(K.win, fr, m - w * 0.1, m + w * 0.1, gableTop - (gableTop - eave) * 0.7, gableTop - (gableTop - eave) * 0.25, 0.05, 2)
   }
   if (o.door) flancet(K.lit, fr, m - 1.4, m + 1.4, 0, 3.8, 0.05, 2)
-  else bays(K, fr, 2, [{ z0: 1.4, z1: 4.4, w: 1.4, kind: 'l' }], 0.6)
+  else bays(K, fr, 2, [{ z0: 1.4, z1: 4.4, w: 1.4, kind: 'l' }], 0.6, s0, s1) // across the bay's own front, not the whole wall
   finial(K, ...(fp(fr, m, 0).slice(0, 2) as XY), gableTop, gableTop + (K.D ? 2.2 : 1.6), 0.14)
 }
 
@@ -552,8 +583,10 @@ function build(D: boolean) {
       const x = x0 + ((x1 - x0) * i) / ribs
       for (let k = 0; k < n; k++) {
         const a = ring(k / n), b = ring((k + 1) / n)
-        const pa: V3 = [x, a[0][1], a[0][2] + 0.03], pb: V3 = [x, b[0][1], b[0][2] + 0.03]
+        // a solid rib 0.35 deep over the glass (a flat strip 3 cm over it flickered)
+        const pa: V3 = [x, a[0][1], a[0][2] + 0.35], pb: V3 = [x, b[0][1], b[0][2] + 0.35]
         qf(K.dark, [x - 0.25, pa[1], pa[2]], [x + 0.25, pa[1], pa[2]], [x + 0.25, pb[1], pb[2]], [x - 0.25, pb[1], pb[2]], [0, 0, 1])
+        for (const e of [-0.25, 0.25]) qf(K.dark, [x + e, pa[1], a[0][2]], [x + e, pb[1], b[0][2]], [x + e, pb[1], pb[2]], [x + e, pa[1], pa[2]], [Math.sign(e), 0, 0])
       }
     }
   }

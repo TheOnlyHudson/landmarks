@@ -69,7 +69,8 @@
  *    estimated from the photo: the cable crosses the deck about 135 m out); the deck is hung
  *    from them until they pass it, and carried on from there by the
  *    viaduct's bents, every other one a braced four-legged tower.
- *  - Estimated: the cable sag (saddles at 108 m, low point 67.5 m); the
+ *  - Estimated: the cable sag (saddles on the legs' tops, the cable's centre
+ *    at 111.4 m; low point 67.5 m); the
  *    towers' legs (3.6 x 5 m, 21 m apart), bracing levels and portal; the
  *    stiffening truss 3.2 m deep under the deck edges, 23 m apart; the
  *    walkways 2.6 m wide; hanger spacing 12 m; viaduct bents every 25 m.
@@ -78,6 +79,15 @@
  *
  * Night: the necklace, 85 lights along each main cable (`lamp`); the
  * towers floodlit (_FLOODLIGHT).
+ *
+ * Joints: the cables rest on the legs' tops and run into the anchorage
+ * blocks' faces; the hangers run from the cable's underside to the floor's
+ * soffit; the deck rests on the towers' lower struts (raised to the
+ * soffit) and on the south abutment (raised to it); the necklace's lights
+ * sit on the cable; the walkways' inner edges reach over the trusses (main
+ * span, 0.15 m inside their faces so the faces don't stack) and onto the
+ * girders (viaduct); the detail railings stand on posts every 12 m; the
+ * viaduct's footings top out a metre over the highest ground under them.
  *
  * Doubts: the roadway heights are estimates (no ele on the OSM deck): they
  * should be tagged in OSM from a survey so the map's deck meets the
@@ -219,7 +229,8 @@ function road(y: number): number {
   if (y <= YT) return mainRoad(y)
   return 59.5 + (18.5 - 59.5) * ((y - YT) / (YN - YT)) ** 1.15
 }
-const SADDLE = 108, LOW = 67.5
+/** The cable's centre over the saddles: it rests on the legs' tops (111 m). */
+const SADDLE = 111.4, LOW = 67.5
 /** Where the north side span's cable passes down through the deck (the hangers end there; the viaduct's bents carry the deck on). */
 const YX = (() => { let y = YT + 1; while (cable(y) - road(y) > 1.0) y += 0.5; return y })()
 /** The main cable's height: a parabola over the main span, flatter ones over the side spans to the anchorages. */
@@ -257,7 +268,8 @@ function tower(k: K, y0: number) {
   const deckZ = road(y0)
   // struts: under the deck, at the deck, between the crosses, the portal
   const strut = (z0: number, z1: number) => member(k.steel, [-legX + 1.4, y0, (z0 + z1) / 2], [legX - 1.4, y0, (z0 + z1) / 2], 3.0, z1 - z0, [0, 1, 0])
-  strut(deckZ - DECK - 2.6, deckZ - DECK)
+  // the deck strut carries the floor: its top meets the soffit (the deck rests on it)
+  strut(deckZ - DECK - 2.6, deckZ - DECK + 0.9)
   strut(80.5, 82.5)
   strut(101, 106.5)
   // the stacked St Andrew's crosses above the deck, and one below it
@@ -284,20 +296,26 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   tower(k, YT)
 
   // ---- main cables, over the saddles to the anchorages ----
-  const ys = stations(YA_S, YA_N, D ? 6 : 15)
-  for (const s of [-1, 1]) tube(k.steel, ys.map((y) => [s * XC, y, cable(y)] as V3), D ? 0.45 : 0.6, D ? 8 : 4)
+  // A ring at each saddle, so the cable sits on the leg's top, and one on
+  // each anchorage block's face, so it runs into it; the low model's thicker
+  // cable is lifted by the difference in radius to sit on the same tops.
+  const CR = D ? 0.45 : 0.6, cz = (y: number) => cable(y) + CR - 0.45
+  const ys = [...new Set([...stations(YA_S, -YT, D ? 6 : 15), ...stations(-YT, YT, D ? 6 : 15), ...stations(YT, YA_N, D ? 6 : 15), YA_S + 1, YA_N - 2])].sort((a, b) => a - b)
+  for (const s of [-1, 1]) tube(k.steel, ys.map((y) => [s * XC, y, cz(y)] as V3), CR, D ? 8 : 4)
 
-  // ---- hangers (detail), every 12 m over the suspended spans ----
+  // ---- hangers (detail), every 12 m over the suspended spans: from the
+  // cable's underside down to the floor's soffit, between the trusses ----
   if (D) for (const s of [-1, 1]) for (let y = YA_S + 12; y < YX; y += 12) {
     if (Math.abs(Math.abs(y) - YT) < 6) continue
-    const zc = cable(y), zd = road(y) - 0.3
-    if (zc - zd > 1.5) rod(k.steel, [s * XC, y, zd], [s * XC, y, zc], 0.16, 3)
+    const zc = cz(y) - CR + 0.05, zd = road(y) - DECK + 0.9
+    if (zc - road(y) > 1.5) rod(k.steel, [s * XC, y, zd], [s * XC, y, zc], 0.16, 3)
   }
 
   // ---- the necklace: 85 lights along each cable ----
   for (const s of [-1, 1]) {
     const pts: V3[] = []
-    const L = (y: number) => [s * XC, y, cable(y) + 0.9] as V3
+    // sitting on the cable: the low model's tetrahedra low enough that their feet are in it
+    const L = (y: number) => [s * XC, y, cz(y) + (D ? 1.05 : 0.45)] as V3
     const tot = 170 / 2
     for (let i = 0; i < tot; i++) pts.push(L(YA_S + ((YX - YA_S) * (i + 0.5)) / tot))
     for (const p of pts) bead(k.lamp, p, D ? 0.7 : 0.9, !D)
@@ -306,24 +324,30 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   // ---- the suspended deck: stiffening trusses under the deck edges, soffit, walkways ----
   const yd0 = YA_S, yd1 = YX + 8
   const top = (y: number) => road(y) - 0.4, bot = (y: number) => road(y) - DECK
-  const dys = stations(yd0, yd1, D ? 6 : 20)
+  const dys = [...new Set([...stations(yd0, yd1, D ? 6 : 20), -YT, YT])].sort((a, b) => a - b)
   for (const s of [-1, 1]) {
     if (D) truss(k.steel, k.steel, s * XT, stations(yd0, yd1, 6), top, bot, { chordW: 0.7, topD: 0.6, botD: 0.7, member: 0.35, curve: dys })
     else band(k.steel, s * XT - 0.35, s * XT + 0.35, dys, top, bot, { out: true, in: true, bottom: true })
   }
   // the soffit: floor beams' underside between the trusses
   band(k.steel, -XT, XT, dys, (y) => bot(y) + 1.2, (y) => bot(y) + 0.9, { bottom: true, top: false })
-  // walkways outside the cables, with their outer fascia
+  // walkways outside the cables, with their outer fascia; the inner edge
+  // over the truss (0.15 m inside its face, so the two don't stack), and in
+  // detail the railing's two rails on posts every 12 m
   for (const s of [-1, 1]) {
-    const xw = s * 12.6
-    ribbon(k.walk, dys.map((y) => [xw, y, road(y) + 0.05] as V3), 2.6, 0.6)
-    if (D) for (const z of [1.1, 0.55]) tube(k.steel, stations(yd0, yd1, 12).map((y) => [s * 13.85, y, road(y) + z] as V3), 0.05, 3)
+    const xw = s * 12.65
+    ribbon(k.walk, dys.map((y) => [xw, y, road(y) + 0.05] as V3), 2.5, 0.6)
+    if (D) {
+      const rys = stations(yd0, yd1, 12)
+      for (const z of [1.1, 0.55]) tube(k.steel, rys.map((y) => [s * 13.85, y, road(y) + z] as V3), 0.05, 3)
+      for (const y of rys) rod(k.steel, [s * 13.85, y, road(y) + 0.05], [s * 13.85, y, road(y) + 1.1], 0.05, 3)
+    }
   }
 
   // ---- the south abutment on the cliff and the south anchorage ----
   {
     const plan = chamferedRect(-7, 7, -436, YA_S, 0) // south of -436 the road lies on the cliff in its cut
-    footedLoft(k.conc, ground, [{ plan, z: 'ground' }, { plan, z: road(YA_S) - DECK - 0.3 }], 4)
+    footedLoft(k.conc, ground, [{ plan, z: 'ground' }, { plan, z: road(YA_S) - DECK + 0.9 }], 4) // the floor's soffit rests on it
     // the cable anchorage blocks either side
     for (const s of [-1, 1]) {
       const a = chamferedRect(s * XC - 2.5, s * XC + 2.5, YA_S - 14, YA_S + 1, 0.5)
@@ -345,7 +369,8 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
     const XG = 6.0
     for (const s of [-1, 1]) {
       band(k.steel, s * XG - 0.3, s * XG + 0.3, vys, (y) => road(y) - 0.4, (y) => road(y) - 2.6, { out: true, in: D, bottom: true, ends: true })
-      ribbon(k.walk, vys.map((y) => [s * 8.4, y, road(y) + 0.05] as V3), 2.4, 0.5)
+      // the walk cantilevered off the girder: its inner edge on the girder's top, out to 9.6 m
+      ribbon(k.walk, vys.map((y) => [s * 7.875, y, road(y) + 0.05] as V3), 3.45, 0.5)
     }
     band(k.steel, -XG, XG, vys, (y) => road(y) - 2.0, (y) => road(y) - 2.3, { bottom: true, top: false })
     let bi = 0
@@ -368,7 +393,9 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
           continue
         }
         member(k.steel, [s * 5.0, y, g - 0.4], [s * 5.0, y, zt], 1.0, 1.0, [1, 0, 0])
-        footedLoft(k.conc, ground, [{ plan: chamferedRect(s * 5 - 1.2, s * 5 + 1.2, y - 1.2, y + 1.2, 0), z: 'ground' }, { plan: chamferedRect(s * 5 - 1.2, s * 5 + 1.2, y - 1.2, y + 1.2, 0), z: g + 1.0 }], 3)
+        const fp = chamferedRect(s * 5 - 1.2, s * 5 + 1.2, y - 1.2, y + 1.2, 0)
+        // the footing's top a metre over the highest ground under it (the bank rises steeply at the north end)
+        footedLoft(k.conc, ground, [{ plan: fp, z: 'ground' }, { plan: fp, z: Math.max(g, ...fp.map(([x, yy]) => ground(x, yy))) + 1.0 }], 3)
       }
       member(k.steel, [-6.5, y, zt - 0.6], [6.5, y, zt - 0.6], 1.2, 1.2, [0, 1, 0])
       const gm = Math.max(ground(-5, y), ground(5, y))

@@ -102,6 +102,17 @@
  * Living Connections calendar); the piers are floodlit (_FLOODLIGHT); lamp
  * standards along both walkways (`lamp`).
  *
+ * Joints: the main and anchor piers' caps meet the bottom chords; the
+ * viaduct trusses have a panel point over every pier, so their bottom
+ * chords bear on the caps; no truss is drawn where the deck lies on the
+ * ground at the ends (its bottom chord stood above the road there); the
+ * main floor's soffit stops at the chords' inner faces (it was stacked on
+ * their undersides); the low model's viaduct soffit spans between the
+ * fascias, which rise to the floor's top; the low lamp heads sit on posts.
+ * The Pavillon stands on the island's ground (13 m over the channel), clear
+ * of the deck: its corner towers stand by the interchange ramps, which
+ * aren't drawn.
+ *
  * Doubts: the roadway heights are estimated, and the map draws its
  * roadway from OSM, which carries no `ele` on these ways, so the map's
  * deck may sit off the model's trusses until the ways are tagged (see
@@ -259,18 +270,19 @@ function mainSpan(k: Kit, detail: boolean) {
   }
   // Floor: the deck's fascia and soffit between the trusses, just under the
   // map's roadway, and the cross girders under it in detail.
-  floor(k, A1, A2, TRUSS - 0.6, detail)
+  // (its edges at the bottom chords' inner faces, so the soffit doesn't stack on the chords' undersides)
+  floor(k, A1, A2, TRUSS - (detail ? 0.7 : 1.0), detail)
 }
 
 /** Deck fascia (outer faces) and soffit from s0 to s1, `half` either side, under the road. */
-function floor(k: Kit, s0: number, s1: number, half: number, detail: boolean) {
+function floor(k: Kit, s0: number, s1: number, half: number, detail: boolean, sides = true) {
   const step = detail ? 12 : 30, n = Math.max(1, Math.ceil((s1 - s0) / step))
   for (let i = 0; i < n; i++) {
     const a = s0 + ((s1 - s0) * i) / n, b = s0 + ((s1 - s0) * (i + 1)) / n
     const za0 = road(a) - 0.4, zb0 = road(b) - 0.4, za1 = road(a) - 2.4, zb1 = road(b) - 2.4
     const { n: na } = at((a + b) / 2)
     face(k.steel, W(a, -half, za1), W(b, -half, zb1), W(b, half, zb1), W(a, half, za1), [0, 0, -1])
-    for (const sg of [1, -1]) face(k.steel, W(a, sg * half, za1), W(b, sg * half, zb1), W(b, sg * half, zb0), W(a, sg * half, za0), [na[0] * sg, na[1] * sg, 0])
+    if (sides) for (const sg of [1, -1]) face(k.steel, W(a, sg * half, za1), W(b, sg * half, zb1), W(b, sg * half, zb0), W(a, sg * half, za0), [na[0] * sg, na[1] * sg, 0])
     if (detail) { const { d } = at(a); bar(k.steel, W(a, -half, za1 + 0.6), W(a, half, za1 + 0.6), 0.5, 1.2, [d[0], d[1], 0]) }
   }
 }
@@ -280,15 +292,26 @@ function viaduct(k: Kit, s0: number, s1: number, detail: boolean) {
   const DEPTH = 7.5
   const zt = (s: number) => road(s) - 1.0
   const zb = (s: number) => Math.max(Math.min(zt(s) - DEPTH, zt(s) - 1.2), Math.max(ground(s, DECK_T), ground(s, -DECK_T)) + 0.4)
-  const step = detail ? 10.5 : 24, n = Math.max(1, Math.round((s1 - s0) / step))
-  const st = Array.from({ length: n + 1 }, (_, i) => s0 + ((s1 - s0) * i) / n)
+  // Panel points span by span between the piers, so a bottom chord's panel
+  // point stands on every pier's cap (the trusses bear on them).
+  const step = detail ? 10.5 : 24
+  const sup = [s0, ...[...PIERS_W, ...PIERS_E].filter((p) => p > s0 + 1 && p < s1 - 1).sort((a, b) => a - b), s1]
+  const st: number[] = [s0]
+  for (let j = 0; j + 1 < sup.length; j++) {
+    const m = Math.max(1, Math.round((sup[j + 1] - sup[j]) / step))
+    for (let i = 1; i <= m; i++) st.push(sup[j] + ((sup[j + 1] - sup[j]) * i) / m)
+  }
+  const n = st.length - 1
   for (const side of [1, -1]) {
     const off = side * DECK_T
     for (let i = 0; i < n; i++) {
       const a = st[i], b = st[i + 1], { n: nm } = at((a + b) / 2), nn: V3 = [nm[0], nm[1], 0]
+      // Where the deck comes down onto the ground there is no room for a truss under it.
+      const cramped = (q: number) => zb(q) > zt(q) - 1.2 + 1e-6
+      if (cramped(a) && cramped(b)) continue
       if (!detail) {
-        // Solid fascia: outer face and bottom.
-        face(k.steel, W(a, off, zb(a)), W(b, off, zb(b)), W(b, off, zt(b)), W(a, off, zt(a)), mul(nn, side))
+        // Solid fascia: outer face (up to the floor's top, 0.4 m under the road) and bottom.
+        face(k.steel, W(a, off, zb(a)), W(b, off, zb(b)), W(b, off, zt(b) + 0.6), W(a, off, zt(a) + 0.6), mul(nn, side))
         face(k.steel, W(a, off, zb(a)), W(b, off, zb(b)), W(b, off - side * 1.2, zb(b)), W(a, off - side * 1.2, zb(a)), [0, 0, -1])
         continue
       }
@@ -307,7 +330,9 @@ function viaduct(k: Kit, s0: number, s1: number, detail: boolean) {
     bar(k.steel, W(a, -DECK_T, zb(a) + 0.45), W(b, DECK_T, zb(b) + 0.45), 0.35, 0.35, dd)
     bar(k.steel, W(a, DECK_T, zb(a) + 0.45), W(b, -DECK_T, zb(b) + 0.45), 0.35, 0.35, dd)
   }
-  floor(k, s0, s1, WALK1 - 0.2, detail)
+  // The low model's soffit spans between the fascias, its edges on them (the fascias are its sides).
+  if (detail) floor(k, s0, s1, WALK1 - 0.2, detail)
+  else floor(k, s0, s1, DECK_T, detail, false)
 }
 
 /** A pier: a tapered block from the ground (vertex by vertex) to `top`, with a cap. */
@@ -341,8 +366,9 @@ function pier(k: Kit, s: number, top: number, along: number, across: number, cha
 
 function piers(k: Kit, detail: boolean) {
   // Main and anchor piers under the cantilever's bottom chords.
-  for (const s of [P1, P2]) pier(k, s, road(s) - 3.2, 13, 28, 3.5, detail)
-  for (const s of [A1, A2]) pier(k, s, road(s) - 3.2, 8, 26, 2, detail)
+  // Their caps at the floor's soffit, so the trusses' bottom chords rest on them.
+  for (const s of [P1, P2]) pier(k, s, road(s) - 2.4, 13, 28, 3.5, detail)
+  for (const s of [A1, A2]) pier(k, s, road(s) - 2.4, 8, 26, 2, detail)
   // Viaduct piers under the deck trusses.
   for (const s of [...PIERS_W, ...PIERS_E]) {
     const top = road(s) - 1.0 - 7.5
@@ -371,7 +397,9 @@ function walkways(k: Kit, detail: boolean) {
   const gap = detail ? 45 : 90
   for (const side of [1, -1]) for (let s = gap / 2; s < TOTAL; s += gap) {
     const z = road(s) + 0.2, base = W(s, side * (WALK1 - 0.3), z)
+    // The low model's standard is a three-sided post with its head's flat foot on top.
     if (detail) bar(k.steel, base, add(base, [0, 0, 8]), 0.25, 0.25, [1, 0, 0])
+    else member(k.steel, base, add(base, [0, 0, 8.4 - 0.8 / 3]), 0.3, 0.3, [1, 0, 0], false, true)
     bead(k.lamp, add(base, [0, 0, 8.4]), detail ? 0.5 : 0.8, !detail)
   }
 }

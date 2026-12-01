@@ -55,6 +55,13 @@
  * OSM relation/7531386 (ODbL). Facts: Wikipedia "Cabot Tower (St. John's)".
  * No look-only sources. No commercial imagery.
  *
+ * Fix pass: the turret's roof deck meets its parapet, which now has an
+ * inner face down to the deck (the deck hung 0.35 m inside the parapet
+ * ring); the turret's mast stands on that deck, not in the air at
+ * parapet height; the north terrace wall runs down to the ground; the
+ * windows' hood moulds are solid drips 0.16 m deep, not plates 5 cm off
+ * the wall.
+ *
  * Doubts: heights photo-scaled; the rock plinth is a stand-in for the
  * summit the map's terrain smooths away; the "low attached wing" of the
  * brief is the low stone terrace wall and steps on the north side, drawn as
@@ -62,7 +69,7 @@
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish } from './palette'
-import { box, flatShape, archShape, lathe, type Face } from './edmonton-alberta-legislature'
+import { box, flatShape, extrudeShape, archShape, lathe, type Face } from './edmonton-alberta-legislature'
 
 const LNG = -52.6820931, LAT = 47.570143, BEARING = 12
 const X0 = -1.12, X1 = 8.42, Y0 = -6.75, Y1 = 1.6
@@ -125,7 +132,7 @@ function build() {
       // two groups on the long north and south faces, one on the ends (photos)
       for (const g of i < 2 ? [-2.3, 2.3] : [0]) {
         for (const s of [-0.75, 0, 0.75]) flatShape(win, f, [[g + s - 0.27, z0], [g + s + 0.27, z0], [g + s + 0.27, z1], [g + s - 0.27, z1]], 0.06)
-        flatShape(trim, f, [[g - 1.25, z1 + 0.05], [g + 1.25, z1 + 0.05], [g + 1.25, z1 + 0.3], [g - 1.25, z1 + 0.3]], 0.05) // hood mould
+        extrudeShape(trim, f, [[g - 1.25, z1 + 0.05], [g + 1.25, z1 + 0.05], [g + 1.25, z1 + 0.3], [g - 1.25, z1 + 0.3]], 0, 0.16) // hood mould, a solid drip
       }
     }
     if (i === 1) flatShape(win, f, archShape(0, 1.2, F, F + 1.9, 6), 0.07)
@@ -139,7 +146,9 @@ function build() {
   trim.loft([oct(TR + 0.35, TTOP - 0.6), oct(TR + 0.35, TTOP)])
   trim.cap(oct(TR + 0.35, TTOP - 0.6).reverse(), true)
   stone.loft([oct(TR + 0.35, TTOP), oct(TR + 0.35, TPAR - 0.6)])
-  roof.cap(oct(TR, TTOP - 0.2), true)
+  // the turret's roof deck inside its parapet, and the parapet's inner face down to it
+  roof.cap(oct(TR - 0.1, TTOP - 0.2), true)
+  stone.loft([oct(TR - 0.1, TPAR - 0.6), oct(TR - 0.1, TTOP - 0.2)])
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * 2 * Math.PI, ap = TR * Math.cos(Math.PI / 8)
     const f: Face = { o: [cx + Math.cos(a) * ap, cy + Math.sin(a) * ap, 0], n: [Math.cos(a), Math.sin(a)] }
@@ -156,13 +165,15 @@ function build() {
   for (let k = 0; k < 8; k++) { const j = (k + 1) % 8; stone.quad(o1[k], o1[j], o2[j], o2[k]) }
 
   // ---- the signal masts on the roof (photo: two on the block, one on the turret)
-  for (const [x, y, h] of [[1.2, -1.0, 10.5], [3.4, -4.6, 8.5], [cx, cy, 6.0]] as [number, number, number][]) {
-    const z0 = x === cx ? TPAR - 0.6 : TOP - 0.1
+  for (let [x, y, h] of [[1.2, -1.0, 10.5], [3.4, -4.6, 8.5], [cx, cy, 6.0]] as [number, number, number][]) {
+    // (standing on the roof decks; the turret's from its deck, not from parapet height)
+    const z0 = x === cx ? TTOP - 0.2 : TOP - 0.1
+    if (x === cx) h += TPAR - 0.6 - z0
     lathe(trim, x, y, [[0.16, z0], [0.08, z0 + h], [0.01, z0 + h + 0.2]], 6)
     box(trim, null, x - 1.1, y - 0.06, x + 1.1, y + 0.06, z0 + h * 0.7, z0 + h * 0.7 + 0.12, 0)
   }
   // the low terrace wall and steps on the north side (photos)
-  box(rock, null, X0 - 1.0, Y1 + 1.6, X1 - 1.0, Y1 + 2.1, F - 1.5, F + 0.9, 0.05)
+  box(rock, null, X0 - 1.0, Y1 + 1.6, X1 - 1.0, Y1 + 2.1, 0, F + 0.9, 0.05) // down to the ground
 
   const lit = (p: V3, n: V3) => (n[2] > 0.7 ? 0.15 : p[2] < F ? 0.3 : 0.85)
   const parts: Array<{ part: Part; material: MaterialSpec }> = [

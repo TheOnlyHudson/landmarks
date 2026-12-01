@@ -55,6 +55,12 @@
  * Night: the pylon floodlit, the light standards (`lamp`), the restaurant's
  * glazing (`window`).
  *
+ * Joints: the light standards stand on the deck's edge just inside the
+ * rails (they stood 0.4 m off it, in the air), and the low model's heads
+ * hang from a short arm off the pole's top; the platform's straight edge
+ * is tucked 0.3 m under the deck so its side face isn't stacked on the
+ * rail's.
+ *
  * Doubts: the stays' real count and anchorages, and the river piers'
  * positions, are read from photos; the deck's heights are estimates (OSM
  * has no ele).
@@ -161,11 +167,12 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
       const a = -Math.PI / 2 + (i / n) * Math.PI
       arc.push([cx + R * Math.cos(a) * 1.0, cy + R * Math.sin(a)])
     }
-    const plan = [[X1, cy - R], ...arc, [X1, cy + R]].map(([x, y]) => [Math.max(X1, x), y]) as [number, number][]
+    // its straight edge tucked 0.3 m under the deck, so its side face isn't stacked on the rail's
+    const plan = [[X1 - 0.3, cy - R], ...arc.map(([x, y]) => [Math.max(X1, x), y]), [X1 - 0.3, cy + R]] as [number, number][]
     footedLoft(k.pave, () => zd - 0.25, [{ plan, z: zd - 0.25 }, { plan, z: zd }], 4)
     footedLoft(k.conc, () => zd - DD - 1.2, [{ plan, z: zd - DD - 1.2 }, { plan, z: zd - 0.25 }], 4, false)
     // its soffit
-    for (let i = 1; i < plan.length - 1; i++) k.conc.tri([X1, cy, zd - DD - 1.2], [plan[i + 1][0], plan[i + 1][1], zd - DD - 1.2], [plan[i][0], plan[i][1], zd - DD - 1.2])
+    for (let i = 1; i < plan.length - 1; i++) k.conc.tri([X1 - 0.3, cy, zd - DD - 1.2], [plan[i + 1][0], plan[i + 1][1], zd - DD - 1.2], [plan[i][0], plan[i][1], zd - DD - 1.2])
     // the platform's pier: a round column into the river
     footedLoft(k.conc, ground, [{ plan: chamferedRect(cx - 2.5, cx + 2.5, cy - 2.5, cy + 2.5, 1.2), z: 'ground' }, { plan: chamferedRect(cx - 2.5, cx + 2.5, cy - 2.5, cy + 2.5, 1.2), z: zd - DD - 1.2 }], 3)
     // the restaurant: a glazed drum under the tent
@@ -228,12 +235,15 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   // ---- the curved light standards along both edges, every 10 m ----
   for (const s of [-1, 1]) for (let y = Y0 + 1.5; y < Y1; y += 10.2) {
     if (s > 0 && y > 2 && y < 37) continue
-    const x = s < 0 ? X0 - 0.4 : X1 + 0.4, z = deck(y)
+    // standing on the deck's edge just inside the rail, so the foot meets the walking surface
+    const x = s < 0 ? X0 + 0.15 : X1 - 0.15, z = deck(y)
     if (D) {
       tube(k.white, [[x, y, z], [x, y, z + 5.0], [x - s * 0.6, y, z + 6.0], [x - s * 1.4, y, z + 6.3]], 0.08, 4)
       bead(k.lamp, [x - s * 1.4, y, z + 6.1], 0.35)
     } else {
       rod(k.white, [x, y, z], [x, y, z + 6.0], 0.12, 3)
+      // the head hangs from a short arm off the pole's top
+      rod(k.white, [x, y, z + 5.95], [x - s * 0.8, y, z + 6.1], 0.08, 3)
       bead(k.lamp, [x - s * 0.8, y, z + 6.1], 0.45, true)
     }
   }

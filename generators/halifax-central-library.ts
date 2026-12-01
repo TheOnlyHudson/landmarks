@@ -49,6 +49,11 @@
  * OSM way/122433025 and parts (ODbL). Facts: Wikipedia "Halifax Central
  * Library". No look-only sources. No commercial imagery.
  *
+ * Fix pass: the skylight stands on the red box's roof (its walls began
+ * 0.3 m under it, at OSM's min_height, and floated); floor lines,
+ * mullions and transoms are solid bars 0.16 m (fins 0.22 m) clear of the
+ * glass instead of flat strips 6 cm off it, which flickered.
+ *
  * Doubts: the frit pattern (a mixed field of clear and red panes) is drawn
  * as a uniform red band; the boxes' inner floor plates are not modelled
  * (the glass is opaque window); OSM's heights are used as mapped. The detail
@@ -84,25 +89,34 @@ function box(K: K, r: XY[], z0: number, z1: number, wall: Part, storey: number) 
     wall.quad([a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1])
     const nr: XY = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], o = 0.06
     const P = (s: number, z: number, d = o): V3 => [a[0] + ((b[0] - a[0]) * s) / L + nr[0] * d, a[1] + ((b[1] - a[1]) * s) / L + nr[1] * d, z]
+    // Every frame member is a solid bar standing clear of the glass (a
+    // flat strip a few centimetres off it flickers): its face, and its
+    // sides back to the glass.
+    const bar = (s0: number, s1: number, b0: number, b1: number, d: number, vertical: boolean) => {
+      K.frame.quad(P(s0, b0, d), P(s1, b0, d), P(s1, b1, d), P(s0, b1, d))
+      if (vertical) {
+        K.frame.quad(P(s1, b0, d), P(s1, b0, 0), P(s1, b1, 0), P(s1, b1, d))
+        K.frame.quad(P(s0, b0, 0), P(s0, b0, d), P(s0, b1, d), P(s0, b1, 0))
+      } else {
+        K.frame.quad(P(s0, b1, d), P(s1, b1, d), P(s1, b1, 0), P(s0, b1, 0))
+        K.frame.quad(P(s0, b0, 0), P(s1, b0, 0), P(s1, b0, d), P(s0, b0, d))
+      }
+    }
     // floor lines (one per storey) and the top and bottom edges, bold
-    const lines: number[] = [z0 + 0.15, z1 - 0.25]
+    // (no bottom line on the ground storey: on the uphill side it would be
+    // a buried ledge)
+    const lines: number[] = z0 > 0 ? [z0 + 0.15, z1 - 0.25] : [z1 - 0.25]
     for (let z = z0 + storey; z < z1 - 1; z += storey) lines.push(z)
-    for (const z of lines) K.frame.quad(P(0, z), P(L, z), P(L, z + (K.D ? 0.3 : 0.4)), P(0, z + (K.D ? 0.3 : 0.4)))
-    // mullions
+    for (const z of lines) bar(0, L, z, z + (K.D ? 0.3 : 0.4), 0.16, false)
+    // mullions: shallow aluminium fins in the detail model
     const step = K.D ? 1.5 : 3.0
     const m = Math.max(1, Math.round(L / step))
     for (let k = 1; k < m; k++) {
       const s = (L * k) / m, w = K.D ? 0.06 : 0.12
-      if (K.D) {
-        // a shallow aluminium fin: face and two sides
-        const d = 0.22
-        K.frame.quad(P(s - w, z0, d), P(s + w, z0, d), P(s + w, z1, d), P(s - w, z1, d))
-        K.frame.quad(P(s + w, z0, 0.02), P(s + w, z1, 0.02), P(s + w, z1, d), P(s + w, z0, d))
-        K.frame.quad(P(s - w, z1, 0.02), P(s - w, z0, 0.02), P(s - w, z0, d), P(s - w, z1, d))
-      } else K.frame.quad(P(s - w, z0), P(s + w, z0), P(s + w, z1), P(s - w, z1))
+      bar(s - w, s + w, z0, z1, K.D ? 0.22 : 0.16, true)
     }
     // detail: a transom at mid-storey
-    if (K.D) for (let z = z0 + storey / 2; z < z1 - 0.5; z += storey) K.frame.quad(P(0, z), P(L, z), P(L, z + 0.1), P(0, z + 0.1))
+    if (K.D) for (let z = z0 + storey / 2; z < z1 - 0.5; z += storey) bar(0, L, z, z + 0.1, 0.16, false)
   }
 }
 function capAt(p: Part, r: XY[], z: number, up: boolean) {
@@ -138,7 +152,7 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   capAt(K.roof, top, m4 + LIFT, false)
   // The sloped glass skylight on the third box's roof (OSM skillion, 3.4 m).
   {
-    const z0 = m3 + LIFT, z1 = h3 + LIFT
+    const z0 = h2 + LIFT, z1 = h3 + LIFT // standing on the red box's roof
     const xs = sky.map((q) => q[0]), lo = Math.min(...xs), hi = Math.max(...xs)
     const zt = (q: XY) => z1 - (rh3 * (q[0] - lo)) / (hi - lo)
     for (let i = 0; i < sky.length; i++) {

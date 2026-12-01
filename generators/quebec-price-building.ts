@@ -40,6 +40,12 @@
  * Doubts: OSM's lot outline is simplified (a pentagon); the back wings and
  * the depth of the shaft are estimated; the roof height is ambiguous between
  * the two photos (the side view makes it about 10 % taller).
+ *
+ * Flicker pass: the ground storey's cladding is a solid block 0.1 m proud
+ * with its windows 0.06 m off it (they sat 2 cm off a flat panel); on the
+ * front it stops at the entrance frame, and the windows hidden behind that
+ * frame or the shaft's proud face are left out; the lower shaft has no top
+ * cap under the setback band's top.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -96,13 +102,23 @@ function build(): M {
   walls(m.stone, BACK, 0, POD)
   band(m.trim, BACK, 0.4, POD - 0.8, POD, false)
   polyHip(m.roof, BACK, POD, POD + 0.4, 0.4, m.dark)
+  // the ground storey's stone cladding is a solid block 0.1 m proud with the
+  // windows 0.06 m off it; on the front it stops at the entrance's frame (the
+  // shaft's face crosses the lot's slanted front behind that frame)
+  const ENT = [SH1.x0 + (SH1.x1 - SH1.x0) / 2 - 3.0, SH1.x0 + (SH1.x1 - SH1.x0) / 2 + 3.0]
   for (const f of faces(LOT)) {
     if (f.len < 4) continue
-    fpanel(m.trim, f, 0, f.len, 0, 4.6, 0.1)
+    const front = f.n[1] < -0.9, X = (s: number) => f.o[0] + f.u[0] * s
+    const sE = front ? ENT.map((x) => (x - f.o[0]) / f.u[0]).sort((a, b) => a - b) : [f.len, f.len]
+    fblock(m.trim, f, 0, sE[0], 0, 4.6, 0.1)
+    if (sE[1] < f.len) fblock(m.trim, f, sE[1], f.len, 0, 4.6, 0.1)
     const nb = Math.max(1, Math.round((f.len - 2) / 3.4))
     for (let b = 0; b < nb; b++) {
       const c = 1 + (f.len - 2) * (b + 0.5) / nb
-      fpanel(m.win, f, c - 0.7, c + 0.7, 1.0, 4.0, 0.12)
+      // (none behind the entrance frame, or behind the shaft's face where it
+      // stands proud of the lot's front)
+      if (front && X(c) > SH1.x0 && Math.min(X(c - 0.7), X(c + 0.7)) < ENT[1]) continue
+      fpanel(m.win, f, c - 0.7, c + 0.7, 1.0, 4.0, 0.16)
     }
   }
   for (const f of faces(BACK)) {
@@ -118,7 +134,7 @@ function build(): M {
     for (const [a, b] of [[0.8, 1.9], [f.len - 6.2, f.len - 5.1]]) if (b < f.len) fpanel(m.win, f, a, b, BASE + 0.8, POD - 1.4, 0.05)
   }
   // ---- The shaft: to the small setback at 43 m, then to the shoulders at 56 m.
-  cbox(m.stone, SH1, 0, SET, { top: true })
+  cbox(m.stone, SH1, 0, SET, { top: false })
   cbox(m.stone, SH2, SET, SHAFT, { top: true })
   cbox(m.trim, grow(SH1, 0.15), SET - 0.5, SET, { top: true, bottom: true })
   for (const side of ['s', 'e', 'n', 'w'] as const) {

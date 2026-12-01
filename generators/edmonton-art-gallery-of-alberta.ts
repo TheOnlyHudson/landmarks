@@ -57,6 +57,16 @@
  *    CC BY-SA 2.0 (Flickr, via Openverse)
  * No commercial imagery, no 3D tiles; no lidar in Canada.
  *
+ * Flicker fix (2026-12): the raised cube's west face lay in the atrium's
+ *   west glass, and its east face nearly in the atrium's east wall; it now
+ *   stands 0.3 m out from both. The atrium frames on the wall it shares
+ *   with the gallery block ran inside the block's zinc wall, 1 cm off it;
+ *   they are now drawn only above the block's roof. The zinc joint ribs ran
+ *   to old heights (21 and 28 m), standing above the walls' tops (15 and
+ *   27 m), and crossed the cube's window; they now stop at the tops and
+ *   0.15 m short of the window. The ribbon's first seam, in the plane of
+ *   its tip's end cap, is left out.
+ *
  * Doubts: all heights are estimated from photos; the ribbon is a single
  * swept band where the real one splits into overlapping sheets in places;
  * the north and east sides are seen only in passing.
@@ -88,7 +98,10 @@ const ccw = (r: XY[]) => (area(r) > 0 ? r : [...r].reverse())
 // plan (OSM way/221525672)
 const BLOCK: XY[] = ccw([[7.1, 19.2], [7.6, 16.3], [13.4, 16.8], [14.2, 11.0], [17.6, 11.3], [18.1, 4.2], [25.4, 5.0], [25.2, 6.4], [29.4, 6.8], [32.6, -22.1], [22.8, -23.1], [23.4, -26.2], [16.2, -27.1], [15.9, -25.5], [-13.0, -28.7], [-13.6, 12.5], [-13.3, 17.1]])
 const ATRIUM: XY[] = ccw([[-13.0, -28.7], [-16.5, -29.2], [-19.8, -27.7], [-23.7, -25.2], [-27.3, -6.5], [-31.0, -6.3], [-30.3, 13.2], [-13.6, 12.5]])
-const CUBE: XY[] = ccw([[-30.6, -4.0], [-14.0, -4.0], [-13.6, 14.5], [-30.3, 14.5]])
+// The cube's west face stands 0.3 m out from the atrium's glass, its east
+// face 0.3 m east of the atrium's east wall (inside the block below 15 m).
+const CUBE: XY[] = ccw([[-31.22, -4.0], [-13.06, -4.0], [-13.33, 14.5], [-30.55, 14.5]])
+const CUBE_WIN = { s0: 9.0, s1: 13.5, z0: 19.5, z1: 24.0 }
 
 /** Catmull-Rom through the key points. */
 function spline(P: V3[], n: number): V3[] {
@@ -142,7 +155,7 @@ function ribbon(p: Part, seam: Part | null, D: boolean) {
       if ((f[0] * (m[0] - mid[0]) + f[1] * (m[1] - mid[1]) + f[2] * (m[2] - mid[2])) >= 0) p.quad(q0, q1, q2, q3)
       else p.quad(q0, q3, q2, q1)
     }
-    if (seam && i % 4 === 0) {
+    if (seam && i % 4 === 0 && i > 0) { // (none at the tip: it would lie in the end cap)
       // a panel seam across the band, on both faces
       for (const s of [1, -1]) member(seam, off(a.lo, a, s * 1.05), off(a.hi, a, s * 1.05), 0.12, 0.06, a.nn)
     }
@@ -167,7 +180,7 @@ function build(D: boolean): Array<{ part: Part; material: Swatch }> {
   cap(roof, CUBE, 27)
   cap(zinc, CUBE, 9, false)
   // the cube's window: a single square on its west face
-  panel(win, CUBE[3], CUBE[0], 9.0, 13.5, 19.5, 24.0, 0.05)
+  panel(win, CUBE[3], CUBE[0], CUBE_WIN.s0, CUBE_WIN.s1, CUBE_WIN.z0, CUBE_WIN.z1, 0.05)
   // bands of glazing at the street on the south front
   panel(win, [-13.0, -28.7], [15.9, -25.5], 1.0, 28.0, 0.0, 5.0, 0.05)
   if (D) {
@@ -176,9 +189,20 @@ function build(D: boolean): Array<{ part: Part; material: Swatch }> {
       for (let i = 0; i < r.length; i++) {
         const a = r[i], b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1])
         if (L < 4) continue
-        const z1 = r === CUBE ? 28 : 21, z0 = r === CUBE ? 21 : 5.5
-        for (let z = z0 + 2.4; z < z1 - 0.5; z += 2.4) panel(fr, a, b, 0.2, L - 0.2, z, z + 0.12, 0.06)
-        for (let s = 3; s < L - 1; s += 3) panel(fr, a, b, s, s + 0.12, z0, z1 - 0.2, 0.06)
+        // ribs run to the walls' tops (block 15 m, cube 27 m), not above them
+        const z1 = r === CUBE ? 27 : 15, z0 = r === CUBE ? 21 : 5.5
+        // on the cube's west face, ribs stop 0.15 m short of the window
+        const W = r === CUBE && i === 3 ? CUBE_WIN : null, m = 0.15
+        const rib = (s0: number, s1: number, za: number, zb: number) => {
+          if (W && s1 > W.s0 - m && s0 < W.s1 + m && zb > W.z0 - m && za < W.z1 + m) {
+            if (s1 - s0 > zb - za) { if (W.s0 - m > s0) rib(s0, W.s0 - m, za, zb); if (s1 > W.s1 + m) rib(W.s1 + m, s1, za, zb) }
+            else { if (W.z0 - m > za) rib(s0, s1, za, W.z0 - m); if (zb > W.z1 + m) rib(s0, s1, W.z1 + m, zb) }
+            return
+          }
+          panel(fr, a, b, s0, s1, za, zb, 0.06)
+        }
+        for (let z = z0 + 2.4; z < z1 - 0.5; z += 2.4) rib(0.2, L - 0.2, z, z + 0.12)
+        for (let s = 3; s < L - 1; s += 3) rib(s, s + 0.12, z0, z1 - 0.2)
       }
     }
   }
@@ -196,6 +220,9 @@ function build(D: boolean): Array<{ part: Part; material: Swatch }> {
       const u: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n: V3 = nrm([u[1], -u[0], 0])
       const P = (s: number, z: number): V3 => [a[0] + u[0] * s + n[0] * 0.1, a[1] + u[1] * s + n[1] * 0.1, z]
       const H = 20
+      // The east wall is shared with the gallery block (0-15 m): its frames
+      // are drawn only above the block's roof, not inside the block's wall.
+      const shared = Math.abs(a[0] + 13.0) < 0.01 && Math.abs(a[1] + 28.7) < 0.01, zMin = shared ? 15 : 1.2
       for (let s = -H; s < L; s += step) {
         // two diagonals from each station, clipped to the wall
         for (const dir of [1, -1]) {
@@ -203,7 +230,15 @@ function build(D: boolean): Array<{ part: Part; material: Swatch }> {
           const c0 = Math.max(0, Math.min(L, s0)), c1 = Math.max(0, Math.min(L, s1))
           if (Math.abs(c1 - c0) < 0.5) continue
           const z0 = dir > 0 ? c0 - s : s + H - c0, z1 = dir > 0 ? c1 - s : s + H - c1
-          member(fr, P(c0, Math.max(1.2, Math.min(H, z0))), P(c1, Math.max(1.2, Math.min(H, z1))), w, 0.15, n)
+          let pa = P(c0, Math.min(H, z0)), pb = P(c1, Math.min(H, z1))
+          if (pa[2] < zMin && pb[2] < zMin) continue
+          if (shared) {
+            // clip at the block's roof
+            const cut = (lo: V3, hi: V3): V3 => { const t = (zMin - lo[2]) / (hi[2] - lo[2]); return add(lo, mul(sub(hi, lo), t)) }
+            if (pa[2] < zMin) pa = cut(pa, pb); else if (pb[2] < zMin) pb = cut(pb, pa)
+            if (Math.hypot(...sub(pb, pa)) < 0.5) continue
+          } else { pa = [pa[0], pa[1], Math.max(zMin, pa[2])]; pb = [pb[0], pb[1], Math.max(zMin, pb[2])] }
+          member(fr, pa, pb, w, 0.15, n)
         }
       }
     }

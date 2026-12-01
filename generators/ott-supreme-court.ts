@@ -71,7 +71,7 @@
  */
 import { type MaterialSpec } from './mesh'
 import { PALETTE, finish, windowVariant } from './palette'
-import { newK, range, pyramidTower, chimney, bays, face, fp, fpanel, fgable, dormer, finial, write, floodWalls, cbox, rect, grow, qf, type K, type Rect, type Row, type Side } from './ott-west-block'
+import { newK, range, pyramidTower, chimney, bays, face, fp, fpanel, fbar, fgable, dormer, finial, write, floodWalls, cbox, rect, grow, qf, type K, type Rect, type Row, type Side } from './ott-west-block'
 
 const XC = -2.3
 const mr = (s: number, x0: number, x1: number, y0: number, y1: number) =>
@@ -123,8 +123,9 @@ function build(D: boolean) {
       fpanel(K.win, f, c - 1.45, c + 1.45, 4.6, 15.6)
       fpanel(K.trim, f, c - 1.45, c + 1.45, 3.9, 4.5, 0.04)
       if (D) {
-        for (const z of [8.2, 11.9]) fpanel(K.trim, f, c - 1.45, c + 1.45, z - 0.09, z + 0.09, 0.08)
-        for (const e of [-0.48, 0.48]) fpanel(K.trim, f, c + e - 0.08, c + e + 0.08, 4.6, 15.6, 0.08)
+        // solid transoms and mullions standing clear of the glass (flat ones 3 cm over it flickered)
+        for (const z of [8.2, 11.9]) fbar(K.trim, f, c - 1.45, c + 1.45, z - 0.09, z + 0.09, 0.25)
+        for (const e of [-0.48, 0.48]) fbar(K.trim, f, c + e - 0.08, c + e + 0.08, 4.6, 15.6, 0.25)
       }
       fpanel(K.lit, f, c - 1.0, c + 1.0, 1.7, 3.7, 0.06)
     }
@@ -148,7 +149,9 @@ function build(D: boolean) {
     }
     const fps = face(P, 's')
     // the stacked windows in a pale frame on the pavilion fronts
-    fpanel(K.trim, fps, fps.len / 2 - 1.8, fps.len / 2 + 1.8, 3.8, 16.2, 0.03)
+    // (as a frame round the two windows, not a panel under them)
+    { const c = fps.len / 2
+      for (const [a0, a1, z0, z1] of [[c - 1.8, c - 1.2, 3.8, 16.2], [c + 1.2, c + 1.8, 3.8, 16.2], [c - 1.2, c + 1.2, 3.8, 4.5], [c - 1.2, c + 1.2, 9.5, 10.8], [c - 1.2, c + 1.2, 15.6, 16.2]]) fpanel(K.trim, fps, a0, a1, z0, z1, 0.05) }
     bays(K, fps, 1, [{ z0: 4.5, z1: 9.5, w: 2.4, kind: 's' }, { z0: 10.8, z1: 15.6, w: 2.4, kind: 's' }], 2)
     bays(K, face(P, E), 4, [{ z0: 4.5, z1: 9.5, w: 2.0, kind: 's' }, { z0: 10.8, z1: 15.6, w: 2.0, kind: 's' }], 2)
     cbox(K.trim, grow(P, 0.2), 0, 2.2, { top: false })

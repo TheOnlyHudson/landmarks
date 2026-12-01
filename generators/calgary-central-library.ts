@@ -55,6 +55,12 @@
  *   https://commons.wikimedia.org/wiki/File:20181109_Calgary_Central_Library_with_Ctrain.jpg
  * OSM: way/496824026. No lidar in Canada.
  *
+ * Flicker fix (2026-12): the wall behind the cladding lay 0.04 m behind
+ *   the detail model's white panels and, round the north tip and the
+ *   south-east corner, within a few cm of the glass rhombi (whose flat
+ *   panels cut the curve); it now stands 0.12 m inside the ring, so every
+ *   panel is 0.16 m or more clear of it (and within 0.2 m, so none floats).
+ *
  * Doubts: the roof height is between OSM's 20.4 m and photo scaling; the
  * east side and the roof (skylight size and place) have no licensed photo,
  * the skylight is placed over the plan's centre; the glass pattern is
@@ -140,6 +146,9 @@ function build(Lv: Lod) {
   // --- Walls: white from the soffit line to the roof, sampled finely so the
   // arches read as curves; the recessed glazed ground storey behind.
   const inner = inset(ring, RECESS)
+  // The wall behind the cladding stands 0.12 m inside the ring, so
+  // the panels (0.04–0.06 m out from it) are 0.16 m or more clear of it.
+  const backRing = inset(ring, 0.12)
   const n = ring.length
   const sub = Lv.detail ? 3 : 2
   for (let i = 0; i < n; i++) {
@@ -147,9 +156,11 @@ function build(Lv: Lod) {
     for (let k = 0; k < sub; k++) {
       const a = s0 + ((s1 - s0) * k) / sub, b = s0 + ((s1 - s0) * (k + 1)) / sub
       const A = P.at(a), B = P.at(b), za = zb(a), zbb = zb(b)
-      back.quad([A[0], A[1], za], [B[0], B[1], zbb], [B[0], B[1], H], [A[0], A[1], H])
-      // soffit: from the wall's lower edge back to the recessed glazing
       const t0 = k / sub, t1 = (k + 1) / sub
+      const Bi = backRing[i], Bj = backRing[(i + 1) % n]
+      const WA: XY = [Bi[0] + (Bj[0] - Bi[0]) * t0, Bi[1] + (Bj[1] - Bi[1]) * t0], WB: XY = [Bi[0] + (Bj[0] - Bi[0]) * t1, Bi[1] + (Bj[1] - Bi[1]) * t1]
+      back.quad([WA[0], WA[1], za], [WB[0], WB[1], zbb], [WB[0], WB[1], H], [WA[0], WA[1], H])
+      // soffit: from the wall's lower edge back to the recessed glazing
       const Ii = inner[i], Ij = inner[(i + 1) % n]
       const IA: XY = [Ii[0] + (Ij[0] - Ii[0]) * t0, Ii[1] + (Ij[1] - Ii[1]) * t0], IB: XY = [Ii[0] + (Ij[0] - Ii[0]) * t1, Ii[1] + (Ij[1] - Ii[1]) * t1]
       const ia = Z_GLAZE + (za - Z_SOFFIT) * 0.8, ib = Z_GLAZE + (zbb - Z_SOFFIT) * 0.8

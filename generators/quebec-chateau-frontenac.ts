@@ -98,6 +98,14 @@
  * the map's terrain puts the Governors' Garden front 5–9 m above the
  * terrace, which the photos only partly confirm; the low glazed terrace
  * pavilion and the 1993 pool wing are not modelled.
+ *
+ * Joins and flicker pass: the kit's stone base storey stands 0.15 m proud
+ * (solid in the detail model), string courses 0.16 m (solid 0.3 m in detail),
+ * surrounds are flat frames round the panes, not panels behind them; the
+ * tower's ashlar-storey windows sit on the ashlar (they were hidden behind
+ * it) and the bartizans' windows on their shafts; three chimneys start at the
+ * roof tops they stand on; doors sit 0.05 m off the base, with the base
+ * arches behind them left out; the round tower's base band is 0.2 m proud.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -200,7 +208,9 @@ export const newMats = (): Mats => ({ wall: new Part(), stone: new Part(), roof:
  * Window panels across a face: bays of `pitch`, storeys grouped `group` at
  * a time into one panel, wall showing between as piers and spandrels.
  */
-export function windows(M: Mats, f: Face, z0: number, z1: number, L: Lod, o: { w?: number; storey?: number; margin?: number; pitch?: number; group?: number; pair?: boolean; frame?: boolean } = {}) {
+export function windows(M: Mats, f: Face, z0: number, z1: number, L: Lod, o: { w?: number; storey?: number; margin?: number; pitch?: number; group?: number; pair?: boolean; frame?: boolean; d?: number } = {}) {
+  // `d`: the wall's own face out from f (a cladding), the panes 0.05 m off it
+  const dw = o.d ?? 0
   const storey = o.storey ?? 3.6, w = o.w ?? (L.detail ? 1.3 : 2.6), m = o.margin ?? 1.6
   const pitch = o.pitch ?? L.pitch, group = o.group ?? L.group
   const span = f.len - 2 * m
@@ -216,11 +226,20 @@ export function windows(M: Mats, f: Face, z0: number, z1: number, L: Lod, o: { w
       const sp = L.detail ? 0.65 : 0.95
       const za = z0 + s * st + sp, zb = z0 + top * st - sp
       if (o.pair && L.detail) {
-        fpanel(M.win, f, c - w / 2, c - 0.1, za, zb)
-        fpanel(M.win, f, c + 0.1, c + w / 2, za, zb)
-      } else fpanel(M.win, f, c - w / 2, c + w / 2, za, zb)
-      // pale stone surrounds in the detail model
-      if (L.detail && o.frame !== false) fpanel(M.stone, f, c - w / 2 - 0.3, c + w / 2 + 0.3, za - 0.3, zb + 0.3, 0.025)
+        fpanel(M.win, f, c - w / 2, c - 0.1, za, zb, dw + 0.05)
+        fpanel(M.win, f, c + 0.1, c + w / 2, za, zb, dw + 0.05)
+      } else fpanel(M.win, f, c - w / 2, c + w / 2, za, zb, dw + 0.05)
+      // pale stone surrounds in the detail model: a flat frame round the
+      // pane, 0.12 m out, clear of wall and pane (it was a filled panel
+      // 0.025 m out behind the pane, within centimetres of both, flickering;
+      // a solid frame would put the model over 40,000 triangles)
+      if (L.detail && o.frame !== false) {
+        const a = c - w / 2, b = c + w / 2, e = 0.3, d = dw + 0.12
+        fpanel(M.stone, f, a - e, a, za - e, zb + e, d)
+        fpanel(M.stone, f, b, b + e, za - e, zb + e, d)
+        fpanel(M.stone, f, a, b, zb, zb + e, d)
+        fpanel(M.stone, f, a, b, za - e, za, d)
+      }
     }
   }
 }
@@ -283,6 +302,8 @@ export type WingOpt = {
   wall?: Part
   /** Faces looking into a court (by outward point): plainer in the low model. */
   court?: (x: number, y: number) => boolean
+  /** Base-storey arches to leave out where a door is drawn (by world point). */
+  door?: (x: number, y: number) => boolean
 }
 /** A brick wing over a convex ring: stone base storey, cornice, hipped copper roof with dormers, window panels. */
 export function wing(M: Mats, ring0: XY[], o: WingOpt, L: Lod, G: Ground) {
@@ -299,8 +320,10 @@ export function wing(M: Mats, ring0: XY[], o: WingOpt, L: Lod, G: Ground) {
     const mx = f.o[0] + f.u[0] * f.len / 2 + f.n[0] * 2.5, my = f.o[1] + f.u[1] * f.len / 2 + f.n[1] * 2.5
     const gz = G(mx, my)
     const baseTop = gz + (o.base ?? 4.2)
-    // stone base storey on the wall
-    fpanel(M.stone, f, 0, f.len, 0, baseTop, 0.1)
+    // stone base storey on the wall, 0.15 m proud (at 0.1 it lay within the
+    // 0.1 m that flickers against the brick; a solid ledge in the detail model)
+    if (L.detail) fblock(M.stone, f, 0, f.len, 0, baseTop, 0.15)
+    else fpanel(M.stone, f, 0, f.len, 0, baseTop, 0.15)
     if (o.win && !o.win.includes(i)) return
     const inner = !L.detail && !!o.court?.(mx, my)
     if (!inner) windows(M, f, baseTop + 0.3, o.eave - 0.9, L, { pair: o.pair })
@@ -309,13 +332,20 @@ export function wing(M: Mats, ring0: XY[], o: WingOpt, L: Lod, G: Ground) {
     const nb = L.detail ? Math.max(1, Math.round(span / 7.2)) : 1
     for (let k = 1; k <= nb; k++) {
       const z = baseTop + (span * k) / (nb + 1)
-      if ((k * 2 === nb + 1 && !inner) || L.detail) fpanel(M.stone, f, 0, f.len, z - 0.3, z + 0.3, 0.08)
+      // (clear of the panes behind: 0.16 m out, a solid course 0.3 m out in
+      // the detail model, clear of the 0.15 m surrounds; it was 0.08)
+      if ((k * 2 === nb + 1 && !inner) || L.detail) {
+        if (L.detail) fblock(M.stone, f, 0, f.len, z - 0.3, z + 0.3, 0.3, true, true)
+        else fpanel(M.stone, f, 0, f.len, z - 0.3, z + 0.3, 0.16)
+      }
     }
     if (L.detail) {
       const nb = Math.max(1, Math.floor((f.len - 3.2) / L.pitch))
       for (let b = 0; b < nb; b++) {
         const c = 1.6 + ((f.len - 3.2) * (b + 0.5)) / nb
-        farch(M.win, f, c - 0.7, c + 0.7, gz + 1.0, baseTop - 0.5, 0.15, 4)
+        const at = fp(f, c, 0, 1)
+        if (o.door?.(at[0], at[1])) continue
+        farch(M.win, f, c - 0.7, c + 0.7, gz + 1.0, baseTop - 0.5, 0.2, 4)
       }
     }
     if (o.dormers !== false && !o.roofless && !inner && f.len > 5) {
@@ -395,7 +425,10 @@ const inCourt = (x: number, y: number) => COURTS.some((r) => inside([x, y], r))
 function build(L: Lod): Mats {
   const M = newMats()
   const G = gridGround(TERRAIN, 90, 10, 41.3)
-  const W = (ring: XY[], o: WingOpt) => wing(M, ring, { court: inCourt, ...o }, L, G)
+  // the doors drawn below: the base-storey arches are left out behind them
+  const doors: Array<[number, number, number]> = [[-34.7, -34.5, 5.0], [38, 44, 2.2], [-52.5, -35.2, 2.0]]
+  const door = (x: number, y: number) => doors.some(([dx, dy, r]) => Math.hypot(x - dx, y - dy) < r + 1.0)
+  const W = (ring: XY[], o: WingOpt) => wing(M, ring, { court: inCourt, door, ...o }, L, G)
   const turret = (M: Mats, cx: number, cy: number, r: number, z0: number, z1: number, tip: number, n = 10, o: Parameters<typeof turretK>[8] = {}) => turretK(M, cx, cy, r, z0, z1, tip, n, { lean: !L.detail, ...o, corbel: L.detail && o.corbel })
   const R = (x0: number, x1: number, y0: number, y1: number) => rectRing(rect(x0, x1, y0, y1))
 
@@ -430,7 +463,8 @@ function build(L: Lod): Mats {
     const F = rectFace(grow(r, 0.32), 's')
     for (const s of L.detail ? [4.5, 9.3, 14.1] : [9.3]) dormer(M, F, s, 2.2, 39, g, 3.2, M.roof)
     chimney(M, -47.5, -24, 36, 57, 2.2, 1.6)
-    farch(M.lit, rectFace(r, 's'), 7.4, 11.6, G(-53, -38), G(-53, -38) + 5.2, 0.12, 6)
+    // (0.2 m out: at 0.12 it was behind the 0.15 m stone base)
+    farch(M.lit, rectFace(r, 's'), 7.4, 11.6, G(-53, -38), G(-53, -38) + 5.2, 0.2, 6)
   }
   // ---- South pavilion (stone-faced, steep roof) and its turret.
   {
@@ -468,7 +502,8 @@ function build(L: Lod): Mats {
   {
     const cx = 70.5, cy = 6.3, rr = 8.2, n = 16
     ngonPrism(M.wall, cx, cy, rr, n, 0, 21, { top: false })
-    ngonPrism(M.stone, cx, cy, rr + 0.1, n, 0, 4.4, { top: false })
+    // (the stone base 0.2 m proud: at 0.1 it flickered against the brick)
+    ngonPrism(M.stone, cx, cy, rr + 0.2, n, 0, 4.4, { top: false })
     ngonPrism(M.stone, cx, cy, rr + 0.3, n, 20.2, 21.2, { top: false, bottom: true })
     turretWindows(M, cx, cy, rr, n, 4.8, 20, L, L.detail ? 1 : 2, 0.5)
     const base = ngon(cx, cy, rr + 0.45, n, 21.2)
@@ -513,14 +548,17 @@ function build(L: Lod): Mats {
       fblock(M.stone, f, 0, 1.1, g0 + 5, EAVE - 1.2, 0.12, false)
       fblock(M.stone, f, f.len - 1.1, f.len, g0 + 5, EAVE - 1.2, 0.12, false)
       const zs = [[g0 + 5.4, g0 + 16.5], [g0 + 17.4, g0 + 38.5], [g0 + 39.4, EAVE - 1.2]]
-      for (const [za, zb] of zs) windows(M, f, za, zb, L, { margin: 3.4, w: L.detail ? 1.8 : 2.2, pitch: L.detail ? 3.3 : 5.0, pair: true, storey: 3.55, group: 2 })
-      if (L.detail) windows(M, f, g0 + 0.8, g0 + 4.6, L, { margin: 3.4, w: 1.4, storey: 3.8, group: 1 })
+      // (the lowest range and the ground-floor windows sit on the ashlar,
+      // 0.12 m out; they were drawn 0.05 m out, hidden behind it)
+      zs.forEach(([za, zb], i) => windows(M, f, za, zb, L, { margin: 3.4, w: L.detail ? 1.8 : 2.2, pitch: L.detail ? 3.3 : 5.0, pair: true, storey: 3.55, group: 2, d: i === 0 ? 0.12 : 0 }))
+      if (L.detail) windows(M, f, g0 + 0.8, g0 + 4.6, L, { margin: 3.4, w: 1.4, storey: 3.8, group: 1, d: 0.12 })
     }
     // round bartizans on the four corners, corbelled out, with tall cones
     for (const [x, y] of [[T.x0, T.y0], [T.x1, T.y0], [T.x1, T.y1], [T.x0, T.y1]] as XY[]) {
       const cx = x + Math.sign(x - 16.1) * 0.9, cy = y + Math.sign(y - 2.55) * 0.9
       turret(M, cx, cy, 2.8, g0 + 29, EAVE + 1.2, 70, 10, { corbel: true, roof: M.dark, finial: true })
-      if (L.detail) turretWindows(M, cx, cy, 2.3, 10, g0 + 33, EAVE - 0.6, L, 3, 0.45)
+      // (on the bartizan's own 2.8 m shaft: at 2.3 m they were inside it)
+      if (L.detail) turretWindows(M, cx, cy, 2.8, 10, g0 + 33, EAVE - 0.6, L, 3, 0.45)
     }
     // the roof: a steep hip to a short ridge
     const RR = grow(T, 0.4)
@@ -551,17 +589,20 @@ function build(L: Lod): Mats {
 
   // ---- Chimneys on the ridges (estimated from the photos).
   const stacks: Array<[number, number, number, number]> = [
-    [-68, 0, 40, 45], [-68, -18, 40, 45], [-50, 8, 37, 42], [-34, -26, 39, 44], [-6, -27, 29, 34],
-    [24, -27, 29, 34], [-20, 34, 28, 33], [36, 36, 27, 32], [60, -15, 28, 33],
+    // (three were started 1-2 m below the flat roof tops they stand on, so
+    // they touched nothing; they start just under those tops now)
+    [-68, 0, 40, 45], [-68, -18, 40, 45], [-50, 8, 38.9, 42], [-34, -26, 39, 44], [-6, -27, 29.9, 34],
+    [24, -27, 29.9, 34], [-20, 34, 28, 33], [36, 36, 27, 32], [60, -15, 28, 33],
   ]
   for (const [x, y, z0, z1] of L.detail ? stacks : stacks.filter((_, i) => i % 2 === 0)) chimney(M, x, y, z0, z1)
 
   // ---- Entrances: the arcade into the south passage and the north court gate.
   {
     const f = rectFace(rect(-44, -25.4, -34.5, -17.8), 's')
-    for (const s of [5.5, 9.3, 13.1]) farch(M.lit, f, s - 1.5, s + 1.5, G(-34, -37) + 0.0, G(-34, -37) + 4.6, 0.12, 6)
+    // (0.2 m out, 0.05 m off the 0.15 m stone base: at 0.12 they lay behind it)
+    for (const s of [5.5, 9.3, 13.1]) farch(M.lit, f, s - 1.5, s + 1.5, G(-34, -37) + 0.0, G(-34, -37) + 4.6, 0.2, 6)
     const fn = rectFace(rect(26, 50, 28.5, 44), 'n')
-    farch(M.lit, fn, fn.len / 2 - 2.2, fn.len / 2 + 2.2, G(38, 47), G(38, 47) + 5.4, 0.12, 6)
+    farch(M.lit, fn, fn.len / 2 - 2.2, fn.len / 2 + 2.2, G(38, 47), G(38, 47) + 5.4, 0.2, 6)
   }
   return M
 }

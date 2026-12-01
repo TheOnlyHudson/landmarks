@@ -50,13 +50,18 @@
  * Facts: Wikipedia "Halifax Town Clock". No look-only sources. No
  * commercial imagery.
  *
+ * Fix pass: the tower's drum stands on the house roof's flat top (it
+ * began 0.6 m inside the roof and touched nothing); the dials' white
+ * surrounds are rings round the dials, both 5 cm off the face, instead of
+ * a disc behind a disc; the hands are small gilt bars on the dial.
+ *
  * Doubts: heights are OSM's plus photo scaling; the house's end walls are
  * seen only obliquely; one level of detail only (the whole model fits the
  * low budget with every stage, column and opening drawn).
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish } from './palette'
-import { box, lathe, disc, flatShape, archShape, ngonFaces, colonnade, type Face } from './edmonton-alberta-legislature'
+import { box, lathe, disc, flatShape, extrudeShape, archShape, ngonFaces, colonnade, type Face } from './edmonton-alberta-legislature'
 
 const LNG = -63.5776215, LAT = 44.6474561, BEARING = 338.5
 const HX = 5.75, HY = 7.6 // the house's half-extents (x across, y along)
@@ -102,8 +107,8 @@ function build() {
   // ---- the tower
   const [cx, cy] = TC
   // the colonnade stage: a round drum, eight columns, cornice and balustrade
-  lathe(wall, cx, cy, [[3.2, RIDGE - 0.6], [3.2, 6.9], [2.2, 6.9]], 16)
-  disc(wall, cx, cy, 3.2, RIDGE - 0.6, 16, false)
+  // (standing on the hip roof's flat top, which runs out past it)
+  lathe(wall, cx, cy, [[3.2, RIDGE], [3.2, 6.9], [2.2, 6.9]], 16)
   lathe(win, cx, cy, [[2.2, 6.9], [2.2, 9.4]], 16)
   colonnade(wall, cx, cy, 2.85, 8, 6.9, 9.4, 0.2, true, false, Math.PI / 8)
   lathe(wall, cx, cy, [[3.25, 9.4], [3.25, 9.8], [2.6, 9.8]], 16)
@@ -121,11 +126,14 @@ function build() {
   ngonFaces(cx, cy, 2.45, 8, -Math.PI / 8).forEach(({ f }, k) => {
     if (k % 2 === 0) {
       const ring: [number, number][] = Array.from({ length: 16 }, (_, j) => { const t = (j / 16) * 2 * Math.PI; return [0.8 * Math.cos(t), 11.4 + 0.8 * Math.sin(t)] })
-      flatShape(dial, f, ring, 0.08)
-      flatShape(wall, f, Array.from({ length: 16 }, (_, j) => { const t = (j / 16) * 2 * Math.PI; return [0.95 * Math.cos(t), 11.4 + 0.95 * Math.sin(t)] as [number, number] }), 0.05)
-      // the hands, gilt
-      flatShape(gold, f, [[-0.05, 11.4], [0.05, 11.4], [0.05, 12.05], [-0.05, 12.05]], 0.1)
-      flatShape(gold, f, [[-0.05, 11.35], [0.45, 11.35], [0.45, 11.45], [-0.05, 11.45]], 0.1)
+      // the dial and its white surround as a ring round it, side by side
+      // 5 cm off the face (not one stacked on the other)
+      flatShape(dial, f, ring, 0.05)
+      const outer: [number, number][] = ring.map(([x, z]) => [x * 0.95 / 0.8, 11.4 + (z - 11.4) * 0.95 / 0.8])
+      for (let j = 0; j < 16; j++) flatShape(wall, f, [ring[j], outer[j], outer[(j + 1) % 16], ring[(j + 1) % 16]], 0.05)
+      // the hands, gilt bars standing on the dial
+      extrudeShape(gold, f, [[-0.05, 11.4], [0.05, 11.4], [0.05, 12.05], [-0.05, 12.05]], 0.05, 0.17)
+      extrudeShape(gold, f, [[-0.05, 11.35], [0.45, 11.35], [0.45, 11.45], [-0.05, 11.45]], 0.05, 0.17)
     } else flatShape(win, f, archShape(0, 0.7, 10.4, 12.0, 6), 0.06)
   })
   // the belfry: a smaller octagon with round-headed openings, then the dome

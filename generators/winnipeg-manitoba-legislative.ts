@@ -62,6 +62,17 @@
  * Doubts: the plan's courtyards and the south projection are simplified;
  * pediment sculpture is only blocks; the Golden Boy is drawn bold, not to
  * scale; storey heights photo-scaled.
+ *
+ * Joins and flicker pass: the south range's west-end windows are on its wall
+ * (x -52.2; they hung 0.66 m off it); the tower's entablature and attic are
+ * closed on top, so the attic, drum, dome and Golden Boy stand on them; the
+ * terrace balustrade is at the entablature's edge; window surrounds are solid
+ * frames (the kit). Hollows closed (a ray test from inside every block and
+ * stage now escapes nowhere): the pediment has a back (it was open above the
+ * north centre's parapet), the pediment figures and the portico's column
+ * plinths are capped, the base course has a steep wash up to the wall and the
+ * belt course and balustrade rails are capped (`closed` in the kit), and the
+ * north centre block starts at x -19.5 so no baluster stands in its parapet.
  */
 import { Part, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -81,6 +92,7 @@ const C: XY = [0.2, -1.6] // the tower's axis (OSM ways 306967725, 306585907)
 
 function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   const K = newKit(D)
+  K.closed = true // capped base and belt courses, plinths and rails (they were open boxes)
   const opt = { top: TOP, base: 1.0, belt: 5.6, parapet: PAR }
   // the H: north and south ranges joined by the central spine
   block(K, -52.8, 27.0, 53.0, 48.0, opt)
@@ -88,7 +100,8 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   block(K, -24.0, -30.5, 23.7, 27.1, opt)
   block(K, -33.1, -9.9, 33.1, 6.6, opt)
   // the north centre behind the portico and the south (rear) projection
-  block(K, -19.4, 46.0, 18.2, 52.7, { ...opt, top: TOP + 1.0 })
+  // (x0 -19.5, not -19.4: the north range's balustrade post stood 0.03 m inside its parapet face)
+  block(K, -19.5, 46.0, 18.2, 52.7, { ...opt, top: TOP + 1.0 })
   block(K, -10.6, -64.0, 11.2, -51.0, opt)
 
   // windows: the two long fronts, the ends, the court faces
@@ -97,7 +110,8 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   wins(K, faceY(-64.0, -1), -10.6, 11.2, 5, ROWS)
   for (const [x, s] of [[-52.8, -1], [53.0, 1]] as [number, 1 | -1][]) {
     wins(K, faceX(x, s), 27.0, 48.0, 5, ROWS)
-    wins(K, faceX(x, s), -51.4, -30.4, 5, ROWS)
+    // (the south range's west end is at x -52.2, not the north range's -52.8)
+    wins(K, faceX(x < 0 ? -52.2 : x, s), -51.4, -30.4, 5, ROWS)
   }
   for (const [y, s] of [[27.0, -1], [-30.4, 1]] as [number, 1 | -1][]) {
     wins(K, faceY(y, s), -52.8, -24.0, 7, ROWS)
@@ -116,12 +130,18 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   // the north portico: six Ionic columns, the sculpted pediment (Lady
   // Manitoba), the broad steps (OSM way/306726636 and the outline to y 63)
   portico(K, faceY(52.7, 1), -0.6, 27.5, { n: 6, zBase: 3.4, colH: 13.0, r: 0.85, depth: 4.2, ent: 2.5, ped: 4.2, steps: 6, floor: 2.0, wall: false })
+  // the pediment's back, 1.5 m in: the kit leaves it open, and above the
+  // north centre's parapet (20.9 m) it showed the pediment hollow from behind
+  {
+    const zt = 3.4 + 13.0 + 2.5, y = 52.7 - 1.5, xa = 0.6 + 13.75 + 0.2, xb = 0.6 - 13.75 - 0.2
+    K.trim.tri([-xa, y, zt], [-xb, y, zt], [-0.6, y, zt + 4.2]) // facing south
+  }
   wins(K, faceY(52.7, 1), -8.5, 7.3, 3, [{ z0: 2.9, z1: 7.6, w: 2.0, arch: true }, { z0: 9.2, z1: 13.4, w: 1.6 }])
   if (D) {
     // the pediment group: a central seated figure and reclining figures
     const f = faceY(52.7 + 4.3, 1), zb = 2.6 + 13.8 + 2.5
     for (const [s, w, h] of [[0.6, 2.2, 3.4], [-3.2, 2.0, 2.4], [4.4, 2.0, 2.4], [-7.4, 2.4, 1.4], [8.6, 2.4, 1.4]] as [number, number, number][])
-      box(K.trim, null, -s - w / 2, 52.7 + 3.9, -s + w / 2, 52.7 + 4.5, zb + 0.1, zb + h, 0.2)
+      box(K.trim, K.trim, -s - w / 2, 52.7 + 3.9, -s + w / 2, 52.7 + 4.5, zb + 0.1, zb + h, 0.2) // (capped: they were open on top)
     void f
   }
 
@@ -154,15 +174,19 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
     lathe(K.trim, px, py, [[0.7, Z0], [0.62, Z0 + 0.5], [0.54, Z1 - 0.8], [0.72, Z1 - 0.3]], seg)
     box(K.trim, null, px - 0.7, py - 0.7, px + 0.7, py + 0.7, Z1 - 0.3, Z1, 0.05)
   }
-  box(K.trim, null, cx - H - 0.3, cy - H - 0.3, cx + H + 0.3, cy + H + 0.3, Z1, 52.0, 0.3)
+  // (the entablature and the attic are closed on top: both were open boxes,
+  // so the attic and the dome's drum stood over hollows, seen through)
+  box(K.trim, K.trim, cx - H - 0.3, cy - H - 0.3, cx + H + 0.3, cy + H + 0.3, Z1, 52.0, 0.3)
   // the attic over it, with the four corner sculpture groups
   box(K.stone, null, cx - 7.6, cy - 7.6, cx + 7.6, cy + 7.6, 52.0, 56.2, 0.3)
-  box(K.trim, null, cx - 7.9, cy - 7.9, cx + 7.9, cy + 7.9, 55.6, 56.4, 0.3)
+  box(K.trim, K.roof, cx - 7.9, cy - 7.9, cx + 7.9, cy + 7.9, 55.6, 56.4, 0.3)
   for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
     const x = cx + sx * 7.0, y = cy + sy * 7.0
     lathe(K.trim, x, y, [[1.1, 56.4], [0.9, 57.6], [0.6, 58.6], [0.01, 59.2]], D ? 8 : 5)
   }
-  if (D) balustrade(K, cx - 7.5, cy - 7.5, cx + 7.5, cy + 7.5, 52.0, 0.8, 0.8)
+  // the terrace balustrade at the entablature's edge (it stood against the
+  // attic wall, its posts in the wall's face)
+  if (D) balustrade(K, cx - 8.2, cy - 8.2, cx + 8.2, cy + 8.2, 52.0, 0.8, 0.8)
   // the dark copper dome: an octagonal drum, the ribbed dome, the lantern
   lathe(K.stone, cx, cy, [[7.0, 56.4], [7.0, 57.6]], 8, 22.5, 382.5)
   const prof = domeProfile(7.0, 57.6, 8.6, 1.9, D ? 10 : 6, 1.15)

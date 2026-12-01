@@ -84,6 +84,10 @@
  * Facts: Wikipedia (Saint Joseph's Oratory). OSM © OpenStreetMap
  * contributors. Terrain: Mapterhorn. No look-only sources.
  *
+ * Flicker fix (2026-12): the plinth course across the front block ended
+ *   at y -19.7, so its back face lay in the front block's back wall; it now
+ *   ends 0.5 m short of it, inside the nave.
+ *
  * Doubts: the rear (the chevet and the buildings dug into the hill) has no
  * photo and is a plain block kept just above the hillside; the Votive
  * Chapel and the monastery are separate OSM buildings and are left to the
@@ -92,7 +96,7 @@
  */
 import { Part, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
-import { archWall, block, cbox, flood, ground, grow, lathe, ngon, ngonPrism, panel, qf, rect, roundArch, spire, tf, writeLod, type Rect, type Side } from './montreal-notre-dame-basilica'
+import { archSolid, archWall, block, cbox, flood, ground, grow, lathe, ngon, ngonPrism, panel, qf, rect, roundArch, spire, tf, writeLod, type Rect, type Side } from './montreal-notre-dame-basilica'
 import { arcWall, column } from './dc-white-house'
 
 const ID = 'montreal-saint-josephs-oratory'
@@ -139,7 +143,7 @@ function pyramid(p: Part, r: Rect, z0: number, z1: number) {
 
 function build(detail: boolean): M {
   const m: M = { stone: new Part(), trim: new Part(), dome: new Part(), brown: new Part(), roof: new Part(), win: new Part() }
-  const seg = detail ? 64 : 24
+  const seg = detail ? 64 : 32 // a multiple of 32, so each drum window sits on a flat face
   const as = detail ? 14 : 6 // segments per arch head
 
   // ---- The crypt church: the flat front with five deep round-arched
@@ -147,16 +151,19 @@ function build(detail: boolean): M {
   // along the forecourt above.
   {
     const ZT = 12, DC = 1.3, YCF = -86.6
-    cbox(m.stone, R(-16.9, 16.9, YCF + DC, -63), 0, ZT, { top: m.roof })
+    // the core stands 0.15 behind the openings' glass, never on it
+    cbox(m.stone, R(-16.9, 16.9, YCF + DC + 0.15, -63), 0, ZT, { top: m.roof })
+    qf(m.roof, [X(-16.9), YCF + 0.5, ZT], [X(16.9), YCF + 0.5, ZT], [X(16.9), YCF + DC + 0.15, ZT], [X(-16.9), YCF + DC + 0.15, ZT], [0, 0, 1])
     const holes = [-10.0, -5.0, 5.0, 10.0].map((x) => ({ c: X(x), w: 3.6, zb: 1.6, zt: 9.6, head: 'round' as const }))
     holes.push({ c: X(0), w: 3.6, zb: 0, zt: 9.6, head: 'round' })
     archWall(m.stone, m.stone, m.win, 's', YCF, X(-16.9), X(16.9), 0, ZT, holes, DC, as, detail ? m.trim : null, 0.4)
-    panel(m.brown, 's', YCF + DC, X(0) - 1.4, X(0) + 1.4, 0, 4.6, 0.08)
+    // the door and the mullions stand clear of the glass behind them
+    block(m.brown, 's', YCF + DC, X(0) - 1.4, X(0) + 1.4, 0, 4.6, 0.3)
     if (detail) for (const x of [-10.0, -5.0, 5.0, 10.0]) {
-      panel(m.trim, 's', YCF + DC, X(x) - 0.09, X(x) + 0.09, 1.6, 9.6, 0.09)
-      panel(m.trim, 's', YCF + DC, X(x) - 1.8, X(x) + 1.8, 5.2, 5.4, 0.09)
+      block(m.trim, 's', YCF + DC, X(x) - 0.09, X(x) + 0.09, 1.6, 9.6, 0.25)
+      block(m.trim, 's', YCF + DC, X(x) - 1.8, X(x) + 1.8, 5.2, 5.4, 0.25)
     }
-    cbox(m.trim, R(-17.2, 17.2, YCF - 0.35, -63), ZT - 0.8, ZT - 0.1, { top: false, bottom: true })
+    cbox(m.trim, R(-17.2, 17.2, YCF - 0.35, -63.3), ZT - 0.8, ZT - 0.1, { top: false, bottom: true }) // ends inside the core, not in its back face
     cbox(m.stone, R(-17.0, 17.0, YCF - 0.1, YCF + 0.5), ZT - 0.1, ZT + 1.1, { top: m.trim })
     if (detail) for (const x of [-12.4, -7.5, -2.5, 2.5, 7.5, 12.4]) block(m.trim, 's', YCF, X(x) - 0.3, X(x) + 0.3, 9.6, 10.6, 0.3)
     // the balustrade along the forecourt edge: posts under a rail
@@ -177,7 +184,10 @@ function build(detail: boolean): M {
       for (let k = 0; k <= n; k++) { const t = ((s > 0 ? -90 : 90) + (180 * k) / n) * (Math.PI / 180); pts.push([ex + 9.2 * Math.cos(t), ey + 9.2 * Math.sin(t)]) }
       for (let k = 0; k < n; k++) tf(m.roof, [ex, ey, ZT], [pts[k][0], pts[k][1], ZT], [pts[k + 1][0], pts[k + 1][1], ZT], [0, 0, 1])
       // arched windows round the curved ends
-      for (const deg of [-50, -10, 30]) {
+      for (const want of [-50, -10, 30]) {
+        // centred on one of the curved wall's flat faces, so the pane lies on it
+        const fc = (j: number) => -90 + (180 * (j + 0.5)) / n
+        let deg = fc(0); for (let j = 0; j < n; j++) if (Math.abs(fc(j) - want) < Math.abs(deg - want)) deg = fc(j)
         const t = ((s > 0 ? deg : 180 - deg) * Math.PI) / 180, nx = Math.cos(t), ny = Math.sin(t)
         const rr = 9.2 * Math.cos(Math.PI / n) + 0.05
         const P = (u: number, z: number): V3 => [ex + nx * rr - ny * u, ey + ny * rr + nx * u, z]
@@ -196,9 +206,10 @@ function build(detail: boolean): M {
 
   // ---- The passage and stair up through the forecourt to the portico.
   cbox(m.stone, R(-10, 10, -63, -35.7), 0, G(X(0), -50) - 0.2, { top: m.roof })
+  // the steps run up to the portico's platform (y -39.4), not into it
   for (let k = 0; k < 6; k++) {
-    const y0 = -44 + k * 1.4
-    cbox(m.stone, R(-11.8, 11.8, y0, -35.7), 0, G(X(0), -50) - 0.2 + (k + 1) * ((F - G(X(0), -50) + 0.2) / 6), { top: true })
+    const y0 = -44 + k * (4.6 / 6)
+    cbox(m.stone, R(-11.8, 11.8, y0, -39.4), 0, G(X(0), -50) - 0.2 + (k + 1) * ((F - 0.15 - G(X(0), -50) + 0.2) / 6), { top: true })
   }
 
   // ---- The basilica: portico, front block, towers, nave, transepts, chevet.
@@ -222,10 +233,11 @@ function build(detail: boolean): M {
     }
     for (const x of [-8.4, -4.2, 0, 4.2, 8.4]) { if (x !== 0) corinthian(X(x), YP + 1.2) }
     for (const x of [-8.4, 8.4]) block(m.trim, 's', YFB, X(x) - 0.9, X(x) + 0.9, F, F + 16, 0.35)
-    panel(m.roof, 's', YFB, X(-7.4), X(7.4), F, F + 15.5, 0.04)
+    // the porch wall in shadow: a solid slab 0.3 out, its doors and windows on its face
+    block(m.roof, 's', YFB, X(-7.4), X(7.4), F, F + 15.5, 0.3, false, true)
     for (const x of [-4.2, 0, 4.2]) {
-      roundArch(m.brown, 's', YFB, X(x) - 1.1, X(x) + 1.1, F, F + 5.4, 0.08, as)
-      roundArch(m.win, 's', YFB, X(x) - 0.9, X(x) + 0.9, F + 7.4, F + 11.8, 0.08, as)
+      roundArch(m.brown, 's', YFB - 0.3, X(x) - 1.1, X(x) + 1.1, F, F + 5.4, 0.05, as)
+      roundArch(m.win, 's', YFB - 0.3, X(x) - 0.9, X(x) + 0.9, F + 7.4, F + 11.8, 0.05, as)
     }
     cbox(m.trim, R(-9.8, 9.8, YP, YFB), F + 16, F + 19, { top: m.roof, bottom: true })
     cbox(m.trim, R(-10.1, 10.1, YP - 0.3, YFB), F + 18.4, F + 19.1, { top: false, bottom: true })
@@ -254,7 +266,7 @@ function build(detail: boolean): M {
         const ro = r + 1.0
         qf(m.trim, [X(r * Math.cos(t0)), YFB - 0.1, zc + r * Math.sin(t0)], [X(ro * Math.cos(t0)), YFB - 0.1, zc + ro * Math.sin(t0)], [X(ro * Math.cos(t1)), YFB - 0.1, zc + ro * Math.sin(t1)], [X(r * Math.cos(t1)), YFB - 0.1, zc + r * Math.sin(t1)], [0, -1, 0])
       }
-      for (const a of [-2.2, 0, 2.2]) panel(m.trim, 's', YFB, X(a) - 0.2, X(a) + 0.2, zc, zc + Math.sqrt(r * r - a * a) - 0.1, 0.1)
+      for (const a of [-2.2, 0, 2.2]) block(m.trim, 's', YFB, X(a) - 0.2, X(a) + 0.2, zc, zc + Math.sqrt(r * r - a * a) - 0.1, 0.35)
       cbox(m.trim, R(-7.5, 7.5, YFB - 0.8, YFB), zc - 1.2, zc, { top: true, bottom: true })
     }
     // the two towers with their brown copper pyramids
@@ -285,7 +297,8 @@ function build(detail: boolean): M {
       // basilica stands on, seen where the hill falls away to the west
       cbox(m.trim, grow(B, 0.35), F - 0.8, F, { top: false, bottom: true })
     }
-    cbox(m.trim, R(-21.35, 21.35, YFB - 0.35, -19.7), F - 0.8, F, { top: false, bottom: true })
+    // (it ends at y -20.2, inside the nave, so its back face is not in the front block's back wall)
+    cbox(m.trim, R(-21.35, 21.35, YFB - 0.35, -20.2), F - 0.8, F, { top: false, bottom: true })
     // the lower wings at the front corners (in front of the transepts)
     for (const s of [-1, 1]) {
       const W = R(Math.min(s * 21, s * 29), Math.max(s * 21, s * 29), -1, 7.5)
@@ -295,16 +308,22 @@ function build(detail: boolean): M {
     // tall windows along the sides
     for (const s of [-1, 1]) {
       const side: Side = s < 0 ? 'w' : 'e'
-      for (const y of [-14, -6.5]) roundArch(m.win, side, X(s * 21), y - 1.4, y + 1.4, F + 10, F + 20, 0.05, 5)
-      for (const y of [15, 25.75, 36.5]) roundArch(m.win, side, X(s * 35.5), y - 2.0, y + 2.0, F + 9, F + 21, 0.05, 6)
-      panel(m.win, side, X(s * 21), -19.5, -18.3, F + 3, F + 6, 0.05)
+      // each window on a solid stone surround 0.2 out, its sill kept above the
+      // map's ground on the uphill side (the building is dug into the hill there)
+      const arched = (at: number, y: number, hw: number, zb: number, zt: number, seg: number) => {
+        const sill = Math.max(zb, G(at + s * 1.5, y) + 1.0)
+        if (zt - sill < 5) return
+        archSolid(m.trim, side, at, y - hw - 0.45, y + hw + 0.45, sill - 0.6, zt + 0.5, 0.2, as)
+        roundArch(m.win, side, at + s * 0.2, y - hw, y + hw, sill, zt, 0.05, seg)
+      }
+      for (const y of [-14, -6.5]) arched(X(s * 21), y, 1.4, F + 10, F + 20, 5)
+      for (const y of [15, 25.75, 36.5]) arched(X(s * 35.5), y, 2.0, F + 9, F + 21, 6)
+      if (G(X(s * 21) + s * 1.5, -18.9) + 0.5 < F + 3) panel(m.win, side, X(s * 21), -19.5, -18.3, F + 3, F + 6, 0.05)
       // pilaster strips between the bays and arched surrounds, in relief
       for (const y of [-17.6, -10.25, -2.9, 4.2]) block(m.trim, side, X(s * 21), y - 0.55, y + 0.55, F, F + 23.3, 0.45)
       for (const y of [9.4, 20.4, 31.1, 42.0]) block(m.trim, side, X(s * 35.5), y - 0.7, y + 0.7, F, F + 23.3, 0.5)
-      for (const y of [-14, -6.5]) roundArch(m.trim, side, X(s * 21), y - 1.85, y + 1.85, F + 9.6, F + 20.5, 0.03, as)
-      for (const y of [15, 25.75, 36.5]) roundArch(m.trim, side, X(s * 35.5), y - 2.5, y + 2.5, F + 8.6, F + 21.6, 0.03, as)
-      // the transepts' front faces beside the nave
-      for (const x of [26.5, 31.5]) roundArch(m.win, 's', 7.5, X(s * x) - 1.3, X(s * x) + 1.3, F + 9, F + 20, 0.05, as)
+      // the transepts' front faces beside the nave (the inner one is inside the low wing)
+      roundArch(m.win, 's', 7.5, X(s * 31.5) - 1.3, X(s * 31.5) + 1.3, Math.max(F + 9, G(X(s * 31.5), 6) + 1.0), F + 20, 0.05, as)
     }
     if (detail) {
       // balustrades round the flat roofs: rail on posts
@@ -391,8 +410,10 @@ function build(detail: boolean): M {
       const a = (k / 8) * 2 * Math.PI + Math.PI / 16, ca = Math.cos(a), sa = Math.sin(a)
       for (let i = 0; i < prof.length - 1; i++) {
         const [r0, z0p] = prof[i], [r1, z1p] = prof[i + 1]
-        const w = detail ? 0.45 : 0.6, e = 0.18
-        const A: V3 = [cx + (r0 + e) * ca, cy + (r0 + e) * sa, z0p], B: V3 = [cx + (r1 + e) * ca, cy + (r1 + e) * sa, z1p]
+        // stand each rib 0.3 off the shell along its normal (near the crown the
+        // shell is nearly flat, and a sideways offset left the rib lying on it)
+        const w = detail ? 0.45 : 0.6, dr = r1 - r0, dz = z1p - z0p, L = Math.hypot(dr, dz) || 1, er = (dz / L) * 0.3, ez = (-dr / L) * 0.3
+        const A: V3 = [cx + (r0 + er) * ca, cy + (r0 + er) * sa, z0p + ez], B: V3 = [cx + (r1 + er) * ca, cy + (r1 + er) * sa, z1p + ez]
         const o: V3 = [cx + (r0 - 0.3) * ca, cy + (r0 - 0.3) * sa, z0p], ob: V3 = [cx + (r1 - 0.3) * ca, cy + (r1 - 0.3) * sa, z1p]
         qf(m.trim, [A[0] - sa * w, A[1] + ca * w, A[2]], [A[0] + sa * w, A[1] - ca * w, A[2]], [B[0] + sa * w, B[1] - ca * w, B[2]], [B[0] - sa * w, B[1] + ca * w, B[2]], [ca, sa, 0.5])
         qf(m.trim, [A[0] - sa * w, A[1] + ca * w, A[2]], [o[0] - sa * w, o[1] + ca * w, o[2]], [ob[0] - sa * w, ob[1] + ca * w, ob[2]], [B[0] - sa * w, B[1] + ca * w, B[2]], [-sa, ca, 0])
@@ -405,11 +426,11 @@ function build(detail: boolean): M {
     ngonPrism(m.stone, cx, cy, lr, 8, zc + 0.6, F + 85, { top: false })
     // the lantern's open colonnade
     for (let k = 0; k < (detail ? 16 : 8); k++) {
-      const a = (k / (detail ? 16 : 8)) * 2 * Math.PI
+      const a = ((k + (detail ? 0 : 0.5)) / (detail ? 16 : 8)) * 2 * Math.PI // low: at the corners, clear of the windows
       ngonPrism(m.trim, cx + (lr + 0.35) * Math.cos(a), cy + (lr + 0.35) * Math.sin(a), detail ? 0.28 : 0.35, detail ? 8 : 4, zc + 0.6, F + 85, { top: false })
     }
     for (let k = 0; k < 8; k++) {
-      const a = ((k + 0.5) / 8) * 2 * Math.PI
+      const a = (k / 8) * 2 * Math.PI // on the octagon's flat faces
       const nx = Math.cos(a), ny = Math.sin(a), rr = lr * Math.cos(Math.PI / 8) + 0.04
       const P = (u: number, z: number): V3 => [cx + nx * rr - ny * u, cy + ny * rr + nx * u, z]
       qf(m.win, P(-0.55, zc + 1.6), P(0.55, zc + 1.6), P(0.55, F + 84), P(-0.55, F + 84), [nx, ny, 0])

@@ -59,6 +59,14 @@
  *    Bohao Zhao, CC BY 3.0
  * Facts: Wikipedia. OSM © OpenStreetMap contributors. No look-only sources.
  *
+ * Fix pass: the trim rings under the three domes are closed on top, so
+ * each dome's shell stands on its ring (an open 0.25 m ring showed
+ * through and the domes floated); the main drum starts on the crossing
+ * and choir roofs (it began 5 m inside them) and its copper ledge is its
+ * ring's top; drum windows sit on the drums' flat faces and the lanterns'
+ * windows on their octagons' faces, not across corners; the detail
+ * model's dome ribs are solid, 0.18 m off the copper.
+ *
  * Doubts: OSM's part heights are marked estimated; the small side chapels
  * along the aisles are merged into the aisle blocks; the outline is about
  * 0.6 m off-centre and drawn symmetric; the west chapel 1373564212 is kept
@@ -123,11 +131,12 @@ function gableX(roof: Part, ends: Part | null, r: Rect, z0: number, z1: number, 
 function dome(m: M, cx: number, cy: number, o: { r: number; z0: number; spring: number; crown: number; lantern: number; tip: number; seg: number; ribs: boolean; drumWin: number; cols: boolean }) {
   const { r, z0, spring, crown, seg } = o
   ngonPrism(m.stone, cx, cy, r, seg, z0, spring - 1.0, { top: false })
-  ngonPrism(m.trim, cx, cy, r + 0.45, seg, spring - 1.0, spring, { top: false, bottom: true })
+  ngonPrism(m.trim, cx, cy, r + 0.45, seg, spring - 1.0, spring, { top: true, bottom: true }) // closed: the shell stands on it
   // windows round the drum, between paired columns
   const nw = o.drumWin
   for (let k = 0; k < nw; k++) {
-    const a = ((k + 0.5) / nw) * 2 * Math.PI
+    // centred on the nearest flat face of the drum's polygon (faces at 2 pi j / seg)
+    const a = Math.round(((k + 0.5) * seg) / nw) * ((2 * Math.PI) / seg)
     const nx = Math.cos(a), ny = Math.sin(a), w = Math.min(1.3, (r * Math.PI) / nw * 0.45)
     const rr = r * Math.cos(Math.PI / seg) + 0.05
     const P = (u: number, z: number): V3 => [cx + nx * rr - ny * u, cy + ny * rr + nx * u, z]
@@ -162,9 +171,16 @@ function dome(m: M, cx: number, cy: number, o: { r: number; z0: number; spring: 
       for (let i = 0; i < n; i++) {
         const [r0, z0p] = prof[i], [r1, z1p] = prof[i + 1]
         if (r1 < 0.3) continue
-        const w = 0.16, e = 0.12
-        const A: V3 = [cx + (r0 + e) * ca, cy + (r0 + e) * sa, z0p], B: V3 = [cx + (r1 + e) * ca, cy + (r1 + e) * sa, z1p]
-        qf(m.trim, [A[0] - sa * w, A[1] + ca * w, A[2]], [A[0] + sa * w, A[1] - ca * w, A[2]], [B[0] + sa * w, B[1] - ca * w, B[2]], [B[0] - sa * w, B[1] + ca * w, B[2]], [ca, sa, 0.4])
+        // solid ribs standing 0.18 m off the shell: face and two sides
+        const w = 0.16, e = 0.18
+        // (out along the shell's normal, so they stand clear near the crown too)
+        const sl = Math.hypot(r1 - r0, z1p - z0p) || 1, er = (e * (z1p - z0p)) / sl, ez = (-e * (r1 - r0)) / sl
+        const A: V3 = [cx + (r0 + er) * ca, cy + (r0 + er) * sa, z0p + ez], B: V3 = [cx + (r1 + er) * ca, cy + (r1 + er) * sa, z1p + ez]
+        const A0: V3 = [cx + r0 * ca, cy + r0 * sa, z0p], B0: V3 = [cx + r1 * ca, cy + r1 * sa, z1p]
+        const o = (P: V3, k: number): V3 => [P[0] - sa * w * k, P[1] + ca * w * k, P[2]]
+        qf(m.trim, o(A, 1), o(A, -1), o(B, -1), o(B, 1), [ca, sa, 0.4])
+        qf(m.trim, o(A0, 1), o(A, 1), o(B, 1), o(B0, 1), [-sa, ca, 0])
+        qf(m.trim, o(A0, -1), o(A, -1), o(B, -1), o(B0, -1), [sa, -ca, 0])
       }
     }
   }
@@ -173,8 +189,9 @@ function dome(m: M, cx: number, cy: number, o: { r: number; z0: number; spring: 
     ngonPrism(m.stone, cx, cy, lr, 8, crown - 0.3, o.lantern, { top: false })
     ngonPrism(m.trim, cx, cy, lr + 0.25, 8, o.lantern - 0.2, o.lantern + 0.3, { top: false, bottom: true })
     for (let k = 0; k < 8; k++) {
-      const a = ((k + 0.5) / 8) * 2 * Math.PI
-      const P = (u: number, z: number): V3 => [cx + (lr * 0.93 + 0.04) * Math.cos(a) - Math.sin(a) * u, cy + (lr * 0.93 + 0.04) * Math.sin(a) + Math.cos(a) * u, z]
+      // on the octagon's flat faces (they were on its corners)
+      const a = (k / 8) * 2 * Math.PI, ap = lr * Math.cos(Math.PI / 8) + 0.05
+      const P = (u: number, z: number): V3 => [cx + ap * Math.cos(a) - Math.sin(a) * u, cy + ap * Math.sin(a) + Math.cos(a) * u, z]
       const w = lr * 0.3
       qf(m.win, P(-w, crown + 0.6), P(w, crown + 0.6), P(w, o.lantern - 0.6), P(-w, o.lantern - 0.6), [Math.cos(a), Math.sin(a), 0])
     }
@@ -284,7 +301,8 @@ function build(detail: boolean): M {
     for (let k = 1; k < 8; k += 2) {
       const t = ((s > 0 ? -90 : 90) + (180 * (k + 0.5)) / 8) * (Math.PI / 180)
       const nx = Math.cos(t), ny = Math.sin(t)
-      const P = (u: number, z: number): V3 => [ex + (er * 0.98 + 0.05) * nx - ny * u, ey + (er * 0.98 + 0.05) * ny + nx * u, z]
+      const ap = er * Math.cos(Math.PI / 16) + 0.05 // 5 cm off the facet
+      const P = (u: number, z: number): V3 => [ex + ap * nx - ny * u, ey + ap * ny + nx * u, z]
       qf(m.win, P(-0.8, H(9)), P(0.8, H(9)), P(0.8, H(15)), P(-0.8, H(15)), [nx, ny, 0])
     }
     // the small domes at the front corners of the crossing
@@ -310,8 +328,10 @@ function build(detail: boolean): M {
   for (let k = 0; k < 6; k++) panel(m.win, 'n', 62.2, CX - 13 + k * 5.2 - 0.8, CX - 13 + k * 5.2 + 0.8, 2, 7.5, 0.05)
 
   // ---- The main dome over the crossing.
-  ngonPrism(m.rubble, CX, 11.9, 14.4, seg, H(20), H(33), { top: m.copper })
-  ngonPrism(m.trim, CX, 11.9, 14.7, seg, H(32.4), H(33.1), { top: false, bottom: true })
+  // the drum stands on the crossing and choir roofs; its ledge is the
+  // trim ring's copper top
+  ngonPrism(m.rubble, CX, 11.9, 14.4, seg, H(25), H(33), { top: false })
+  ngonPrism(m.trim, CX, 11.9, 14.7, seg, H(32.4), H(33.1), { top: m.copper, bottom: true })
   dome(m, CX, 11.9, { r: 12.0, z0: H(33), spring: H(47.5), crown: H(62.5), lantern: H(69.5), tip: H(76.8), seg, ribs: detail, drumWin: detail ? 16 : 8, cols: detail })
   return m
 }

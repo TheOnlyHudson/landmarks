@@ -74,6 +74,11 @@
  * way/259692476 around it is a separate building and is not replaced.
  * No lidar in Canada.
  *
+ * Joins (fix pass): the base's parapet lip now runs in to the shaft's own
+ * surface, the dome closes in to the roof drum's foot (the drum stands on
+ * it), and the detail model's antenna collars are rings on the antenna,
+ * not discs centred on its axis, so nothing floats.
+ *
  * Doubts: shaft diameters and pod radii are photo-scaled (±5%); the base
  * drum's look is invented from OSM levels; the glass-floor box's size is
  * estimated from one view from below.
@@ -174,11 +179,14 @@ function build(L: Lod) {
     white.quad([OUTLINE[i][0], OUTLINE[i][1], BASE], [OUTLINE[j][0], OUTLINE[j][1], BASE], [inner[j][0], inner[j][1], BASE], [inner[i][0], inner[i][1], BASE])
   }
   // Parapet lip
-  revolve(white, [[RC, BASE], [RC, BASE + 0.5], [RC - 0.5, BASE + 0.5], [shaftR(15.5) + 0.2, 15.5]], S)
+  revolve(white, [[RC, BASE], [RC, BASE + 0.5], [RC - 0.5, BASE + 0.5], [shaftR(15.5), 15.5]], S) // meets the shaft
 
   // --- Shaft: straight taper.
   const shaftProf: Prof = []
-  for (let z = 12; z <= SHAFT_TOP + 1e-6; z += (SHAFT_TOP - 12) / (L.detail ? 12 : 4)) shaftProf.push([shaftR(z), z])
+  for (let z = 12; z <= SHAFT_TOP + 1e-6; z += (SHAFT_TOP - 12) / (L.detail ? 12 : 4)) {
+    shaftProf.push([shaftR(z), z])
+    if (z === 12) shaftProf.push([shaftR(15.5), 15.5]) // a ring where the base's lip meets it
+  }
   revolve(concrete, shaftProf, L.shaftSeg)
   if (L.detail) {
     // Slip-form lift joints: faint rings every ~12 m, as shallow bands.
@@ -252,7 +260,7 @@ function build(L: Lod) {
   // --- Bronze rim (deck soffit and fascia).
   revolve(bronze, [[11.6, 160.3], [12.6, 160.3], [13.1, 160.55], [13.15, 160.95], [13.0, 161.2], [12.4, 161.2]], S)
   // Outdoor deck ring, then the white dome.
-  revolve(white, [[12.4, 161.2], [12.1, 161.3], [11.6, 161.8], [10.4, 162.7], [8.6, 163.7], [6.6, 164.35], [4.6, 164.6]], S)
+  revolve(white, [[12.4, 161.2], [12.1, 161.3], [11.6, 161.8], [10.4, 162.7], [8.6, 163.7], [6.6, 164.35], [4.6, 164.6], [4.3, 164.6]], S)
   // Railing round the deck edge.
   if (L.detail) {
     revolve(bronze, [[12.75, 161.2], [12.75, 162.3], [12.68, 162.3], [12.68, 161.2]], S)
@@ -282,7 +290,7 @@ function build(L: Lod) {
 
   // --- Roof drum (brown), mast, cauldron, antenna.
   const sR = Math.max(16, S / 2)
-  revolve(bronze, [[4.3, 164.4], [4.6, 166.9], [4.5, 167.1], [0.75, 167.1]], sR)
+  revolve(bronze, [[4.3, 164.6], [4.6, 166.9], [4.5, 167.1], [0.75, 167.1]], sR)
   revolve(white, [[0.75, 167.1], [0.7, 168.8], [1.9, 169.2], [1.95, 169.6], [1.3, 170.2], [0.45, 170.3]], sR)
   if (L.detail) {
     // Small windows in the roof drum
@@ -292,9 +300,12 @@ function build(L: Lod) {
     }
   }
   const aSeg = L.detail ? 10 : 6
-  revolve(white, [[0.45, 170.3], [0.32, 176], [0.22, 184], [0.14, 190.2], [0.0, 190.8]], aSeg)
+  const ant: Prof = [[0.45, 170.3], [0.32, 176], [0.22, 184], [0.14, 190.2], [0.0, 190.8]]
+  revolve(white, ant, aSeg)
   if (L.detail) {
-    for (const z of [174, 179, 185]) revolve(white, [[0.0, z], [0.55, z + 0.15], [0.55, z + 0.35], [0.0, z + 0.5]], aSeg)
+    // Collars round the antenna, their inner edge on its surface.
+    const rA = (z: number) => { for (let i = 0; i < ant.length - 1; i++) if (z <= ant[i + 1][1]) return ant[i][0] + (ant[i + 1][0] - ant[i][0]) * (z - ant[i][1]) / (ant[i + 1][1] - ant[i][1]); return 0 }
+    for (const z of [174, 179, 185]) revolve(white, [[rA(z) - 0.02, z], [0.55, z + 0.15], [0.55, z + 0.35], [rA(z + 0.5) - 0.02, z + 0.5]], aSeg)
   }
 
   // --- Rim lamps: a ring of beads round the fascia (dusk photos).

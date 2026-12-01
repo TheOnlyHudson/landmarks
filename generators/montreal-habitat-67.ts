@@ -71,6 +71,12 @@
  * decks under the pier side); y = 0 is the lowest ground, and the ground
  * floor's boxes run down to it.
  *
+ * Flicker fix (2026-12): roof planters and solariums were drawn with an
+ *   underside lying in the plane of the roof (and of any neighbour's
+ *   cantilevered underside there), and some stood flush against or inside
+ *   a module of the layer above. They are now drawn without an underside
+ *   and only where no module above comes within 0.3 m.
+ *
  * Night: windows glow (`window-2`), solarium glass stays dark (`glass`).
  *
  * Doubts: the individual module positions are invented to the rule above,
@@ -260,16 +266,21 @@ function build(detail: boolean): Array<{ part: Part; material: MaterialSpec }> {
       }
       // Open roofs: a planter or a glazed solarium on some.
       const top: V3 = [cx, cy, (b.k + 1) * H + 0.3]
+      // Only where no module of the layer above comes within 0.3 m of it,
+      // so a planter or solarium never stands buried in, or flush against,
+      // a neighbour's wall or window.
+      const clearAbove = (g: Box) => !boxes.some((o) => o.k === b.k + 1 && overlap(o, g, 0.3) > 0)
       if (!insideAny(boxes, top)) {
         const r = rand(), zr = (b.k + 1) * H
         if (r < 0.35) {
           // A planter along one end of the roof, 0.7 m high.
-          const g: Box = { x0: b.x0 + 0.6, y0: b.y0 + 0.6, x1: alongY ? b.x1 - 0.6 : b.x0 + 2.2, y1: alongY ? b.y0 + 2.2 : b.y1 - 0.6, k: b.k + 1 }
-          module(garden, g, 0, zr, zr + 0.7)
+          // (k 0: it sits on the roof, so no underside is drawn.)
+          const g: Box = { x0: b.x0 + 0.6, y0: b.y0 + 0.6, x1: alongY ? b.x1 - 0.6 : b.x0 + 2.2, y1: alongY ? b.y0 + 2.2 : b.y1 - 0.6, k: 0 }
+          if (clearAbove(g)) module(garden, g, 0, zr, zr + 0.7)
         } else if (r < 0.5) {
           // A glazed solarium over part of the terrace.
-          const sol: Box = { x0: b.x0 + 0.5, y0: b.y0 + 0.5, x1: alongY ? b.x1 - 0.5 : b.x0 + 4.5, y1: alongY ? b.y0 + 4.5 : b.y1 - 0.5, k: b.k + 1 }
-          module(glass, sol, 0.4, zr, zr + 2.4)
+          const sol: Box = { x0: b.x0 + 0.5, y0: b.y0 + 0.5, x1: alongY ? b.x1 - 0.5 : b.x0 + 4.5, y1: alongY ? b.y0 + 4.5 : b.y1 - 0.5, k: 0 }
+          if (clearAbove(sol)) module(glass, sol, 0.4, zr, zr + 2.4)
         }
       }
     }

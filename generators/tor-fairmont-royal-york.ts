@@ -64,6 +64,8 @@
  *    (9160076861).jpg, Richie Diesterheft, CC BY 2.0
  * No commercial imagery, no 3D tiles; no lidar in Canada.
  *
+ * Fix pass: the Front Street canopy reaches back to the podium wall.
+ *
  * Doubts: OSM tags every part of the hotel block 67 m, but some photos
  * suggest the 1959 east wing is a storey or two lower; kept at 67 m. The
  * roof sign ("Fairmont ROYAL YORK" in script and capitals) is left out:
@@ -277,7 +279,9 @@ function build(D: boolean) {
   }
   // Front Street entrance canopy (the marquee over the main doors, x -30..-12)
   {
-    const r = rect(-31, -34.2, -11, -30.6)
+    // (its back on the podium's south wall, which runs at y -29.4 to -29.5
+    // here; it stood 1.1 m off it)
+    const r = rect(-31, -34.2, -11, -29.45)
     walls(q.stone, r, 4.2, 5.4)
     cap(q.door, r, 5.4)
     cap(q.stone, r, 4.2, false)

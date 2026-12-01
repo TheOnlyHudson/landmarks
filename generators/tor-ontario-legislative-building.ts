@@ -68,6 +68,14 @@
  * photographed; the north block and the rear pavilions are drawn plainly
  * from Bahga's two views. The 1909-12 west wing differs in detail from
  * the east; it is drawn with the same massing as OSM's parts show.
+ *
+ * Flicker fix: the brownstone plinths of the wings, pavilions and north
+ * block were walls 0.03 m off the sandstone; they are now solid courses
+ * 0.2 m proud, 1.58 m tall (the drive's ground stands up to 1.66 m, so the
+ * top stays clear of it; the windows start at 1.6). The towers' stone cap
+ * at 33 m lay on the top of their brownstone course; it now covers only
+ * the tower inside it. The pavilion pinnacles' slate caps (1.3 m square)
+ * lay in the plane of the big gables' cheeks; they are 1.0 m.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -132,7 +140,7 @@ function build(D: boolean) {
     const h = 4.1
     box(q.stone, null, cx - h, cy - h, cx + h, cy + h, 0, 33)
     course(q.band, rectR(cx - h, cy - h, cx + h, cy + h), 32.0, 1.0, 0.35)
-    cap(q.stone, rectR(cx - h - 0.35, cy - h - 0.35, cx + h + 0.35, cy + h + 0.35), 33.0)
+    cap(q.stone, rectR(cx - h, cy - h, cx + h, cy + h), 33.0) // the course's own top covers the ledge
     const seg = D ? 16 : 10
     cylinder(q.stone, cx, cy, 3.8, 33, 37.6, seg)
     course(q.band, circleR(cx, cy, 3.8, seg), 37.0, 0.6, 0.3)
@@ -191,7 +199,7 @@ function build(D: boolean) {
     W([x0, y0], [x1, y0], [{ z0: 19.4, z1: 21.0 }], 3.6, 2.0)
     for (const x of D ? [x0 + 6, x0 + 12, x1 - 12, x1 - 6, (x0 + x1) / 2] : [x0 + 7.5, (x0 + x1) / 2, x1 - 7.5]) roofDormer(q.stone, q.slate, q.win, x, y0 + 1.8, 0, -1, D ? 2.4 : 2.8, 23.8, 2.6, 3.2, D)
     course(q.band, rectR(x0, y0, x1, y1), 20.6, D ? 0.7 : 0.9, 0.25)
-    walls(q.band, inset(rectR(x0, y0, x1, y1), -0.03), 0, 1.4)
+    course(q.band, rectR(x0, y0, x1, y1), 0, 1.58, 0.2)
     if (D) course(q.band, rectR(x0, y0, x1, y1), 6.0, 0.5, 0.2)
   }
   // link between the east wing and its pavilion (OSM way/960958814) and its twin on the west
@@ -211,9 +219,9 @@ function build(D: boolean) {
     // corner pinnacle-turrets on the gable's shoulders
     for (const x of [x0 + 0.9, x1 - 0.9]) {
       cylinder(q.stone, x, y0 + 0.9, 0.9, 20, 30, D ? 10 : 6)
-      bar(q.slate, [x, y0 + 0.9, 30], [x, y0 + 0.9, 32.5], 1.3)
+      bar(q.slate, [x, y0 + 0.9, 30], [x, y0 + 0.9, 32.5], 1.0)
     }
-    walls(q.band, inset(r, -0.03), 0, 1.4)
+    course(q.band, r, 0, 1.58, 0.2)
     course(q.band, r, 24.8, D ? 0.8 : 1.0, 0.3)
     if (D) course(q.band, r, 6.0, 0.5, 0.2)
   }
@@ -264,7 +272,7 @@ function build(D: boolean) {
   {
     const r = rectR(-22.0, 23.0, 17.6, 68.7)
     W(r[1], r[2], ROWS, 3.6, 2.0); W(r[2], r[3], ROWS, 3.6, 2.0); W(r[3], r[0], ROWS, 3.6, 2.0)
-    walls(q.band, inset(r, -0.03), 0, 1.4)
+    course(q.band, r, 0, 1.58, 0.2)
     course(q.band, r, 18.4, 0.8, 0.3)
   }
   box(q.stone, q.slate, -4.9, -2.8, 3.5, 23.1, 0, 18)

@@ -78,6 +78,12 @@
  * 3 m above the ridges as the photos show. Storey heights are estimated
  * from the photos (four storeys under the 28 m eave). Dormers and cresting
  * are simplified.
+ *
+ * Flicker fix: the brownstone plinth round the outer fronts stood 0.03 m
+ * proud of the walls, close enough for the map's depth buffer to fight
+ * with them; it now stands 0.2 m proud, and the side pavilions' great
+ * arched entrances start on its top (1.6 m), not behind it. The kit
+ * exported above is unchanged.
  */
 import { Part, writeGlb, type V3 } from './mesh'
 import { PALETTE, finish, type Swatch } from './palette'
@@ -415,7 +421,7 @@ function build(D: boolean) {
     const face: [XY, XY] = s < 0 ? [[x0, y1], [x0, y0]] : [[x1, y0], [x1, y1]]
     // the face: a great round-arched entrance and windows over it, a rose-like window in the gable
     const L = y1 - y0
-    arch(q.win, face[0], face[1], L / 2 - 2.2, L / 2 + 2.2, 0.8, 4.5, D ? 10 : 6)
+    arch(q.win, face[0], face[1], L / 2 - 2.2, L / 2 + 2.2, 1.6, 4.5, D ? 10 : 6) // from the plinth's top
     bays(q.win, face[0], face[1], D ? PAV_ROWS.slice(1) : PAV_ROWS.slice(1).map(x => ({ ...x, round: false })), 3.6, D ? 1.6 : 1.8, 1.4, D ? 6 : 0)
     arch(q.win, face[0], face[1], L / 2 - 1.6, L / 2 + 1.6, 37.5, 41.0, D ? 8 : 4)
     // turrets: round, to 40, conical slate roofs to 50
@@ -549,7 +555,7 @@ function build(D: boolean) {
   // ---- string courses and the plinth on the outer fronts ----
   {
     const outer: XY[] = [[-44.0, -41.3], [-27.1, -41.3], [-27.1, -37.7], [-15.1, -37.7], [-15.1, -43.3], [-5.6, -43.3], [-5.6, -43.5], [12.8, -43.5], [12.8, -37.7], [27.8, -37.7], [27.8, -41.5], [44.1, -41.5], [44.1, -21.7], [40.4, -21.7], [40.4, -4.4], [43.0, -4.4], [43.0, 8.6], [40.4, 8.6], [40.4, 25.1], [44.2, 25.1], [44.2, 44.2], [27.4, 44.2], [27.4, 41.6], [8.7, 41.6], [8.7, 44.9], [-9.0, 44.9], [-9.0, 41.6], [-27.7, 41.6], [-27.7, 44.4], [-44.1, 44.4], [-44.1, 25.4], [-40.4, 25.4], [-40.4, 8.1], [-43.2, 8.1], [-43.2, -4.9], [-40.4, -4.9], [-40.4, -21.8], [-44.0, -21.8]]
-    course(q.band, outer, 0, 1.6, 0.03)
+    course(q.band, outer, 0, 1.6, 0.2) // stands 0.2 m proud so its face never fights the wall's
     for (const z of D ? [7.0, 13.8, 21.4, 27.0] : [7.0, 21.4]) course(q.band, outer, z, D ? 0.7 : 0.9, D ? 0.22 : 0.25)
   }
 

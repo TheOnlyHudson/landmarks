@@ -53,6 +53,12 @@
  * OSM: way/252560101 (height 247, 56 levels), way/575090048 (pavilion,
  * unnamed). No lidar in Canada.
  *
+ * Fix pass: the crown's inner face drops straight to the sunken roof's
+ * edge (it ran 0.4 m outside it, leaving the roof and the mechanical
+ * block afloat), and the four corner fins stand 0.15 m off the wall
+ * ring's own corner face, as the face fins do (in the low model they
+ * stood 0.27 m clear of anything).
+ *
  * Doubts: the crown's height and fin spacing are photo-scaled; the
  * pavilion's roof shape is read from oblique views from the Calgary Tower
  * and its north and west sides are not photographed; the curtain wall's
@@ -141,7 +147,7 @@ function build(L: Lod) {
   for (let i = 0; i < sRing.length; i++) {
     const a = sRing[i], b = sRing[(i + 1) % sRing.length], c = inRing[(i + 1) % sRing.length], d = inRing[i]
     frame.quad([a[0], a[1], H_TOP - 0.6], [b[0], b[1], H_TOP - 0.6], [c[0], c[1], H_TOP - 0.6], [d[0], d[1], H_TOP - 0.6])
-    screen.quad([b[0], b[1], H_ROOF], [a[0], a[1], H_ROOF], [d[0], d[1], H_TOP - 0.6], [c[0], c[1], H_TOP - 0.6])
+    screen.quad([c[0], c[1], H_ROOF], [d[0], d[1], H_ROOF], [d[0], d[1], H_TOP - 0.6], [c[0], c[1], H_TOP - 0.6])
   }
   cap(roof, inRing, H_ROOF)
   // Mechanical block and the window-washing crane's mast on the roof.
@@ -203,7 +209,10 @@ function build(L: Lod) {
   }
   // Fins round the rounded corners: one straight fin at each corner.
   for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
-    const n: V3 = nrm([sx, sy, 0]), r = CR + 0.15
+    // Stand it 0.15 m out from the wall ring's own 45-degree face (a chord
+    // of the corner's arc in the low model), as the face fins stand.
+    const seg = Math.PI / 2 / L.cseg, off45 = Math.PI / 4 - (Math.floor(Math.PI / 4 / seg + 1e-9) + 0.5) * seg
+    const n: V3 = nrm([sx, sy, 0]), r = (CR * Math.cos(seg / 2)) / Math.cos(off45) + 0.15
     const p: XY = [CX + sx * (HX - CR) + n[0] * r, CY + sy * (HY - CR) + n[1] * r]
     member(frame, [p[0], p[1], z0], [p[0], p[1], z1 - 0.3], 0.45, 0.35, n, true)
   }

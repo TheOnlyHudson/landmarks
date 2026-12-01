@@ -30,7 +30,11 @@
  *     to the south-west (remundo, Michel Rathwell).
  * Every curve is a real curve: the plan is OSM's curved outlines (rings in
  * the model frame below, simplified to 0.15 m, and to 0.7 m for the low
- * model), and walls are smooth-shaded lofts of a band profile.
+ * model), and walls are smooth-shaded lofts of a band profile. Roofs start
+ * on their walls' own top edge: the Grand Hall's copper and the curatorial
+ * wing's swelling roofs are smooth height fields triangulated through the
+ * ring itself (no gap at the eave, no facets), not insets of a simplified
+ * ring or caps ear-clipped across the swell.
  *
  * Heights. No lidar in Canada; OSM's are estimated. The public wing's OSM
  * heights share one datum, the riverside ground (its outline's 27 m equals
@@ -89,6 +93,12 @@
  * glass part (way/1043614709) is drawn as the hall's glass wall on the
  * hall's own ring, by which way each wall faces (north-west round to
  * south-east).
+ *
+ * Flicker pass: in the low model each band's lip is bevelled 0.15 m on top
+ * instead of ending in a flat ledge, which lay in the plane of a
+ * neighbouring block's roof (block 1043614695's 9 m roof under
+ * 1043614705's band, and the 9 m blocks' shared edges); the detail model's
+ * rounded lips were already clear.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish, PALETTE } from './palette'
@@ -188,8 +198,11 @@ function bandProfile(D: boolean, z0: number, z1: number, bands: number) {
       prof.push({ d: 0.3, z: zb + h - 0.15 }); mats.push('stone')
       prof.push({ d: b === bands - 1 ? 0 : -0.45, z: zb + h }); mats.push('stone')
     } else {
+      // the lip's top is bevelled 0.15 m (as the detail's rounded lip), not a
+      // flat ledge: a flat one lay on a neighbouring block's roof at the
+      // same height (block 1043614695 at 9 m under 1043614705's band)
       prof.push({ d: 0.4, z: zb + w + 0.45 }); mats.push('stone')
-      prof.push({ d: 0.4, z: zb + h }); mats.push('stone')
+      prof.push({ d: 0.4, z: zb + h - 0.15 }); mats.push('stone')
       if (b === bands - 1) { prof.push({ d: 0, z: zb + h }); mats.push('stone') }
     }
   }
@@ -210,19 +223,166 @@ function cap(p: Part, r: XY[], z: (i: number) => number, up = true) {
   }
 }
 
-/** A rounded copper roof: insets of the ring, rising on a quarter circle to a crest. */
+/**
+ * A small rounded copper roof on a gallery: insets of the ring, rising on a
+ * quarter circle to a flat top. Its first ring is the wall's own top edge,
+ * and it is smooth-shaded so the 1 m roll reads as a curve, not a chamfer.
+ */
 function vault(M: M, r: XY[], z0: number, h: number, depth: number, steps: number) {
-  let prev = r, prevZ = z0
+  const vn = vnormals(r)
+  const N = (i: number, t: number): V3 => [vn[i][0] * Math.cos(t), vn[i][1] * Math.cos(t), Math.sin(t) + 0.0001]
+  let prev = r, prevZ = z0, prevT = 0
   for (let k = 1; k <= steps; k++) {
     const t = (k / steps) * (Math.PI / 2), d = depth * (1 - Math.cos(t)), z = z0 + h * Math.sin(t)
     const cur = inset(r, d)
     for (let i = 0; i < r.length; i++) {
       const j = (i + 1) % r.length
-      M.copper.quad([prev[i][0], prev[i][1], prevZ], [prev[j][0], prev[j][1], prevZ], [cur[j][0], cur[j][1], z], [cur[i][0], cur[i][1], z])
+      const a: V3 = [prev[i][0], prev[i][1], prevZ], b: V3 = [prev[j][0], prev[j][1], prevZ], c: V3 = [cur[j][0], cur[j][1], z], e: V3 = [cur[i][0], cur[i][1], z]
+      M.copper.tri(a, b, c, undefined, undefined, undefined, [N(i, prevT), N(j, prevT), N(j, t)])
+      M.copper.tri(a, c, e, undefined, undefined, undefined, [N(i, prevT), N(j, t), N(i, t)])
     }
-    prev = cur; prevZ = z
+    prev = cur; prevZ = z; prevT = t
   }
   cap(M.copper, prev, () => prevZ)
+}
+
+const cross2 = (a: XY, b: XY, c: XY) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+function inside(r: XY[], q: XY): boolean {
+  let s = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    if ((r[i][1] > q[1]) !== (r[j][1] > q[1]) && q[0] < ((r[j][0] - r[i][0]) * (q[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) s = !s
+  }
+  return s
+}
+
+/** Distance from q to a ring's edges, and the nearest point on them. */
+function nearest(r: XY[], q: XY): { d: number; p: XY } {
+  let best = Infinity, bp: XY = r[0]
+  for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length], dx = b[0] - a[0], dy = b[1] - a[1]
+    const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)))
+    const p: XY = [a[0] + dx * t, a[1] + dy * t], d = Math.hypot(q[0] - p[0], q[1] - p[1])
+    if (d < best) { best = d; bp = p }
+  }
+  return { d: best, p: bp }
+}
+
+/**
+ * Constrained Delaunay triangulation of a ccw ring plus interior points:
+ * Bowyer–Watson, then edge flips (Sloan) to restore every ring edge, then
+ * the triangles outside the ring are dropped. Returns triangles as indices
+ * into [...ring, ...extra]. Ear-clipping a long curved ring gives long
+ * slivers, which cannot carry a curved roof; this can.
+ */
+function cdt(r: XY[], extra: XY[]): [number, number, number][] {
+  const pts: XY[] = [...r, ...extra], n = pts.length
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (const p of pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]) }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, R = Math.max(x1 - x0, y1 - y0) * 20 + 10
+  pts.push([cx - R, cy - R], [cx + R, cy - R], [cx, cy + R])
+  type T = { v: [number, number, number]; x: number; y: number; r2: number }
+  const mk = (a: number, b: number, c: number): T => {
+    if (cross2(pts[a], pts[b], pts[c]) < 0) [b, c] = [c, b]
+    const [ax, ay] = pts[a], [bx, by] = pts[b], [qx, qy] = pts[c]
+    const d = 2 * (ax * (by - qy) + bx * (qy - ay) + qx * (ay - by)) || 1e-12
+    const ux = ((ax * ax + ay * ay) * (by - qy) + (bx * bx + by * by) * (qy - ay) + (qx * qx + qy * qy) * (ay - by)) / d
+    const uy = ((ax * ax + ay * ay) * (qx - bx) + (bx * bx + by * by) * (ax - qx) + (qx * qx + qy * qy) * (bx - ax)) / d
+    return { v: [a, b, c], x: ux, y: uy, r2: (ax - ux) ** 2 + (ay - uy) ** 2 }
+  }
+  let tris: T[] = [mk(n, n + 1, n + 2)]
+  for (let i = 0; i < n; i++) {
+    const [px, py] = pts[i], bad: T[] = [], keep: T[] = []
+    for (const t of tris) ((px - t.x) ** 2 + (py - t.y) ** 2 < t.r2 * (1 - 1e-12) ? bad : keep).push(t)
+    const edges = new Map<string, [number, number]>()
+    for (const t of bad) for (let k = 0; k < 3; k++) {
+      const a = t.v[k], b = t.v[(k + 1) % 3], key = a < b ? `${a},${b}` : `${b},${a}`
+      if (edges.has(key)) edges.delete(key); else edges.set(key, [a, b])
+    }
+    for (const [a, b] of edges.values()) keep.push(mk(a, b, i))
+    tris = keep
+  }
+  // restore the ring's edges by flipping the edges that cross them
+  const crosses = (a: XY, b: XY, c: XY, d: XY) => cross2(a, b, c) * cross2(a, b, d) < -1e-12 && cross2(c, d, a) * cross2(c, d, b) < -1e-12
+  const has = (a: number, b: number) => tris.some((t) => t.v.includes(a) && t.v.includes(b))
+  for (let i = 0; i < r.length; i++) {
+    const a = i, b = (i + 1) % r.length
+    if (has(a, b)) continue
+    const queue: Array<[number, number]> = []
+    const seen = new Set<string>()
+    for (const t of tris) for (let k = 0; k < 3; k++) {
+      const u = t.v[k], v = t.v[(k + 1) % 3], key = u < v ? `${u},${v}` : `${v},${u}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      if (u !== a && u !== b && v !== a && v !== b && crosses(pts[a], pts[b], pts[u], pts[v])) queue.push([u, v])
+    }
+    let guard = 0
+    while (queue.length && guard++ < 100000) {
+      const [u, v] = queue.shift()!
+      const two = tris.filter((t) => t.v.includes(u) && t.v.includes(v))
+      if (two.length !== 2) continue
+      const p = two[0].v.find((w) => w !== u && w !== v)!, q = two[1].v.find((w) => w !== u && w !== v)!
+      if (!crosses(pts[p], pts[q], pts[u], pts[v])) { queue.push([u, v]); continue } // not convex yet
+      tris = tris.filter((t) => t !== two[0] && t !== two[1])
+      tris.push(mk(p, q, u), mk(p, q, v))
+      if (p !== a && p !== b && q !== a && q !== b && crosses(pts[a], pts[b], pts[p], pts[q])) queue.push([p, q])
+    }
+    if (!has(a, b)) throw new Error(`cdt: could not restore ring edge ${a}-${b}`)
+  }
+  return tris
+    .filter((t) => t.v.every((w) => w < n))
+    .filter((t) => { const [a, b, c] = t.v.map((w) => pts[w]); return inside(r, [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3]) })
+    .map((t) => t.v)
+}
+
+/**
+ * A roof over a ring as a smooth height field z(x, y) with its normal:
+ * the ring itself (so it meets the walls' top edge exactly) plus interior
+ * points, triangulated, every vertex lifted onto the surface.
+ */
+function fieldRoof(p: Part, r: XY[], extra: XY[], z: (q: XY, ring: number) => number, nrm: (q: XY, ring: number) => V3) {
+  // drop interior points that sit on the ring or on one another
+  const pts: XY[] = []
+  for (const q of extra) {
+    if (!inside(r, q) || nearest(r, q).d < 0.2) continue
+    if (pts.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 0.3)) continue
+    pts.push(q)
+  }
+  const all = [...r, ...pts]
+  const ri = (i: number) => (i < r.length ? i : -1)
+  const P = (i: number): V3 => [all[i][0], all[i][1], z(all[i], ri(i))]
+  const N = (i: number): V3 => nrm(all[i], ri(i))
+  for (const [a, b, c] of cdt(r, pts)) p.tri(P(a), P(b), P(c), undefined, undefined, undefined, [N(a), N(b), N(c)])
+}
+
+/** Points along a ring's inside at distance d, every s metres, where that distance holds. */
+function offsetRow(r: XY[], d: number, s: number): XY[] {
+  const out: XY[] = []
+  for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (L < 1e-6) continue
+    const ix = -(b[1] - a[1]) / L, iy = (b[0] - a[0]) / L // inward (left of a ccw edge)
+    const m = Math.max(1, Math.round(L / s))
+    for (let k = 0; k < m; k++) {
+      const t = (k + 0.5) / m, q: XY = [a[0] + (b[0] - a[0]) * t + ix * d, a[1] + (b[1] - a[1]) * t + iy * d]
+      if (inside(r, q) && Math.abs(nearest(r, q).d - d) < 0.15 * d + 0.05) out.push(q)
+    }
+  }
+  return out
+}
+
+/** Grid points inside a ring, at least `margin` from its edges and outside `hole`. */
+function gridIn(r: XY[], g: number, margin: number, hole?: XY[]): XY[] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (const p of r) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]) }
+  const out: XY[] = []
+  for (let y = y0 + g / 2; y < y1; y += g) for (let x = x0 + g / 2; x < x1; x += g) {
+    const q: XY = [x, y]
+    if (!inside(r, q) || nearest(r, q).d < margin) continue
+    if (hole && (inside(hole, q) || nearest(hole, q).d < margin)) continue
+    out.push(q)
+  }
+  return out
 }
 
 /** A copper dome over a roundish ring: rings scaled towards its centroid. */
@@ -297,10 +457,24 @@ function build(D: boolean): M {
     }
     // the copper vault (OSM 1043614698), rising to the crest
     // The copper (OSM 1043614698 maps only its crest) covers the whole hall
-    // in the photos, from the stone band up: drawn over the hall's own ring,
-    // smoothed so its insets stay clean.
-    const vr = inset(simplify(r, D ? 2.5 : 3.5), 0.4)
-    vault(M, vr, HALL_BAND - 0.05, HALL_TOP - HALL_BAND + 0.05, 7, D ? 6 : 3)
+    // in the photos, from the stone band up: drawn over the hall's own ring.
+    // It is one smooth surface, its height a quarter sine of the distance
+    // in from the band's top edge (7 m to the crest), so it starts exactly
+    // on that edge (no gap) and rolls up to the crest without steps.
+    const H = HALL_TOP - HALL_BAND, DEPTH = 7
+    const hz = (q: XY, i: number) => (i >= 0 ? HALL_BAND : HALL_BAND + H * Math.sin((Math.min(1, nearest(r, q).d / DEPTH) * Math.PI) / 2))
+    const hn = (q: XY, i: number): V3 => {
+      let gx: number, gy: number, u = 0
+      if (i >= 0) { const L = Math.hypot(vn[i][0], vn[i][1]) || 1; gx = -vn[i][0] / L; gy = -vn[i][1] / L } else {
+        const { d, p } = nearest(r, q)
+        u = Math.min(1, d / DEPTH); gx = (q[0] - p[0]) / (d || 1); gy = (q[1] - p[1]) / (d || 1)
+      }
+      const s = u >= 1 ? 0 : ((H * Math.PI) / (2 * DEPTH)) * Math.cos((u * Math.PI) / 2)
+      const L = Math.hypot(gx * s, gy * s, 1)
+      return [(-gx * s) / L, (-gy * s) / L, 1 / L]
+    }
+    const rows = D ? [0.2, 0.45, 0.7, 1] : [0.45, 1]
+    fieldRoof(M.copper, r, rows.flatMap((u) => offsetRow(r, u * DEPTH, D ? 3 : 7)), hz, hn)
   }
 
   // Layered stone terraces of the public wing, each with its ribbon windows.
@@ -350,13 +524,30 @@ function build(D: boolean): M {
   // with height, so every band's edge rises and falls like the crest.
   const TOP = CUR + 17
   const wave = (x: number, y: number) => 2.0 * (1 - Math.cos((2 * Math.PI * (y + 0.35 * x - 20)) / 45))
-  for (const [id, z0, z1, b] of tiers) {
-    const r = ring(id, D)
-    const lift = (i: number, z: number) => z + (wave(r[i][0], r[i][1]) * Math.max(0, z - CUR)) / (TOP - CUR)
-    // the lowest tier stands in the slope: a plain plinth up to the plaza
-    if (z0 === 0) { plain(M.stone, r, 0, CUR); banded(M, r, CUR, z1, 1, lift) }
-    else banded(M, r, z0, z1, b, lift)
-    cap(M.roof, r, (i) => lift(i, z1))
+  const liftAt = (x: number, y: number, z: number) => z + (wave(x, y) * Math.max(0, z - CUR)) / (TOP - CUR)
+  for (let t = 0; t < tiers.length; t++) {
+    const [id, z0, z1, b] = tiers[t], r = ring(id, D)
+    const lift = (i: number, z: number) => liftAt(r[i][0], r[i][1], z)
+    // the lowest tier stands in the slope: a plain plinth up to the plaza,
+    // set in line with the recessed first ribbon window so the band stands
+    // on it (no ledge, which would be a top face under the street)
+    if (z0 === 0) {
+      profileWalls(r, [{ d: -0.45, z: 0 }, { d: -0.45, z: CUR }], [M.stone])
+      banded(M, r, CUR, z1, 1, lift)
+    } else banded(M, r, z0, z1, b, lift)
+    // The roof follows the same swell as the bands. A cap ear-clipped from
+    // the ring alone is long slivers that cut straight across the swell, so
+    // the tier above hung over it or sank into it; instead the roof is the
+    // wave surface itself, through the foot of the tier above (so that tier
+    // stands on it) and a grid on the open terrace, smooth-shaded.
+    const up = t + 1 < tiers.length ? ring(tiers[t + 1][0], D) : undefined
+    const foot: XY[] = up ? (() => { const un = vnormals(up); return up.map((q, i) => [q[0] - un[i][0] * 0.45, q[1] - un[i][1] * 0.45] as XY) })() : []
+    const g = D ? 5 : 14, k = (z1 - CUR) / (TOP - CUR)
+    fieldRoof(M.roof, r, [...foot, ...gridIn(r, g, 0.4 * g, up)], (q) => liftAt(q[0], q[1], z1), (q) => {
+      const dw = (2 * Math.sin((2 * Math.PI * (q[1] + 0.35 * q[0] - 20)) / 45) * 2 * Math.PI) / 45
+      const L = Math.hypot(k * 0.35 * dw, k * dw, 1)
+      return [(-k * 0.35 * dw) / L, (-k * dw) / L, 1 / L]
+    })
   }
   return M
 }

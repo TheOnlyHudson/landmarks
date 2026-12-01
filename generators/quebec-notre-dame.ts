@@ -58,6 +58,11 @@
  * Doubts: the plan of the towers is drawn symmetric although OSM puts the
  * belfry 1.5 m further south; the east annexes are plain blocks; nave height
  * estimated from the aerial; the side chapels are left out.
+ *
+ * Flicker pass: the frontispiece and the two towers have no stone top caps
+ * under their cornices' tops (they lay in the same plane); the front's
+ * cornice block stops 0.2 m inside the towers' cornices and runs 0.2 m into
+ * the nave, so its ends no longer lie on the walls they meet.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -151,8 +156,10 @@ function build(): M {
 
   // ---- The west front: the frontispiece with its pediment and attic.
   {
-    cbox(m.stone, FRONT, 0, ENT, { top: true })
-    cbox(m.trim, rect(FRONT.x0, FRONT.x1, YF - 0.5, YT), ENT - 1.0, ENT, { top: true, bottom: true })
+    cbox(m.stone, FRONT, 0, ENT, { top: false })
+    // (its ends stop 0.2 m short, inside the towers' cornices, and its back
+    // runs 0.2 m on into the nave, off the walls)
+    cbox(m.trim, rect(FRONT.x0 + 0.2, FRONT.x1 - 0.2, YF - 0.5, YT + 0.2), ENT - 1.0, ENT, { top: true, bottom: true })
     const f = rectFace(FRONT, 's')
     // pilasters, the main door and the great round-headed window
     for (const s of [0, f.len - 1.0]) fblock(m.trim, f, s, s + 1.0, 0, ENT - 1.0, 0.4, false)
@@ -186,7 +193,7 @@ function build(): M {
   // with the belfry, its bell dome and the two-stage open lantern.
   for (const T of [TN, TS]) {
     const top = T === TN ? TOWER_N : TOWER_S
-    cbox(m.stone, T, 0, top, { top: true })
+    cbox(m.stone, T, 0, top, { top: false })
     cbox(m.trim, grow(T, 0.35), ENT - 1.0, ENT, { top: true, bottom: true })
     cbox(m.trim, grow(T, 0.4), top - 1.0, top, { top: true, bottom: true })
     for (const side of ['s', 'w', 'e'] as const) {
