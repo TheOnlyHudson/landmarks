@@ -31,9 +31,9 @@
  *     https://commons.wikimedia.org/wiki/File:Edificio_del_Ministerio_de_las_Fuerzas_Armadas_Revolucionarias.jpg
  *   - Cuban ministry of defence.jpg, James Emery, CC BY 2.0
  *     https://commons.wikimedia.org/wiki/File:Cuban_ministry_of_defence.jpg
- *   - Plaza de la Revolución La Havana Cuba 20250829 005.jpg and 007.jpg
+ *   - Plaza de la Revolución (La Havana, Cuba) 20250829 005.jpg and 007.jpg, Germanramos2, CC BY-SA 4.0
  *     (from the memorial: the symmetric bays, the top storey, turrets)
- *     https://commons.wikimedia.org/wiki/File:Plaza_de_la_Revoluci%C3%B3n_La_Havana_Cuba_20250829_005.jpg
+ *     https://commons.wikimedia.org/wiki/File:Plaza_de_la_Revoluci%C3%B3n_(La_Havana,_Cuba)_20250829_005.jpg
  *
  * Numbers (no published height found; estimated)
  * - The tower face is as tall as 0.96 of its 65 m width on both photos:

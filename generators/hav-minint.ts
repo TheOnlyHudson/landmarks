@@ -36,9 +36,9 @@
  *   - Iconic image of Che Guevara at Revolution Square, Havana, Cuba
  *     (314096146).jpg, Paul Mannix, CC BY 2.0 (the tower's base and side)
  *     https://commons.wikimedia.org/wiki/File:Iconic_image_of_Che_Guevara_at_Revolution_Square,_Havana,_Cuba_(314096146).jpg
- *   - Plaza de la Revolución La Havana Cuba 20250829 001.jpg (from the
+ *   - Plaza de la Revolución (La Havana, Cuba) 20250829 001.jpg, Germanramos2, CC BY-SA 4.0 (from the
  *     memorial; the tower's depth and the roof)
- *     https://commons.wikimedia.org/wiki/File:Plaza_de_la_Revoluci%C3%B3n_La_Havana_Cuba_20250829_001.jpg
+ *     https://commons.wikimedia.org/wiki/File:Plaza_de_la_Revoluci%C3%B3n_(La_Havana,_Cuba)_20250829_001.jpg
  *   - Relieve escultórico del Che Guevara en el edificio del Ministerio del
  *     Interior 01–08.jpg, Luis Alvaz, CC BY-SA 4.0 (close-ups: star, script)
  *

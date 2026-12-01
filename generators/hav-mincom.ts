@@ -37,7 +37,7 @@
  *     — near square-on: the curved wing, the stair tower, ribbon windows.
  *   - Mural de Camilo Cienfuegos en Plaza de la Revolución - panoramio.jpg,
  *     DnTrotaMundos, CC BY 3.0 (the panel's depth and its foot)
- *   - Plaza de la Revolución La Havana Cuba 20250829 008.jpg (from the
+ *   - Plaza de la Revolución (La Havana, Cuba) 20250829 008.jpg, Germanramos2, CC BY-SA 4.0 (from the
  *     memorial: the panel stands flush on the straight east wing, at its
  *     west end where the curve begins; the wing runs on 0.97 panel-widths
  *     past it, as in the front photo)
