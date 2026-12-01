@@ -1,0 +1,55 @@
+{
+  "id": "sao-paulo-memorial-parlatino",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "niemeyer",
+    "modernist",
+    "government"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "Alex Wohlbruck",
+      "kind": "person",
+      "role": "creator",
+      "github": "alexwohlbruck"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Memorial da América Latina, Oscar Niemeyer (5878280020).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Memorial_da_Am%C3%A9rica_Latina,_Oscar_Niemeyer_(5878280020).jpg",
+      "author": "Arte Fora do Museu",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Parlatino.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Parlatino.jpg",
+      "author": "Nselmo",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Parlamento Latino-Americano, Memorial 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Parlamento_Latino-Americano,_Memorial_1.jpg",
+      "author": "Dennis Fidalgo",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Buergerplatz,NiemeyerS.P..jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Buergerplatz,NiemeyerS.P..jpg",
+      "author": "JanManu",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/sao-paulo-memorial-parlatino.glb",
+  "source": "generators/sao-paulo-memorial-parlatino.ts"
+}
