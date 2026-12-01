@@ -9,6 +9,7 @@
   "elevation": 0,
   "minzoom": 14,
   "replaces": [
-    "way/23920006"
+    "way/23920006",
+    "way/1204415492"
   ]
 }
