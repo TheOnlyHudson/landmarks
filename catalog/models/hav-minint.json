@@ -5,7 +5,9 @@
   "type": "building",
   "tags": [
     "government",
-    "modernist"
+    "modernist",
+    "public-art",
+    "relief"
   ],
   "reviewStatus": "unreviewed",
   "credits": [
@@ -20,9 +22,45 @@
       "kind": "ai",
       "model": "Claude Opus 5.5",
       "role": "procedural modeling"
+    },
+    {
+      "name": "Enrique Ávila González",
+      "kind": "person",
+      "role": "artist, Che Guevara steel relief (1993 original)",
+      "url": "https://es.wikipedia.org/wiki/Enrique_%C3%81vila_Gonz%C3%A1lez"
+    },
+    {
+      "name": "Alberto Korda",
+      "kind": "person",
+      "role": "photographer, Guerrillero Heroico (1960), basis of the relief",
+      "url": "https://en.wikipedia.org/wiki/Alberto_Korda"
     }
   ],
   "references": [
+    {
+      "title": "Cuba 2013-01-21 (8480534823)",
+      "url": "https://commons.wikimedia.org/wiki/File:Cuba_2013-01-21_(8480534823).jpg",
+      "author": "Guillaume Baviere",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Cuba 2013-01-21 (8480534243)",
+      "url": "https://commons.wikimedia.org/wiki/File:Cuba_2013-01-21_(8480534243).jpg",
+      "author": "Guillaume Baviere",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Relieve escultórico del Che Guevara en el edificio del Ministerio del Interior 05",
+      "url": "https://commons.wikimedia.org/wiki/File:Relieve_escult%C3%B3rico_del_Che_Guevara_en_el_edificio_del_Ministerio_del_Interior_05.jpg",
+      "author": "Luis Alvaz",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Iconic image of Che Guevara at Revolution Square, Havana, Cuba (314096146)",
+      "url": "https://commons.wikimedia.org/wiki/File:Iconic_image_of_Che_Guevara_at_Revolution_Square,_Havana,_Cuba_(314096146).jpg",
+      "author": "Paul Mannix",
+      "license": "CC BY 2.0"
+    },
     {
       "title": "Havana interior ministry",
       "url": "https://commons.wikimedia.org/wiki/File:Havana_interior_ministry.jpg",
@@ -43,5 +81,6 @@
     }
   ],
   "file": "models/hav-minint.glb",
-  "source": "generators/hav-minint.ts"
+  "source": "generators/hav-minint.ts",
+  "description": "The Ministry of the Interior on the Plaza de la Revolución: the nine-storey brise-soleil slab and the stone tower carrying Enrique Ávila González's 1993 steel portrait of Che Guevara with \"Hasta la victoria siempre\"."
 }
