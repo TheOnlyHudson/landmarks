@@ -8,7 +8,8 @@
  * A square central block whose front is a tall loggia of sixteen stone
  * pillars under a solid attic, raised on a podium and reached by a broad
  * marble stair; two long five-storey wings splay forward from it at about
- * 45°; red tiled roofs.
+ * 45°; red tiled roofs round the edges of their ranges, flat roofs and
+ * courts between (drawn as a 12 m red band round a pale flat roof).
  *
  * Map frame: x east, y north, z up, metres; bearing 20.2°, the central
  * block's axis (OSM edges at 20.2° and 110°). Anchor at the area centroid
@@ -43,8 +44,9 @@
  *   4.3 m; the loggia 3 m deep; the attic to 24.0. The rest of the
  *   central block 21.5 (aerial, a storey below the attic); the wings
  *   19.5 (photo: their roofline behind the front, five storeys).
- * - Stair: 54.5 m wide, six broad flights (0.87 m each) over 16 m
- *   (aerial, estimated; outside OSM's outline).
+ * - Stair: 54.5 m wide, eight broad flights (0.65 m each) over 24 m
+ *   (aerial from the memorial, where it is about as deep as the loggia
+ *   is tall plus its podium; estimated; outside OSM's outline).
  * - Windows: the wings and the block's sides two storeys to a panel per
  *   4.2 m bay (aerial: regular punched windows); the loggia's back wall
  *   glazed, its middle three openings bronze doors (photo).
@@ -63,9 +65,9 @@
  */
 import { Part, writeGlb, type V3 } from './mesh'
 import { finish, PALETTE, windowVariant } from './palette'
-import { box, face, panel, prism, ccw, type XY } from './hav-plaza-kit'
+import { box, face, panel, prism, ccw, offsetRing, capRing, quad, type XY } from './hav-plaza-kit'
 
-const stone = new Part(), win = new Part(), roof = new Part(), marble = new Part(), entrance = new Part()
+const stone = new Part(), win = new Part(), roof = new Part(), marble = new Part(), entrance = new Part(), flat = new Part()
 
 const WEST: XY[] = [[-144.8, 30.5], [-78.8, -36.4], [-42.8, -35.4], [-42.1, 8.7], [-63.8, 8.7], [-115.4, 61.4]]
 const EAST: XY[] = [[31.8, -33.2], [79.5, -31.6], [147.4, 35.1], [119.1, 65.6], [59.8, 9.4], [29.4, 10.2]]
@@ -73,9 +75,20 @@ const LF = 19.6 // the loggia's back wall
 const CENTRAL: XY[] = [[-42.8, -35.4], [-42.9, -44.6], [-31.8, -44.6], [-31.9, -54.0], [17.7, -54.0], [28.7, -53.3], [28.9, -41.5], [31.8, -41.5], [31.8, -33.2], [29.4, 10.2], [29.4, 15.4], [24.3, 15.4], [24.3, LF], [-36.8, LF], [-36.8, 15.7], [-42.1, 15.7], [-42.1, 8.7]]
 const WH = 19.5, CH = 21.5, AT = 24.0, PODIUM = 5.2, PL = 17.8
 
-prism(stone, WEST, 0, WH, roof)
-prism(stone, EAST, 0, WH, roof)
+/** Walls, and a roof of red tile round its edge (12 m, the ranges) over a pale flat roof between them (aerial). */
+function block(ring: XY[], H: number) {
+  prism(stone, ring, 0, H, null)
+  const r = ccw(ring), inner = offsetRing(r, -12)
+  for (let i = 0; i < r.length; i++) {
+    const j = (i + 1) % r.length
+    quad(roof, [...r[i], H] as [number, number, number], [...r[j], H] as [number, number, number], [...inner[j], H] as [number, number, number], [...inner[i], H] as [number, number, number])
+  }
+  capRing(flat, inner, H)
+}
+block(WEST, WH)
+block(EAST, WH)
 prism(stone, CENTRAL, 0, CH, roof)
+capRing(flat, [[-30.8, -42.0], [19.8, -42.0], [19.8, 7.6], [-30.8, 7.6]], CH + 0.04) // its flat middle, inside a 12 m tiled range
 // The front block under the attic, 20 m deep, rising to 24 m.
 box(stone, -36.8, 24.3, 0, LF, CH, AT, roof)
 
@@ -120,12 +133,12 @@ box(stone, X1 - 4.3, X1, LF, FY, PODIUM, PL, null)
 }
 
 // The stair: six broad flights down to the forecourt (outside OSM's outline).
-for (let s = 0; s < 6; s++) {
-  const z1 = PODIUM - s * (PODIUM / 6)
-  box(marble, -33.5, 21.0, FY + s * 2.67, FY + (s + 1) * 2.67, 0, z1, marble)
+for (let s = 0; s < 8; s++) {
+  const z1 = PODIUM - s * (PODIUM / 8)
+  box(marble, -33.5, 21.0, FY + s * 3, FY + (s + 1) * 3, 0, z1, marble)
 }
 // Stepped stone cheeks either side of the stair.
-for (const x of [-35.5, 21.0]) box(stone, x, x + 2.0, FY, FY + 16, 0, 1.6, stone)
+for (const x of [-35.5, 21.0]) box(stone, x, x + 2.0, FY, FY + 24, 0, 1.6, stone)
 
 const parts = [
   { part: stone, material: finish('palacio-limestone', 0xd9d1bf) },
@@ -133,6 +146,7 @@ const parts = [
   { part: roof, material: finish('palacio-roof', 0xc99079) }, // red tile and membrane roofs (aerial), pulled light
   { part: marble, material: finish('palacio-marble', 0xe8e6e1) },
   { part: entrance, material: PALETTE.entrance },
+  { part: flat, material: PALETTE.roof },
 ]
 const triangles = parts.reduce((s, { part }) => s + part.triangles, 0)
 if (triangles > 5000) throw new Error(`Triangle budget exceeded: ${triangles}`)
