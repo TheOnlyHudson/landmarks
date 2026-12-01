@@ -1,0 +1,47 @@
+{
+  "id": "hav-mincom",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "government",
+    "modernist"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "Alex Wohlbruck",
+      "kind": "person",
+      "github": "alexwohlbruck",
+      "role": "creator"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "model": "Claude Opus 5.5",
+      "role": "procedural modeling"
+    }
+  ],
+  "references": [
+    {
+      "title": "Mural de Camilo Cienfuegos en Plaza de la Revolución - panoramio",
+      "url": "https://commons.wikimedia.org/wiki/File:Mural_de_Camilo_Cienfuegos_en_Plaza_de_la_Revoluci%C3%B3n_-_panoramio.jpg",
+      "author": "DnTrotaMundos",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Camilo Cienfuegos Plaza de la Revolucion",
+      "url": "https://commons.wikimedia.org/wiki/File:Camilo_Cienfuegos_Plaza_de_la_Revolucion.jpg",
+      "author": "Elserbio00",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Homenaje a Camilo Cienfuegos en La Habana",
+      "url": "https://commons.wikimedia.org/wiki/File:Homenaje_a_Camilo_Cienfuegos_en_La_Habana.jpg",
+      "author": "Carlos Reusser Monsalvez",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "file": "models/hav-mincom.glb",
+  "source": "generators/hav-mincom.ts"
+}
