@@ -1,0 +1,62 @@
+{
+  "id": "sao-paulo-memorial-mao",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "sculpture",
+  "tags": [
+    "sculpture",
+    "public-art",
+    "niemeyer",
+    "concrete"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "Alex Wohlbruck",
+      "kind": "person",
+      "role": "creator",
+      "github": "alexwohlbruck"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    },
+    {
+      "name": "Oscar Niemeyer",
+      "kind": "person",
+      "role": "artist, Mão",
+      "url": "https://en.wikipedia.org/wiki/Oscar_Niemeyer"
+    }
+  ],
+  "references": [
+    {
+      "title": "Buergerplatz,NiemeyerS.P..jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Buergerplatz,NiemeyerS.P..jpg",
+      "author": "JanManu",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Memorial da América Latina 02.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Memorial_da_Am%C3%A9rica_Latina_02.JPG",
+      "author": "Dornicke",
+      "license": "Public domain"
+    },
+    {
+      "title": "Memorial da América Latina, vista geral.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Memorial_da_Am%C3%A9rica_Latina,_vista_geral.jpg",
+      "author": "Dornicke",
+      "license": "Public domain"
+    },
+    {
+      "title": "Area externa do Memorial da America Latina à noite.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Area_externa_do_Memorial_da_America_Latina_%C3%A0_noite.jpg",
+      "author": "Nselmo",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/sao-paulo-memorial-mao.glb",
+  "source": "generators/sao-paulo-memorial-mao.ts"
+}
