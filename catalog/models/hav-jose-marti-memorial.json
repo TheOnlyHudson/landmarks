@@ -1,0 +1,55 @@
+{
+  "id": "hav-jose-marti-memorial",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "monument",
+  "tags": [
+    "monument",
+    "tower",
+    "memorial",
+    "statue"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "Alex Wohlbruck",
+      "kind": "person",
+      "github": "alexwohlbruck",
+      "role": "creator"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "model": "Claude Opus 5.5",
+      "role": "procedural modeling"
+    }
+  ],
+  "references": [
+    {
+      "title": "José Martí Memorial - panoramio",
+      "url": "https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Mart%C3%AD_Memorial_-_panoramio.jpg",
+      "author": "Eric Marshall",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Memorial José Martí, Cuba",
+      "url": "https://commons.wikimedia.org/wiki/File:Memorial_Jos%C3%A9_Mart%C3%AD,_Cuba.jpg",
+      "author": "Unknown",
+      "license": "Public domain"
+    },
+    {
+      "title": "Monumento a José Martí en La Habana 01",
+      "url": "https://commons.wikimedia.org/wiki/File:Monumento_a_Jos%C3%A9_Mart%C3%AD_en_La_Habana_01.jpg",
+      "author": "Luis Alvaz",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Cuba habana revolution star",
+      "url": "https://commons.wikimedia.org/wiki/File:Cuba_habana_revolution_star.JPG",
+      "author": "Stan J. Klimas",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/hav-jose-marti-memorial.glb",
+  "source": "generators/hav-jose-marti-memorial.ts"
+}
