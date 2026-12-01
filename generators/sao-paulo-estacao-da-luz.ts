@@ -58,7 +58,7 @@
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
 import {
-  archFill, barrel, box, faces, farch, fblock, fgable, finishModel, fpanel, hip, ledge, pavilionRoof, pyramid, rect, spike, windowRow,
+  archFill, barrel, box, faces, farch, fblock, fgable, finishModel, fpanel, grow, hip, ledge, pavilionRoof, pyramid, rect, spike, windowRow,
   type Face, type Rect,
 } from './sao-paulo-luz-kit'
 
@@ -314,7 +314,6 @@ for (const r of [rect(-93.8, -70.4, 19.4, 30.9), rect(57.2, 81.4, 19.9, 31.0)]) 
   }
 }
 
-function grow(r: Rect, d: number): Rect { return rect(r.x0 - d, r.x1 + d, r.y0 - d, r.y1 + d) }
 
 // ---------------------------------------------------------------------------
 

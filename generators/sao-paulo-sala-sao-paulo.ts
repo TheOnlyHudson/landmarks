@@ -110,8 +110,8 @@ for (const [f, s0, s1] of [[F.e, 1, YN - YS - 1], [F.n, 10, X1 - X0 - 1]] as [Fa
 
 // South-east end: lower, rounded, chamfered corners, from the outline.
 {
-  const ring: [number, number][] = [[X1, YS], [X0, YS], [X0, -41.7], [-22, -55.3], [-4.9, -69], [2.4, -70.6], [10.2, -72.1], [14.6, -69.2], [31.3, -48]].reverse() as [number, number][]
-  const ccw = ring.reverse()
+  const ring: [number, number][] = [[X1, YS], [X0, YS], [X0, -41.7], [-22, -55.3], [-4.9, -69], [2.4, -70.6], [10.2, -72.1], [14.6, -69.2], [31.3, -48]] // counter-clockwise from above
+  const ccw = ring
   const H = 19.8
   const at = (z: number): V3[] => ccw.map(([x, y]) => [x, y, z])
   stone.loft([at(0), at(H)])
