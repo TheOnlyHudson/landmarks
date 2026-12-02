@@ -161,7 +161,7 @@ function build(D: boolean) {
   /** A free column with base, shaft and capital, abacus on top at z1. */
   const column = (x: number, y: number, z0: number, z1: number, r: number) => {
     if (D) {
-      lathe(trim, x, y, [[r * 1.25, z0], [r * 1.25, z0 + 0.25], [r * 1.05, z0 + 0.4], [r, z0 + 0.55], [r * 0.9, z1 - 0.95], [r * 0.98, z1 - 0.85], [r * 1.35, z1 - 0.3], [r * 1.35, z1 - 0.3]], 16)
+      lathe(trim, x, y, [[r * 1.25, z0], [r * 1.25, z0 + 0.25], [r * 1.05, z0 + 0.4], [r, z0 + 0.55], [r * 0.9, z1 - 0.95], [r * 0.98, z1 - 0.85], [r * 1.35, z1 - 0.3]], 16)
       box(trim, rect(x - r * 1.5, x + r * 1.5, y - r * 1.5, y + r * 1.5), z1 - 0.3, z1, { bottom: true })
       box(trim, rect(x - r * 1.4, x + r * 1.4, y - r * 1.4, y + r * 1.4), z0 - 0.15, z0, { top: false })
     } else {

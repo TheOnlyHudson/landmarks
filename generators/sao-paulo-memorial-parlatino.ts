@@ -104,6 +104,12 @@ function build(D: boolean) {
         white.tri(floor(ra), pts[q + 1], pts[q], undefined, undefined, undefined, [nn, nn, nn])
       }
     }
+    {
+      // The rib's inner end, facing the hub.
+      const [r0, z0] = prof[0], nn: V3 = [-c, -s, 0]
+      white.tri(P(r0, ROOF, 1), P(r0, ROOF, -1), P(r0, z0, -1), undefined, undefined, undefined, [nn, nn, nn])
+      white.tri(P(r0, ROOF, 1), P(r0, z0, -1), P(r0, z0, 1), undefined, undefined, undefined, [nn, nn, nn])
+    }
     for (let q = 0; q < prof.length - 1; q++) {
       const [ra, za] = prof[q], [rb, zb] = prof[q + 1]
       const dr = rb - ra, dz = zb - za, l = Math.hypot(dr, dz) || 1
@@ -150,11 +156,14 @@ function build(D: boolean) {
       white.tri(A, B, C, undefined, undefined, undefined, [nn, nn, nn]); white.tri(A, C, E, undefined, undefined, undefined, [nn, nn, nn])
       white.tri(A, C, B, undefined, undefined, undefined, [m, m, m]); white.tri(A, E, C, undefined, undefined, undefined, [m, m, m])
     }
-    const out: V3 = [c, s, 0], rF = R + depth
+    // The thick front edge: its outer face, its inner face 0.3 m back, and the soffit between them.
+    const out: V3 = [c, s, 0], inn: V3 = [-c, -s, 0], rF = R + depth, rB = rF - 0.3, down: V3 = [0, 0, -1]
+    const q = (A: V3, B: V3, C: V3, E: V3, nn: V3) => { white.tri(A, B, C, undefined, undefined, undefined, [nn, nn, nn]); white.tri(A, C, E, undefined, undefined, undefined, [nn, nn, nn]) }
     for (let j = 0; j < n; j++) {
-      const a = ws[j], b = ws[j + 1], za = edge(a), zb = edge(b)
-      const A: V3 = P(a, rF, za), B: V3 = P(b, rF, zb), C: V3 = P(b, rF, Math.max(0, zb - T)), E: V3 = P(a, rF, Math.max(0, za - T))
-      white.tri(A, B, C, undefined, undefined, undefined, [out, out, out]); white.tri(A, C, E, undefined, undefined, undefined, [out, out, out])
+      const a = ws[j], b = ws[j + 1], za = edge(a), zb = edge(b), la = Math.max(0, za - T), lb = Math.max(0, zb - T)
+      q(P(a, rF, za), P(b, rF, zb), P(b, rF, lb), P(a, rF, la), out)
+      q(P(b, rB, zb), P(a, rB, za), P(a, rB, la), P(b, rB, lb), inn)
+      if (la > 0 || lb > 0) q(P(a, rF, la), P(b, rF, lb), P(b, rB, lb), P(a, rB, la), down)
     }
   }
 

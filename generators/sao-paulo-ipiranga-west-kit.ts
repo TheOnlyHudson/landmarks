@@ -207,10 +207,10 @@ export function blob(p: Part, f: Face, s: number, z: number, r: number, seed: nu
  * With `detail` it writes models/<id>.detail.glb under the detail budget
  * (40,000 triangles, 1.5 MB) instead of the low model's.
  */
-export async function finishModel(id: string, name: string, parts: Array<{ part: Part; material: any }>, extras: Record<string, unknown>, limit = 6500, detail = false) {
+export async function finishModel(id: string, name: string, parts: Array<{ part: Part; material: any }>, extras: Record<string, unknown>, limit?: number, detail = false) {
   const used = parts.filter(({ part }) => part.triangles > 0)
   const triangles = used.reduce((s, { part }) => s + part.triangles, 0)
-  const cap = detail ? Math.min(limit, 40000) : limit
+  const cap = detail ? Math.min(limit ?? 40000, 40000) : limit ?? 6500
   if (triangles > cap) throw new Error(`${id}: triangle budget exceeded: ${triangles}`)
   if (used.length > 6) throw new Error(`${id}: ${used.length} materials, at most six`)
   const glb = writeGlb(name, used, { license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at the ground anchor', ...extras })
@@ -230,7 +230,8 @@ export function lathe(p: Part, x: number, y: number, prof: [number, number][], n
   for (let k = 0; k < prof.length - 1; k++) {
     const [r0, z0] = prof[k], [r1, z1] = prof[k + 1]
     if (r0 < 1e-6 && r1 < 1e-6) continue
-    const dz = z1 - z0, dr = r0 - r1, l = Math.hypot(dz, dr) || 1
+    const dz = z1 - z0, dr = r0 - r1, l = Math.hypot(dz, dr)
+    if (l < 1e-9) continue
     const nm = (a: number): V3 => [(Math.cos(a) * dz) / l, (Math.sin(a) * dz) / l, dr / l]
     for (let i = 0; i < n; i++) {
       const aa = a0 + (2 * Math.PI * i) / n, ab = a0 + (2 * Math.PI * (i + 1)) / n
@@ -270,10 +271,19 @@ const nAt = (F: Frame, n: V3): V3 => unit3(add3(mul3(cross3(F.l, F.u), n[0]), ad
 /** A smooth tube along a local path with per-point radii, n sides, capped. */
 export function tube(p: Part, F: Frame, path: V3[], radii: number[], n = 8) {
   const N = path.length
+  // Carry one frame along the path (parallel transport), so neighbouring
+  // rings never turn against each other and pinch the tube.
+  let prev: V3 | null = null
   const rings: { v: V3; n: V3 }[][] = path.map((c, i) => {
     const t = unit3([0, 1, 2].map((k) => path[Math.min(i + 1, N - 1)][k] - path[Math.max(0, i - 1)][k]) as V3)
-    const ref: V3 = Math.abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1]
-    const a = unit3(cross3(ref, t)), b = cross3(t, a)
+    let a: V3
+    if (prev) {
+      const d = prev[0] * t[0] + prev[1] * t[1] + prev[2] * t[2]
+      const q: V3 = [prev[0] - t[0] * d, prev[1] - t[1] * d, prev[2] - t[2] * d]
+      a = Math.hypot(...q) > 1e-6 ? unit3(q) : unit3(cross3(Math.abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], t))
+    } else a = unit3(cross3(Math.abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], t))
+    prev = a
+    const b = cross3(t, a)
     return Array.from({ length: n }, (_, j) => {
       const th = (2 * Math.PI * j) / n, d = add3(mul3(a, Math.cos(th)), mul3(b, Math.sin(th)))
       return { v: at(F, add3(c, mul3(d, radii[i]))), n: nAt(F, d) }
@@ -444,23 +454,28 @@ export function barrel(o: {
 export function pylon(p: Part, cx: number, cy: number, hx: number, hy: number, top: (x: number, y: number) => number, n = 20) {
   const alongX = hx >= hy, r = Math.min(hx, hy), L = Math.max(hx, hy) - r
   const ring: { q: XY; n: V3 }[] = []
-  for (let i = 0; i < n; i++) {
-    const t = i / n, half = t < 0.5, a = half ? -Math.PI / 2 + Math.PI * (t / 0.5) : Math.PI / 2 + Math.PI * ((t - 0.5) / 0.5)
+  const h = Math.max(2, Math.round(n / 2))
+  for (let i = 0; i < 2 * (h + 1); i++) {
+    // Each half-circle from tangent point to tangent point, both ends included.
+    const half = i <= h, k = half ? i : i - h - 1, a = (half ? -Math.PI / 2 : Math.PI / 2) + (Math.PI * k) / h
     const c = half ? L : -L, ca = Math.cos(a), sa = Math.sin(a)
     const dx = c + r * ca, dy = r * sa
     // Along y: the same stadium turned a quarter, which keeps it counter-clockwise.
     ring.push(alongX ? { q: [cx + dx, cy + dy], n: [ca, sa, 0] } : { q: [cx - dy, cy + dx], n: [-sa, ca, 0] })
   }
-  for (let i = 0; i < n; i++) {
-    const A = ring[i], B = ring[(i + 1) % n]
+  const m = ring.length
+  for (let i = 0; i < m; i++) {
+    const A = ring[i], B = ring[(i + 1) % m]
+    if (Math.hypot(A.q[0] - B.q[0], A.q[1] - B.q[1]) < 1e-6) continue
     const a0: V3 = [A.q[0], A.q[1], 0], b0: V3 = [B.q[0], B.q[1], 0], a1: V3 = [A.q[0], A.q[1], top(A.q[0], A.q[1])], b1: V3 = [B.q[0], B.q[1], top(B.q[0], B.q[1])]
     p.tri(a0, b0, b1, undefined, undefined, undefined, [A.n, B.n, B.n])
     p.tri(a0, b1, a1, undefined, undefined, undefined, [A.n, B.n, A.n])
   }
   const C: V3 = [cx, cy, top(cx, cy)]
   const up: V3 = [0, 0, 1]
-  for (let i = 0; i < n; i++) {
-    const A = ring[i].q, B = ring[(i + 1) % n].q
+  for (let i = 0; i < m; i++) {
+    const A = ring[i].q, B = ring[(i + 1) % m].q
+    if (Math.hypot(A[0] - B[0], A[1] - B[1]) < 1e-6) continue
     p.tri(C, [A[0], A[1], top(A[0], A[1])], [B[0], B[1], top(B[0], B[1])], undefined, undefined, undefined, [up, up, up])
   }
 }

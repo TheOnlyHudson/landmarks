@@ -56,7 +56,7 @@
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
-import { bbox, box, finishModel, prism, rect, sheet, type XY } from './sao-paulo-ipiranga-west-kit'
+import { barrel, bbox, beamSweep, box, finishModel, prism, pylon, rect, type XY } from './sao-paulo-ipiranga-west-kit'
 
 const ID = 'sao-paulo-memorial-salao-de-atos'
 const BX = -14.6 // beam and pylon line
@@ -71,65 +71,9 @@ function build(D: boolean) {
   const zOf = (x: number) => CROWN * (1 - (2 * (x - xc) / span) ** 2)
   const yS = (x: number) => -11 + ((x + 15) / 31) * -6
   const yN = (x: number) => 10.7 + ((x + 15) / 31) * 7.7
-  const xs = Array.from({ length: NP + 1 }, (_, k) => xc - span / 2 + (span * k) / NP)
-  {
-    const rows: V3[][] = []
-    const n = D ? 10 : 5
-    for (let i = 0; i <= n; i++) {
-      const t = i / n
-      rows.push(xs.map((x) => [x, yS(x) + (yN(x) - yS(x)) * t, zOf(x)] as V3))
-    }
-    sheet(white, rows, [xc, 0, 60])
-    // The shell's thick rim round each end (0.8 m), and the black glass set 0.6 m in.
-    const T = 0.8
-    const inner = (x: number) => {
-      // The point T inside the parabola, along its inward normal.
-      const dz = -8 * CROWN * (x - xc) / (span * span)
-      const l = Math.hypot(1, dz)
-      return [x + (dz / l) * T, zOf(x) - (1 / l) * T] as [number, number]
-    }
-    for (const [yE, out] of [[yS, -1], [yN, 1]] as [(x: number) => number, number][]) {
-      // The end's outward normal in plan, so each face winds to face out.
-      const ex = 31, ey = yE(16) - yE(-15), el = Math.hypot(ex, ey)
-      const NN: V3 = [(-ey / el) * out, (ex / el) * out, 0]
-      const nq = (part: Part, a: V3, b: V3, c: V3, d2: V3) => {
-        part.tri(a, b, c, undefined, undefined, undefined, [NN, NN, NN])
-        part.tri(a, c, d2, undefined, undefined, undefined, [NN, NN, NN])
-      }
-      for (let k = 0; k < NP; k++) {
-        const a = xs[k], b = xs[k + 1], ia = inner(a), ib = inner(b)
-        const A: V3 = [a, yE(a), zOf(a)], B: V3 = [b, yE(b), zOf(b)]
-        const IA: V3 = [ia[0], yE(ia[0]), Math.max(0, ia[1])], IB: V3 = [ib[0], yE(ib[0]), Math.max(0, ib[1])]
-        nq(white, A, B, IB, IA)
-      }
-      // The glass: a fan under the inner profile, set in from the rim.
-      const set = -out * 0.6
-      const ip = xs.map((x) => inner(x)).filter(([, z]) => z > 0)
-      const ring: XY[] = ip.map(([x, z]) => [x, z])
-      const P = (x: number, z: number): V3 => [x, yE(x) + set, z]
-      const x0 = ring[0][0], x1 = ring[ring.length - 1][0]
-      for (let k = 0; k < ring.length - 1; k++) {
-        const [a, za] = ring[k], [b, zb] = ring[k + 1]
-        nq(glass, P(a, 0), P(b, 0), P(b, zb), P(a, za))
-      }
-      if (D) {
-        // Mullion grid, about 1.6 m square (p8), clipped to the arch.
-        const hw = (z: number) => (span / 2) * Math.sqrt(Math.max(0, 1 - z / CROWN)) - 1.0
-        const d = set + out * 0.08
-        const bar = (a: V3, b: V3, w: number) => {
-          const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz) || 1
-          const nx = (-dz / L) * w / 2, nz = (dx / L) * w / 2
-          const Q = (p: V3, s: number): V3 => [p[0] + nx * s, yE(p[0] + nx * s) + d, p[2] + nz * s]
-          nq(frame, Q(a, -1), Q(b, -1), Q(b, 1), Q(a, 1))
-        }
-        for (let z = 1.6; z < CROWN - 1.2; z += 1.6) { const w = hw(z); bar([xc - w, 0, z], [xc + w, 0, z], 0.14) }
-        for (let x = x0 + 1.6; x < x1 - 0.8; x += 1.6) {
-          const top = CROWN * (1 - (2 * (x - xc) / (span - 2)) ** 2) - 0.2
-          if (top > 0.5) bar([x, 0, 0], [x, 0, top], 0.14)
-        }
-      }
-    }
-  }
+  // The kit's barrel: the shell, its 0.8 m rim round each slanted end, the
+  // glass set 0.6 m in and, in detail, the 1.6 m mullion grid (p8).
+  barrel({ shell: white, rim: white, glass, frame: D ? frame : null, map: (a, u, z) => [u, a, z], u0: xc - span / 2, u1: xc + span / 2, z: zOf, ends: [yS, yN], n: NP, rows: D ? 10 : 5, rimT: 0.8, set: 0.6, grid: 1.6 })
 
   // --- Dark glazed ground floor under the beam, inside the vault's ends, with mullions.
   const gp: XY[] = [[-14.6, -10.3], [13.5, -15.7], [13.5, 16.9], [-14.6, 10.0]]
@@ -140,74 +84,12 @@ function build(D: boolean) {
 
   // --- The beam between the pylons, its ends sweeping into them top and bottom (p7).
   bbox(white, rect(BX - 1.3, BX + 1.3, -27.2, 27.3), B0, B1, 0.3, true)
-  {
-    const R0 = 2.6, R1 = 3.2, n = D ? 10 : 5
-    for (const [yp, s] of [[-29.7, 1], [29.8, -1]] as [number, number][]) {
-      const yEdge = yp + s * 1.25 // the pylon face
-      // The end block's side outline in (y, z): the soffit sweep down to the
-      // pylon face, up the face, and the top sweep back to the beam's top.
-      const bot = Array.from({ length: n + 1 }, (_, k) => {
-        const a = (Math.PI / 2) * (k / n)
-        return [yEdge + s * R0 * (1 - Math.sin(a)), B0 - R0 * (1 - Math.cos(a))] as XY
-      })
-      const topS = Array.from({ length: n + 1 }, (_, k) => {
-        const a = (Math.PI / 2) * (k / n)
-        return [yEdge + s * R1 * (1 - Math.sin(a)), B1 + R1 * (1 - Math.cos(a))] as XY
-      })
-      const outline: XY[] = [...bot, ...[...topS].reverse()]
-      const area = outline.reduce((acc, q, k) => { const r = outline[(k + 1) % outline.length]; return acc + q[0] * r[1] - r[0] * q[1] }, 0)
-      const xa = BX - 1.3, xb = BX + 1.3
-      for (let k = 0; k < outline.length; k++) {
-        const q = outline[k], r = outline[(k + 1) % outline.length]
-        const dy = r[0] - q[0], dz = r[1] - q[1], l = Math.hypot(dy, dz) || 1
-        const nn: V3 = area > 0 ? [0, dz / l, -dy / l] : [0, -dz / l, dy / l]
-        const A: V3 = [xa, q[0], q[1]], B: V3 = [xb, q[0], q[1]], C: V3 = [xb, r[0], r[1]], E: V3 = [xa, r[0], r[1]]
-        white.tri(A, B, C, undefined, undefined, undefined, [nn, nn, nn])
-        white.tri(A, C, E, undefined, undefined, undefined, [nn, nn, nn])
-      }
-      for (const [x, fx] of [[xa, -1], [xb, 1]] as [number, number][]) {
-        const nn: V3 = [fx, 0, 0], c: V3 = [x, yEdge + s * 0.9, (B0 + B1) / 2]
-        for (let k = 0; k < outline.length; k++) {
-          const q = outline[k], r = outline[(k + 1) % outline.length]
-          white.tri(c, [x, q[0], q[1]], [x, r[0], r[1]], undefined, undefined, undefined, [nn, nn, nn])
-        }
-      }
-    }
+  for (const [yp, dir] of [[-29.7, 1], [29.8, -1]] as [number, 1 | -1][]) {
+    beamSweep(white, (sv, w, z) => [w, sv, z], yp + dir * 1.25, dir, B0, B1, 2.6, 3.2, BX - 1.3, BX + 1.3, D ? 10 : 5)
   }
 
   // --- The pylons: rounded shafts, the top cut by a plane falling towards the plaza (p7).
-  for (const y of [-29.7, 29.8]) {
-    const n = D ? 28 : 16, hx = 2.95, hy = 1.25, r = hy
-    const ring: XY[] = []
-    for (let i = 0; i < n; i++) {
-      // A stadium: two semicircles joined by straights, along x.
-      const t = i / n
-      let x: number, yy: number
-      if (t < 0.5) { const a = -Math.PI / 2 + Math.PI * (t / 0.5); x = BX + hx - r + r * Math.cos(a); yy = y + r * Math.sin(a) }
-      else { const a = Math.PI / 2 + Math.PI * ((t - 0.5) / 0.5); x = BX - hx + r + r * Math.cos(a); yy = y + r * Math.sin(a) }
-      ring.push([x, yy])
-    }
-    const top = (x: number) => 30 - ((BX + hx - x) / (2 * hx)) * 4.0 // high on the east, 4 m lower on the west
-    const nrm = (x: number, yy: number): V3 => {
-      // Outward normal of the stadium at a ring point.
-      const cx = Math.max(BX - hx + r, Math.min(BX + hx - r, x))
-      const dx = x - cx, dy = yy - y, l = Math.hypot(dx, dy) || 1
-      return [dx / l, dy / l, 0]
-    }
-    for (let i = 0; i < n; i++) {
-      const a = ring[i], b = ring[(i + 1) % n]
-      const A0: V3 = [a[0], a[1], 0], B0v: V3 = [b[0], b[1], 0], A1: V3 = [a[0], a[1], top(a[0])], B1v: V3 = [b[0], b[1], top(b[0])]
-      const na = nrm(a[0], a[1]), nb = nrm(b[0], b[1])
-      white.tri(A0, B0v, B1v, undefined, undefined, undefined, [na, nb, nb])
-      white.tri(A0, B1v, A1, undefined, undefined, undefined, [na, nb, na])
-    }
-    const cx = ring.reduce((s, p) => s + p[0], 0) / n
-    const C: V3 = [cx, y, top(cx)]
-    for (let i = 0; i < n; i++) {
-      const a = ring[i], b = ring[(i + 1) % n]
-      white.tri(C, [a[0], a[1], top(a[0])], [b[0], b[1], top(b[0])])
-    }
-  }
+  for (const y of [-29.7, 29.8]) pylon(white, BX, y, 2.95, 1.25, (x) => 30 - ((BX + 2.95 - x) / 5.9) * 4.0, D ? 28 : 16)
 
   const lit = (_p: V3, n: V3) => (n[2] > 0.7 ? 0.1 : 0.6)
   return [

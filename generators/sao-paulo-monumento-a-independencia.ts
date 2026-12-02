@@ -137,11 +137,11 @@ function build(D: boolean) {
       }
       for (const x of xs) {
         const hd = x < 0 ? 0 : Math.PI
-        const Fr = frameAt(x, -16.6 - 0.25, LAND + 0.45, hd, 1, 0.3)
+        const Fr = frameAt(x, -16.78, LAND + 0.45, hd, 1, 0.3) // its back on the panel's face (-16.72)
         horse(bronze, Fr, 1.15, { gallop: true, neck: 0.5 }, true)
         rider(Fr, 1.15 / 1.6, false)
       }
-      const Fc = frameAt(0, -16.6 - 0.3, LAND + 0.45, S + Math.PI / 2, 1, 0.3)
+      const Fc = frameAt(0, -16.8, LAND + 0.45, S + Math.PI / 2, 1, 0.3)
       horse(bronze, Fc, 1.2, { rear: 0.35 }, true)
       rider(Fc, 1.2 / 1.6, true)
     }
@@ -240,7 +240,7 @@ function build(D: boolean) {
     // The chariot: its body and, in detail, the wheels.
     bbox(bronze, rect(-1.2, 1.2, -7.4, -5.6), z, z + 1.3, 0.3)
     if (D) for (const e of [-1, 1]) {
-      const Fw: Frame = { o: [e * 1.3, -6.4, z + 0.8], f: [0, 1, 0], l: [e, 0, 0], u: [0, 0, 1] }
+      const Fw: Frame = { o: [e * 1.3, -6.4, z + 0.8], f: [0, 1, 0], l: [-1, 0, 0], u: [0, 0, 1] } // right-handed: f × l = u
       tube(bronze, Fw, [[0, -0.05, 0], [0, 0.05, 0]], [0.8, 0.8], 14)
     }
     // The robed figure in the chariot, raising the standard in her right hand.
