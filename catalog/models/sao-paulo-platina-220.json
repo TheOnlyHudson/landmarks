@@ -9,6 +9,8 @@
     "contemporary"
   ],
   "reviewStatus": "unreviewed",
+  "detail": "models/sao-paulo-platina-220.detail.glb",
+  "detailZoom": 16,
   "credits": [
     {
       "name": "Alex Wohlbruck",
@@ -53,6 +55,24 @@
     {
       "title": "Tatuapé skyline.jpg",
       "url": "https://commons.wikimedia.org/wiki/File:Tatuap%C3%A9_skyline.jpg",
+      "author": "Vrsooo",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Platina220 0322-2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Platina220_0322-2.jpg",
+      "author": "Vrsooo",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Platina 220 (2).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Platina_220_(2).jpg",
+      "author": "Agent010",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Platina220 0322-1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Platina220_0322-1.jpg",
       "author": "Vrsooo",
       "license": "CC BY-SA 4.0"
     }
