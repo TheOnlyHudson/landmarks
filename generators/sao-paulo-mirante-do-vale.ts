@@ -42,20 +42,26 @@
  *      https://commons.wikimedia.org/wiki/File:Mirante_do_Vale_(S%C3%A3o_Paulo,_SP)_(12139184864).jpg
  *    - m4 Wilfredor, "Mirante do Vale Building Facade.jpg", CC0.
  *      https://commons.wikimedia.org/wiki/File:Mirante_do_Vale_Building_Facade.jpg
+ *    - m7 paulisson miura, "Mirante do Vale (São Paulo, SP) (14158168136).jpg", CC BY 2.0.
+ *      https://commons.wikimedia.org/wiki/File:Mirante_do_Vale_(S%C3%A3o_Paulo,_SP)_(14158168136).jpg
+ *    - m8 Wilfredor, "Mirante do Vale Building Facade 2.jpg", CC0.
+ *      https://commons.wikimedia.org/wiki/File:Mirante_do_Vale_Building_Facade_2.jpg
  *    - m5 Rafael Acorsi, "Viaduto Santa Ifigênia e Mirante do Vale.jpg", CC BY-SA 2.0.
  *      https://commons.wikimedia.org/wiki/File:Viaduto_Santa_Ifig%C3%AAnia_e_Mirante_do_Vale.jpg
  *  No look-only sources. No commercial imagery. No lidar here.
  *
- * Simplified: the window grid is grouped three storeys to a panel between
- * pale floor bands, with a mullion line every 10–11 m; the antennas and
- * dishes on the roof, the air conditioners and the low entrance canopies
- * are left out. Doubts: the crown's depth and how far its core is set
+ * Simplified: one strip window per storey on the broad faces (m4, m8),
+ * glass 1.8 m tall over a 1.3 m spandrel, broken by a mullion line every
+ * 10–11 m (the real window frames, every metre or so, are left out); the
+ * dishes in the crown's cage (m7) as flat discs; the air conditioners and
+ * the low entrance canopies (no photo shows them clearly) are left out. Doubts: the crown's depth and how far its core is set
  * back (only distant photos), and the absolute height on the coarse slope.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish, windowVariant } from './palette'
 import { type XY, at, capPoly, ccw, offset, save, wall } from './atl-flatiron-building'
 import { block, gridGround, lowest } from './sao-paulo-theatro-municipal'
+import { discOn } from './phl-independence-hall'
 
 const ID = 'sao-paulo-mirante-do-vale'
 const NAME = 'Edifício Mirante do Vale'
@@ -101,12 +107,14 @@ function build() {
     // the frame face covers the concrete, then glass bands three storeys tall over it
     const g0 = Math.max(ground(a), ground(b))
     frame.quad(P(0.6, 0, 0.04), P(L - 0.6, 0, 0.04), P(L - 0.6, z(CROWN), 0.04), P(0.6, z(CROWN), 0.04))
+    // One strip window per storey (m4, m8: a dark band of glass over a pale spandrel every
+    // 3.1 m), broken at the mullion lines every 10–11 m.
     const cols = Math.max(1, Math.round((L - 1.2) / 11)), cw = (L - 1.2) / cols
-    for (let h = z(3.1 * 2); h + 9.3 <= z(CROWN) + 0.01; h += 9.3) {
+    for (let h = z(3.1 * 2); h + 3.1 <= z(CROWN) + 0.01; h += 3.1) {
       if (h < g0 + 3) continue
       for (let k = 0; k < cols; k++) {
-        const s0 = 0.6 + k * cw + 0.15, s1 = 0.6 + (k + 1) * cw - 0.15
-        win.quad(P(s0, h + 0.4, 0.09), P(s1, h + 0.4, 0.09), P(s1, h + 8.9, 0.09), P(s0, h + 8.9, 0.09))
+        const s0 = 0.6 + k * cw + 0.2, s1 = 0.6 + (k + 1) * cw - 0.2
+        win.quad(P(s0, h + 1.05, 0.09), P(s1, h + 1.05, 0.09), P(s1, h + 2.85, 0.09), P(s0, h + 2.85, 0.09))
       }
     }
     // the glazed ground storeys
@@ -153,6 +161,18 @@ function build() {
     for (let k = 0; k < n; k++) {
       const s = (k / n) * L, c: XY = [a[0] + u[0] * s - nrm[0] * 0.45, a[1] + u[1] * s - nrm[1] * 0.45]
       block(frame, frame, c[0] - 0.3, c[1] - 0.3, c[0] + 0.3, c[1] + 0.3, z(CROWN), z(H - 1.6), 0.05)
+    }
+  })
+
+  // The dishes and antennas mounted in the crown's cage (m7), on both broad faces.
+  RING.forEach((a, i) => {
+    const b = RING[(i + 1) % RING.length], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (!isBroad(a, b)) return
+    const u: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n: XY = [u[1], -u[0]]
+    for (let k = 0; k < 9; k++) {
+      const sx = L * ((k + 0.5) / 9), hz = z(CROWN + 9 + ((k * 5) % 3) * 2.4), c: XY = [a[0] + u[0] * sx - n[0] * 2.6, a[1] + u[1] * sx - n[1] * 2.6]
+      const D0: XY = [c[0] - u[0], c[1] - u[1]], D1: XY = [c[0] + u[0], c[1] + u[1]]
+      discOn(roof, D0, D1, 1, hz, 0.9 + (k % 2) * 0.4, 0.0, 8)
     }
   })
 

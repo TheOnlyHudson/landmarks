@@ -49,6 +49,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Viaduto_Santa_Ifig%C3%AAnia_e_Mirante_do_Vale.jpg",
       "author": "Rafael Acorsi",
       "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Mirante do Vale (São Paulo, SP) (14158168136).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Mirante_do_Vale_(S%C3%A3o_Paulo,_SP)_(14158168136).jpg",
+      "author": "paulisson miura",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Mirante do Vale Building Facade 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Mirante_do_Vale_Building_Facade_2.jpg",
+      "author": "Wilfredor",
+      "license": "CC0"
     }
   ],
   "file": "models/sao-paulo-mirante-do-vale.glb",
