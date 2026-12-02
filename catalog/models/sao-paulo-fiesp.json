@@ -64,5 +64,7 @@
     }
   ],
   "file": "models/sao-paulo-fiesp.glb",
+  "detail": "models/sao-paulo-fiesp.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-fiesp.ts"
 }
