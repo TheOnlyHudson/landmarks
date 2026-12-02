@@ -46,5 +46,7 @@
     }
   ],
   "file": "models/sao-paulo-mosteiro-de-sao-bento.glb",
+  "detail": "models/sao-paulo-mosteiro-de-sao-bento.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-mosteiro-de-sao-bento.ts"
 }
