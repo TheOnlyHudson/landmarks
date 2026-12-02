@@ -56,6 +56,30 @@
       "url": "https://commons.wikimedia.org/wiki/File:Obelisk_of_Sao_Paulo.jpg",
       "author": "Lucas B. Sales (Dornicke)",
       "license": "Public domain"
+    },
+    {
+      "title": "At Ibirapuera Park 2023 119.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:At_Ibirapuera_Park_2023_119.jpg",
+      "author": "Mike Peel",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Obelisco de São Paulo 2019 03.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Obelisco_de_S%C3%A3o_Paulo_2019_03.jpg",
+      "author": "Mike Peel",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Obelisco de São Paulo, detalhe.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Obelisco_de_S%C3%A3o_Paulo,_detalhe.JPG",
+      "author": "Dornicke",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Obelisco de São Paulo 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Obelisco_de_S%C3%A3o_Paulo_01.jpg",
+      "author": "Dornicke",
+      "license": "Public domain"
     }
   ],
   "file": "models/sao-paulo-obelisco.glb",
