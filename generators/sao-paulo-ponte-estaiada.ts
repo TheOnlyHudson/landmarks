@@ -8,8 +8,10 @@
  * decks (edge girders, parapets and soffit; the map draws the road
  * surfaces), the 144 yellow stays, and the piers at the ends of the stayed
  * spans, where the decks run on as the approach viaducts the map draws
- * from the same OSM ways. Writes a low model (stays at half density, drawn
- * thick) and a detail model (all 144 stays in their pairs) for zoom 16 up.
+ * from the same OSM ways. Writes a low model (every other pair of stays,
+ * drawn thick) and a detail model (all 144 stays with their steel guide
+ * tubes, the anchorage brackets under the deck edges, the steel rails on
+ * the parapets and the street lamps) for zoom 16 up.
  *
  * What makes it the Ponte Estaiada: one tall concrete X, its two arms
  * leaning apart above the crossing with blade-cut tips; two decks that
@@ -30,7 +32,8 @@
  * legs; stayed spans 140 m on the Roberto Marinho side (east) and 150 m on
  * the Marginal side (west), 290 m a deck; each span hangs from the arm
  * leaning away from its deck's centre of curvature by 18 pairs of stays,
- * 144 in all, on the decks' edge beams; the stays are sheathed in yellow
+ * 144 in all, one stay of each pair on each edge beam (p15 shows the
+ * guide tubes outside both railings); the stays are sheathed in yellow
  * polyethylene; the Água Espraiada stream and the bank's service road pass
  * between the legs.
  *
@@ -54,17 +57,25 @@
  * the span ends on gentle vertical curves, as the photos show the decks
  * nearly level. Feet (mast, end piers) stand on GROUND vertex by vertex.
  *
- * Estimated from the photos, scaled to the published dimensions: the X's
- * legs are straight, so with 76 m and 35.4 m outer widths (68 and 29.4 m
- * on the centre lines) they cross 96 m up; the legs' sections (about 9 m
- * by 11 m at the foot of the shaft, 6.4 by 5 m at the top, flaring to
- * 14 x 16 m at the ground); the blade-cut tips, 7 m deep; the tie between
- * the arms at 112-115.5 m (p13, ph2); the arched portal between the feet
- * under the lower strut (p12, p24); the stays' anchors on the arms from
- * 100 to 134 m; the decks' section (edge beams 2.9 m deep with 1.1 m
- * parapets, a soffit 2.4 m under the road); the X's plane at 12.6 deg east
- * of north, square to the bisector of the decks' tangents at the crossing
- * (it straddles the stream, which runs west at y ~ -10).
+ * Estimated from the photos, scaled to the published dimensions: the
+ * legs' centre lines are straight and cross 91 m up (p4, p11, p13 put the
+ * crossing at 86-92 m; with the feet's flare the outer widths stay 76 m and
+ * 35.4 m); each leg's section is a rounded rectangle with a long groove
+ * down both broad faces (p4, p15, p16: every photo shows each face split
+ * into two lit planes), about 9 x 10.5 m at the foot of the shaft and 6.8
+ * x 3.8 m at the top, swelling into heavy feet about 22 x 18 m at the
+ * ground (p12, p16); a block a little wider than the legs at the crossing
+ * (p13, p15); the blade-cut tips, 7 m deep; the tie between the arms, a
+ * beam arched up in the middle, 111-117 m up (p13); the portal under the
+ * lower deck, a deep beam whose underside arches between the feet, and the
+ * upper deck's strut haunched into the legs (p12); the stays' anchors on
+ * the arms from 98 to 132 m (p4, p13), the two of a pair side by side;
+ * the decks' section (a pale fascia 2.6 m deep with a drip, a haunched
+ * soffit, 1 m concrete parapets under a steel rail; a bracket under the
+ * edge at every stay, p12, p15); street lamps on both parapets every
+ * 36 m, staggered (p15); the X's plane at 12.6 deg east of north, square
+ * to the bisector of the decks' tangents at the crossing (it straddles the
+ * stream, which runs west at y ~ -10).
  *
  * Photos (Wikimedia Commons, all EVIDENCE):
  *  - p0  "Ponte estaiada Octavio Frias - Sao Paulo.jpg", Marcosleal,
@@ -83,19 +94,27 @@
  *        Palácio do Planalto, CC BY 2.0 (night, looking east under it).
  *  - ph2 "Estacionamento sob a ponte - panoramio.jpg", RicardoSAPO, CC BY
  *        3.0 (looking west: the X face-on between both decks).
+ *  - p7  "Ponte Estaiada Octávio Frias de Oliveira.jpg", Rodrigo Canisella
+ *        Fávero, CC BY 2.0 (along the river: the mast edge-on).
+ *  - p15 "Ponte Estaiada Octavio Frias de Oliveira.jpg", Halley Pacheco de
+ *        Oliveira, CC BY-SA 3.0 (from the deck: the crossing block, the
+ *        stays landing on both edges in steel guide tubes, the lamps).
+ *  - p16 "Octavio Frias de Oliveira SAO 07 2009 6080.jpg", Mariordo (Mario
+ *        Roberto Duran Ortiz), CC BY-SA 3.0 (from the Marginal: the legs'
+ *        grooves, the heavy feet).
  *
  * Colours: grey concrete (every daylight photo), pulled to the palette's
- * lightness; the yellow stays. Night: the mast and stays are floodlit
+ * lightness, the soffit a shade darker; the yellow stays; grey steel tubes,
+ * rails and lamp posts. Night: the mast and stays are floodlit
  * (night photos; the lighting changes colour, drawn here as the map's warm
  * floodlight).
  *
- * Doubts: the deck levels away from the mast; which edge each fan meets
- * (drawn on the outer edge, from the arm leaning that way; the photos
- * don't settle it); the legs' exact sections; the terrain under the west
- * piers is z12 and smooths the Marginal's embankments away.
+ * Doubts: the deck levels away from the mast; the legs' exact sections and
+ * groove; the lamp spacing; the terrain under the west piers is z12 and
+ * smooths the Marginal's embankments away.
  */
 import { Part, type V3 } from './mesh'
-import { face, footedLoft, rod } from './bridge-kit'
+import { bead, face, footedLoft, rod } from './bridge-kit'
 import { finish, type Swatch } from './palette'
 import { writeBoth, steps } from './dal-margaret-hunt-hill-bridge'
 
@@ -161,87 +180,93 @@ const NX: [number, number] = [Math.cos(TH), -Math.sin(TH)]
 const BASE = ground(0, 0)          // 5.2 m: the bank at the mast
 const H = 138                       // published
 const TOP = BASE + H
-const S0 = 34, S1 = 14.7            // centre-line half-widths at the foot and the top (76 m and 35.4 m outer)
+/** Centre-line half-spans at the foot and the top: with the feet's flare, 76 m and 35.4 m outer (published). */
+const S0 = 27.5, S1 = 14.3
+/** Where the legs cross: 91 m up (photos p13, p4, p11 put it at 86-92 m). */
+const ZX = BASE + (H * S0) / (S0 + S1)
 
 /** Where a leg's centre line is along U at height z: leg +1 is deck A's arm (foot NNE, top SSW). */
 const legS = (leg: 1 | -1, z: number) => leg * (S0 - (S0 + S1) * ((z - BASE) / H))
-/** Half-widths of a leg's horizontal section at z: along U, across (NX). */
+/**
+ * Half-widths of a leg's horizontal section at z: along U (face-on width,
+ * p13: about 7 m at the arms, 10 m below the crossing) and across (NX;
+ * edge-on, p5/p7: 3.8 m at the tip, 11 m at the decks), both swelling into
+ * the heavy feet over the lowest 30 m (p12, p16).
+ */
 function legHalf(z: number): [number, number] {
   const t = Math.min(1, Math.max(0, (z - BASE) / H))
-  let wu = 4.5 - 1.3 * t, wn = 5.5 - 3.0 * t
-  const flare = Math.max(0, 1 - (z - BASE) / 16)       // the feet spread out (p12, p24)
-  wu += 2.5 * flare ** 1.5; wn += 2.5 * flare ** 1.5
-  return [wu, wn]
+  const flare = Math.max(0, 1 - (z - BASE) / 30) ** 1.8
+  return [3.4 + 1.5 * (1 - t) + 6.0 * flare, 1.9 + 4.2 * (1 - t) + 3.0 * flare]
 }
 const at = (u: number, n: number, z: number): V3 => [u * U[0] + n * NX[0], u * U[1] + n * NX[1], z]
 
-/** A chamfered section ring, counter-clockwise from above. */
-function ring(c: number, wu: number, wn: number, z: (u: number) => number, ch = 0.7): V3[] {
-  const pts: [number, number][] = [[wu - ch, -wn], [wu, -wn + ch], [wu, wn - ch], [wu - ch, wn], [-wu + ch, wn], [-wu, wn - ch], [-wu, -wn + ch], [-wu + ch, -wn]]
-  let r = pts.map(([u, n]) => at(c + u, n, z(u)))
+/** Counter-clockwise from above. */
+function ccw(r: V3[]): V3[] {
   let area = 0
   for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; area += a[0] * b[1] - b[0] * a[1] }
-  if (area < 0) r = r.reverse()
-  return r
+  return area < 0 ? r.reverse() : r
 }
 
-function leg(p: Part, l: 1 | -1) {
-  const levels = [BASE + 4, BASE + 10, BASE + 16, BASE + 40, BASE + 70, BASE + 96, BASE + 118, TOP - 7]
+/**
+ * A leg's section in (u, n): rounded corners (k segments a corner; 1 is a
+ * chamfer) and the long groove down each broad face (n = +-wn) that splits
+ * it into two lit planes in every photo (p4, p15, p16).
+ */
+function legSection(wu: number, wn: number, k: number): [number, number][] {
+  const rc = Math.min(1.8, 0.4 * Math.min(wu, wn)), gw = 0.32 * wu, gd = Math.min(0.9, 0.18 * wn)
+  const pts: [number, number][] = []
+  const corner = (cu: number, cn: number, a0: number) => {
+    for (let j = 0; j <= k; j++) { const a = a0 + (Math.PI / 2) * (j / k); pts.push([cu + rc * Math.cos(a), cn + rc * Math.sin(a)]) }
+  }
+  corner(wu - rc, wn - rc, 0)
+  pts.push([gw, wn], [gw - gd, wn - gd], [-gw + gd, wn - gd], [-gw, wn])
+  corner(-wu + rc, wn - rc, Math.PI / 2)
+  corner(-wu + rc, -wn + rc, Math.PI)
+  pts.push([-gw, -wn], [-gw + gd, -wn + gd], [gw - gd, -wn + gd], [gw, -wn])
+  corner(wu - rc, -wn + rc, 1.5 * Math.PI)
+  return pts
+}
+
+function leg(p: Part, l: 1 | -1, detail: boolean) {
+  const k = detail ? 3 : 1
+  const levels = detail
+    ? [1.5, 3, 5, 8, 11, 14, 18, 22, 27, 33, 40, 50, 60, 70, 80, 92, 100, 110, 118, 126, H - 7]
+    : [3, 8, 14, 21, 30, 50, 75, 100, 120, H - 7]
   const rings: V3[][] = []
+  const sec = (z: number, zf: (u: number) => number) => {
+    const [wu, wn] = legHalf(z), c = legS(l, z)
+    return ccw(legSection(wu, wn, k).map(([u, n]) => at(c + u, n, zf(u))))
+  }
   // The foot: each corner on the ground, a little under it.
-  {
-    const z = BASE + 0
-    const [wu, wn] = legHalf(z)
-    const c = legS(l, z)
-    const r = ring(c, wu, wn, () => 0)
-    rings.push(r.map(([x, y]) => [x, y, ground(x, y) - 0.4] as V3))
-  }
-  for (const z of levels) {
-    const [wu, wn] = legHalf(z)
-    rings.push(ring(legS(l, z), wu, wn, () => z))
-  }
+  rings.push(sec(BASE, () => 0).map(([x, y]) => [x, y, ground(x, y) - 0.4] as V3))
+  for (const dz of levels) rings.push(sec(BASE + dz, () => BASE + dz))
   // The blade-cut tip: the outer side (the way the arm leans) reaches the top, the inner side stops 7 m lower.
-  const [wu, wn] = legHalf(TOP)
-  const out = -l   // the arm's top leans to -l along U
-  rings.push(ring(legS(l, TOP), wu, wn, (u) => TOP - 7 * (1 - (u * out + wu) / (2 * wu))))
+  const [wu] = legHalf(TOP), out = -l
+  rings.push(sec(TOP, (u) => TOP - 7 * (1 - (u * out + wu) / (2 * wu))))
   p.loft(rings)
   p.cap(rings[rings.length - 1], true)
 }
 
-/** A box in the X's frame: u0..u1 along it, n0..n1 across, z0..z1. */
-function xBox(p: Part, u0: number, u1: number, n0: number, n1: number, z0: number, z1: number) {
-  const A = (u: number, n: number, z: number) => at(u, n, z)
-  const nU: V3 = [U[0], U[1], 0], nN: V3 = [NX[0], NX[1], 0]
-  face(p, A(u0, n0, z1), A(u1, n0, z1), A(u1, n1, z1), A(u0, n1, z1), [0, 0, 1])
-  face(p, A(u0, n0, z0), A(u1, n0, z0), A(u1, n1, z0), A(u0, n1, z0), [0, 0, -1])
-  face(p, A(u0, n1, z0), A(u1, n1, z0), A(u1, n1, z1), A(u0, n1, z1), nN)
-  face(p, A(u0, n0, z0), A(u1, n0, z0), A(u1, n0, z1), A(u0, n0, z1), [-nN[0], -nN[1], 0])
-  face(p, A(u1, n0, z0), A(u1, n1, z0), A(u1, n1, z1), A(u1, n0, z1), nU)
-  face(p, A(u0, n0, z0), A(u0, n1, z0), A(u0, n1, z1), A(u0, n0, z1), [-nU[0], -nU[1], 0])
+/** A chamfered box in the X's frame centred on u = 0, both caps. */
+function xPrism(p: Part, hu: number, hn: number, z0: number, z1: number, ch: number) {
+  const r = (z: number) => ccw(([[hu - ch, -hn], [hu, -hn + ch], [hu, hn - ch], [hu - ch, hn], [-hu + ch, hn], [-hu, hn - ch], [-hu, -hn + ch], [-hu + ch, -hn]] as [number, number][]).map(([u, n]) => at(u, n, z)))
+  const a = r(z0), b = r(z1)
+  p.loft([a, b]); p.cap(b, true); p.cap(a, false)
 }
 
-/** A strut between the legs, its top at z1, h deep, d across; ends buried in the legs. */
-function strut(p: Part, z1: number, h: number, d: number) {
-  const zm = z1 - h / 2
-  const a = Math.abs(legS(1, zm))
-  xBox(p, -a, a, -d, d, z1 - h, z1)
-}
-
-/** The portal under the lower strut: a deep beam whose underside arches between the legs' feet (p12). */
-function portal(p: Part, z1: number, d: number) {
-  const ua = Math.abs(legS(1, BASE + 3)) - legHalf(BASE + 3)[0] + 1
-  const soffit = (u: number) => BASE + 2.5 + 5.2 * (1 - (u / ua) ** 2)
-  const us = steps(-ua, ua, ua / 6)
+/** A beam between the legs, its ends buried in them: u from -ua to ua, 2d deep across, between bot(u) and top(u). */
+function xBeam(p: Part, ua: number, d: number, top: (u: number) => number, bot: (u: number) => number, n = 12) {
+  const us = steps(-ua, ua, (2 * ua) / n)
   const nN: V3 = [NX[0], NX[1], 0]
   for (let i = 0; i < us.length - 1; i++) {
     const u0 = us[i], u1 = us[i + 1]
-    face(p, at(u0, d, soffit(u0)), at(u1, d, soffit(u1)), at(u1, d, z1), at(u0, d, z1), nN)
-    face(p, at(u0, -d, soffit(u0)), at(u1, -d, soffit(u1)), at(u1, -d, z1), at(u0, -d, z1), [-nN[0], -nN[1], 0])
-    const du = u1 - u0, dz = soffit(u1) - soffit(u0), l = Math.hypot(du, dz)
-    const n: V3 = [(dz / l) * U[0], (dz / l) * U[1], -du / l]
-    face(p, at(u0, -d, soffit(u0)), at(u1, -d, soffit(u1)), at(u1, d, soffit(u1)), at(u0, d, soffit(u0)), n)
+    for (const s of [1, -1]) face(p, at(u0, s * d, bot(u0)), at(u1, s * d, bot(u1)), at(u1, s * d, top(u1)), at(u0, s * d, top(u0)), [s * nN[0], s * nN[1], 0])
+    for (const [f, up] of [[bot, -1], [top, 1]] as [(u: number) => number, number][]) {
+      const du = u1 - u0, dz = f(u1) - f(u0), l = Math.hypot(du, dz)
+      const nrm: V3 = [(-up * dz / l) * U[0], (-up * dz / l) * U[1], (up * du) / l]
+      face(p, at(u0, -d, f(u0)), at(u1, -d, f(u1)), at(u1, d, f(u1)), at(u0, d, f(u0)), nrm)
+    }
   }
-  face(p, at(-ua, -d, z1), at(ua, -d, z1), at(ua, d, z1), at(-ua, d, z1), [0, 0, 1])
 }
 
 // ---- The decks -----------------------------------------------------------------
@@ -270,14 +295,16 @@ const deckPt = (d: Deck, s: number, n: number, dz: number): V3 => {
 /**
  * The deck's section, [n, dz] (n outward from the curve's centre, dz from
  * the road), walked counter-clockwise: up the inner parapet's road face,
- * down its back, along the soffit, up the outer edge beam.
+ * over it, down the fascia, round the drip, along the soffit and back up
+ * the outer side (p12, p12, p15: a pale fascia band 2.6 m deep over a
+ * shaded, haunched soffit; a 1 m concrete parapet under a steel rail).
  */
 const SECTION: [number, number][] = [
-  [-HALF + 0.45, -0.3], [-HALF + 0.45, 1.1], [-HALF, 1.1], [-HALF, -1.9], [-HALF + 1.6, -2.4],
-  [HALF - 1.6, -2.4], [HALF, -1.9], [HALF, 1.1], [HALF - 0.45, 1.1], [HALF - 0.45, -0.3],
+  [-HALF + 0.5, -0.3], [-HALF + 0.5, 1.0], [-HALF, 1.0], [-HALF, -1.6], [-HALF + 0.6, -2.0], [-HALF + 2.6, -2.6],
+  [HALF - 2.6, -2.6], [HALF - 0.6, -2.0], [HALF, -1.6], [HALF, 1.0], [HALF - 0.5, 1.0], [HALF - 0.5, -0.3],
 ]
-/** Which segments are the soffit (drawn in shade), the rest are girders and parapets. */
-const SOFFIT_SEGS = new Set([3, 4, 5])
+/** Which segments are the soffit (drawn in shade); the rest are fascia and parapets. */
+const SOFFIT_SEGS = new Set([3, 4, 5, 6, 7])
 
 function sweepDeck(d: Deck, girders: Part, soffit: Part, ss: number[]) {
   for (let i = 0; i < SECTION.length - 1; i++) {
@@ -290,17 +317,30 @@ function sweepDeck(d: Deck, girders: Part, soffit: Part, ss: number[]) {
       face(SOFFIT_SEGS.has(i) ? soffit : girders, deckPt(d, s0, na, za), deckPt(d, s0, nb, zb), deckPt(d, s1, nb, zb), deckPt(d, s1, na, za), n)
     }
   }
-  // End faces.
+  // End faces: the box under the road and the two parapets.
   for (const [s, sg] of [[ss[0], -1], [ss[ss.length - 1], 1]] as [number, number][]) {
     const t = frame(d, s).tan, n: V3 = [sg * t[0], sg * t[1], 0]
     const P = (q: [number, number]) => deckPt(d, s, q[0], q[1])
-    const box: [number, number][] = [[-HALF, -0.3], [-HALF, -1.9], [-HALF + 1.6, -2.4], [HALF - 1.6, -2.4], [HALF, -1.9], [HALF, -0.3]]
+    const box: [number, number][] = [[-HALF, -0.3], ...SECTION.slice(3, 9), [HALF, -0.3]]
     for (let i = 1; i < box.length - 1; i++) {
       const a = P(box[0]), b = P(box[i]), c = P(box[i + 1])
       face(girders, a, b, c, c, n)
     }
-    for (const [n0, n1] of [[-HALF, -HALF + 0.45], [HALF - 0.45, HALF]]) face(girders, P([n0, -0.3]), P([n1, -0.3]), P([n1, 1.1]), P([n0, 1.1]), n)
+    for (const [n0, n1] of [[-HALF, -HALF + 0.5], [HALF - 0.5, HALF]]) face(girders, P([n0, -0.3]), P([n1, -0.3]), P([n1, 1.0]), P([n0, 1.0]), n)
   }
+}
+
+/** The stay anchorage under the deck's edge at s, on side e: a small bracket below the fascia (p12, p15). */
+function corbel(p: Part, d: Deck, s: number, e: 1 | -1) {
+  const f = frame(d, s), t = f.tan
+  const P = (n: number, ds: number, dz: number): V3 => { const q = deckPt(d, s, e * n, dz); return [q[0] + ds * t[0], q[1] + ds * t[1], q[2]] }
+  const o: V3 = [e * f.out[0], e * f.out[1], 0], T: V3 = [t[0], t[1], 0]
+  const n0 = HALF - 1.4, n1 = HALF + 0.35, w = 0.55, z0 = -2.9, z1 = -1.4
+  face(p, P(n1, -w, z0), P(n1, w, z0), P(n1, w, z1), P(n1, -w, z1), o)
+  face(p, P(n0, -w, z0), P(n1, -w, z0), P(n1, w, z0), P(n0, w, z0), [0, 0, -1])
+  face(p, P(n0, w, z0), P(n1, w, z0), P(n1, w, z1), P(n0, w, z1), T)
+  face(p, P(n0, -w, z0), P(n1, -w, z0), P(n1, -w, z1), P(n0, -w, z1), [-T[0], -T[1], 0])
+  face(p, P(n1, -w, z1), P(n1, w, z1), P(HALF, w, z1), P(HALF, -w, z1), [0, 0, 1])
 }
 
 /** A wall pier under a deck at s, from the ground to the soffit. */
@@ -311,78 +351,132 @@ function pier(p: Part, d: Deck, s: number) {
   let area = 0
   for (let i = 0; i < 4; i++) { const a = corners[i], b = corners[(i + 1) % 4]; area += a[0] * b[1] - b[0] * a[1] }
   const plan = area < 0 ? corners.reverse() : corners
-  footedLoft(p, ground, [{ plan, z: 'ground' }, { plan, z: d.road(s) - 2.2 }], 2.5, false)
+  footedLoft(p, ground, [{ plan, z: 'ground' }, { plan, z: d.road(s) - 2.5 }], 2.5, false)
 }
 
 // ---- The stays -------------------------------------------------------------------
+type Stay = { top: V3; foot: V3; k: number; e: 1 | -1; s: number }
 /**
- * Each of a deck's two spans: 18 anchors on its arm, 100-134 m up, on the
- * arm's face toward the span; 18 on the deck's outer edge beam, 14 m out to
- * 4 m short of the span's end, the highest to the farthest.
+ * Each of a deck's two spans hangs from 18 pairs of stays: the two of a
+ * pair leave the arm's face toward the span side by side, 98-132 m up, and
+ * land one on each edge of the deck (p15: the stays' steel guide tubes
+ * stand outside both railings), 12 m out to 4 m short of the span's end,
+ * the highest to the farthest.
  */
-function stays(d: Deck): [V3, V3, [number, number]][] {
-  const out: [V3, V3, [number, number]][] = []
+function stays(d: Deck): Stay[] {
+  const out: Stay[] = []
   for (const side of [1, -1]) {
     const L = side > 0 ? S_EAST : -S_WEST
     for (let k = 0; k < 18; k++) {
-      const z = BASE + 100 + (34 * k) / 17
+      const z = BASE + 98 + (34 * k) / 17
       const [, wn] = legHalf(z)
-      const top = at(legS(d.arm, z), side * wn * 0.85, z)
-      const s = side * (14 + ((L - 18) * k) / 17)
-      const tan = frame(d, s).tan
-      out.push([top, deckPt(d, s, HALF - 0.4, 0.8), tan])
+      const s = side * (12 + ((L - 16) * k) / 17)
+      for (const e of [1, -1] as const) {
+        const top = at(legS(d.arm, z) + e * 0.7, side * wn * 0.9, z)
+        out.push({ top, foot: deckPt(d, s, e * (HALF + 0.2), 0.4), k, e, s })
+      }
     }
   }
   return out
 }
 
-if (import.meta.main) {
-  const mast = new Part(), girders = new Part(), soffit = new Part(), staysLow = new Part(), staysD = new Part()
+/** A point `l` metres from a toward b. */
+const toward = (a: V3, b: V3, l: number): V3 => { const dd = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); return [0, 1, 2].map((i) => a[i] + ((b[i] - a[i]) * l) / dd) as V3 }
 
-  leg(mast, 1)
-  leg(mast, -1)
-  portal(mast, B.road(0) - 2.4, 3.2)                       // the lower deck rests on it
-  strut(mast, A.road(0) - 2.4, 2.6, 3.2)                   // the upper deck's strut
+// ---- Railings and lamps (detail) ---------------------------------------------------
+function railings(metal: Part, lampP: Part, d: Deck) {
+  const ss = steps(S_WEST, S_EAST, 5)
+  for (const e of [1, -1]) {
+    const n = e * (HALF - 0.25)
+    for (let i = 0; i < ss.length - 1; i++) rod(metal, deckPt(d, ss[i], n, 1.55), deckPt(d, ss[i + 1], n, 1.55), 0.09, 4)
+    for (const s of ss) rod(metal, deckPt(d, s, n, 1.0), deckPt(d, s, n, 1.55), 0.07, 3)
+  }
+  // Street lamps on both parapets, every 36 m, staggered (p15): a post, an arm over the road, a lamp head.
+  for (let s = S_WEST + 10, j = 0; s < S_EAST - 5; s += 18, j++) {
+    const e = j % 2 ? 1 : -1, n = e * (HALF - 0.25)
+    const foot = deckPt(d, s, n, 1.0), head = deckPt(d, s, n, 10.5), tip = deckPt(d, s, n - e * 2.2, 10.9)
+    rod(metal, foot, head, 0.14, 5)
+    rod(metal, head, tip, 0.09, 4)
+    bead(lampP, [tip[0], tip[1], tip[2] - 0.2], 0.35)
+  }
+}
+
+function build(detail: boolean) {
+  const mast = new Part(), girders = new Part(), soffit = new Part(), stay = new Part(), metal = new Part(), lamps = new Part()
+
+  leg(mast, 1, detail)
+  leg(mast, -1, detail)
+  // The crossing: a block a little wider than the legs that pass through it (p13, p15).
   {
-    const z0 = BASE + 112, z1 = BASE + 115.5, a = Math.abs(legS(1, (z0 + z1) / 2))
-    xBox(mast, -a, a, -2.2, 2.2, z0, z1)                   // the tie between the arms
+    const [wu, wn] = legHalf(ZX)
+    xPrism(mast, wu + 1.6, wn + 0.4, ZX - 6.5, ZX + 5.5, 0.6)
+  }
+  // The tie between the arms: a beam arched up in the middle (p13), 110 m up.
+  {
+    const z0 = BASE + 111, a = Math.abs(legS(1, z0 + 1.8))
+    const rise = (u: number) => 2.4 * (1 - (u / a) ** 2)
+    xBeam(mast, a, 2.3, (u) => z0 + 3.4 + rise(u) * 0.6, (u) => z0 + rise(u), detail ? 12 : 6)
+  }
+  // The lower deck rests on the portal, whose underside arches between the feet (p12, p12).
+  {
+    const z1 = B.road(0) - 2.6, ua = Math.abs(legS(1, BASE + 3)) - legHalf(BASE + 3)[0] + 1.5
+    xBeam(mast, ua, 4.6, () => z1, (u) => BASE + 2.5 + 4.6 * (1 - (u / ua) ** 2), detail ? 14 : 8)
+  }
+  // The upper deck's strut, haunched into the legs (p12).
+  {
+    const z1 = A.road(0) - 2.6, ua = Math.abs(legS(1, z1 - 3)) + 0.5
+    const inner = ua - legHalf(z1 - 3)[0] - 0.5
+    xBeam(mast, ua, 4.2, () => z1, (u) => z1 - 2.8 - 4.5 * Math.max(0, (Math.abs(u) - 0.45 * inner) / (0.55 * inner)) ** 2, detail ? 14 : 8)
   }
 
   for (const d of [A, B]) {
-    sweepDeck(d, girders, soffit, steps(S_WEST, S_EAST, 7.5))
+    sweepDeck(d, girders, soffit, steps(S_WEST, S_EAST, detail ? 5 : 10))
     pier(mast, d, S_WEST + 2)
     pier(mast, d, S_EAST - 2)
-  }
-
-  // Stays: the low model draws one per pair, every other pair, thick; the detail model every pair.
-  for (const d of [A, B]) {
-    const all = stays(d)
-    all.forEach(([a, b], i) => { if (i % 2 === 0) rod(staysLow, a, b, 0.5, 3) })
-    for (const [a, b, t] of all) for (const o of [-0.35, 0.35]) {
-      rod(staysD, [a[0] + o * t[0], a[1] + o * t[1], a[2]], [b[0] + o * t[0], b[1] + o * t[1], b[2]], 0.17, 5)
+    for (const st of stays(d)) {
+      // The low model keeps every other pair, both stays, drawn thick (STYLE: half density).
+      if (!detail && st.k % 2) continue
+      if (detail) {
+        rod(stay, st.top, toward(st.foot, st.top, 6.5), 0.2, 5)
+        rod(metal, st.foot, toward(st.foot, st.top, 7), 0.34, 6)     // the steel guide tube
+        corbel(soffit, d, st.s, st.e)
+      } else {
+        rod(stay, st.top, st.foot, 0.45, 4)
+        corbel(soffit, d, st.s, st.e)
+      }
     }
+    if (detail) railings(metal, lamps, d)
   }
+  return { mast, girders, soffit, stay, metal, lamps }
+}
+
+if (import.meta.main) {
+  const low = build(false), det = build(true)
 
   // Night: the mast and stays are floodlit from below; the deck's faces barely.
   const lit = (p: V3, n: V3) => (p[2] < BASE + 3 ? 0 : n[2] > 0.7 ? 0.45 : 0.9)
   const CONCRETE = { ...finish('concrete', 0xdad8d1), floodlight: lit }
-  const DECK = { ...finish('concrete-deck', 0xe2e0d9), floodlight: (_p: V3, n: V3) => (n[2] > 0.7 ? 0.2 : 0.35) }
-  const SOFFIT: Swatch = finish('concrete-soffit', 0xc3c2bc)
-  const STAY = { ...finish('stay-yellow', 0xe3d264), floodlight: () => 0.85 }
+  const DECK = { ...finish('concrete-deck', 0xd6d4cd), floodlight: (_p: V3, n: V3) => (n[2] > 0.7 ? 0.2 : 0.35) }
+  const SOFFIT: Swatch = finish('concrete-soffit', 0xaeada7)
+  const STAY = { ...finish('stay-yellow', 0xe6d256), floodlight: () => 0.85 }
+  const METAL = finish('steel', 0xb9bdc0, 0.5)
+  const LAMP = finish('lamp', 0x9aa0a6, 0.5)
 
   await writeBoth('sao-paulo-ponte-estaiada', 'Ponte Octávio Frias de Oliveira', [
-    { part: mast, material: CONCRETE },
-    { part: girders, material: DECK },
-    { part: soffit, material: SOFFIT },
-    { part: staysLow, material: STAY },
+    { part: low.mast, material: CONCRETE },
+    { part: low.girders, material: DECK },
+    { part: low.soffit, material: SOFFIT },
+    { part: low.stay, material: STAY },
   ], [
-    { part: mast, material: CONCRETE },
-    { part: girders, material: DECK },
-    { part: soffit, material: SOFFIT },
-    { part: staysD, material: { ...STAY, doubleSided: true } },
+    { part: det.mast, material: CONCRETE },
+    { part: det.girders, material: DECK },
+    { part: det.soffit, material: SOFFIT },
+    { part: det.stay, material: { ...STAY, doubleSided: true } },
+    { part: det.metal, material: METAL },
+    { part: det.lamps, material: LAMP },
   ], {
     license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at the decks\' crossing under the mast, on the river',
-    bearing: 0, elevation: 0, mastBase: BASE, mastTop: TOP,
+    bearing: 0, elevation: 0, mastBase: BASE, mastTop: TOP, legsCross: ZX,
     roadwayAtMast: { upper: A.road(0), lower: B.road(0) },
     roadwayEnds: { upper: [A.road(S_WEST), A.road(S_EAST)], lower: [B.road(S_WEST), B.road(S_EAST)] },
   })
