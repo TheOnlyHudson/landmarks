@@ -202,15 +202,50 @@ export function blob(p: Part, f: Face, s: number, z: number, r: number, seed: nu
   }
 }
 
-/** Triangle total, budget checks and the GLB write every generator ends with. */
-export async function finishModel(id: string, name: string, parts: Array<{ part: Part; material: any }>, extras: Record<string, unknown>, limit = 6500) {
+/**
+ * Triangle total, budget checks and the GLB write every generator ends with.
+ * With `detail` it writes models/<id>.detail.glb under the detail budget
+ * (40,000 triangles, 1.5 MB) instead of the low model's.
+ */
+export async function finishModel(id: string, name: string, parts: Array<{ part: Part; material: any }>, extras: Record<string, unknown>, limit = 6500, detail = false) {
   const used = parts.filter(({ part }) => part.triangles > 0)
   const triangles = used.reduce((s, { part }) => s + part.triangles, 0)
-  if (triangles > limit) throw new Error(`${id}: triangle budget exceeded: ${triangles}`)
+  const cap = detail ? Math.min(limit, 40000) : limit
+  if (triangles > cap) throw new Error(`${id}: triangle budget exceeded: ${triangles}`)
   if (used.length > 6) throw new Error(`${id}: ${used.length} materials, at most six`)
   const glb = writeGlb(name, used, { license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at the ground anchor', ...extras })
-  if (glb.length > 256000) throw new Error(`${id}: file budget exceeded: ${glb.length}`)
-  const out = new URL(`../models/${id}.glb`, import.meta.url).pathname
+  if (glb.length > (detail ? 1_536_000 : 256000)) throw new Error(`${id}: file budget exceeded: ${glb.length}`)
+  const out = new URL(`../models/${id}${detail ? '.detail' : ''}.glb`, import.meta.url).pathname
   await Bun.write(out, glb)
   console.log(`${out}: ${triangles} triangles, ${glb.length} bytes (${(glb.length / 1024).toFixed(1)} KiB)`)
+}
+
+/**
+ * A lathe: a smooth solid of revolution about a vertical axis at (x, y)
+ * through a profile of [radius, z] points from bottom to top, n segments,
+ * capped top and bottom where the radius is not zero.
+ */
+export function lathe(p: Part, x: number, y: number, prof: [number, number][], n = 12, a0 = 0) {
+  const P = (a: number, r: number, z: number): V3 => [x + r * Math.cos(a), y + r * Math.sin(a), z]
+  for (let k = 0; k < prof.length - 1; k++) {
+    const [r0, z0] = prof[k], [r1, z1] = prof[k + 1]
+    if (r0 < 1e-6 && r1 < 1e-6) continue
+    const dz = z1 - z0, dr = r0 - r1, l = Math.hypot(dz, dr) || 1
+    const nm = (a: number): V3 => [(Math.cos(a) * dz) / l, (Math.sin(a) * dz) / l, dr / l]
+    for (let i = 0; i < n; i++) {
+      const aa = a0 + (2 * Math.PI * i) / n, ab = a0 + (2 * Math.PI * (i + 1)) / n
+      if (r0 > 1e-6) p.tri(P(aa, r0, z0), P(ab, r0, z0), P(ab, r1, z1), undefined, undefined, undefined, [nm(aa), nm(ab), nm(ab)])
+      if (r1 > 1e-6) p.tri(P(aa, r0, z0), P(ab, r1, z1), P(aa, r1, z1), undefined, undefined, undefined, [nm(aa), nm(ab), nm(aa)])
+    }
+  }
+  const capAt = (r: number, z: number, up: boolean) => {
+    if (r < 1e-6) return
+    for (let i = 0; i < n; i++) {
+      const aa = a0 + (2 * Math.PI * i) / n, ab = a0 + (2 * Math.PI * (i + 1)) / n
+      if (up) p.tri([x, y, z], P(aa, r, z), P(ab, r, z))
+      else p.tri([x, y, z], P(ab, r, z), P(aa, r, z))
+    }
+  }
+  capAt(prof[0][0], prof[0][1], false)
+  capAt(prof[prof.length - 1][0], prof[prof.length - 1][1], true)
 }
