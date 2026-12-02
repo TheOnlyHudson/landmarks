@@ -54,3 +54,16 @@ bun run sheet --terrain --branch-diff --out review/dc-carnegie-library
 ```
 
 The sheet tool replaces its output directory; preserve these notes separately.
+
+## Validation
+
+- `bun run validate` passes for this branch's model.
+- `bun run typecheck` passes with a 6 GB Node heap.
+- `bun test`: 90 passed, 0 failed on the final geometry.
+- Offline OSM overlap replay passes.
+- Cached-DEM terrain check passes: no visible tops above 0.2m buried more
+  than 0.15m, and no base point floating more than 0.25m.
+- `bun run build` passes in a shallow checkout of fedd4fd4: 2,873 landmarks,
+  3,356 model files. History is explicitly partial (one commit).
+- Headless Chromium smoke passes: model loading, human/AI credits, OSM link,
+  history resolution, hidden single-LOD control and day/night switching.
