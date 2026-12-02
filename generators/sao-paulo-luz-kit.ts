@@ -7,7 +7,7 @@
  * CC0-1.0.
  */
 import { Part, writeGlb, type V3 } from './mesh'
-import { faceOf, farch, fpanel, type Face, type XY } from './berlin-kit'
+import { faceOf, farch, fp, fpanel, type Face, type XY } from './berlin-kit'
 
 export { faceOf, farch, fpanel, fblock, fgable, type Face, type XY } from './berlin-kit'
 
@@ -127,7 +127,7 @@ export function dome(p: Part, x: number, y: number, r: number, z: number, h: num
  * it springs at zs on both sides and rises `rise` at the crown. Returns the
  * arch profile (y, z) so gable ends can be filled to match. Smooth-shaded.
  */
-export function barrel(p: Part, x0: number, x1: number, y0: number, y1: number, zs: number, rise: number, seg = 12) {
+export function barrel(p: Part, x0: number, x1: number, y0: number, y1: number, zs: number, rise: number, seg = 12, pick?: (k: number) => Part) {
   const half = (y1 - y0) / 2, yc = (y0 + y1) / 2
   const R = (half * half + rise * rise) / (2 * rise), zc = zs + rise - R
   const a0 = Math.asin(half / R)
@@ -138,8 +138,9 @@ export function barrel(p: Part, x0: number, x1: number, y0: number, y1: number, 
   }
   for (let k = 0; k < seg; k++) {
     const [ya, za, na] = prof[k], [yb, zb, nb] = prof[k + 1]
-    p.tri([x0, ya, za], [x1, ya, za], [x1, yb, zb], undefined, undefined, undefined, [na, na, nb])
-    p.tri([x0, ya, za], [x1, yb, zb], [x0, yb, zb], undefined, undefined, undefined, [na, nb, nb])
+    const q = pick ? pick(k) : p
+    q.tri([x0, ya, za], [x1, ya, za], [x1, yb, zb], undefined, undefined, undefined, [na, na, nb])
+    q.tri([x0, ya, za], [x1, yb, zb], [x0, yb, zb], undefined, undefined, undefined, [na, nb, nb])
   }
   return prof.map(([y, z]) => [y, z] as XY)
 }
@@ -191,4 +192,104 @@ export function parapet(p: Part, r: Rect, z0: number, z1: number, t = 0.4) {
     const l = (k + 1) % 4
     p.quad(n[k], o[k], o[l], n[l])
   }
+}
+
+/** Material and part pairs, as the generators hand them to the writer. */
+export type Parts = Array<{ part: Part; material: any }>
+
+/**
+ * Writes the low model (models/<id>.glb, held to `limit` triangles and
+ * 250 KB) and, when given, the detail model (models/<id>.detail.glb, under
+ * 40,000 triangles and 1.5 MB) in the same frame and materials.
+ */
+export async function saveLods(id: string, name: string, low: Parts, detail: Parts | null, extras: Record<string, unknown>, limit = 6500) {
+  await finishModel(id, name, low, extras, limit)
+  if (!detail) return
+  const used = detail.filter(({ part }) => part.triangles > 0)
+  const triangles = used.reduce((s, { part }) => s + part.triangles, 0)
+  if (triangles > 40000) throw new Error(`${id} detail: ${triangles} triangles`)
+  if (used.length > 6) throw new Error(`${id} detail: ${used.length} materials`)
+  const glb = writeGlb(name, used, { license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at the ground anchor', ...extras })
+  if (glb.length > 1536 * 1024) throw new Error(`${id} detail: ${glb.length} bytes`)
+  const out = new URL(`../models/${id}.detail.glb`, import.meta.url).pathname
+  await Bun.write(out, glb)
+  console.log(`${out}: ${triangles} triangles, ${glb.length} bytes (${(glb.length / 1024).toFixed(1)} KiB)`)
+}
+
+/**
+ * A block standing on a face whose outline is symmetric about s = sc:
+ * `levels` are [z, half-width] from the bottom up. Front, sides and top,
+ * from d0 to d1 out of the face. Gables, pediments, curved Flemish gables.
+ */
+export function fsym(p: Part, f: Face, sc: number, levels: Array<[number, number]>, d0: number, d1: number) {
+  const P = (s: number, z: number, d: number) => fp(f, s, z, d)
+  for (let k = 0; k < levels.length - 1; k++) {
+    const [za, wa] = levels[k], [zb, wb] = levels[k + 1]
+    if (wa < 1e-6 && wb < 1e-6) continue
+    if (wb < 1e-6) p.tri(P(sc - wa, za, d1), P(sc + wa, za, d1), P(sc, zb, d1))
+    else if (wa < 1e-6) p.tri(P(sc, za, d1), P(sc + wb, zb, d1), P(sc - wb, zb, d1))
+    else p.quad(P(sc - wa, za, d1), P(sc + wa, za, d1), P(sc + wb, zb, d1), P(sc - wb, zb, d1))
+    // the two sloping or upright sides
+    p.quad(P(sc + wa, za, d1), P(sc + wa, za, d0), P(sc + wb, zb, d0), P(sc + wb, zb, d1))
+    p.quad(P(sc - wb, zb, d1), P(sc - wb, zb, d0), P(sc - wa, za, d0), P(sc - wa, za, d1))
+  }
+  const [zt, wt] = levels[levels.length - 1]
+  if (wt > 1e-6) p.quad(P(sc - wt, zt, d1), P(sc + wt, zt, d1), P(sc + wt, zt, d0), P(sc - wt, zt, d0))
+}
+
+/**
+ * The outline of a curved (Flemish) gable, `hw` half-wide at its base z0
+ * and h tall: upright shoulders, a concave sweep in to a neck, and a
+ * semicircular crown. `n` points per curve.
+ */
+export function flemish(hw: number, z0: number, h: number, n = 3): Array<[number, number]> {
+  const rc = hw * 0.5, zn = z0 + h - rc, zs = z0 + h * 0.3
+  const out: Array<[number, number]> = [[z0, hw], [zs, hw]]
+  // concave quarter sweep from (hw, zs) in to (rc, zn)
+  for (let i = 1; i <= n; i++) {
+    const a = (Math.PI / 2) * (i / n)
+    out.push([zs + (zn - zs) * Math.sin(a), rc + (hw - rc) * Math.cos(a)])
+  }
+  for (let i = 1; i <= n + 1; i++) {
+    const a = (Math.PI / 2) * (i / (n + 1))
+    out.push([zn + rc * Math.sin(a), i === n + 1 ? 0 : rc * Math.cos(a)])
+  }
+  return out
+}
+
+/** A pinnacle: a square shaft r half-wide from z0, a ledge, and a steep pyramid to z1. */
+export function pinnacle(p: Part, x: number, y: number, r: number, z0: number, z1: number, detail = false) {
+  const zs = z0 + (z1 - z0) * 0.5
+  box(p, rect(x - r, x + r, y - r, y + r), z0, zs, { top: false })
+  if (detail) {
+    box(p, rect(x - r * 1.3, x + r * 1.3, y - r * 1.3, y + r * 1.3), zs, zs + r * 0.5, { bottom: true })
+    pyramid(p, rect(x - r * 1.05, x + r * 1.05, y - r * 1.05, y + r * 1.05), zs + r * 0.5, z1 - zs - r * 0.5)
+  } else pyramid(p, rect(x - r * 1.1, x + r * 1.1, y - r * 1.1, y + r * 1.1), zs, z1 - zs)
+}
+
+/** A flush disc (clock dial, roundel) on a face, d proud of it. */
+export function fdisc(p: Part, f: Face, sc: number, zc: number, r: number, d: number, n = 12) {
+  for (let k = 0; k < n; k++) {
+    const a0 = (2 * Math.PI * k) / n, a1 = (2 * Math.PI * (k + 1)) / n
+    p.tri(fp(f, sc, zc, d), fp(f, sc + r * Math.cos(a0), zc + r * Math.sin(a0), d), fp(f, sc + r * Math.cos(a1), zc + r * Math.sin(a1), d))
+  }
+}
+
+/** A railing along a face: square posts every `pitch` and a top rail, t thick, from z0 to z1. */
+export function frail(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, pitch: number, t = 0.12, d = 0.15) {
+  const n = Math.max(1, Math.round((s1 - s0) / pitch))
+  for (let i = 0; i <= n; i++) {
+    const s = s0 + ((s1 - s0) * i) / n
+    fblockK(p, f, s - t / 2, s + t / 2, z0, z1 - t, d - t / 2, d + t / 2)
+  }
+  fblockK(p, f, s0 - t / 2, s1 + t / 2, z1 - t, z1, d - t, d + t, true)
+}
+function fblockK(p: Part, f: Face, s0: number, s1: number, z0: number, z1: number, d0: number, d1: number, bottom = false) {
+  const P = (s: number, z: number, d: number) => fp(f, s, z, d)
+  p.quad(P(s0, z0, d1), P(s1, z0, d1), P(s1, z1, d1), P(s0, z1, d1))
+  p.quad(P(s1, z0, d0), P(s0, z0, d0), P(s0, z1, d0), P(s1, z1, d0))
+  p.quad(P(s0, z1, d1), P(s1, z1, d1), P(s1, z1, d0), P(s0, z1, d0))
+  p.quad(P(s0, z0, d0), P(s0, z0, d1), P(s0, z1, d1), P(s0, z1, d0))
+  p.quad(P(s1, z0, d1), P(s1, z0, d0), P(s1, z1, d0), P(s1, z1, d1))
+  if (bottom) p.quad(P(s0, z0, d0), P(s1, z0, d0), P(s1, z0, d1), P(s0, z0, d1))
 }
