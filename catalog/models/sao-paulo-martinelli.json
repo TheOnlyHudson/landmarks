@@ -61,8 +61,16 @@
       "url": "https://commons.wikimedia.org/wiki/File:Werner_Haberkorn_-_Pr%C3%A9dio_Martinelli_e_Banco_do_Estado_-_S%C3%A3o_Paulo_Fotolabor_1041.jpg",
       "author": "Werner Haberkorn / Fotolabor / Museu Paulista",
       "license": "Public domain"
+    },
+    {
+      "title": "Martinelli building Terrace, São Paulo downtown, Brazil.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Martinelli_building_Terrace,_S%C3%A3o_Paulo_downtown,_Brazil.jpg",
+      "author": "Wilfredor",
+      "license": "CC BY-SA 4.0"
     }
   ],
   "file": "models/sao-paulo-martinelli.glb",
+  "detail": "models/sao-paulo-martinelli.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-martinelli.ts"
 }
