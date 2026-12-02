@@ -381,7 +381,7 @@ export function barrel(o: {
   shell: Part; rim: Part; glass: Part; frame?: Part | null
   map: (a: number, u: number, z: number) => V3
   u0: number; u1: number; z: (u: number) => number; ends: [(u: number) => number, (u: number) => number]
-  n: number; rows: number; rimT?: number; set?: number; grid?: number; inner?: boolean
+  n: number; rows: number; rimT?: number; set?: number; grid?: number; inner?: boolean; skip?: [boolean, boolean]
 }) {
   const { map, z } = o, T = o.rimT ?? 0.7, set = o.set ?? 0.6
   const us = Array.from({ length: o.n + 1 }, (_, k) => o.u0 + ((o.u1 - o.u0) * k) / o.n)
@@ -391,6 +391,7 @@ export function barrel(o: {
   const dz = (u: number) => (z(u + 1e-3) - z(u - 1e-3)) / 2e-3
   const inner = (u: number): [number, number] => { const s = dz(u), l = Math.hypot(1, s); return [u + (s / l) * T, z(u) - T / l] }
   for (const k of [0, 1]) {
+    if (o.skip?.[k]) continue
     const e = o.ends[k], out = k === 0 ? -1 : 1
     // The end's outward normal in plan.
     const P0 = map(e(o.u0), o.u0, 0), P1 = map(e(o.u1), o.u1, 0), A0 = map(0, um, 0), A1 = map(1, um, 0)
