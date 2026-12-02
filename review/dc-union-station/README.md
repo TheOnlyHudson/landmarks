@@ -41,3 +41,18 @@ bun run sheet --terrain --branch-diff --out review/dc-union-station
 
 The sheet tool replaces its output directory; preserve these notes separately
 when regenerating.
+
+## Validation
+
+- Catalog validation and offline OSM overlap check pass.
+- TypeScript passes with `NODE_OPTIONS=--max-old-space-size=6144`.
+- Default scoped `bun test`: 89 passed, one existing release-test fixture
+  failure. Its search for a zero-bearing, unit-scale placement returns none
+  in the selected fixture set plus this 15.8-degree placement.
+- `LANDMARKS_ALL=1 bun test` passes that assertion, but is killed for memory
+  during later whole-catalog release checks. The full suite is not green.
+- `bun run build` passes in a shallow checkout of commit 4965e002: 2,836
+  landmarks and 3,294 model files. History is explicitly partial (one commit).
+- Headless Chromium smoke check passes: model loads, human/AI credits and
+  OSM link appear, single-LOD control is hidden, history resolves, and the
+  night toggle loads the night model.
