@@ -12,9 +12,10 @@
  * Identity, in order: the great salmon-pink block, the first skyscraper in
  * São Paulo, its wings standing apart over deep light courts so that from
  * the street it reads as a row of towers; the vertical rhythm of window
- * bays between pink piers; the heavy base storeys under a cornice; the pale
- * attic storeys and red cornice under the steep dark pavilion roofs with
- * their dormers; the rooftop
+ * bays between pink piers; the heavy rusticated base under a cornice; each
+ * tower's crown: a bracketed red cornice, a pale attic with round-headed
+ * windows, a steep slate mansard with dormers and oval oculi, and a flat
+ * top inside a balustrade with obelisk finials; the stepped rooftop
  * villa (the "palacete" Martinelli built for his family) standing over the
  * middle.
  *
@@ -33,11 +34,28 @@
  *    taken over the ground at the block's middle, which the terrain puts
  *    13 m above the west end (estimated), so the base is taller on the
  *    west, as the real building is over the valley.
- *  - The roof: m9 and m30 show the red cornice, the dark grey mansards
- *    with oval dormers, and the villa: a pink block with its own red
- *    cornice and mansard and a small belvedere on top (m9). Its plan is
- *    estimated (no aerial photo was found): 18 × 12 m in the middle of the
- *    block, turned with it.
+ *  - The crowns: m9 (close-up of two towers and the villa) shows each
+ *    tower's crown as it is: over the shaft's bracketed cornice a pale
+ *    attic of two storeys with round-headed windows, a balustraded walk on
+ *    the cornice, a red cornice, a steep slate mansard with a dormer a bay
+ *    (under small pediments) and an oval oculus over each, then a red
+ *    cornice and a flat top inside a balustrade with obelisk finials at the
+ *    corners and between. The old model's hipped pavilion roofs were wrong
+ *    (they read so only from the street, m24, m5). m75 shows the finials
+ *    close up: obelisks on square pedestals. Heights: the attic 77.6–82.8,
+ *    the mansard to 87.8, the coping at 88.5 (OSM's 87.2 is the towers'
+ *    roof); measured on m9 and m24 in storeys.
+ *  - The villa (m9): pale stepped storeys over the middle wing, each under
+ *    a red cornice and a balustrade, and a belvedere with its own
+ *    balustrade and finials to 105 m. Its plan is estimated (no aerial
+ *    photo was found): 18 × 12 m and 14 × 6 m tiers and a 5.2 m belvedere
+ *    in the middle of the block, turned with it.
+ *  - The windows: m24 and m5 show a punched window a bay and a storey
+ *    (3.25 m) on the shaft, taller ones (3.4 m storeys) on the seven base
+ *    storeys, under a balcony course two storeys below the base cornice.
+ *    The detail model draws every one, with the base's rustication as a
+ *    proud course a storey and the cornice's consoles; the low model
+ *    groups them two storeys a panel.
  *  - Colour: the salmon pink of m24 and m5 (restored 2010s), pulled to the
  *    palette's lightness, #e6bcaa; the paler attic storeys #f1dccf (m24,
  *    m30); the cornice red #b86a55 (m30); the
@@ -54,23 +72,28 @@
  *      https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Martinelli,_S%C3%A3o_Paulo_(0001_103).jpg
  *    - m30 Wilfredor, "Upper floors of the Edifício Martinelli, São
  *      Paulo.jpg", CC0. https://commons.wikimedia.org/wiki/File:Upper_floors_of_the_Edif%C3%ADcio_Martinelli,_S%C3%A3o_Paulo.jpg
+ *    - m75 Wilfredor, "Martinelli building Terrace, São Paulo downtown,
+ *      Brazil.jpg", CC BY-SA 4.0 (the finials).
+ *      https://commons.wikimedia.org/wiki/File:Martinelli_building_Terrace,_S%C3%A3o_Paulo_downtown,_Brazil.jpg
  *    - m33 Werner Haberkorn / Fotolabor (Museu Paulista), "Prédio Martinelli
  *      e Banco do Estado", 1940s, public domain — the massing from the
  *      Anhangabaú. https://commons.wikimedia.org/wiki/File:Werner_Haberkorn_-_Pr%C3%A9dio_Martinelli_e_Banco_do_Estado_-_S%C3%A3o_Paulo_Fotolabor_1041.jpg
  *  No look-only sources. No commercial imagery. No lidar here.
  *
- * Invented or simplified: the mansard runs round the whole roof (the real
- * ones crown the wings and ends, with lower flat roofs between); the
- * finials, balustrades, arched attic windows and the clock are left out;
- * windows are grouped three storeys to a panel in each bay. Doubts: the
- * villa's plan and position; the absolute heights on the coarse, steep
- * terrain.
+ * Levels of detail: the low model (under 5,000 triangles) and a detail
+ * model (models/sao-paulo-martinelli.detail.glb, from zoom 16).
+ *
+ * Invented or simplified: the balusters are drawn a bay apart in the low
+ * model (as piers), 0.6 m apart in the detail one; the dormers' pediments
+ * are plain triangles; the attic's pilasters, the console-stage carving
+ * and the clock (a street clock in the square, not on the building) are
+ * left out. Doubts: the villa's plan and position; the crowns' storey
+ * heights; the absolute heights on the coarse, steep terrain.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
-import { type XY, capPoly, ccw, cornice, offset, save, wall } from './atl-flatiron-building'
-import { face } from './phl-independence-hall'
-import { gridGround } from './sao-paulo-copan'
+import { type XY, capPoly, ccw, cornice, offset, wall } from './atl-flatiron-building'
+import { gridGround, writeLod } from './sao-paulo-copan'
 
 const ID = 'sao-paulo-martinelli'
 const NAME = 'Edifício Martinelli'
@@ -127,54 +150,9 @@ export function dropInline(ring: XY[], tol: number): XY[] {
   return r
 }
 
-/** Window bays on the wall a→b (outside on the right), in three-storey bands on the building's own floor grid. */
-function bays(p: Part, a: XY, b: XY, z0: number, z1: number, gnd: (p: XY) => number) {
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1])
-  if (L < 3) return
-  const t: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n: XY = [t[1], -t[0]]
-  const margin = 0.9, n_ = Math.max(1, Math.round((L - 2 * margin) / 3.3)), w = (L - 2 * margin) / n_
-  for (let k = 0; k < n_; k++) {
-    const s0 = margin + k * w + 0.85, s1 = margin + (k + 1) * w - 0.85
-    if (s1 - s0 < 0.6) continue
-    const P = (s: number, z: number): V3 => [a[0] + t[0] * s + n[0] * 0.06, a[1] + t[1] * s + n[1] * 0.06, z]
-    const g = Math.max(gnd([a[0] + t[0] * s0, a[1] + t[1] * s0]), gnd([a[0] + t[0] * s1, a[1] + t[1] * s1]))
-    for (let z = z0 + 1.2; z + 3 <= z1; z += 9.9) {
-      const za = z, zb = Math.min(z + 7.8, z1)
-      if (za < g + 2.5) continue // below the street here
-      p.quad(P(s0, za), P(s1, za), P(s1, zb), P(s0, zb))
-    }
-  }
-}
-
-/** A mansard round a ring: from `z0` up to `z1`, stepping in by `inset`, oval dormers as flush panels. */
-function mansard(slate: Part, top: Part, win: Part, ring: XY[], z0: number, z1: number, inset: number, cap = true) {
-  const inner = offset(ring, -inset)
-  for (let i = 0; i < ring.length; i++) {
-    const j = (i + 1) % ring.length
-    const b0: V3 = [ring[i][0], ring[i][1], z0], b1: V3 = [ring[j][0], ring[j][1], z0]
-    const t0: V3 = [inner[i][0], inner[i][1], z1], t1: V3 = [inner[j][0], inner[j][1], z1]
-    slate.quad(b0, b1, t1, t0)
-    const L = Math.hypot(ring[j][0] - ring[i][0], ring[j][1] - ring[i][1])
-    const n = Math.round(L / 3.3)
-    if (n < 1 || L < 3) continue
-    // the slope's outward normal, to lift the dormer off it
-    const e: V3 = [b1[0] - b0[0], b1[1] - b0[1], 0], up: V3 = [t0[0] - b0[0], t0[1] - b0[1], t0[2] - b0[2]]
-    const nn: V3 = [e[1] * up[2] - e[2] * up[1], e[2] * up[0] - e[0] * up[2], e[0] * up[1] - e[1] * up[0]]
-    const nl = Math.hypot(...nn), off: V3 = [nn[0] / nl * 0.06, nn[1] / nl * 0.06, nn[2] / nl * 0.06]
-    const P = (s: number, h: number): V3 => {
-      const lo: V3 = [b0[0] + (b1[0] - b0[0]) * s, b0[1] + (b1[1] - b0[1]) * s, z0]
-      const hi: V3 = [t0[0] + (t1[0] - t0[0]) * s, t0[1] + (t1[1] - t0[1]) * s, z1]
-      return [lo[0] + (hi[0] - lo[0]) * h + off[0], lo[1] + (hi[1] - lo[1]) * h + off[1], lo[2] + (hi[2] - lo[2]) * h + off[2]]
-    }
-    for (let k = 0; k < n; k++) {
-      const c = (k + 0.5) / n, hw = 0.55 / L
-      // an upright oval as a hexagon
-      const pts = [P(c - hw, 0.3), P(c, 0.18), P(c + hw, 0.3), P(c + hw, 0.62), P(c, 0.74), P(c - hw, 0.62)]
-      for (let q = 1; q < pts.length - 1; q++) win.tri(pts[0], pts[q], pts[q + 1])
-    }
-  }
-  if (cap) capPoly(top, inner, z1, true)
-}
+type Sizes = { detail: boolean; bay: number; group: number; post: number; arcSegs: number }
+const LOW_LOD: Sizes = { detail: false, bay: 3.3, group: 2, post: 4.5, arcSegs: 4 }
+const DETAIL: Sizes = { detail: true, bay: 2.2, group: 1, post: 0.6, arcSegs: 8 }
 
 /** Plan point from the block's own axes: u along bearing 121°, v along 31°. */
 const uv = (u: number, v: number): XY => [u * U[0] + v * VV[0], u * U[1] + v * VV[1]]
@@ -183,7 +161,7 @@ const rectUV = (u0: number, u1: number, v0: number, v1: number): XY[] => ccw([uv
 /**
  * The four towers the block rises in, read off the OSM ring in the block's
  * axes: the west end, and three wings running right through it, each with
- * its own pavilion roof (m24, m5).
+ * its own crown (m24, m5, p83).
  */
 const TOWERS: [number, number, number, number][] = [
   [-37, -23.6, -4.7, 14.9],
@@ -192,58 +170,231 @@ const TOWERS: [number, number, number, number][] = [
   [21.6, 36, -14.9, 15.5],
 ]
 
-/** A hipped roof over a rectangle in the block's axes, its ridge along the longer side. */
-function hip(p: Part, u0: number, u1: number, v0: number, v1: number, z: number, rise: number) {
-  const du = u1 - u0, dv = v1 - v0, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, r = Math.abs(du - dv) / 2
-  const at = (u: number, v: number, h: number): V3 => [...uv(u, v), h] as V3
-  const A = du >= dv ? at(cu - r, cv, z + rise) : at(cu, cv - r, z + rise)
-  const B = du >= dv ? at(cu + r, cv, z + rise) : at(cu, cv + r, z + rise)
-  const c00 = at(u0, v0, z), c10 = at(u1, v0, z), c11 = at(u1, v1, z), c01 = at(u0, v1, z)
-  const n = (du0: number, dv0: number): V3 => [...uv(du0, dv0), 1] as V3
-  if (du >= dv) {
-    face(p, [c00, c10, B, A], n(0, -1)); face(p, [c11, c01, A, B], n(0, 1))
-    face(p, [c10, c11, B], n(1, 0)); face(p, [c01, c00, A], n(-1, 0))
-  } else {
-    face(p, [c10, c11, B, A], n(1, 0)); face(p, [c01, c00, A, B], n(-1, 0))
-    face(p, [c00, c10, A], n(0, -1)); face(p, [c11, c01, B], n(0, 1))
+/** Wall a→b's frame: P(s, z, d) is s metres along it, d out of it. */
+function frame(a: XY, b: XY) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n: XY = [t[1], -t[0]]
+  return { L, t, n, P: (s: number, z: number, d = 0.06): V3 => [a[0] + t[0] * s + n[0] * d, a[1] + t[1] * s + n[1] * d, z] }
+}
+
+/** The bays of a wall of length L: centres, `bay` metres or so apart, a margin kept at each end. */
+function bayCentres(L: number, bay: number, margin = 0.9) {
+  const n = Math.max(1, Math.round((L - 2 * margin) / bay)), w = (L - 2 * margin) / n
+  return { n, w, at: Array.from({ length: n }, (_, k) => margin + (k + 0.5) * w) }
+}
+
+/**
+ * Punched windows on the wall a→b (outside on the right): one a bay, a
+ * storey each (or `group` storeys to a panel), on the building's own floor
+ * grid from z0 in steps of `pitch`, `w` wide and `h` tall over a 0.9 m sill.
+ */
+function punched(p: Part, a: XY, b: XY, z0: number, z1: number, pitch: number, w: number, h: number, s: Sizes) {
+  const { L, P } = frame(a, b)
+  if (L < 2.4) return
+  const { at } = bayCentres(L, s.bay)
+  const ww = Math.min(w, (L - 1.8) / at.length - 0.5)
+  if (ww < 0.5) return
+  for (const c of at) {
+    const plan = (sv: number): XY => { const q = P(sv, 0, 0); return [q[0], q[1]] }
+    const g = Math.max(ground(plan(c - ww / 2)), ground(plan(c + ww / 2)))
+    for (let z = z0; z + pitch * s.group <= z1 + 0.01; z += pitch * s.group) {
+      const za = z + 0.9, zb = z + (s.group - 1) * pitch + 0.9 + h
+      if (za < g + 1.2) continue // below the street here
+      p.quad(P(c - ww / 2, za), P(c + ww / 2, za), P(c + ww / 2, zb), P(c - ww / 2, zb))
+    }
   }
 }
 
-function build() {
+/** Round-headed windows, one a bay, from z0 to the arch's crown at z1 (the attic storeys, p83). */
+function arched(p: Part, a: XY, b: XY, z0: number, z1: number, w: number, s: Sizes) {
+  const { L, P } = frame(a, b)
+  const { at } = bayCentres(L, s.bay, 1.2)
+  const r = w / 2, spring = z1 - r
+  for (const c of at) {
+    p.quad(P(c - r, z0), P(c + r, z0), P(c + r, spring), P(c - r, spring))
+    for (let k = 0; k < s.arcSegs; k++) {
+      const a0 = (k / s.arcSegs) * Math.PI, a1 = ((k + 1) / s.arcSegs) * Math.PI
+      p.tri(P(c, spring), P(c + r * Math.cos(a0), spring + r * Math.sin(a0)), P(c + r * Math.cos(a1), spring + r * Math.sin(a1)))
+    }
+  }
+}
+
+/** A box between plan corners in a wall frame: from s0 to s1 along, d0 to d1 out, z0 to z1 (no bottom). */
+function lump(p: Part, P: (s: number, z: number, d?: number) => V3, s0: number, s1: number, d0: number, d1: number, z0: number, z1: number, top = true) {
+  p.quad(P(s0, z0, d1), P(s1, z0, d1), P(s1, z1, d1), P(s0, z1, d1))
+  p.quad(P(s1, z0, d1), P(s1, z0, d0), P(s1, z1, d0), P(s1, z1, d1))
+  p.quad(P(s0, z0, d0), P(s0, z0, d1), P(s0, z1, d1), P(s0, z1, d0))
+  if (top) p.quad(P(s0, z1, d1), P(s1, z1, d1), P(s1, z1, d0), P(s0, z1, d0))
+}
+
+/**
+ * A balustrade round a counter-clockwise ring at z: a coping rail on posts
+ * (balusters every `post` metres in the detail model, piers a bay apart in
+ * the low one), set `back` metres in from the ring's edge.
+ */
+function balustrade(rail: Part, posts: Part, ring: XY[], z: number, h: number, back: number, s: Sizes) {
+  const r = offset(ring, -back)
+  for (let i = 0; i < r.length; i++) {
+    const { L, P } = frame(r[i], r[(i + 1) % r.length])
+    // the coping: a bar 0.22 m tall and 0.4 m deep
+    lump(rail, P, 0, L, -0.4, 0, z + h - 0.22, z + h)
+    rail.quad(P(L, z + h - 0.22, -0.4), P(0, z + h - 0.22, -0.4), P(0, z + h, -0.4), P(L, z + h, -0.4))
+    rail.quad(P(0, z + h - 0.22, 0), P(L, z + h - 0.22, 0), P(L, z + h - 0.22, -0.4), P(0, z + h - 0.22, -0.4))
+    if (s.detail) lump(rail, P, 0, L, -0.45, 0.02, z, z + 0.2) // the plinth
+    const n = Math.max(1, Math.round(L / s.post)), w = s.detail ? 0.2 : 0.4
+    for (let k = 0; k <= n; k++) {
+      const c = Math.min(L - w / 2, Math.max(w / 2, (k * L) / n))
+      lump(posts, P, c - w / 2, c + w / 2, -0.32, -0.08, z + (s.detail ? 0.2 : 0), z + h - 0.22, false)
+      posts.quad(P(c + w / 2, z, -0.32), P(c - w / 2, z, -0.32), P(c - w / 2, z + h - 0.22, -0.32), P(c + w / 2, z + h - 0.22, -0.32))
+    }
+  }
+}
+
+/** An obelisk finial on a pedestal (p75): `h` tall, standing at c on z. */
+function finial(p: Part, c: XY, z: number, h: number, s: Sizes) {
+  const sq = (r: number, zz: number): V3[] => [[c[0] - r, c[1] - r, zz], [c[0] + r, c[1] - r, zz], [c[0] + r, c[1] + r, zz], [c[0] - r, c[1] + r, zz]]
+  const ped = 0.32 * h
+  p.loft([sq(0.42, z), sq(0.42, z + ped)])
+  p.loft([sq(0.42, z + ped), sq(0.25, z + ped + 0.15), sq(0.17, z + h - 0.5)])
+  const tip: V3 = [c[0], c[1], z + h]
+  const top = sq(0.17, z + h - 0.5)
+  for (let k = 0; k < 4; k++) p.tri(top[k], top[(k + 1) % 4], tip)
+  if (s.detail) p.loft([sq(0.42, z + ped - 0.12), sq(0.5, z + ped - 0.04), sq(0.42, z + ped)])
+}
+
+/**
+ * The tower's mansard (p83, p98): a steep slate slope from z0 to z1,
+ * stepping in by `inset`, with a dormer a bay in its lower half (detail:
+ * a proud dormer under a pediment) and an oval oculus over each.
+ */
+function mansard(slate: Part, win: Part, trim: Part, roof: Part, ring: XY[], z0: number, z1: number, inset: number, s: Sizes) {
+  const inner = offset(ring, -inset)
+  for (let i = 0; i < ring.length; i++) {
+    const j = (i + 1) % ring.length
+    const b0: V3 = [ring[i][0], ring[i][1], z0], b1: V3 = [ring[j][0], ring[j][1], z0]
+    const t0: V3 = [inner[i][0], inner[i][1], z1], t1: V3 = [inner[j][0], inner[j][1], z1]
+    slate.quad(b0, b1, t1, t0)
+    const { L } = frame(ring[i], ring[j])
+    const e: V3 = [b1[0] - b0[0], b1[1] - b0[1], 0], up: V3 = [t0[0] - b0[0], t0[1] - b0[1], t0[2] - b0[2]]
+    const nn: V3 = [e[1] * up[2] - e[2] * up[1], e[2] * up[0] - e[0] * up[2], e[0] * up[1] - e[1] * up[0]]
+    const nl = Math.hypot(...nn), off = (d: number): V3 => [(nn[0] / nl) * d, (nn[1] / nl) * d, (nn[2] / nl) * d]
+    const S = (u: number, hgt: number, d = 0.06): V3 => {
+      const f = u / L, o = off(d)
+      const lo: V3 = [b0[0] + (b1[0] - b0[0]) * f, b0[1] + (b1[1] - b0[1]) * f, z0]
+      const hi: V3 = [t0[0] + (t1[0] - t0[0]) * f, t0[1] + (t1[1] - t0[1]) * f, z1]
+      return [lo[0] + (hi[0] - lo[0]) * hgt + o[0], lo[1] + (hi[1] - lo[1]) * hgt + o[1], lo[2] + (hi[2] - lo[2]) * hgt + o[2]]
+    }
+    const { at } = bayCentres(L, s.bay, 1.4)
+    const { P } = frame(ring[i], ring[j])
+    for (const c of at) {
+      if (s.detail) {
+        // a proud dormer: cheeks, front with its window, and a pediment
+        const hw = 0.75, zt = z0 + (z1 - z0) * 0.5
+        lump(trim, P, c - hw, c + hw, -inset * 0.5, 0.25, z0, zt, false)
+        win.quad(P(c - 0.5, z0 + 0.3, 0.3), P(c + 0.5, z0 + 0.3, 0.3), P(c + 0.5, zt - 0.25, 0.3), P(c - 0.5, zt - 0.25, 0.3))
+        trim.tri(P(c - hw - 0.1, zt, 0.3), P(c + hw + 0.1, zt, 0.3), P(c, zt + 0.6, 0.3))
+        roof.quad(P(c - hw - 0.1, zt, 0.3), P(c, zt + 0.6, 0.3), P(c, zt + 0.6, -inset * 0.5), P(c - hw - 0.1, zt, -inset * 0.5))
+        roof.quad(P(c, zt + 0.6, 0.3), P(c + hw + 0.1, zt, 0.3), P(c + hw + 0.1, zt, -inset * 0.5), P(c, zt + 0.6, -inset * 0.5))
+      } else {
+        const hw = 0.55
+        win.quad(S(c - hw, 0.08), S(c + hw, 0.08), S(c + hw, 0.45), S(c - hw, 0.45))
+      }
+      // the oculus, an upright oval with a pale frame in the detail model
+      const n = s.detail ? 10 : 6, rx = 0.55, rz = 0.13
+      const ring2 = Array.from({ length: n }, (_, k) => {
+        const a = (k / n) * Math.PI * 2
+        return (sc: number, d: number) => S(c + rx * sc * Math.cos(a), 0.72 + rz * sc * Math.sin(a), d)
+      })
+      for (let k = 1; k < n - 1; k++) win.tri(ring2[0](1, 0.1), ring2[k](1, 0.1), ring2[k + 1](1, 0.1))
+      if (s.detail) for (let k = 0; k < n; k++) {
+        const q = (k + 1) % n
+        trim.quad(ring2[k](1.35, 0.08), ring2[q](1.35, 0.08), ring2[q](1, 0.08), ring2[k](1, 0.08))
+      }
+    }
+  }
+  capPoly(roof, inner, z1, true)
+}
+
+/** Brackets (consoles) under a cornice, one a bay (p83, p98): detail only. */
+function consoles(p: Part, ring: XY[], z: number, s: Sizes) {
+  for (let i = 0; i < ring.length; i++) {
+    const { L, P } = frame(ring[i], ring[(i + 1) % ring.length])
+    for (const c of bayCentres(L, s.bay / 2, 0.8).at) lump(p, P, c - 0.2, c + 0.2, 0, 0.6, z - 1.6, z, false)
+  }
+}
+
+function build(s: Sizes) {
   const pink = new Part(), win = new Part(), red = new Part(), slate = new Part(), roof = new Part(), attic = new Part()
 
   const ring = ccw(dropInline(OSM, 0.3)) // OSM's in-line nodes merged, so each wall is one face
-  wall(pink, ring, 0, CORNICE - 9)
-  wall(attic, ring, CORNICE - 9, CORNICE) // the pale attic storeys under the cornice (m24, m30)
-  cornice(pink, ring, BASE, 1.2, 0.5, pink) // over the base storeys
-  for (let i = 0; i < ring.length; i++) bays(win, ring[i], ring[(i + 1) % ring.length], 0, CORNICE - 1, ground)
-  cornice(red, ring, CORNICE, 1.6, 0.7, roof) // the red cornice; the low roofs between the towers are flat
+  const SHAFT = CORNICE - 2 // the shaft's last storey, under the bracketed cornice
+  wall(pink, ring, 0, CORNICE)
 
-  // --- The towers' pavilion roofs: a steep mansard with oval dormers, then a hip.
-  const Z0 = CORNICE + 1.6, ZM = Z0 + 4.5
+  // --- The base storeys: rusticated, a heavy cornice over them, tall windows.
+  const BP = 3.4, SP = 3.25 // base and shaft storey heights
+  cornice(pink, ring, BASE, 1.4, 0.6, pink)
+  cornice(pink, ring, BASE - 2 * BP, 0.6, 0.3, pink) // the balcony course two storeys under it (m5)
+  if (s.detail) for (let k = 0; k < 5; k++) {
+    // the rusticated base's courses: a proud band under each storey's sills
+    const z = BASE - 7 * BP + k * BP + 0.15, o = offset(ring, 0.14)
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length], A = o[i], B = o[(i + 1) % ring.length]
+      if (Math.max(ground(a), ground(b)) > z) continue
+      pink.quad([A[0], A[1], z], [B[0], B[1], z], [B[0], B[1], z + 0.5], [A[0], A[1], z + 0.5])
+      pink.quad([A[0], A[1], z + 0.5], [B[0], B[1], z + 0.5], [b[0], b[1], z + 0.5], [a[0], a[1], z + 0.5])
+    }
+  }
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length]
+    punched(win, a, b, BASE - 7 * BP, BASE - 0.6, BP, 1.5, 2.3, s)
+    punched(win, a, b, BASE + 1.4, SHAFT - 0.4, SP, 1.2, 1.9, s)
+  }
+  // the shaft's top storey between the brackets, and the main cornice in red
+  if (s.detail) consoles(pink, ring, CORNICE, s)
+  cornice(red, ring, CORNICE, 1.6, 0.9, roof)
+  if (s.detail) balustrade(attic, attic, ring, CORNICE + 1.6, 1.1, 0.2, s) // round the cornice's walk (p83)
+
+  // --- Each tower's crown (p83, p98): a pale attic of two storeys with
+  // round-headed windows, a red cornice, the slate mansard with its dormers
+  // and oculi, and a flat top inside a balustrade with obelisk finials at
+  // its corners and between.
+  const Z0 = CORNICE + 1.6, ZA = Z0 + 5.2, ZM = ZA + 1.0 + 4.0, ZT = ZM + 0.7 // the top at 88.5 m, OSM's 87.2 plus the coping
   TOWERS.forEach(([u0, u1, v0, v1], k) => {
     if (k === 2) return // the middle wing carries the villa
-    mansard(slate, roof, win, rectUV(u0 - 0.2, u1 + 0.2, v0 - 0.2, v1 + 0.2), Z0, ZM, 1.4, false)
-    hip(slate, u0 + 1.2, u1 - 1.2, v0 + 1.2, v1 - 1.2, ZM, Math.min(u1 - u0, v1 - v0) * 0.65)
+    const r = rectUV(u0, u1, v0, v1)
+    wall(attic, r, Z0, ZA)
+    for (let i = 0; i < 4; i++) arched(win, r[i], r[(i + 1) % 4], Z0 + 0.9, ZA - 0.7, 1.4, s)
+    cornice(red, r, ZA, 1.0, 0.5, roof)
+    const m = rectUV(u0 + 0.1, u1 - 0.1, v0 + 0.1, v1 - 0.1)
+    mansard(slate, win, attic, roof, m, ZA + 1.0, ZM, 0.9, s)
+    const top = rectUV(u0 + 0.9, u1 - 0.9, v0 + 0.9, v1 - 0.9)
+    cornice(red, top, ZM, 0.7, 0.35, roof)
+    balustrade(red, attic, top, ZT, 1.1, 0.0, s)
+    const fu = [u0 + 1.1, u1 - 1.1], fv = s.detail ? [v0 + 1.1, (v0 + v1) / 2, v1 - 1.1] : [v0 + 1.1, v1 - 1.1]
+    for (const uu of fu) for (const vv of fv) finial(attic, uv(uu, vv), ZT, 3.2, s)
+    if (s.detail && u1 - u0 > 12) for (const vv of [v0 + 1.1, v1 - 1.1]) finial(attic, uv((u0 + u1) / 2, vv), ZT, 3.2, s)
   })
 
-  // --- The villa on the middle wing: two pink stages, each under a red
-  // cornice, a mansard, and a belvedere with a pointed roof (m9).
+  // --- The villa on the middle wing (p83): pale stepped storeys, each
+  // under a red cornice and a balustrade, and the belvedere over them with
+  // its own balustrade and finials, to 105 m.
   const [u0, u1, v0, v1] = TOWERS[2]
-  const st1 = rectUV(u0 + 0.6, u1 - 0.6, v0 + 3, v1 - 3), S1 = LIFT + 86
-  wall(pink, st1, Z0 - 0.5, S1)
-  for (let i = 0; i < st1.length; i++) bays(win, st1[i], st1[(i + 1) % st1.length], Z0 - 2, S1 - 0.5, () => 0)
-  cornice(red, st1, S1, 1.2, 0.5, roof)
-  const st2 = rectUV(u0 + 2, u1 - 2, v0 + 8, v1 - 8), S2 = LIFT + 93
-  wall(pink, st2, S1 + 1.2, S2)
-  for (let i = 0; i < st2.length; i++) bays(win, st2[i], st2[(i + 1) % st2.length], S1 - 0.3, S2 - 0.5, () => 0)
-  cornice(red, st2, S2, 1.2, 0.5, roof)
-  mansard(slate, roof, win, offset(st2, 0.3), S2 + 1.2, S2 + 4.5, 1.4, true)
+  const tiers: [XY[], number, number][] = [
+    [rectUV(u0 + 0.6, u1 - 0.6, v0 + 3, v1 - 3), Z0, LIFT + 86],
+    [rectUV(u0 + 2, u1 - 2, v0 + 8, v1 - 8), LIFT + 87.2, LIFT + 93],
+  ]
+  for (const [r, za, zb] of tiers) {
+    wall(attic, r, za - 0.5, zb)
+    for (let i = 0; i < 4; i++) punched(win, r[i], r[(i + 1) % 4], za, zb - 0.6, SP, 1.1, 1.8, { ...s, group: 1 })
+    cornice(red, r, zb, 1.2, 0.5, roof)
+    balustrade(attic, attic, offset(r, 0.5), zb + 1.2, 1.0, 0.25, s)
+  }
   const bu = (u0 + u1) / 2, bv = (v0 + v1) / 2
   const bel = rectUV(bu - 2.6, bu + 2.6, bv - 2.6, bv + 2.6)
-  wall(pink, bel, S2 + 4.5, LIFT + 101)
-  cornice(red, bel, LIFT + 101, 0.6, 0.35, roof)
-  hip(slate, bu - 2.95, bu + 2.95, bv - 2.95, bv + 2.95, LIFT + 101.6, 3.4) // to 105 m
+  wall(attic, bel, LIFT + 94, LIFT + 100.6)
+  for (let i = 0; i < 4; i++) punched(win, bel[i], bel[(i + 1) % 4], LIFT + 94.2, LIFT + 100, 3.2, 1.0, 1.7, { ...s, bay: 2.6, group: 1 })
+  cornice(red, bel, LIFT + 100.6, 0.6, 0.35, roof)
+  balustrade(red, attic, offset(bel, 0.35), LIFT + 101.2, 1.0, 0.1, s)
+  for (const [du, dv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) finial(attic, uv(bu + du * 2.55, bv + dv * 2.55), LIFT + 101.2, 2.8, s) // to 105 m
 
   return [
     { part: pink, material: finish('martinelli-pink', 0xe6bcaa) },
@@ -255,4 +406,8 @@ function build() {
   ]
 }
 
-if (import.meta.main) await save(ID, NAME, build(), { anchor: ANCHOR, bearing: 0 }, 6500)
+if (import.meta.main) {
+  const extras = { anchor: ANCHOR, bearing: 0 }
+  await writeLod(`${ID}.glb`, NAME, build(LOW_LOD), extras, 5000, 250_000)
+  await writeLod(`${ID}.detail.glb`, NAME, build(DETAIL), extras, 40_000, 1536 * 1024)
+}
