@@ -366,3 +366,133 @@ export function horse(p: Part, F: Frame, H: number, o: { rear?: number; gallop?:
     T(fl, [0.1, 0.06, 0.055])
   }
 }
+
+// ---------------------------------------------------------------------------
+// Niemeyer vaults and pylons for the Memorial da América Latina.
+
+/**
+ * A barrel shell with a thick rim round each end and glazing set into the
+ * ends. `map(a, u, z)` places a point at axis coordinate a, cross coordinate
+ * u and height z; the profile z(u) runs from u0 to u1; `ends` give the axis
+ * coordinate of each end as a function of u (straight or slanted). `grid`
+ * adds a mullion grid of that pitch to `frame`.
+ */
+export function barrel(o: {
+  shell: Part; rim: Part; glass: Part; frame?: Part | null
+  map: (a: number, u: number, z: number) => V3
+  u0: number; u1: number; z: (u: number) => number; ends: [(u: number) => number, (u: number) => number]
+  n: number; rows: number; rimT?: number; set?: number; grid?: number; inner?: boolean
+}) {
+  const { map, z } = o, T = o.rimT ?? 0.7, set = o.set ?? 0.6
+  const us = Array.from({ length: o.n + 1 }, (_, k) => o.u0 + ((o.u1 - o.u0) * k) / o.n)
+  const rows: V3[][] = Array.from({ length: o.rows + 1 }, (_, i) => us.map((u) => { const t = i / o.rows; return map(o.ends[0](u) + (o.ends[1](u) - o.ends[0](u)) * t, u, z(u)) }))
+  const um = (o.u0 + o.u1) / 2, am = (o.ends[0](um) + o.ends[1](um)) / 2
+  sheet(o.shell, rows, map(am, um, z(um) + 80), o.inner === false ? null : o.shell)
+  const dz = (u: number) => (z(u + 1e-3) - z(u - 1e-3)) / 2e-3
+  const inner = (u: number): [number, number] => { const s = dz(u), l = Math.hypot(1, s); return [u + (s / l) * T, z(u) - T / l] }
+  for (const k of [0, 1]) {
+    const e = o.ends[k], out = k === 0 ? -1 : 1
+    // The end's outward normal in plan.
+    const P0 = map(e(o.u0), o.u0, 0), P1 = map(e(o.u1), o.u1, 0), A0 = map(0, um, 0), A1 = map(1, um, 0)
+    const tx = P1[0] - P0[0], ty = P1[1] - P0[1], tl = Math.hypot(tx, ty) || 1
+    let NN: V3 = [-ty / tl, tx / tl, 0]
+    if ((NN[0] * (A1[0] - A0[0]) + NN[1] * (A1[1] - A0[1])) * out < 0) NN = [-NN[0], -NN[1], 0]
+    const nq = (p: Part, a: V3, b: V3, c: V3, d: V3) => {
+      p.tri(a, b, c, undefined, undefined, undefined, [NN, NN, NN])
+      p.tri(a, c, d, undefined, undefined, undefined, [NN, NN, NN])
+    }
+    const at = (u: number, zz: number, off = 0) => map(e(u) - out * off, u, Math.max(0, zz))
+    for (let j = 0; j < o.n; j++) {
+      const a = us[j], b = us[j + 1], ia = inner(a), ib = inner(b)
+      nq(o.rim, at(a, z(a)), at(b, z(b)), at(ib[0], ib[1]), at(ia[0], ia[1]))
+    }
+    const ip = us.map(inner).filter(([, zz]) => zz > 0)
+    for (let j = 0; j < ip.length - 1; j++) {
+      const [a, za] = ip[j], [b, zb] = ip[j + 1]
+      nq(o.glass, at(a, 0, set), at(b, 0, set), at(b, zb, set), at(a, za, set))
+    }
+    if (o.frame && o.grid) {
+      const g = o.grid, w = 0.14, off = set - 0.08
+      const bar = (u0: number, z0: number, u1: number, z1: number) => {
+        const du = u1 - u0, dzz = z1 - z0, L = Math.hypot(du, dzz) || 1, nu = (-dzz / L) * w / 2, nz = (du / L) * w / 2
+        nq(o.frame!, at(u0 - nu, z0 - nz, off), at(u1 - nu, z1 - nz, off), at(u1 + nu, z1 + nz, off), at(u0 + nu, z0 + nz, off))
+      }
+      const lo = ip[0][0], hi = ip[ip.length - 1][0]
+      const zi = (u: number) => { for (let j = 0; j < ip.length - 1; j++) if ((u - ip[j][0]) * (u - ip[j + 1][0]) <= 0) { const t = (u - ip[j][0]) / (ip[j + 1][0] - ip[j][0] || 1); return ip[j][1] + (ip[j + 1][1] - ip[j][1]) * t } return 0 }
+      const zmax = Math.max(...ip.map(([, zz]) => zz))
+      for (let zz = g; zz < zmax - 0.6; zz += g) {
+        // Where the inner profile crosses this height.
+        let ua = lo, ub = hi
+        for (let j = 0; j < ip.length - 1; j++) {
+          const [a, za] = ip[j], [b, zb] = ip[j + 1]
+          if ((za - zz) * (zb - zz) <= 0 && za !== zb) { const u = a + ((zz - za) / (zb - za)) * (b - a); if (za < zz) ua = u; else ub = u }
+        }
+        if (ub - ua > 0.6) bar(ua + 0.15, zz, ub - 0.15, zz)
+      }
+      const sgn = Math.sign(hi - lo)
+      for (let u = lo + sgn * g; (hi - u) * sgn > 0.4; u += sgn * g) { const top = zi(u) - 0.15; if (top > 0.5) bar(u, 0, u, top) }
+    }
+  }
+}
+
+/**
+ * A Niemeyer pylon: a rounded shaft, a stadium in plan (hx by hy half-sizes
+ * about cx, cy, the round ends on the long axis), its top cut by a plane:
+ * top(x, y) gives the height at each rim point.
+ */
+export function pylon(p: Part, cx: number, cy: number, hx: number, hy: number, top: (x: number, y: number) => number, n = 20) {
+  const alongX = hx >= hy, r = Math.min(hx, hy), L = Math.max(hx, hy) - r
+  const ring: { q: XY; n: V3 }[] = []
+  for (let i = 0; i < n; i++) {
+    const t = i / n, half = t < 0.5, a = half ? -Math.PI / 2 + Math.PI * (t / 0.5) : Math.PI / 2 + Math.PI * ((t - 0.5) / 0.5)
+    const c = half ? L : -L, ca = Math.cos(a), sa = Math.sin(a)
+    const dx = c + r * ca, dy = r * sa
+    // Along y: the same stadium turned a quarter, which keeps it counter-clockwise.
+    ring.push(alongX ? { q: [cx + dx, cy + dy], n: [ca, sa, 0] } : { q: [cx - dy, cy + dx], n: [-sa, ca, 0] })
+  }
+  for (let i = 0; i < n; i++) {
+    const A = ring[i], B = ring[(i + 1) % n]
+    const a0: V3 = [A.q[0], A.q[1], 0], b0: V3 = [B.q[0], B.q[1], 0], a1: V3 = [A.q[0], A.q[1], top(A.q[0], A.q[1])], b1: V3 = [B.q[0], B.q[1], top(B.q[0], B.q[1])]
+    p.tri(a0, b0, b1, undefined, undefined, undefined, [A.n, B.n, B.n])
+    p.tri(a0, b1, a1, undefined, undefined, undefined, [A.n, B.n, A.n])
+  }
+  const C: V3 = [cx, cy, top(cx, cy)]
+  const up: V3 = [0, 0, 1]
+  for (let i = 0; i < n; i++) {
+    const A = ring[i].q, B = ring[(i + 1) % n].q
+    p.tri(C, [A[0], A[1], top(A[0], A[1])], [B[0], B[1], top(B[0], B[1])], undefined, undefined, undefined, [up, up, up])
+  }
+}
+
+/**
+ * The concave sweeps where a Niemeyer beam runs into a pylon: the soffit
+ * curving down (radius r0) and the top curving up (r1), as a block between
+ * the beam's two faces. In the beam's own (s, z) plane: s along the beam,
+ * the pylon face at s = sFace, the beam towards s·dir > sFace·dir. `map(s,
+ * w, z)` places a point, w across the beam from w0 to w1.
+ */
+export function beamSweep(p: Part, map: (s: number, w: number, z: number) => V3, sFace: number, dir: 1 | -1, z0: number, z1: number, r0: number, r1: number, w0: number, w1: number, n = 6) {
+  const bot = Array.from({ length: n + 1 }, (_, k) => { const a = (Math.PI / 2) * (k / n); return [sFace + dir * r0 * (1 - Math.sin(a)), z0 - r0 * (1 - Math.cos(a))] as XY })
+  const topS = Array.from({ length: n + 1 }, (_, k) => { const a = (Math.PI / 2) * (k / n); return [sFace + dir * r1 * (1 - Math.sin(a)), z1 + r1 * (1 - Math.cos(a))] as XY })
+  const outline: XY[] = [...bot, ...[...topS].reverse()]
+  const area = outline.reduce((acc, q, k) => { const r = outline[(k + 1) % outline.length]; return acc + q[0] * r[1] - r[0] * q[1] }, 0)
+  const S = map(1, 0, 0), O = map(0, 0, 0), W = map(0, 1, 0)
+  const sv: V3 = [S[0] - O[0], S[1] - O[1], S[2] - O[2]], wv: V3 = [W[0] - O[0], W[1] - O[1], W[2] - O[2]]
+  const nrm = (ns: number, nz: number): V3 => { const v: V3 = [sv[0] * ns, sv[1] * ns, nz]; const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l] }
+  for (let k = 0; k < outline.length; k++) {
+    const q = outline[k], r = outline[(k + 1) % outline.length]
+    const ds = r[0] - q[0], dzz = r[1] - q[1], l = Math.hypot(ds, dzz) || 1
+    const nn = area > 0 ? nrm(dzz / l, -ds / l) : nrm(-dzz / l, ds / l)
+    const A = map(q[0], w0, q[1]), B = map(q[0], w1, q[1]), C = map(r[0], w1, r[1]), E = map(r[0], w0, r[1])
+    p.tri(A, B, C, undefined, undefined, undefined, [nn, nn, nn])
+    p.tri(A, C, E, undefined, undefined, undefined, [nn, nn, nn])
+  }
+  const wl = Math.hypot(...wv) || 1
+  for (const [w, f] of [[w0, -1], [w1, 1]] as [number, number][]) {
+    const nn: V3 = [(wv[0] / wl) * f, (wv[1] / wl) * f, 0], c = map(sFace + dir * Math.min(r0, r1) * 0.35, w, (z0 + z1) / 2)
+    for (let k = 0; k < outline.length; k++) {
+      const q = outline[k], r = outline[(k + 1) % outline.length]
+      p.tri(c, map(q[0], w, q[1]), map(r[0], w, r[1]), undefined, undefined, undefined, [nn, nn, nn])
+    }
+  }
+}
