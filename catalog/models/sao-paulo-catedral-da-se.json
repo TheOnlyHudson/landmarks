@@ -52,5 +52,7 @@
     }
   ],
   "file": "models/sao-paulo-catedral-da-se.glb",
+  "detail": "models/sao-paulo-catedral-da-se.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-catedral-da-se.ts"
 }

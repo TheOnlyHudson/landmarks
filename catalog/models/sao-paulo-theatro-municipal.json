@@ -67,8 +67,22 @@
       "url": "https://commons.wikimedia.org/wiki/File:Facade_of_the_Theatro_Municipal_de_S%C3%A3o_Paulo_at_night.jpg",
       "author": "Wilfredor",
       "license": "CC0"
+    },
+    {
+      "title": "Theatro Municipal de São Paulo (16-06-2024).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Theatro_Municipal_de_S%C3%A3o_Paulo_(16-06-2024).jpg",
+      "author": "Lucassilva.123lucasa",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Teatro Municipal de São Paulo - São Paulo - 20220726100111.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_-_S%C3%A3o_Paulo_-_20220726100111.jpg",
+      "author": "Donatas Dabravolskas",
+      "license": "CC BY-SA 4.0"
     }
   ],
   "file": "models/sao-paulo-theatro-municipal.glb",
+  "detail": "models/sao-paulo-theatro-municipal.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-theatro-municipal.ts"
 }
