@@ -80,8 +80,88 @@
       "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz-edit-01.jpg",
       "author": "Cralize, edited by Gaf.arq",
       "license": "Public domain"
+    },
+    {
+      "title": "Clock tower of the Estação da Luz, São Paulo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Clock_tower_of_the_Esta%C3%A7%C3%A3o_da_Luz,_S%C3%A3o_Paulo.jpg",
+      "author": "Wilfredor",
+      "license": "CC0"
+    },
+    {
+      "title": "Estação da Luz São Paulo - Torre do Relógio 1.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz_S%C3%A3o_Paulo_-_Torre_do_Rel%C3%B3gio_1.JPG",
+      "author": "HTPF",
+      "license": "Public domain"
+    },
+    {
+      "title": "Estação da Luz São Paulo - Torre do Relógio 2.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz_S%C3%A3o_Paulo_-_Torre_do_Rel%C3%B3gio_2.JPG",
+      "author": "HTPF",
+      "license": "Public domain"
+    },
+    {
+      "title": "Estação da Luz São Paulo - Torre do Relógio 3.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz_S%C3%A3o_Paulo_-_Torre_do_Rel%C3%B3gio_3.JPG",
+      "author": "HTPF",
+      "license": "Public domain"
+    },
+    {
+      "title": "Estação da Luz São Paulo - Torre do Relógio 4.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz_S%C3%A3o_Paulo_-_Torre_do_Rel%C3%B3gio_4.JPG",
+      "author": "HTPF",
+      "license": "Public domain"
+    },
+    {
+      "title": "Torre relógio Estação a Luz.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_rel%C3%B3gio_Esta%C3%A7%C3%A3o_a_Luz.jpg",
+      "author": "Nanci Medeiros",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Estação da Luz, São Paulo (0001 50).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz,_S%C3%A3o_Paulo_(0001_50).jpg",
+      "author": "Wilfredor",
+      "license": "CC0"
+    },
+    {
+      "title": "Luz Train Station, Sao Paulo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Luz_Train_Station,_Sao_Paulo.jpg",
+      "author": "Wilfredor",
+      "license": "CC0"
+    },
+    {
+      "title": "Luz Station, Sao Paulo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Luz_Station,_Sao_Paulo.jpg",
+      "author": "Wilfredor",
+      "license": "CC0"
+    },
+    {
+      "title": "Estação da Luz in São Paulo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz_in_S%C3%A3o_Paulo.jpg",
+      "author": "Wilfredor",
+      "license": "CC0"
+    },
+    {
+      "title": "Estação da Luz four months after the Museu da Língua Portuguesa fire, São Paulo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz_four_months_after_the_Museu_da_L%C3%ADngua_Portuguesa_fire,_S%C3%A3o_Paulo.jpg",
+      "author": "Wilfredor",
+      "license": "CC0"
+    },
+    {
+      "title": "Estação da Luz, São Paulo (SP).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz,_S%C3%A3o_Paulo_(SP).jpg",
+      "author": "Marcos Elias de Oliveira Júnior",
+      "license": "CC0"
+    },
+    {
+      "title": "Vista da Estação da Luz, São Paulo SP.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_da_Esta%C3%A7%C3%A3o_da_Luz,_S%C3%A3o_Paulo_SP.jpg",
+      "author": "HVL",
+      "license": "CC BY-SA 4.0"
     }
   ],
   "file": "models/sao-paulo-estacao-da-luz.glb",
+  "detail": "models/sao-paulo-estacao-da-luz.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-estacao-da-luz.ts"
 }
