@@ -11,6 +11,8 @@
     "brutalist"
   ],
   "reviewStatus": "unreviewed",
+  "detail": "models/sao-paulo-morumbis.detail.glb",
+  "detailZoom": 16,
   "credits": [
     {
       "name": "Alex Wohlbruck",
@@ -62,6 +64,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Est%C3%A1dio_C%C3%ADcero_Pompeu_de_Toledo_(Est%C3%A1dio_do_Morumbi)Jo%C3%A3o_Batista_Vilanova_Artigas_(5878286281).jpg",
       "author": "Arte Fora do Museu",
       "license": "CC BY 2.0"
+    },
+    {
+      "title": "Patinhas esteve aqui - Estadio do Morumbi 1 - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Patinhas_esteve_aqui_-_Estadio_do_Morumbi_1_-_panoramio.jpg",
+      "author": "Renato Patinhas",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Estadio Morumbi 2014.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Estadio_Morumbi_2014.jpg",
+      "author": "Hendless",
+      "license": "CC BY-SA 4.0"
     }
   ],
   "file": "models/sao-paulo-morumbis.glb",
