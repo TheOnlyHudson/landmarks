@@ -10,6 +10,8 @@
     "arena"
   ],
   "reviewStatus": "unreviewed",
+  "detail": "models/sao-paulo-neo-quimica-arena.detail.glb",
+  "detailZoom": 16,
   "credits": [
     {
       "name": "Alex Wohlbruck",
@@ -73,6 +75,12 @@
       "url": "https://commons.wikimedia.org/wiki/File:Arena_Itaquera.jpg",
       "author": "ME/Portal da Copa/Juvenal Pereira",
       "license": "CC BY 3.0 BR"
+    },
+    {
+      "title": "Arena Corinthians - Prédio Oeste.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Arena_Corinthians_-_Pr%C3%A9dio_Oeste.jpg",
+      "author": "Anderson Bueno Pereira",
+      "license": "CC BY-SA 4.0"
     }
   ],
   "file": "models/sao-paulo-neo-quimica-arena.glb",

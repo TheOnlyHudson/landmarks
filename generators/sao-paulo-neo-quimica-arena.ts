@@ -3,6 +3,11 @@
  * Diegues, Cordeiro Arquitetos, opened 18 May 2014) — procedural,
  * CC0-1.0, no textures.  bun generators/sao-paulo-neo-quimica-arena.ts
  *
+ * Writes two levels of detail in the same frame: models/sao-paulo-neo-quimica-arena.glb
+ * (low) and models/sao-paulo-neo-quimica-arena.detail.glb (from zoom 16: stepped
+ * tiers, ribs on the polycarbonate strip, the glass wall's floor lines and
+ * every mullion, the trusses' diagonals).
+ *
  * Map frame: x east, y north, z up, metres, bearing 0 (the pitch runs
  * north-south: the roof opening, inner way/327887612 of building
  * relation/4585475, is a 90.8 x 149.4 m rectangle squared to the grid).
@@ -40,8 +45,8 @@
  * and the west plaza (west, c1: the glass building stands on the plaza at
  * pitch level), and the east side sinks into the higher ground.
  *
- * terrain.ts check (z12): 5,800 of 27,600 m² of tops under the drawn
- * terrain, deepest 11.5 m, all on the east side: the 30 m terrain rises
+ * terrain.ts check (z12): 4,300 of 27,500 m² of tops under the drawn
+ * terrain, deepest 8.9 m, all on the east side: the 30 m terrain rises
  * about 15 m from the west plaza to the east hillside across the site and
  * buries the east stand's lower rows. Kept true to the photos (the field
  * is level from west to east).
@@ -72,23 +77,35 @@
  *    - jung3: Mílton Jung, "Arena Corinthians" (Flickr 14474577522),
  *      CC BY 2.0: inside in 2014 (with the temporary end seats).
  *      https://www.flickr.com/photos/22155587@N02/14474577522
+ *    - predio-oeste: Anderson Bueno Pereira, "Arena Corinthians - Prédio
+ *      Oeste.jpg", CC BY-SA 4.0: the west building's glass wall at night.
+ *      https://commons.wikimedia.org/wiki/File:Arena_Corinthians_-_Pr%C3%A9dio_Oeste.jpg
  *    - itaquera: ME/Portal da Copa/Juvenal Pereira, "Arena Itaquera.jpg",
  *      CC BY 3.0 BR: the stands under construction (the tiers' rake).
  *      https://commons.wikimedia.org/wiki/File:Arena_Itaquera.jpg
  *  - No lidar, NAIP or commercial imagery.
  *
- * Invented or simplified: the stands are straight rakes with square
- * corners; the LED glass wall is a flat window wall with a slight outward
- * lean; the roof's polycarbonate strip along the opening is a pale band on
- * the long sides; the north and south faces of the end stands are plain
- * walls; the west building's ends past the roof are plain
- * white-tiled boxes. Doubts:
- * every height but OSM's 30 m; the field's level against the plazas.
+ * Added in the rework: the lower tier runs right round the pitch with
+ * rounded corners (lestenorte, pitch), the end stands rising behind it in
+ * one rake; the LED glass wall leans out and curves back at its ends into
+ * the white-tiled end walls (west, predio-oeste), with pale mullions; the
+ * four sloping "sails" closing the gap between the roof's outer edge and
+ * the end stands at the corners, the grey ones on the east and the ribbed
+ * ones on the west (metro); the chord hung on posts under the roof's outer
+ * edge over each end stand (metro); the video screens on the end stands'
+ * backs (breve: the south one); more window bands in the detail model.
+ *
+ * Invented or simplified: the sails are flat planes running out to a point
+ * picked by eye; the end-edge chord's depth (9 m) and post count are
+ * estimated; the roof's polycarbonate strip is a pale band all round; the
+ * screens' size is estimated; the west building's ends past the roof are
+ * plain white-tiled boxes. Doubts: every height but OSM's 30 m; the field's
+ * level against the plazas.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish, PALETTE, windowVariant } from './palette'
-import { face, strip, rayHit } from './seoul-world-cup-stadium'
-import { beam } from './sao-paulo-morumbis'
+import { face, strip, rayHit, se } from './seoul-world-cup-stadium'
+import { beam, obox, rakeProfile } from './sao-paulo-morumbis'
 
 type XY = [number, number]
 
@@ -119,16 +136,30 @@ function rake(seat: Part, wall: Part, front: [XY, XY], back: [XY, XY], z0: numbe
   face(wall, [[c[0], c[1], 0], [d[0], d[1], 0], [d[0], d[1], z1], [c[0], c[1], z1]], out)
 }
 
-export function build() {
+type Lod = { n: number; detail: boolean }
+const LOW: Lod = { n: 96, detail: false }
+const DETAIL: Lod = { n: 192, detail: true }
+
+/** The roof's outer edge (north, sy = 1, or south) at x, read off ROOF. */
+function roofEdge(x: number, sy: number) {
+  const pts = ROOF.filter(([, y]) => Math.sign(y) === sy).sort((p, q) => p[0] - q[0])
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]
+    if (x >= x0 && x <= x1) return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0)
+  }
+  return pts[x < 0 ? 0 : pts.length - 1][1]
+}
+
+export function build(L: Lod) {
   const white = new Part(), stone = new Part(), glass = new Part(), seats = new Part(), dark = new Part(), band = new Part()
+  const D = L.detail
 
   // --- Roof slab: top and underside sampled radially between the opening and the outer plan.
   // radial samples, plus every corner of the opening and of the outer plan so both stay sharp
   const rect: XY[] = [[-OPEN.x, -OPEN.y], [OPEN.x, -OPEN.y], [OPEN.x, OPEN.y], [-OPEN.x, OPEN.y]]
   const norm = (a: number) => (a + 2 * Math.PI) % (2 * Math.PI)
-  const phis = [...Array.from({ length: 96 }, (_, k) => (k / 96) * 2 * Math.PI), ...[...rect, ...ROOF].map(([x, y]) => norm(Math.atan2(y, x)))]
+  const phis = [...Array.from({ length: L.n }, (_, k) => (k / L.n) * 2 * Math.PI), ...[...rect, ...ROOF].map(([x, y]) => norm(Math.atan2(y, x)))]
     .sort((a, b) => a - b).filter((a, i, arr) => i === 0 || a - arr[i - 1] > 1e-3)
-  const n = phis.length
   const rIn = phis.map((p) => rayHit(rect, p)), rOut = phis.map((p) => rayHit(ROOF, p))
   const ringAt = (f: number, dz: number) => phis.map((p, k) => {
     const r = rIn[k] + f * (rOut[k] - rIn[k]), x = Math.cos(p) * r, y = Math.sin(p) * r
@@ -143,61 +174,126 @@ export function build() {
   const OUTH = (q: V3): V3 => [q[0], q[1], 0]
   strip(white, bots[F.length - 1], tops[F.length - 1], OUTH, true, true) // outer fascia
   strip(white, bots[0], tops[0], (q) => [-q[0], -q[1], 0], true, true) // inner edge
+  // the polycarbonate strip round the opening (breve: ribbed): white ribs across it every 6 m in the detail model
+  if (D) {
+    for (let k = 0; k < phis.length; k++) {
+      const a = tops[0][k], b = tops[1][k]
+      if (Math.hypot(a[0] - (tops[0][(k + 1) % phis.length][0]), a[1] - tops[0][(k + 1) % phis.length][1]) < 0.5) continue
+      beam(white, [[a[0], a[1], a[2] + 0.15], [b[0], b[1], b[2] + 0.15]], 0.5, 0.3, [0, 0, 1])
+    }
+  }
 
-  // --- Trusses under the opening's edges: lower chords 5 m under the slab, posts between (metro: the
-  // north end's truss arching with the roof; lestenorte, jung3: the long sides).
-  const chord = (a: XY, b: XY, m: number, side: V3) => {
-    const pts = Array.from({ length: m + 1 }, (_, i) => { const x = a[0] + ((b[0] - a[0]) * i) / m, y = a[1] + ((b[1] - a[1]) * i) / m; return [x, y, ZR(x) - SLAB / 2 - 5] as V3 })
+  // --- Trusses under the opening's edges: lower chords 5 m under the slab, posts between (lestenorte, jung3).
+  const chord = (a: XY, b: XY, m: number, side: V3, drop: number) => {
+    const pts = Array.from({ length: m + 1 }, (_, i) => { const x = a[0] + ((b[0] - a[0]) * i) / m, y = a[1] + ((b[1] - a[1]) * i) / m; return [x, y, ZR(x) - SLAB / 2 - drop] as V3 })
     beam(white, pts, 1.4, 1.6, [0, 0, 1])
     for (const q of pts) beam(white, [q, [q[0], q[1], ZR(q[0]) - SLAB / 2]], 0.8, 0.8, side)
+    if (D) for (let i = 0; i < m; i++) beam(white, [pts[i], [pts[i + 1][0], pts[i + 1][1], ZR(pts[i + 1][0]) - SLAB / 2]], 0.5, 0.5, side)
   }
   for (const s of [-1, 1]) {
-    chord([s * (OPEN.x + 1), -OPEN.y], [s * (OPEN.x + 1), OPEN.y], 6, [s, 0, 0])
-    chord([-88, s * (OPEN.y + 1)], [80, s * (OPEN.y + 1)], 8, [0, s, 0])
+    chord([s * (OPEN.x + 1), -OPEN.y], [s * (OPEN.x + 1), OPEN.y], D ? 12 : 6, [s, 0, 0], 5)
+    chord([-88, s * (OPEN.y + 1)], [80, s * (OPEN.y + 1)], D ? 16 : 8, [0, s, 0], 5)
+    // under the roof's outer edge over each end stand: a deeper chord hung on posts (metro: the north end)
+    const ye = (x: number) => roofEdge(x, s) - s * 2
+    const xs = Array.from({ length: (D ? 12 : 6) + 1 }, (_, i) => -66 + (96 * i) / (D ? 12 : 6))
+    const pts = xs.map((x) => [x, ye(x), ZR(x) - SLAB / 2 - 9] as V3)
+    beam(white, pts, 1.0, 1.2, [0, 0, 1])
+    for (const q of pts) beam(white, [q, [q[0], q[1], ZR(q[0]) - SLAB / 2]], 0.7, 0.7, [0, s, 0])
   }
 
-  // --- The west building: dark ground floor, the glass wall leaning out a little, white-tiled ends.
+  // --- The west building: dark ground floor, then the LED glass wall, leaning out and curving back at its
+  // ends into the white-tiled end walls (west, c1, predio-oeste), with pale mullions and floor lines.
   const WX = -135, wy = 97
-  const glassFoot = WX + 3
-  face(dark, [[glassFoot, wy, 0], [glassFoot, -wy, 0], [glassFoot, -wy, 5], [glassFoot, wy, 5]], [-1, 0, 0])
-  const gl = (y: number, z: number): V3 => [WX + 2.2 * (1 - z / 40) + 0.2, y, z]
-  const gys = Array.from({ length: 9 }, (_, i) => -wy + (2 * wy * i) / 8)
-  strip(glass, gys.map((y) => gl(y, 5)), gys.map((y) => [WX, y, ZR(WX) - SLAB / 2] as V3), () => [-1, 0, 0.05], false, true)
+  const gx = (y: number, z: number) => WX + 2.2 * (1 - z / 40) + 0.2 + 3.2 * Math.pow(Math.abs(y) / wy, 4)
+  const gm = D ? 32 : 16
+  const gys = Array.from({ length: gm + 1 }, (_, i) => -wy + (2 * wy * i) / gm)
+  // the recessed dark ground floor, following the glass wall's curve a metre behind its foot
+  strip(dark, gys.map((y) => [gx(y, 5) + 1, y, 0] as V3), gys.map((y) => [gx(y, 5) + 1, y, 5] as V3), () => [-1, 0, 0], false, true)
+  const zTop = ZR(WX) - SLAB / 2
+  strip(glass, gys.map((y) => [gx(y, 5), y, 5] as V3), gys.map((y) => [gx(y, zTop) - 0.0, y, zTop] as V3), () => [-1, 0, 0.05], false, false)
+  // mullions every 12 m (6 m in detail) and floor lines (detail), standing just proud of the glass
+  for (let i = 0; i <= gm; i += D ? 1 : 2) {
+    const y = gys[i]
+    if (Math.abs(y) > wy - 2) continue
+    beam(stone, [[gx(y, 5) - 0.25, y, 5], [gx(y, zTop) - 0.25, y, zTop]], 0.5, 0.4, [-1, 0, 0])
+  }
+  if (D) for (const z of [9.5, 14, 18.5, 23]) {
+    beam(stone, gys.map((y) => [gx(y, z) - 0.2, y, z] as V3), 0.35, 0.3, [0, 0, 1])
+  }
   // the white-tiled end walls and the building's inner face behind the stands
   for (const sy of [-1, 1]) {
     const y = sy * wy
     face(stone, [[WX, y, 0], [-88, y, 0], [-88, y, ZR(-88) - SLAB / 2], [WX, y, ZR(WX) - SLAB / 2]], [0, sy, 0])
   }
   // the ground-floor soffit over the recessed glazing
-  face(stone, [[WX, -wy, 5], [glassFoot, -wy, 5], [glassFoot, wy, 5], [WX, wy, 5]], [0, 0, -1])
+  strip(stone, gys.map((y) => [WX, y, 5] as V3), gys.map((y) => [gx(y, 5) + 1, y, 5] as V3), () => [0, 0, -1], false, true)
   // the west building's white-tiled ends, full height, running past the roof to the outline's ends (breve), and the west entrance block
   for (const sy of [-1, 1]) box(stone, WX, -88, sy > 0 ? wy : -111, sy > 0 ? 112 : -wy, 0, 29.5)
-  // window bands on those ends (metro: the west building's north end)
-  for (const sy of [-1, 1]) for (const [z0, z1] of [[8, 12], [17, 21]]) {
+  // window bands on those ends (metro: the west building's north end; predio-oeste)
+  for (const sy of [-1, 1]) for (const [z0, z1] of D ? [[8, 11], [13, 16], [18, 21], [23, 26]] : [[8, 12], [17, 21]]) {
     const y = sy * (sy > 0 ? 112.05 : 111.05)
     face(dark, [[WX + 5, y, z0], [-93, y, z0], [-93, y, z1], [WX + 5, y, z1]], [0, sy, 0])
   }
   box(stone, -150, WX, -14, 16, 0, 7)
 
-  // --- The east building: white panels with two window bands.
+  // --- The east building: white panels with window bands.
   const EX = 130, ey0 = -82, ey1 = 81
   face(white, [[EX, ey0, 0], [EX, ey1, 0], [EX, ey1, ZR(EX) - SLAB / 2], [EX, ey0, ZR(EX) - SLAB / 2]], [1, 0, 0])
-  for (const [z0, z1] of [[9, 13], [19, 23]]) face(dark, [[EX + 0.05, ey0 + 6, z0], [EX + 0.05, ey1 - 6, z0], [EX + 0.05, ey1 - 6, z1], [EX + 0.05, ey0 + 6, z1]], [1, 0, 0])
+  for (const [z0, z1] of D ? [[5, 8], [10, 13], [15, 18], [20, 23]] : [[9, 13], [19, 23]]) face(dark, [[EX + 0.05, ey0 + 6, z0], [EX + 0.05, ey1 - 6, z0], [EX + 0.05, ey1 - 6, z1], [EX + 0.05, ey0 + 6, z1]], [1, 0, 0])
   for (const y of [ey0, ey1]) face(white, [[80, y, 0], [EX, y, 0], [EX, y, ZR(EX) - SLAB / 2], [80, y, ZR(80) - SLAB / 2]], [0, Math.sign(y), 0])
 
-  // --- Stands. West and east sides (two tiers with the box ring), end stands (one tier, out past the roof).
-  const SY = 60
-  for (const [sx, front, mid, back, zb] of [[-1, 42, 64, 88, 33], [1, 42, 62, 80, 28]] as const) {
+  // --- The sloping "sails" at the four corners (metro: the grey one over the east end of the north stand and
+  // the ribbed one over its west end): planes closing the gap from the roof's outer edge down to the back of
+  // the end stand, wide at the buildings and running out toward the middle.
+  for (const sy of [-1, 1]) {
+    const edge = sy > 0 ? northEdge : southEdge
+    for (const [x0, x1, xm, part] of [[-88, -50, -30, band], [80, 40, 15, stone]] as const) {
+      const top = (x: number): V3 => [x, roofEdge(x, sy) - sy * 1.5, ZR(x) - SLAB / 2]
+      const bot = (x: number): V3 => [x, edge(x) - sy * 2, 20]
+      face(part, [bot(x0), bot(xm), top(x1), top(x0)], [0, sy, -0.7])
+      face(white, [bot(x0), top(x0), [x0, roofEdge(x0, sy) - sy * 1.5, 20]], [x0 < 0 ? -1 : 1, 0, 0])
+    }
+  }
+
+  // --- Stands. The lower tier runs right round the pitch with rounded corners (lestenorte, pitch, seating):
+  // offsets d of a squarish superellipse about the pitch's front line. On the long sides the box ring and an
+  // upper tier sit behind it; the ends carry on in one rake to the back of the end stands.
+  const sn = D ? 128 : 64
+  const sp = Array.from({ length: sn }, (_, k) => (k / sn) * 2 * Math.PI)
+  const ST = (d: number, z: number) => sp.map((p) => { const r = se(p, 42 + d, 60 + d, 7); return [Math.cos(p) * r, Math.sin(p) * r, z] as V3 })
+  const IN = (q: V3): V3 => [-q[0], -q[1], 0]
+  strip(dark, ST(0, 0), ST(0, 1), IN, true, true) // pitch wall
+  const prof = rakeProfile(0, 1, 20, 12, D ? 14 : 0)
+  for (let i = 0; i < prof.length - 1; i++) {
+    const riser = prof[i + 1][0] - prof[i][0] < 0.01
+    strip(seats, ST(prof[i][0], prof[i][1]), ST(prof[i + 1][0], prof[i + 1][1]), riser ? IN : () => [0, 0, 1], true, !riser)
+  }
+  const SY = 80
+  // the walkway deck filling each corner between the rounded lower tier's back (d 20) and the square
+  // corner where the upper tier's end and the end stand's front meet
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const back = ST(20, 12).filter((q) => sx * q[0] > 40 && sy * q[1] > 58 && sx * q[0] < 62.01 && sy * q[1] < 80.01)
+      .sort((p, q) => Math.atan2(sy * p[1], sx * p[0]) - Math.atan2(sy * q[1], sx * q[0]))
+    const pts: V3[] = [[sx * 62, sy * 58, 12], ...back, [sx * 40, sy * 80, 12]]
+    const corner: V3 = [sx * 62, sy * 80, 12]
+    for (let i = 0; i < pts.length - 1; i++) face(stone, [corner, pts[i], pts[i + 1]], [0, 0, 1])
+  }
+  for (const [sx, back, zb] of [[-1, 88, 33], [1, 80, 28]] as const) {
     const X = (v: number) => sx * v
     const out: V3 = [sx, 0, 0]
-    rake(seats, dark, [[X(front), -SY], [X(front), SY]], [[X(mid), -SY], [X(mid), SY]], 1, 12, out)
-    face(dark, [[X(mid), -SY, 12], [X(mid), SY, 12], [X(mid), SY, 16], [X(mid), -SY, 16]], [-sx, 0, 0])
-    rake(seats, stone, [[X(mid), -SY], [X(mid), SY]], [[X(back), -SY], [X(back), SY]], 16, zb, out)
-    face(dark, [[X(front), -SY, 0], [X(front), SY, 0], [X(front), SY, 1], [X(front), -SY, 1]], [-sx, 0, 0])
-    // the tiers' ends at the corners, where the end stands take over
+    const mid = 62
+    face(dark, [[X(mid), -SY + 18, 12], [X(mid), SY - 18, 12], [X(mid), SY - 18, 16], [X(mid), -SY + 18, 16]], [-sx, 0, 0])
+    const up = rakeProfile(mid, 16, back, zb, D ? 18 : 0)
+    for (let i = 0; i < up.length - 1; i++) {
+      const [d0, z0] = up[i], [d1, z1] = up[i + 1], riser = d1 - d0 < 0.01
+      face(seats, [[X(d0), -SY, z0], [X(d0), SY, z0], [X(d1), SY, z1], [X(d1), -SY, z1]], riser ? [-sx, 0, 0] : [0, 0, 1])
+    }
+    face(stone, [[X(back), -SY, 0], [X(back), SY, 0], [X(back), SY, zb], [X(back), -SY, zb]], out)
+    // the upper tier's ends
     for (const sy of [-1, 1]) {
-      const prof: Array<[number, number]> = [[front, 0], [front, 1], [mid, 12], [mid, 16], [back, zb], [back, 0]]
-      face(stone, prof.map(([v, z]) => [X(v), sy * SY, z] as V3), [0, sy, 0])
+      const pr: Array<[number, number]> = [[mid, 12], [mid, 16], [back, zb], [back, 12]]
+      face(stone, pr.map(([v, z]) => [X(v), sy * SY, z] as V3), [0, sy, 0])
+      face(stone, [[X(mid), sy * (SY - 18), 12], [X(mid), sy * SY, 12], [X(mid), sy * SY, 16], [X(mid), sy * (SY - 18), 16]], [-sx, 0, 0])
     }
   }
   for (const sy of [-1, 1]) {
@@ -206,14 +302,20 @@ export function build() {
     for (let i = 0; i < xs.length - 1; i++) {
       const xa = xs[i], xb = xs[i + 1]
       const ya = edge(xa) - sy * 2, yb = edge(xb) - sy * 2
-      rake(seats, stone, [[xa, sy * SY], [xb, sy * SY]], [[xa, ya], [xb, yb]], 1, 18, [0, sy, 0])
+      rake(seats, stone, [[xa, sy * SY], [xb, sy * SY]], [[xa, ya], [xb, yb]], 12, 20, [0, sy, 0])
+      // the riser under the rake's front, down to the lower tier
+      face(stone, [[xa, sy * SY, 0], [xb, sy * SY, 0], [xb, sy * SY, 12], [xa, sy * SY, 12]], [0, -sy, 0])
     }
-    face(dark, [[-88, sy * SY, 0], [80, sy * SY, 0], [80, sy * SY, 1], [-88, sy * SY, 1]], [0, -sy, 0])
     // the stand's side walls against the buildings
     for (const [x, nx] of [[-88, -1], [80, 1]] as const) {
       const y1 = edge(x) - sy * 2
-      face(stone, [[x, sy * SY, 0], [x, y1, 0], [x, y1, 18], [x, sy * SY, 1]], [nx, 0, 0])
+      face(stone, [[x, sy * SY, 0], [x, y1, 0], [x, y1, 20], [x, sy * SY, 12]], [nx, 0, 0])
     }
+    // the video screen on the end stand's back, facing the pitch (breve: the south end)
+    const ys = edge(-10) - sy * 4
+    for (const j of [-1, 1]) beam(stone, [[-10 + j * 10, ys + sy * 0.8, 18], [-10 + j * 10, ys + sy * 0.8, 30]], 0.8, 0.8, [0, sy, 0])
+    obox(stone, [-10, ys + sy * 0.6, 0], [1, 0, 0], [0, sy, 0], 13, 0.7, 21, 30, stone, false)
+    face(dark, [[-22.3, ys - sy * 0.15, 21.6], [2.3, ys - sy * 0.15, 21.6], [2.3, ys - sy * 0.15, 29.4], [-22.3, ys - sy * 0.15, 29.4]], [0, -sy, 0])
   }
 
   const lit = (_p: V3, nn: V3) => (nn[2] > 0.6 ? 0.1 : 0.5)
@@ -228,16 +330,21 @@ export function build() {
   return parts
 }
 
-if (import.meta.main) {
-  const parts = build()
+async function write(file: string, parts: Array<{ part: Part; material: MaterialSpec }>, maxTris: number, maxBytes: number) {
   const triangles = parts.reduce((t, { part }) => t + part.triangles, 0)
-  if (triangles > 6500) throw new Error(`triangle budget exceeded: ${triangles}`)
+  if (process.env.DEBUG) console.log(file, parts.map((p) => `${p.material.name}:${p.part.triangles}`).join(' '))
+  if (triangles > maxTris) throw new Error(`${file}: triangle budget exceeded: ${triangles}`)
   const glb = writeGlb('Neo Química Arena', parts, {
     license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at ground anchor',
     bearing: 0, elevation: 0, height: 42,
   })
-  if (glb.length > 250_000) throw new Error(`size budget exceeded: ${glb.length}`)
-  const out = new URL('../models/sao-paulo-neo-quimica-arena.glb', import.meta.url).pathname
+  if (glb.length > maxBytes) throw new Error(`${file}: size budget exceeded: ${glb.length} bytes`)
+  const out = new URL(`../models/${file}`, import.meta.url).pathname
   await Bun.write(out, glb)
   console.log(`${out}: ${triangles} triangles, ${glb.length} bytes`)
+}
+
+if (import.meta.main) {
+  await write('sao-paulo-neo-quimica-arena.glb', build(LOW), 6500, 250_000)
+  await write('sao-paulo-neo-quimica-arena.detail.glb', build(DETAIL), 40_000, 1536 * 1024)
 }

@@ -3,6 +3,11 @@
  * opened 2 October 1960, completed 1970) — procedural, CC0-1.0, no
  * textures.  bun generators/sao-paulo-morumbis.ts
  *
+ * Writes two levels of detail in the same frame: models/sao-paulo-morumbis.glb
+ * (low: smooth rakes, light trusses) and models/sao-paulo-morumbis.detail.glb
+ * (from zoom 16: stepped tiers, every facade pier, the trusses' full
+ * lattice and their lamp banks at real spacing).
+ *
  * Map frame: x east, y north, z up, metres, turned to bearing 354: model +y
  * runs along the bowl's long axis. The OSM outline (building=stadium
  * relation/9943539) fits a superellipse of exponent 2.2 best at 354 (174):
@@ -22,16 +27,27 @@
  *              72 radial ribs under it (fachada, mtv, enio1);
  *   d 25.5     the concourse wall (dark, glazed), z 0-19.5, behind four
  *              deep concrete floor bands at z 4, 8.6, 13.2, 17.6 and the piers.
- * Floodlights: a straight steel truss over the rim on each long side,
- * carried by two concrete pylons standing outside the facade (enio1, the
- * pylon and its truss; horcoff, the far side's truss on two pylons; the
- * mueseler aerial, the west truss).
- *
+ *   d 14-16    the walkway, the camarotes' dark glazed front and their red
+ *              fascia band (mueseler, estadio2014);
+ *   the press tribune: a red-roofed box at the front of the upper tier on
+ *              the west side (mueseler: red roof; estadio2014: its canopy);
+ *   24 vomitory hoods half-way up the upper tier (mueseler: pale boxes).
+ * Floodlights (mueseler close-up, patinhas, horcoff, estadio2014, enio1):
+ * on each long side a straight box truss about 110 m long, 5 m wide and 5.5 m deep
+ * runs past the rim, its top 46.5 m up, on three supports: two twin
+ * concrete pylons (two columns either side of the truss, a cross-head under
+ * it) and between them a pylon carrying the old scoreboard cabin; it
+ * cantilevers on past the last pylon. The aerial puts the east truss south
+ * of the centre line and the west one north of it; the pylons stand just
+ * outside the facade. Lamp banks line the truss's inner bottom chord
+ * (horcoff, at night). The video screen stands on the west rim south of
+ * the west truss (mueseler: the black board).
  * Heights: ESTIMATED from the photos. The street facade (mtv, fachada)
  * shows three floor bands, the soffit and the parapet over about 24 m; the
  * field is about 9 m below the west street (the map's terrain, below, and
  * the aerial, where the lower tier drops below the concourse), so the rim
- * stands about 33 m above the field. The truss tops are about 42 m.
+ * stands about 33 m above the field. The truss tops are about 46.5 m,
+ * from the pylons' height against the rim in patinhas and estadio2014.
  *
  * Elevation 0: the map's Mapterhorn terrain (z12 only here; z13-15 404)
  * already shows the pit: about 1-2 m under the field, 9-14 m round the
@@ -44,8 +60,8 @@
  * raw grey-beige concrete; red seats in both tiers (mueseler); the dark
  * glazed concourse behind the bands; pale grey steel trusses.
  *
- * terrain.ts check (z12): 7,300 of 39,000 m² of tops end up under the
- * drawn terrain, deepest 7.7 m: the lower facade bands on the west, which
+ * terrain.ts check (z12): 7,200 of 42,200 m² of tops end up under the
+ * drawn terrain, deepest 7.9 m: the lower facade bands on the west, which
  * really are below the street there, and the front of the east lower
  * tier, where the 30 m terrain pixels smooth the pit's steep east side.
  * Kept true to the photos (docs/evidence.md, terrain wrong for the site).
@@ -75,12 +91,22 @@
  *      https://commons.wikimedia.org/wiki/File:Est%C3%A1dio_C%C3%ADcero_Pompeu_de_Toledo_(Est%C3%A1dio_do_Morumbi)Jo%C3%A3o_Batista_Vilanova_Artigas_(5878286281).jpg
  *  - No lidar, NAIP or commercial imagery. Mapterhorn z12 terrain only.
  *
- * Invented or simplified: the tiers are smooth rakes; the box ring is one
- * dark band; the seat mosaic (white and black accents) is all red; the
- * trusses are solid bands, both sides alike (the aerial shows the west one
- * plainly; the east one is partly hidden behind the scoreboard); the
- * scoreboards, the ramps and the low annexes are left out. Doubts: every
- * height (no published section found); the field depth below each street.
+ *    - patinhas: Renato Patinhas, "Patinhas esteve aqui - Estadio do Morumbi 1 -
+ *      panoramio.jpg", CC BY 3.0: a truss on its twin pylons and the cabin pylon.
+ *      https://commons.wikimedia.org/wiki/File:Patinhas_esteve_aqui_-_Estadio_do_Morumbi_1_-_panoramio.jpg
+ *    - estadio2014: Hendless, "Estadio Morumbi 2014.jpg", CC BY-SA 4.0:
+ *      inside: the camarote ring, the press canopy, a truss.
+ *      https://commons.wikimedia.org/wiki/File:Estadio_Morumbi_2014.jpg
+ *  - No lidar, NAIP or commercial imagery. Mapterhorn z12 terrain only.
+ *
+ * Invented or simplified: the seats are all red, as the recent aerial
+ * shows them (the white and black of the pitch surround is ground, the
+ * map's); the trusses are box trusses where the real ones are deeper space
+ * frames; the cabin is a plain box; the "SÃO PAULO FUTEBOL CLUBE" letters
+ * on the parapet, the ramps and the low annexes are left out. The truss
+ * positions are read from one aerial (the east one partly hidden). Doubts:
+ * every height (no published section found); the field depth below each
+ * street.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish, PALETTE } from './palette'
@@ -138,66 +164,179 @@ function bowl(a0: number, b0: number, e: number) {
   return { P, outN, loft, ts }
 }
 
-const BAYS = 72
 
-export function build() {
+/** A level of detail: ring samples round the bowl, and whether this is the detail model. */
+export type Lod = { n: number; detail: boolean }
+export const LOW: Lod = { n: 60, detail: false }
+export const DETAIL: Lod = { n: 120, detail: true }
+
+/**
+ * A rake's (d, z) profile from (da, za) to (db, zb): a straight line for
+ * the low model, or `steps` risers and treads for the detail model.
+ */
+export function rakeProfile(da: number, za: number, db: number, zb: number, steps = 0): [number, number][] {
+  if (!steps) return [[da, za], [db, zb]]
+  const dd = (db - da) / steps, dz = (zb - za) / steps
+  const out: [number, number][] = [[da, za]]
+  for (let s = 0; s < steps; s++) out.push([da + s * dd, za + (s + 1) * dz], [da + (s + 1) * dd, za + (s + 1) * dz])
+  return out
+}
+
+/** An oriented box: centre c, unit axes u (length), v (width), w (up), half-sizes a, b, h. Bottom face left off when `open`. */
+export function obox(p: Part, c: V3, u: V3, v: V3, a: number, b: number, h0: number, h1: number, top: Part | null = p, open = true) {
+  const w: V3 = [0, 0, 1]
+  const q = (i: number, j: number, k: number): V3 => vadd(c, vadd(vmul(u, i * a), vadd(vmul(v, j * b), vmul(w, k ? h1 : h0))))
+  face(p, [q(-1, -1, 0), q(1, -1, 0), q(1, -1, 1), q(-1, -1, 1)], vmul(v, -1))
+  face(p, [q(1, 1, 0), q(-1, 1, 0), q(-1, 1, 1), q(1, 1, 1)], v)
+  face(p, [q(-1, 1, 0), q(-1, -1, 0), q(-1, -1, 1), q(-1, 1, 1)], vmul(u, -1))
+  face(p, [q(1, -1, 0), q(1, 1, 0), q(1, 1, 1), q(1, -1, 1)], u)
+  if (top) face(top, [q(-1, -1, 1), q(1, -1, 1), q(1, 1, 1), q(-1, 1, 1)], w)
+  if (!open) face(p, [q(-1, -1, 0), q(1, -1, 0), q(1, 1, 0), q(-1, 1, 0)], [0, 0, -1])
+}
+
+/**
+ * A straight box truss from a to b: four chords at the corners of a w x h
+ * section (its top at a's and b's height), `m` panels, with diagonals in
+ * both side planes, and, in `full` mode, verticals and diagonals in the top
+ * and bottom planes too. Member sizes are drawn a little over the real ones.
+ */
+export function boxTruss(p: Part, a: V3, b: V3, w: number, h: number, m: number, full: boolean, chord = 0.7, web = 0.4) {
+  const t = nrm3(vsub(b, a)), s = nrm3(crs(t, [0, 0, 1])), up: V3 = [0, 0, 1]
+  const at = (i: number, j: number, k: number): V3 => vadd(vadd(a, vmul(vsub(b, a), i / m)), vadd(vmul(s, (j * w) / 2), vmul(up, k ? 0 : -h)))
+  for (const j of [-1, 1]) for (const k of [0, 1]) beam(p, [at(0, j, k), at(m, j, k)], chord, chord, up)
+  for (let i = 0; i < m; i++) {
+    for (const j of [-1, 1]) beam(p, [at(i + (i % 2), j, 1), at(i + 1 - (i % 2), j, 0)], web, web, s) // side Warren diagonals
+    if (full) {
+      beam(p, [at(i, -1, 0), at(i + 1, 1, 0)], web * 0.8, web * 0.8, up) // top plane
+      beam(p, [at(i, 1, 1), at(i + 1, -1, 1)], web * 0.8, web * 0.8, up) // bottom plane
+    }
+  }
+  for (let i = 0; i <= m; i += full ? 1 : m) {
+    for (const j of [-1, 1]) beam(p, [at(i, j, 1), at(i, j, 0)], web, web, s)
+    beam(p, [at(i, -1, 0), at(i, 1, 0)], web, web, up)
+    if (full) beam(p, [at(i, -1, 1), at(i, 1, 1)], web, web, up)
+  }
+}
+
+export function build(L: Lod) {
   const B = bowl(75, 99.5, 2.2)
   const { P, outN, loft } = B
-  const concrete = new Part(), red = new Part(), dark = new Part(), steel = new Part(), soffit = new Part()
-  const N = BAYS
+  const concrete = new Part(), red = new Part(), dark = new Part(), steel = new Part(), soffit = new Part(), lamp = new Part()
+  const N = L.n, D = L.detail
 
-  // --- The bowl: pitch wall, lower tier, box ring, upper tier, parapet.
+  // --- The bowl: pitch wall, lower tier, the box ring (camarotes), upper tier, parapet.
   loft(concrete, N, [[0, 0], [0, 1.5]], 1)
-  loft(red, N, [[0, 1.5], [14, 9]], 1)
-  loft(dark, N, [[14, 9], [14.6, 9], [14.6, 12.2]], 1)
-  loft(concrete, N, [[14.6, 12.2], [16, 13]], 1)
-  loft(red, N, [[16, 13], [34.5, 31.5]], 1)
+  loft(red, N, rakeProfile(0, 1.5, 14, 9, D ? 16 : 0), 1)
+  // the walkway behind the lower tier, the boxes' dark glazed front, their red fascia band and the lip under the upper tier
+  loft(concrete, N, [[14, 9], [14.6, 9]], 1)
+  loft(dark, N, [[14.6, 9], [14.6, 11.3]], 1)
+  loft(red, N, [[14.6, 11.3], [14.2, 11.4], [14.2, 12.4], [14.6, 12.5]], 1)
+  loft(concrete, N, [[14.6, 12.5], [16, 13]], 1)
+  loft(red, N, rakeProfile(16, 13, 34.5, 31.5, D ? 22 : 0), 1)
   // parapet: inner face, top, outer fascia
   loft(concrete, N, [[34.5, 31.5], [34.5, 33], [36, 33], [36, 29.8]], 1)
   // the fascia's underside lip, then the raked soffit down and in to the concourse
   loft(soffit, N, [[36, 29.8], [35.4, 29.8], [27.4, 19.6], [25.5, 19.6]], 1)
 
-  // --- The street facade: the dark concourse wall behind three floor bands.
+  // --- The street facade (fachada, mtv): the dark concourse wall behind four deep floor bands.
   loft(dark, N, [[25.5, 0], [25.5, 19.6]], -1)
-  for (const z of [4, 8.6, 13.2, 17.6]) loft(concrete, N, [[25.5, z + 1.3], [28.2, z + 1.3], [28.2, z - 1.3], [25.5, z - 1.3]], 1)
+  for (const z of [4, 8.6, 13.2, 17.6]) loft(concrete, N, D ? [[25.5, z + 1.0], [28.2, z + 1.0], [28.2, z - 0.9], [25.5, z - 0.9]] : [[25.5, z + 1.0], [28.2, z + 1.0], [28.2, z - 0.9]], 1)
 
-  // --- Grey radial stairways dividing the seat blocks (mueseler: about 48 in the upper tier, half that below).
-  const aisle = (n: number, d0: number, z0: number, d1: number, z1: number) => {
+  // --- Grey radial stairways dividing the seat blocks (mueseler: 48 in the upper tier, half that below). On the
+  // detail model's steps they ride on the nosings.
+  const aisle = (n: number, d0: number, z0: number, d1: number, z1: number, lift: number) => {
     for (let k = 0; k < n; k++) {
       const t = ((k + 0.5) / n) * 2 * Math.PI
-      const w = 0.8 / (75 + (d0 + d1) / 2) // half-width as an angle, ~0.8 m
-      const q = (d: number, z: number, dt: number) => P(d, t + dt, z + 0.12)
+      const w = 0.9 / (75 + (d0 + d1) / 2) // half-width as an angle, ~0.9 m
+      const q = (d: number, z: number, dt: number) => P(d, t + dt, z + lift)
       face(concrete, [q(d0, z0, -w), q(d0, z0, w), q(d1, z1, w), q(d1, z1, -w)], [0, 0, 1])
     }
   }
-  aisle(48, 16.4, 13.4, 34.3, 31.3)
-  aisle(24, 0.4, 1.7, 13.8, 8.9)
+  aisle(48, 16.2, 13.2, 34.3, 31.3, D ? 0.95 : 0.12)
+  aisle(24, 0.3, 1.6, 13.8, 8.9, D ? 7.5 / 16 + 0.1 : 0.12)
 
-  // --- Radial ribs under the upper tier (one per bay), and a pier every third bay.
-  for (let k = 0; k < BAYS; k++) {
-    const t = ((k + 0.5) / BAYS) * 2 * Math.PI
-    const o = outN(t, 30)
-    const lo = P(26.6, t, 18.4), hi = P(35.0, t, 29.2)
-    beam(soffit, [lo, hi], 0.9, 2.2, [o[0], o[1], 0.3])
-    if (k % 3 === 1) {
-      const f0 = P(28.6, t, 0), f1 = P(28.6, t, 19.6)
-      beam(concrete, [f0, f1], 1.6, 1.2, o)
+  // --- Vomitories: 24 concrete hoods with dark mouths, half-way up the upper tier, one in every other seat
+  // block (mueseler: the pale boxes in the upper tier).
+  for (let k = 0; k < 24; k++) {
+    const t = (k / 24) * 2 * Math.PI + Math.PI / 48
+    const o = outN(t, 24), c = P(23, t, 0), side: V3 = [-o[1], o[0], 0]
+    const zf = 13 + (23 - 16) * (18.5 / 18.5) // seat height at d 23
+    const front = vadd(c, vmul(o, -2.2))
+    obox(concrete, c, o, side, 2.2, 2.4, zf - 2, zf + 2.2)
+    face(dark, [vadd(front, vadd(vmul(side, -1.7), [0, 0, zf - 0.6])), vadd(front, vadd(vmul(side, 1.7), [0, 0, zf - 0.6])), vadd(front, vadd(vmul(side, 1.7), [0, 0, zf + 1.6])), vadd(front, vadd(vmul(side, -1.7), [0, 0, zf + 1.6]))].map((q) => vadd(q, vmul(o, -0.05))), vmul(o, -1))
+  }
+
+  // --- The press tribune on the west side: a long box at the front of the upper tier with a red roof
+  // (mueseler: the red-roofed block on the far side; estadio2014: its canopy).
+  {
+    const t0 = Math.PI - 0.32, t1 = Math.PI + 0.32, m = D ? 16 : 8
+    const ts = Array.from({ length: m + 1 }, (_, i) => t0 + ((t1 - t0) * i) / m)
+    const ring = (d: number, z: number) => ts.map((t) => P(d, t, z))
+    const IN = (q: V3): V3 => { const t = Math.atan2(q[1] / 99.5, q[0] / 75); const o = outN(t); return [-o[0], -o[1], 0] }
+    strip(dark, ring(16.3, 13.2), ring(16.3, 17), IN, false, true)
+    strip(red, ring(15.6, 17.6), ring(22.5, 19.4), () => [0, 0, 1], false, true)
+    strip(red, ring(15.6, 17), ring(15.6, 17.6), IN, false, true)
+    for (const t of [t0, t1]) {
+      const o = outN(t), tg: V3 = [-o[1], o[0], 0], sgn = t === t0 ? -1 : 1
+      face(concrete, [P(16.3, t, 17), P(16.3, t, 13.2), P(22.5, t, 19.4), P(15.6, t, 17.6)], vmul(tg, sgn))
     }
   }
 
-  // --- Floodlight trusses over the rim on both long sides, each on two concrete pylons.
-  for (const side of [0, Math.PI]) {
-    const span = 0.5, m = 10
-    const path: V3[] = Array.from({ length: m + 1 }, (_, i) => P(31.5, side - span + (2 * span * i) / m, 40))
-    beam(steel, path, 3.0, 3.6, [0, 0, 1])
-    for (const dt of [-0.3, 0.3]) {
-      const t = side + dt
-      const o = outN(t, 38)
-      const foot = P(38.5, t, 0), head = P(38.5, t, 36)
-      beam(concrete, [foot, head], 3.4, 3.4, o)
-      // the arm from the pylon's head in over the parapet to the truss
-      beam(steel, [P(38.5, t, 36), P(36, t, 39.5), P(32.5, t, 40)], 1.6, 1.6, [0, 0, 1])
+  // --- Radial ribs under the upper tier (one per bay), and the facade's piers.
+  for (let k = 0; k < 72; k++) {
+    const t = ((k + 0.5) / 72) * 2 * Math.PI
+    const o = outN(t, 30)
+    if (D) beam(soffit, [P(26.6, t, 18.4), P(35.0, t, 29.2)], 0.9, 2.2, [o[0], o[1], 0.3])
+    else {
+      // low model: the rib as its two sides and its underside, closed against the soffit
+      const tg: V3 = [-o[1], o[0], 0], a = P(26.6, t, 19.6), b = P(35.4, t, 29.8), dn: V3 = [0, 0, -2.0]
+      const sh = (q: V3, j: number): V3 => vadd(q, vmul(tg, j * 0.45))
+      for (const j of [-1, 1]) face(soffit, [sh(a, j), sh(b, j), sh(vadd(b, dn), j), sh(vadd(a, dn), j)], vmul(tg, j))
+      face(soffit, [sh(vadd(a, dn), -1), sh(vadd(b, dn), -1), sh(vadd(b, dn), 1), sh(vadd(a, dn), 1)], [o[0] * -0.8, o[1] * -0.8, -0.6])
     }
+    if (D || k % 3 === 1) beam(concrete, [P(28.6, t, 0), P(28.6, t, 19.6)], k % 3 === 1 ? 1.6 : 0.9, 1.2, o)
+  }
+
+  // --- Floodlight trusses (mueseler, enio1, horcoff, patinhas, estadio2014): a straight box truss over the rim on
+  // each long side, held up by two twin concrete pylons and, between them, a pylon carrying the old
+  // scoreboard cabin, cantilevering on past the last pylon. The east one sits south of the centre line and
+  // the west one north of it (mueseler).
+  const trusses: Array<[number, number]> = [[-0.22, -1], [Math.PI - 0.12, 1]]
+  for (const [tc, flip] of trusses) {
+    const o = outN(tc, 38), tg: V3 = vmul([-o[1], o[0], 0], flip)
+    const C = P(40.5, tc, 0) // far enough out that the inner columns clear the parapet (d 36)
+    const along = (u: number, z: number): V3 => [C[0] + tg[0] * u, C[1] + tg[1] * u, z]
+    const ZT = 46.5, H = 5.5, W = 5
+    boxTruss(steel, along(-56, ZT), along(54, ZT), W, H, D ? 22 : 8, D, D ? 0.8 : 1.0, D ? 0.45 : 0.65)
+    for (const [u, cabin] of [[-52, false], [-6, true], [36, false]] as const) {
+      // twin columns either side of the truss, joined under it by a cross-head
+      for (const j of [-1, 1]) {
+        const f = vadd(along(u, 0), vmul(o, j * (W / 2 + 0.9)))
+        beam(concrete, [f, [f[0], f[1], ZT - H]], 1.5, 1.5, tg)
+      }
+      beam(concrete, [vadd(along(u, ZT - H - 0.8), vmul(o, -(W / 2 + 1.7))), vadd(along(u, ZT - H - 0.8), vmul(o, W / 2 + 1.7))], 1.6, 1.6, [0, 0, 1])
+      if (cabin) {
+        // the cabin platform under the truss, with a dark screen face toward the pitch
+        obox(soffit, along(u, 0), tg, o, 4.5, 3.2, ZT - H - 7.5, ZT - H - 1.6, soffit, false)
+        const fc = vadd(along(u, 0), vmul(o, -3.25))
+        face(dark, [vadd(fc, vadd(vmul(tg, -4), [0, 0, ZT - H - 7])), vadd(fc, vadd(vmul(tg, 4), [0, 0, ZT - H - 7])), vadd(fc, vadd(vmul(tg, 4), [0, 0, ZT - H - 2.2])), vadd(fc, vadd(vmul(tg, -4), [0, 0, ZT - H - 2.2]))], vmul(o, -1))
+      }
+    }
+    // the lamp banks along the truss's inner bottom chord (horcoff, at night)
+    const step = D ? 3.5 : 10.4
+    for (let u = -52; u <= 52; u += step) {
+      const c = vadd(along(u, 0), vmul(o, -(W / 2 + 0.7)))
+      obox(lamp, c, tg, o, D ? 1.2 : 1.6, 0.6, ZT - H - 1.3, ZT - H + 0.3, lamp, false)
+    }
+  }
+
+  // --- The video screen standing on the west rim, south of the truss (mueseler: a black board over the far stand).
+  {
+    const t = Math.PI + 0.1, o = outN(t, 35), tg: V3 = [-o[1], o[0], 0], c = P(35.2, t, 0)
+    for (const j of [-1, 1]) beam(steel, [vadd(vadd(c, vmul(tg, j * 6)), [0, 0, 33]), vadd(vadd(c, vmul(tg, j * 6)), [0, 0, 33 + 11])], 0.8, 0.8, o)
+    obox(soffit, vadd(c, vmul(o, 0.6)), tg, o, 9, 0.9, 33 + 2.5, 33 + 11.5, soffit, false)
+    const f = vadd(c, vmul(o, -0.35))
+    face(dark, [vadd(f, vadd(vmul(tg, -8.4), [0, 0, 36])), vadd(f, vadd(vmul(tg, 8.4), [0, 0, 36])), vadd(f, vadd(vmul(tg, 8.4), [0, 0, 44.1])), vadd(f, vadd(vmul(tg, -8.4), [0, 0, 44.1]))], vmul(o, -1))
   }
 
   const lit = (_p: V3, n: V3) => (n[2] > 0.6 ? 0.1 : 0.6)
@@ -207,21 +346,27 @@ export function build() {
     { part: dark, material: { ...PALETTE.window, color: 0x667078 } },
     { part: steel, material: finish('morumbi-steel', 0xb9bcbe) },
     // the raked underside of the upper tier and its ribs, which read as a deep shadow band from the street
-    { part: soffit, material: finish('morumbi-soffit', 0x8e8b85) },
+    { part: soffit, material: finish('morumbi-soffit', 0x7b7873) },
+    { part: lamp, material: finish('lamp', 0x9a9ea2) },
   ]
   return parts
 }
 
-if (import.meta.main) {
-  const parts = build()
+async function write(file: string, parts: Array<{ part: Part; material: MaterialSpec }>, maxTris: number, maxBytes: number) {
   const triangles = parts.reduce((t, { part }) => t + part.triangles, 0)
-  if (triangles > 6500) throw new Error(`triangle budget exceeded: ${triangles}`)
+  if (process.env.DEBUG) console.log(file, parts.map((p) => `${p.material.name}:${p.part.triangles}`).join(' '))
+  if (triangles > maxTris) throw new Error(`${file}: triangle budget exceeded: ${triangles}`)
   const glb = writeGlb('MorumBIS', parts, {
     license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at ground anchor',
-    bearing: 354, elevation: 0, height: 41.8,
+    bearing: 354, elevation: 0, height: 47,
   })
-  if (glb.length > 250_000) throw new Error(`size budget exceeded: ${glb.length}`)
-  const out = new URL('../models/sao-paulo-morumbis.glb', import.meta.url).pathname
+  if (glb.length > maxBytes) throw new Error(`${file}: size budget exceeded: ${glb.length} bytes`)
+  const out = new URL(`../models/${file}`, import.meta.url).pathname
   await Bun.write(out, glb)
   console.log(`${out}: ${triangles} triangles, ${glb.length} bytes`)
+}
+
+if (import.meta.main) {
+  await write('sao-paulo-morumbis.glb', build(LOW), 6500, 250_000)
+  await write('sao-paulo-morumbis.detail.glb', build(DETAIL), 40_000, 1536 * 1024)
 }

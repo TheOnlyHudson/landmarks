@@ -3,6 +3,11 @@
  * Palestra Itália site, São Paulo; WTorre, opened 19 November 2014) —
  * procedural, CC0-1.0, no textures.  bun generators/sao-paulo-allianz-parque.ts
  *
+ * Writes two levels of detail in the same frame: models/sao-paulo-allianz-parque.glb
+ * (low) and models/sao-paulo-allianz-parque.detail.glb (from zoom 16: stepped
+ * tiers, a slot per facade cell, the inner roof truss as a lattice, the
+ * corner trusses with twice the panels and their planes tied together).
+ *
  * Map frame: x east, y north, z up, metres, turned to bearing 157: model +y
  * runs along the pitch (the roof opening's long side, OSM inner
  * way/328668882, 97 x 106 m, is squarest at 157). Anchor -46.678523,
@@ -37,8 +42,8 @@
  * above its lowest reading and the streets round it 3-13 m up, rising to
  * the west; y = 0 is the field and the facade runs down to it.
  *
- * terrain.ts check (z12): 330 of 8,700 m² of tops under the drawn
- * terrain, at most 0.9 m (the front rows): left as is.
+ * terrain.ts check (z12): 250 of 9,500 m² of tops under the drawn
+ * terrain, at most 1.0 m (the front rows): left as is.
  *
  * Evidence (all EVIDENCE):
  *  - OSM as above; leisure=stadium way/231044849 (Q4788902, capacity
@@ -61,25 +66,43 @@
  *    - superior: Leonef, "Allianz Parque - Vista da Arquibancada
  *      Superior.jpg", CC BY-SA 4.0: inside.
  *      https://commons.wikimedia.org/wiki/File:Allianz_Parque_-_Vista_da_Arquibancada_Superior.jpg
+ *    - inox, y2024_2, gol norte: Leonef, "Allianz Parque - Placas de Aço
+ *      Inox.JPG", "Allianz Parque 2024 2.jpg" and "Allianz Parque - Setor Gol
+ *      Norte.jpg", CC BY-SA 4.0: the skin's staggered steel panels, the
+ *      office block's glazing between the green towers, the seat mosaic.
+ *      https://commons.wikimedia.org/wiki/File:Allianz_Parque_-_Placas_de_A%C3%A7o_Inox.JPG
+ *      https://commons.wikimedia.org/wiki/File:Allianz_Parque_2024_2.jpg
+ *      https://commons.wikimedia.org/wiki/File:Allianz_Parque_-_Setor_Gol_Norte.jpg
  *    - a2025: Leonef, "Allianz Parque 2025.jpg", CC BY-SA 4.0: inside.
  *      https://commons.wikimedia.org/wiki/File:Allianz_Parque_2025.jpg
  *  - No lidar, NAIP or commercial imagery. No daytime photo of the facade
  *    at street level was found under an open licence: its colour is from
  *    the jung aerial (grey) and the night photos (dark faceted panels).
  *
- * Invented or simplified: the facade's faceted pattern is one plain grey
- * skin with dark glazing at the ground floor; the corner trusses are two
- * planes of box members (chords, verticals, diagonals), simpler than the real
- * space trusses; the stands are
- * smooth rakes on a rounded rectangle about the pitch; the glazed office
- * blocks on the north side are inside the facade; the roof's inner truss
- * is a white band. Doubts: every height except OSM's 35 and 30; the
- * corner trusses' length and height (from one aerial).
+ * Added in the rework: the skin's pattern, its steel panels staggered from
+ * row to row with dark gaps between them (inox, y2024_2: the gaps glow at
+ * night, so they take the window material), drawn as dark slots half a
+ * cell over on alternate rows; the two video screens hanging under the
+ * inner truss at the pitch's ends (y2020, a2025); the lower tier's front
+ * rows in a mosaic of pale and green blocks (y2020, gol norte); pale radial
+ * aisles; the upper tier's white front parapet; window bands on the north
+ * entrance block.
+ *
+ * Invented or simplified: the slots are a regular stagger, where the real
+ * panels vary in size and are folded; the corner trusses are two planes
+ * of box members, simpler than the real space trusses; the stands are
+ * smooth rakes (stepped in the detail model) on a rounded rectangle about
+ * the pitch; the seat mosaic is a regular block pattern; the roof's
+ * translucent band by the opening and the roof lettering are left out.
+ * Doubts: every height except OSM's 35 and 30; the corner trusses' length
+ * and height (from one aerial); the screens' size.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish, PALETTE } from './palette'
-import { strip, rayHit, se, nrm3, prism } from './seoul-world-cup-stadium'
-import { beam } from './sao-paulo-morumbis'
+import { face, strip, rayHit, se, nrm3, prism } from './seoul-world-cup-stadium'
+import { beam, obox, rakeProfile } from './sao-paulo-morumbis'
+
+const vneg = (a: V3): V3 => [-a[0], -a[1], -a[2]]
 
 type XY = [number, number]
 const C: XY = [2.5, 1.2] // the opening's centre in the frame the OSM was read in
@@ -107,9 +130,13 @@ const NBOX = osm([[-8.1, -119.0], [-8.7, -128.3], [2.8, -128.3], [14.3, -128.3],
 const OPEN = { a: 48.6, b: 53.6, e: 5.9, cx: 0, cy: 0 } // opening, centred here
 const Z_EDGE = 35, Z_IN = 30, Z_FACADE = 33
 
-export function build() {
+type Lod = { n: number; detail: boolean }
+const LOW: Lod = { n: 96, detail: false }
+const DETAIL: Lod = { n: 192, detail: true }
+
+export function build(L: Lod) {
   const skin = new Part(), roof = new Part(), green = new Part(), seats = new Part(), dark = new Part(), white = new Part()
-  const n = 96
+  const n = L.n, D = L.detail
   const phis = Array.from({ length: n }, (_, k) => (k / n) * 2 * Math.PI)
   const rOut = phis.map((p) => rayHit(BODY, p))
   const rIn = phis.map((p) => se(p, OPEN.a, OPEN.b, OPEN.e))
@@ -117,10 +144,32 @@ export function build() {
   const ring = (f: (k: number) => number, z: (k: number) => number) => phis.map((_, k) => at(k, f(k), z(k)))
   const OUT = (q: V3): V3 => [q[0], q[1], 0]
 
-  // --- Facade: the grey skin from the ground to under the fascia, dark glazing in the ground floor.
+  // --- Facade: the stainless-steel skin from the ground to under the fascia, dark glazing in the ground floor.
   const facade = ring((k) => rOut[k] - 0.6, () => 4.5)
   strip(dark, ring((k) => rOut[k] - 0.6, () => 0), facade, OUT, true, true)
   strip(skin, facade, ring((k) => rOut[k] - 0.6, () => Z_FACADE), OUT, true, true)
+  // the skin's pattern (inox, y2024_2): its steel panels are staggered from row to row, with dark gaps between
+  // them where the concourse shows through and glows at night: drawn as dark slots in a stagger, one per cell
+  // (detail) or per two cells (low), half a cell over on alternate rows.
+  {
+    const rows = D ? 14 : 7, z0 = 5, z1 = Z_FACADE - 0.6, dz = (z1 - z0) / rows
+    const cellStep = D ? 1 : 2
+    for (let r = 0; r < rows; r++) {
+      for (let k = 0; k < n; k += cellStep) {
+        // points along the skin's own polyline (a chord across two samples would cut inside it on the curves)
+        const onSkin = (kf: number): V3 => {
+          const i = Math.floor(kf), f = kf - i, a0 = at(i % n, rOut[i % n] - 0.6 + 0.08, 0), b0 = at((i + 1) % n, rOut[(i + 1) % n] - 0.6 + 0.08, 0)
+          return [a0[0] + (b0[0] - a0[0]) * f, a0[1] + (b0[1] - a0[1]) * f, 0]
+        }
+        const f0 = (r % 2 ? 0.55 : 0.05) * cellStep, f1 = f0 + 0.32 * cellStep
+        if (Math.floor(k + f0) !== Math.floor(k + f1 - 1e-6)) continue // a slot never bends round a sample
+        const L0 = onSkin(k + f0), L1 = onSkin(k + f1)
+        const za = z0 + r * dz + 0.3, zb = z0 + (r + 1) * dz - 0.3
+        const nrm: V3 = [(L0[1] - L1[1]), -(L0[0] - L1[0]), 0]
+        face(dark, [[L0[0], L0[1], za], [L1[0], L1[1], za], [L1[0], L1[1], zb], [L0[0], L0[1], zb]], nrm[0] * L0[0] + nrm[1] * L0[1] > 0 ? nrm : vneg(nrm))
+      }
+    }
+  }
   // fascia: a rounded lip, out to the outline and up to the roof's edge
   const fasciaR = (k: number, f: number) => rOut[k] - 0.6 + 0.6 * f
   strip(roof, ring((k) => fasciaR(k, 0), () => Z_FACADE), ring((k) => fasciaR(k, 1), () => Z_FACADE + 0.8), OUT, true)
@@ -130,26 +179,80 @@ export function build() {
   const roofZ = (f: number) => Z_EDGE - (Z_EDGE - Z_IN) * Math.pow(f, 1.4)
   const rr = fr.map((f) => ring((k) => rOut[k] - 0.5 - f * (rOut[k] - 0.5 - rIn[k]), () => roofZ(f)))
   for (let i = 0; i < fr.length - 1; i++) strip(roof, rr[i], rr[i + 1], () => [0, 0, 1], true)
-  // the white inner truss along the opening: a deep band hanging under the edge
+  // the white truss along the opening (y2020, cobertura): a solid band in the low model; in the detail model
+  // a lattice of a top chord, a bottom chord 5 m down and diagonals at every ring sample, with a thin fascia.
   const inner = rr[rr.length - 1]
-  strip(white, inner, ring((k) => rIn[k], () => Z_IN - 4.5), (q) => [-q[0], -q[1], 0], true, true)
-  strip(white, ring((k) => rIn[k], () => Z_IN - 4.5), ring((k) => rIn[k] + 3, () => Z_IN - 4.5), () => [0, 0, -1], true, true)
+  if (!D) {
+    strip(white, inner, ring((k) => rIn[k], () => Z_IN - 4.5), (q) => [-q[0], -q[1], 0], true, true)
+    strip(white, ring((k) => rIn[k], () => Z_IN - 4.5), ring((k) => rIn[k] + 3, () => Z_IN - 4.5), () => [0, 0, -1], true, true)
+  } else {
+    strip(white, inner, ring((k) => rIn[k], () => Z_IN - 1.2), (q) => [-q[0], -q[1], 0], true, true)
+    const bot = ring((k) => rIn[k] + 1.5, () => Z_IN - 5)
+    beam(white, [...bot, bot[0]], 0.8, 0.8, [0, 0, 1])
+    for (let k = 0; k < n; k += 2) {
+      const top = at(k, rIn[k] + 0.6, Z_IN - 1.2), top2 = at((k + 2) % n, rIn[(k + 2) % n] + 0.6, Z_IN - 1.2)
+      beam(white, [bot[k], top], 0.45, 0.45, [0, 0, 1])
+      beam(white, [bot[k], top2], 0.35, 0.35, [0, 0, 1])
+    }
+  }
+
+  // --- Video screens hanging under the inner truss at both ends of the pitch (y2020, a2025, agosto2024).
+  for (const sy of [-1, 1]) {
+    // hung under the band (low) or from the lattice's bottom chord (detail), both at rIn + 1.5
+    const phi = sy > 0 ? Math.PI / 2 : -Math.PI / 2, r = se(phi, OPEN.a, OPEN.b, OPEN.e) + 1.5, zt = D ? Z_IN - 5.4 : Z_IN - 4.5
+    const c: V3 = [0, sy * r, 0], u: V3 = [1, 0, 0], v: V3 = [0, sy, 0]
+    obox(white, c, u, v, 8.5, 0.8, zt - 9.5, zt, white, false)
+    face(dark, [[-7.8, sy * (r - 0.85), zt - 8.8], [7.8, sy * (r - 0.85), zt - 8.8], [7.8, sy * (r - 0.85), zt - 0.7], [-7.8, sy * (r - 0.85), zt - 0.7]], [0, -sy, 0])
+  }
 
   // --- Stands about the pitch, a rounded rectangle offset outward (only the front shows through the opening).
-  const ST = (d: number, z: number) => phis.map((p) => { const r = se(p, 40 + d, 57 + d, 6); return [Math.cos(p) * r, Math.sin(p) * r, z] as V3 })
+  const sn = D ? 96 : 64
+  const sp = Array.from({ length: sn }, (_, k) => (k / sn) * 2 * Math.PI)
+  const ST = (d: number, z: number, ps = sp) => ps.map((p) => { const r = se(p, 40 + d, 57 + d, 6); return [Math.cos(p) * r, Math.sin(p) * r, z] as V3 })
   const IN = (q: V3): V3 => [-q[0], -q[1], 0]
   strip(dark, ST(0, 0), ST(0, 1.2), IN, true, true) // pitch wall
-  strip(seats, ST(0, 1.2), ST(17, 12), () => [0, 0, 1], true)
+  const rake = (part: Part, prof: [number, number][], ps = sp, closed = true) => {
+    for (let i = 0; i < prof.length - 1; i++) strip(part, ST(prof[i][0], prof[i][1], ps), ST(prof[i + 1][0], prof[i + 1][1], ps), (q) => (prof[i + 1][1] - prof[i][1] > 0.01 && prof[i + 1][0] - prof[i][0] < 0.01 ? IN(q) : [0, 0, 1]), closed, true)
+  }
+  // the lower tier: its front rows in a mosaic of pale and green blocks (y2020, gol norte), the rest green
+  const lowerFront = rakeProfile(0, 1.2, 6, 5, D ? 6 : 0), lowerBack = rakeProfile(6, 5, 17, 12, D ? 10 : 0)
+  const blocks = 32
+  for (let b = 0; b < blocks; b++) {
+    const per = sn / blocks // the same samples as the rake behind, so the seam has no T-junctions
+    const ps = Array.from({ length: per + 1 }, (_, i) => ((b + i / per) / blocks) * 2 * Math.PI)
+    rake(b % 4 === 1 ? roof : seats, lowerFront, ps, false)
+  }
+  rake(seats, lowerBack)
   strip(dark, ST(17, 12), ST(17.3, 15), IN, true, true) // the box ring
-  strip(seats, ST(17.3, 15), ST(33, 28), () => [0, 0, 1], true)
+  strip(white, ST(17.3, 15), ST(17.3, 15.6), IN, true, true) // the upper tier's front parapet
+  rake(seats, rakeProfile(17.3, 15.6, 33, 28, D ? 16 : 0))
+  // radial aisles, pale, every other block in the lower tier and every block above
+  for (let b = 0; b < blocks; b++) {
+    const p = (b / blocks) * 2 * Math.PI
+    for (const [d0, z0, d1, z1, every, step] of [[0.3, 1.5, 16.8, 11.9, 2, 0.7], [17.6, 15.9, 32.8, 27.9, 1, 0.78]] as const) {
+      if (b % every) continue
+      const lift = D ? step + 0.1 : 0.12, w = 0.9 / (50 + d0) // lift: over the nosings of the detail model's steps
+      const q = (d: number, z: number, dp: number) => { const r = se(p + dp, 40 + d, 57 + d, 6); return [Math.cos(p + dp) * r, Math.sin(p + dp) * r, z + lift] as V3 }
+      face(roof, [q(d0, z0, -w), q(d0, z0, w), q(d1, z1, w), q(d1, z1, -w)], [0, 0, 1])
+    }
+  }
 
-  // --- The green corner towers, up to under the roof's fascia.
+  // --- The green corner towers, up to under the roof's fascia, and the north entrance block with its office
+  // window bands (y2024_2: the office block's dark glazing between green ends).
   for (const t of TOWERS) prism(green, green, t, 0, 34.4)
   prism(skin, roof, NBOX, 0, Z_FACADE)
+  {
+    const [a, b] = [NBOX[1], NBOX[4]]
+    const ya = Math.min(...NBOX.map((p) => p[1])) - 0.06
+    for (const [z0, z1] of D ? [[2, 6], [8, 11.5], [13.5, 17], [19, 22.5], [24.5, 28]] : [[2, 6], [9, 14], [17, 22], [25, 29]]) {
+      face(dark, [[a[0] + 1.5, ya, z0], [b[0] - 1.5, ya, z0], [b[0] - 1.5, ya, z1], [a[0] + 1.5, ya, z1]], [0, -1, 0])
+    }
+  }
 
   // --- The white lattice trusses over the roof's corners: each lies along its corner's diagonal, from near
   // the opening out over the green tower, a whale-backed truss in two planes (jung: seen end-on at the far
-  // corner, side-on at the left one).
+  // corner, side-on at the left one; y2024_2: its verticals and diagonals over the tower). The detail model
+  // has twice the panels and ties the two planes along the bottom chord and across the top.
   for (const t of TOWERS) {
     const cx = t.reduce((s, p) => s + p[0], 0) / t.length, cy = t.reduce((s, p) => s + p[1], 0) / t.length
     const phi = Math.atan2(cy, cx)
@@ -157,7 +260,7 @@ export function build() {
     const rI = se(phi, OPEN.a, OPEN.b, OPEN.e), rO = rayHit(BODY, phi)
     const r0 = rI + 0.45 * (rO - rI), r1 = Math.hypot(cx, cy) + 5
     const surf = (r: number) => { const f = Math.min(1, Math.max(0, (rO - 0.5 - r) / (rO - 0.5 - rI))); return roofZ(f) }
-    const m = 8, rise = 11, W = 3
+    const m = D ? 16 : 6, rise = 11, W = 3
     const chords: V3[][][] = []
     for (const w of [-W, W]) {
       const at2 = (r: number, z: number): V3 => [dir[0] * r + tan[0] * w, dir[1] * r + tan[1] * w, z]
@@ -165,12 +268,17 @@ export function build() {
       const bot = Array.from({ length: m + 1 }, (_, i) => { const u = i / m, r = r0 + (r1 - r0) * u; return at2(r, Math.max(surf(Math.min(r, rO)), Z_IN) + 0.6) })
       beam(white, top, 1.3, 1.5, tan)
       beam(white, bot, 1.1, 1.1, tan)
-      for (let i = 0; i <= m; i += 2) beam(white, [bot[i], top[i]], 0.8, 0.8, dir) // verticals
-      for (let i = 0; i < m; i += 2) beam(white, [bot[i], top[i + 2]], 0.7, 0.7, dir) // diagonals
+      const st = D ? 1 : 2
+      for (let i = 0; i <= m; i += st) beam(white, [bot[i], top[i]], 0.8, 0.8, dir) // verticals
+      for (let i = 0; i < m; i += st) beam(white, [i % (2 * st) ? top[i] : bot[i], i % (2 * st) ? bot[i + st] : top[i + st]], 0.7, 0.7, dir) // diagonals
       chords.push([top, bot])
     }
-    // cross members joining the two planes along the top chord
-    for (let i = 0; i <= m; i += 2) beam(white, [chords[0][0][i], chords[1][0][i]], 0.8, 0.8, [0, 0, 1])
+    // cross members joining the two planes along the top chord (and, in detail, the bottom chord)
+    for (let i = 0; i <= m; i += 2) {
+      beam(white, [chords[0][0][i], chords[1][0][i]], 0.8, 0.8, [0, 0, 1])
+      if (D) beam(white, [chords[0][1][i], chords[1][1][i]], 0.6, 0.6, [0, 0, 1])
+      if (D && i < m) beam(white, [chords[0][0][i], chords[1][0][i + 2]], 0.5, 0.5, [0, 0, 1])
+    }
   }
 
   const lit = (_p: V3, nn: V3) => (nn[2] > 0.6 ? 0.1 : 0.55)
@@ -185,16 +293,21 @@ export function build() {
   return parts
 }
 
-if (import.meta.main) {
-  const parts = build()
+async function write(file: string, parts: Array<{ part: Part; material: MaterialSpec }>, maxTris: number, maxBytes: number) {
   const triangles = parts.reduce((t, { part }) => t + part.triangles, 0)
-  if (triangles > 6500) throw new Error(`triangle budget exceeded: ${triangles}`)
+  if (process.env.DEBUG) console.log(file, parts.map((p) => `${p.material.name}:${p.part.triangles}`).join(' '))
+  if (triangles > maxTris) throw new Error(`${file}: triangle budget exceeded: ${triangles}`)
   const glb = writeGlb('Allianz Parque', parts, {
     license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at ground anchor',
     bearing: 157, elevation: 0, height: 47.7,
   })
-  if (glb.length > 250_000) throw new Error(`size budget exceeded: ${glb.length}`)
-  const out = new URL('../models/sao-paulo-allianz-parque.glb', import.meta.url).pathname
+  if (glb.length > maxBytes) throw new Error(`${file}: size budget exceeded: ${glb.length} bytes`)
+  const out = new URL(`../models/${file}`, import.meta.url).pathname
   await Bun.write(out, glb)
   console.log(`${out}: ${triangles} triangles, ${glb.length} bytes`)
+}
+
+if (import.meta.main) {
+  await write('sao-paulo-allianz-parque.glb', build(LOW), 6500, 250_000)
+  await write('sao-paulo-allianz-parque.detail.glb', build(DETAIL), 40_000, 1536 * 1024)
 }
