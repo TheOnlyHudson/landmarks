@@ -62,8 +62,22 @@
       "url": "https://commons.wikimedia.org/wiki/File:EDIF%C3%8DCIO_IT%C3%81LIA.jpg",
       "author": "Kleber Narvaes",
       "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "São Paulo - Terraço Itália",
+      "url": "https://www.flickr.com/photos/30578078@N00/1815935883",
+      "author": "Andre Deak",
+      "license": "CC0"
+    },
+    {
+      "title": "Edifício Itália-12151.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_It%C3%A1lia-12151.jpg",
+      "author": "Paul R. Burley",
+      "license": "CC BY-SA 4.0"
     }
   ],
   "file": "models/sao-paulo-edificio-italia.glb",
+  "detail": "models/sao-paulo-edificio-italia.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-edificio-italia.ts"
 }
