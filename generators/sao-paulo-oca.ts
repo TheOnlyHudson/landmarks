@@ -18,15 +18,21 @@
  *   and 336°: the entrance face.
  * - Height: OSM 18.955 m (pmsp, the city's survey) — published, used as
  *   the crown.
- * - Section: a spherical cap from the crown (19.0 m) down to 2.6 m (sphere
- *   radius 44.8 m, which alone would meet the ground at r 36.6 m), then a
- *   skirt that flares out to the OSM base circle (r 38.2 m) and meets the
- *   lawn at about 20°, as the foot of the shell does in photos p2 and p4.
- *   The flare is read from the photos (estimated).
- * - Portholes: photos p1, p2, p4: oval openings about 4.5 m wide and 3.5 m
- *   tall along the shell, their foot near the lawn; about six show on a
- *   half, so fourteen round the dome (estimated), spaced evenly outside
- *   the entrance.
+ * - Section: half an oblate ellipsoid (radius 36 m, crown 19.0 m) down
+ *   to 4 m, then a skirt that flares out to the OSM base circle (r 38.2 m)
+ *   and meets the lawn at about 20°, as the foot of the shell does in p2,
+ *   p4, p7 and p8. Corrected from the first model's spherical cap, whose
+ *   sides were too flat: p7, side-on, shows the shell at about 0.87 of
+ *   its base radius at half height. The flare is read from the photos
+ *   (estimated).
+ * - Portholes: p6 (close-up) and p7: each a round pane at the back of a
+ *   short horizontal tube through the shell, so the shell shows an oval
+ *   cut, the tube's shaded sleeve above and the dark pane at its foot.
+ *   p7 (side-on, about 7.9 px a metre): panes about 3.4 m across, cuts
+ *   about 4.3 m, centres about 3.6 m above the lawn (the shell's radius
+ *   35.2 m), seven across the near half, so sixteen round the dome,
+ *   spaced evenly outside the entrance (the old model's fourteen ovals at
+ *   2 m were too low and too few; p7, p8).
  * - Entrance: photo p4 (from the west) shows a low glazed porch with a flat
  *   white roof at the foot of the shell, where OSM cuts the circle: glass
  *   3.3 m tall (estimated from the people beside it) in the cut plane.
@@ -38,6 +44,9 @@
  *   p3 "Oscar Niemeyer, Oca, Ibirapuera.jpg" — Sérgio Valle Duarte, CC BY 3.0 (from above, far)
  *   p4 "Oca (Parque do Ibirapuera).jpg" — Eugenio Hansen, OFS, CC BY-SA 4.0
  *   p5 "Oca (Parque do Ibirapuera) (3411500277).jpg" — Rodrigo Soldon, CC BY 2.0
+ *   p6 "A Oca Ibirapuera Park 2017 1.jpg" — Sérgio Valle Duarte, CC BY 3.0 (a porthole, close)
+ *   p7 "Oca (Parque do Ibirapuera) 0.jpg" — Eugenio Hansen, OFS, CC BY-SA 4.0 (side-on)
+ *   p8 "At Ibirapuera Park 2023 134.jpg" — Mike Peel, CC BY-SA 4.0
  *
  * Estimated: the porthole count, size and spacing; the entrance's glazing.
  * Left out: the Marquise canopy that reaches toward the Oca (its own OSM
@@ -46,30 +55,32 @@
 import { Part, writeGlb, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
 
-const shell = new Part(), glass = new Part(), frame = new Part()
+const shell = new Part(), glass = new Part(), frame = new Part(), recess = new Part()
 
 const A = 38.2 // base radius (OSM)
 const H = 18.955 // crown (OSM)
-// The section: a spherical cap from the crown down to a low skirt that
-// flares out to the base circle, as the foot of the shell does in p2 and p4.
-const AS = 36.6 // where the sphere alone would meet the ground
-const R = (AS * AS + H * H) / (2 * H) // sphere radius
-const ZC = H - R // sphere centre height (below ground)
-const Z1 = 2.6 // the skirt starts here
-const R1 = Math.sqrt(R * R - (Z1 - ZC) ** 2)
-const S1 = -R1 / (Z1 - ZC) // the sphere's slope where the skirt starts
+// The section: half an oblate ellipsoid from the crown down to 4 m, its
+// sides steep, then a skirt that flares out to the base circle, as the
+// shell does in p7 and p8 (the first model's spherical cap was too flat
+// at the sides: at half height p7 shows the shell at about 0.87 of its
+// base radius, an ellipse's 0.87, where the cap gave 0.72).
+const AE = 36.0 // the ellipsoid's radius at the ground
+const Z1 = 4.0 // the skirt starts here
+const R1 = AE * Math.sqrt(1 - (Z1 / H) ** 2)
+const S1 = (-H * R1) / (AE * AE * Math.sqrt(1 - (R1 / AE) ** 2)) // its slope there
 const S2 = -0.36 // the skirt meets the lawn at about 20°
 /** Height of the shell at radius r, and its slope dz/dr. */
 function profile(r: number): [number, number] {
   if (r <= R1) {
-    const q = Math.sqrt(Math.max(1e-9, R * R - r * r))
-    return [ZC + q, -r / q]
+    const q = Math.sqrt(Math.max(1e-9, 1 - (r / AE) ** 2))
+    return [H * q, (-H * r) / (AE * AE * q)]
   }
   // cubic Hermite from (R1, Z1, S1) to (A, 0, S2)
   const L = A - R1, t = (r - R1) / L
-  const h00 = 2 * t ** 3 - 3 * t ** 2 + 1, h10 = t ** 3 - 2 * t ** 2 + t, h01 = -2 * t ** 3 + 3 * t ** 2, h11 = t ** 3 - t ** 2
-  const d00 = 6 * t ** 2 - 6 * t, d10 = 3 * t ** 2 - 4 * t + 1, d01 = -6 * t ** 2 + 6 * t, d11 = 3 * t ** 2 - 2 * t
-  return [h00 * Z1 + h10 * L * S1 + h01 * 0 + h11 * L * S2, (d00 * Z1 + d10 * L * S1 + d11 * L * S2) / L]
+  // the end value is 0, so its basis terms drop out
+  const h00 = 2 * t ** 3 - 3 * t ** 2 + 1, h10 = t ** 3 - 2 * t ** 2 + t, h11 = t ** 3 - t ** 2
+  const d00 = 6 * t ** 2 - 6 * t, d10 = 3 * t ** 2 - 4 * t + 1, d11 = 3 * t ** 2 - 2 * t
+  return [h00 * Z1 + h10 * L * S1 + h11 * L * S2, (d00 * Z1 + d10 * L * S1 + d11 * L * S2) / L]
 }
 // the entrance cut: a vertical plane 34.7 m out at bearing 324.5°
 const CUT_BEARING = 324.5
@@ -77,9 +88,9 @@ const CUT_B = (CUT_BEARING * Math.PI) / 180
 const CUT_D = 34.7
 const CUT_N: [number, number] = [Math.sin(CUT_B), Math.cos(CUT_B)] // unit vector toward the cut, map x/y
 
-const SEG = 64
+const SEG = 96
 // rings by radius: coarse over the crown, fine in the skirt
-const radii = [0, 5, 10, 14.5, 18.5, 22, 25, 27.5, 29.7, 31.6, 33.2, R1, 35.4, 36.2, 36.9, 37.5, A]
+const radii = [0, 6, 12, 17, 21, 24.5, 27.5, 30, 32, 33.5, 34.5, R1, 35.9, 36.6, 37.2, 37.7, A]
 
 type Vtx = { p: V3; n: V3; cut: boolean }
 function vtx(r: number, phi: number): Vtx {
@@ -141,17 +152,19 @@ for (let k = 0; k < radii.length - 1; k++) {
   }
 }
 
-// Portholes: oval openings in the shell's foot, as dark flush panels laid
-// on the shell, 0.06 m proud.
+// Portholes (p6, p7, p8): round windows sunk into the shell, each at the
+// back of a short horizontal tube, so the shell shows an oval cut with the
+// tube's shaded sleeve above a dark round pane. Drawn as two flush layers
+// laid on the shell: the sleeve's oval in shade grey, then the pane.
 {
-  const N = 14, HW = 2.3, HH = 1.8, RP = 35.0, SEGS = 12
+  const N = 16, RP = 35.2, SEGS = 16 // RP: the shell at about 3.6 m
   for (let k = 0; k < N; k++) {
     const bearing = CUT_BEARING + 360 / N / 2 + (k * 360) / N
     // skip ones that would fall in the entrance cut
     const db = Math.abs(((bearing - CUT_BEARING + 540) % 360) - 180)
     if (db < 18) continue
     const phi0 = Math.PI / 2 - (bearing * Math.PI) / 180 // map angle from +x
-    const at = (u: number, v: number): [V3, V3] => {
+    const at = (u: number, v: number, off: number): [V3, V3] => {
       // u along the ring, v up the slope (both metres)
       const [, dz0] = profile(RP)
       const r = RP - v / Math.hypot(1, dz0)
@@ -159,13 +172,20 @@ for (let k = 0; k < radii.length - 1; k++) {
       const [z, dz] = profile(r)
       const l = Math.hypot(dz, 1)
       const n: V3 = [(-dz * Math.cos(phi)) / l, (-dz * Math.sin(phi)) / l, 1 / l]
-      return [[r * Math.cos(phi) + n[0] * 0.06, r * Math.sin(phi) + n[1] * 0.06, z + n[2] * 0.06], n]
+      return [[r * Math.cos(phi) + n[0] * off, r * Math.sin(phi) + n[1] * off, z + n[2] * off], n]
     }
-    const [c, nc] = at(0, 0)
-    for (let i = 0; i < SEGS; i++) {
-      const a0 = (i / SEGS) * 2 * Math.PI, a1 = ((i + 1) / SEGS) * 2 * Math.PI
-      const [p0, n0] = at(HW * Math.cos(a0), HH * Math.sin(a0)), [p1, n1] = at(HW * Math.cos(a1), HH * Math.sin(a1))
-      glass.tri(c, p0, p1, undefined, undefined, undefined, [nc, n0, n1])
+    // [part, half-width, half-length up the slope, centre up the slope, offset]
+    const layers: [Part, number, number, number, number][] = [
+      [recess, 2.15, 2.3, 0, 0.05], // the tube's cut, 4.3 m across
+      [glass, 1.7, 1.8, -0.45, 0.09], // the pane, 3.4 m, at the tube's foot
+    ]
+    for (const [part, hw, hh, v0, off] of layers) {
+      const [c, nc] = at(0, v0, off)
+      for (let i = 0; i < SEGS; i++) {
+        const a0 = (i / SEGS) * 2 * Math.PI, a1 = ((i + 1) / SEGS) * 2 * Math.PI
+        const [p0, n0] = at(hw * Math.cos(a0), v0 + hh * Math.sin(a0), off), [p1, n1] = at(hw * Math.cos(a1), v0 + hh * Math.sin(a1), off)
+        part.tri(c, p0, p1, undefined, undefined, undefined, [nc, n0, n1])
+      }
     }
   }
 }
@@ -174,6 +194,7 @@ const parts = [
   { part: shell, material: finish('oca-white', 0xefeee9) },
   { part: glass, material: PALETTE.window },
   { part: frame, material: PALETTE.trim },
+  { part: recess, material: finish('oca-sleeve', 0xc6c9c8) },
 ]
 const triangles = parts.reduce((n, { part }) => n + part.triangles, 0)
 if (triangles > 5000) throw new Error(`Triangle budget exceeded: ${triangles}`)
