@@ -74,8 +74,46 @@
       "url": "https://www.flickr.com/photos/8865243@N02/3407311094",
       "author": "Rodrigo_Soldon",
       "license": "CC BY 2.0"
+    },
+    {
+      "title": "Estação Júlio Prestes - Detalhe da torre 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_J%C3%BAlio_Prestes_-_Detalhe_da_torre_01.jpg",
+      "author": "Sturm",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Estação Júlio Prestes - Detalhe da torre 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_J%C3%BAlio_Prestes_-_Detalhe_da_torre_02.jpg",
+      "author": "Sturm",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Estação Júlio Prestes - Detalhe da torre 03.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_J%C3%BAlio_Prestes_-_Detalhe_da_torre_03.jpg",
+      "author": "Sturm",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Estação Júlio Prestes - torre.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_J%C3%BAlio_Prestes_-_torre.jpg",
+      "author": "Dornicke",
+      "license": "Public domain"
+    },
+    {
+      "title": "Estação Júlio Prestes - fachada.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_J%C3%BAlio_Prestes_-_fachada.jpg",
+      "author": "Dornicke",
+      "license": "Public domain"
+    },
+    {
+      "title": "Julio Prestes (7848426172).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Julio_Prestes_(7848426172).jpg",
+      "author": "Marcos Nozella",
+      "license": "CC BY 2.0"
     }
   ],
   "file": "models/sao-paulo-sala-sao-paulo.glb",
+  "detail": "models/sao-paulo-sala-sao-paulo.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-sala-sao-paulo.ts"
 }
