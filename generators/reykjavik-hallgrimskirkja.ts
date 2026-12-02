@@ -90,7 +90,16 @@
  *
  * Night: the church is floodlit from below: the concrete carries
  * _FLOODLIGHT, strongest low on the front; belfry openings glow (window),
- * the clocks glow (entrance).
+ * the clocks glow (entrance). *
+ * Fix pass (2026-12, loose and open parts): the belfry is capped, so the
+ * spire's first tier (a little narrower) stands on it instead of hanging
+ * over a 0.25 m ring slit into the open belfry. The nave walls and the back
+ * gable run up into the roof's planes (they stopped 0.08-0.35 m short of
+ * it, a slit into the open-topped nave) and the roof's overhang has an
+ * underside. The choir drum is capped under the foot of its roof (a 0.2 m
+ * ring was open there). The detail model's aisle buttress blocks have
+ * sides down to the aisle roof and, at the west end where they run past
+ * the aisle, a soffit.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -212,7 +221,7 @@ function tower(m: M) {
   box(m.con, -TX - 0.15, TX + 0.15, TY0 - 0.15, TY1 + 0.15, CORE - 0.6, CORE, true)
   // the belfry, a little in, with three pointed openings a side
   const BH = TX - 0.35
-  box(m.con, -BH, BH, TYC - BH, TYC + BH, CORE, BELL, false)
+  box(m.con, -BH, BH, TYC - BH, TYC + BH, CORE, BELL, true) // capped: the spire's first tier is a little narrower
   const faces: PF[] = [
     face([0, TYC + BH], [-1, 0], [0, 1]), face([0, TYC - BH], [1, 0], [0, -1]),
     face([BH, TYC], [0, 1], [1, 0]), face([-BH, TYC], [0, -1], [-1, 0]),
@@ -298,13 +307,20 @@ function tower(m: M) {
 // ---------------------------------------------------------------- nave
 function nave(m: M) {
   const D = m.D
-  box(m.con, -NX, NX, NY0, NY1, 0, EAVE, false)
-  // the gabled roof, a little over the walls, and the back gable
+  // the gabled roof, a little over the walls, and the back gable; the walls and the gable run up into the roof's
+  // planes (they stopped 0.08-0.35 m short of it, leaving a slit into the open-topped nave)
   const o = 0.35
+  const zw = EAVE - 0.3 + ((RIDGE - EAVE + 0.3) * o) / (NX + o) // the roof's underside over the wall line
+  box(m.con, -NX, NX, NY0, NY1, 0, zw, false)
   qf(m.roof, [NX + o, NY0 - o, EAVE - 0.3], [NX + o, NY1, EAVE - 0.3], [0, NY1, RIDGE], [0, NY0 - o, RIDGE], [1, 0, 1])
   qf(m.roof, [-NX - o, NY1, EAVE - 0.3], [-NX - o, NY0 - o, EAVE - 0.3], [0, NY0 - o, RIDGE], [0, NY1, RIDGE], [-1, 0, 1])
   qf(m.roof, [NX + o, NY0 - o, EAVE - 0.3], [-NX - o, NY0 - o, EAVE - 0.3], [-NX - o, NY0 - o, EAVE - 0.55], [NX + o, NY0 - o, EAVE - 0.55], [0, -1, 0])
-  tf(m.con, [NX, NY0, EAVE], [-NX, NY0, EAVE], [0, NY0, RIDGE - 0.35], [0, -1, 0])
+  tf(m.con, [NX, NY0, zw], [-NX, NY0, zw], [0, NY0, RIDGE], [0, -1, 0])
+  // the overhang's undersides
+  for (const s of [-1, 1]) {
+    qf(m.roof, [s * (NX + o), NY0 - o, EAVE - 0.3], [s * (NX + o), NY1, EAVE - 0.3], [s * NX, NY1, zw], [s * NX, NY0 - o, zw], [0, 0, -1])
+    qf(m.roof, [s * NX, NY0 - o, zw], [s * NX, NY0, zw], [0, NY0, RIDGE], [0, NY0 - o, RIDGE], [0, 0, -1])
+  }
   // ten bays: buttress pilasters between them, a tall lancet in each
   const nb = 10, bw = (NY1 - 1.2 - NY0) / nb
   for (const s of [-1, 1]) {
@@ -328,8 +344,11 @@ function nave(m: M) {
         box(m.con, Math.min(x0, x1), Math.max(x0, x1), y - 0.35, y + 0.35, 0, 4.9, false)
         // sloped top of the block, running back up to the nave wall
         qf(m.con, [s * (AX + 0.4), y - 0.35, 4.9], [s * (AX + 0.4), y + 0.35, 4.9], [s * NX, y + 0.35, 7.5], [s * NX, y - 0.35, 7.5], [s, 0, 1])
-        tf(m.con, [s * (AX + 0.4), y - 0.35, 4.9], [s * NX, y - 0.35, 7.5], [s * NX, y - 0.35, 4.9], [0, -1, 0])
-        tf(m.con, [s * (AX + 0.4), y + 0.35, 4.9], [s * NX, y + 0.35, 7.5], [s * NX, y + 0.35, 4.9], [0, 1, 0])
+        // its sides down to the aisle roof, and where it runs past the aisle's end a soffit (it was open below there)
+        for (const [e, sy] of [[-0.35, -1], [0.35, 1]] as [number, number][]) {
+          qf(m.con, [s * (AX + 0.4), y + e, 4.5], [s * (AX + 0.4), y + e, 4.9], [s * NX, y + e, 7.5], [s * NX, y + e, 4.5], [0, sy, 0])
+        }
+        if (k === 0) qf(m.con, [s * NX, y - 0.35, 4.5], [s * AX, y - 0.35, 4.5], [s * AX, y + 0.35, 4.5], [s * NX, y + 0.35, 4.5], [0, 0, -1])
       }
       // small windows in the aisle
       const Fa = face([s * AX, 0], [0, s], [s, 0])
@@ -344,7 +363,7 @@ function nave(m: M) {
 // ---------------------------------------------------------------- choir
 function choir(m: M) {
   const D = m.D, n = D ? 24 : 14
-  lathe(m.con, CH[0], CH[1], [[CHR, 0], [CHR, 17], [CHR + 0.3, 17], [CHR + 0.3, 17.5]], n)
+  lathe(m.con, CH[0], CH[1], [[CHR, 0], [CHR, 17], [CHR + 0.3, 17], [CHR + 0.3, 17.5], [0, 17.5]], n) // capped under the roof's foot
   // the white pointed concrete roof
   const prof: [number, number][] = []
   const N = D ? 9 : 5

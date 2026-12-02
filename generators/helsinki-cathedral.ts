@@ -92,12 +92,33 @@
  * photos; the corner towers' attic between pediment and dome is
  * simplified; the arms' window layout is reduced to one bay a side.
  *
+ * Fixes (joins, flicker, holes): the detail model's raking pediment
+ * cornices and entablature mouldings lacked the floor height and floated
+ * 5.4 m low among the portico columns; they now sit on the tympanum and
+ * entablature. The gilded onion on the lantern hovered over its cap; the cap
+ * now ends in a flat top the onion stands on. The drum wall is a 24-gon
+ * turned so a flat face lies behind each window, and the windows sit between
+ * the columns (they were behind them, on a true circle up to 0.2 m off a
+ * 16/32-gon); their surrounds reach back into the wall. The dome shell ends
+ * at r 2.2 under the lantern instead of folding back on itself, and its ribs
+ * are solid bars, not flat strips. The entablature over the columns has a
+ * soffit (it was open from below), the detail balustrade rail and the arms'
+ * cornice bands are closed underneath, and the porticoes' roofs end at the
+ * cornice edge (the overhang showed its culled underside). The corner domes
+ * are r 2.8, inside the attic's square, without the rim ring that lay
+ * coplanar on the attic top. The crossing roof is a lid, not a thin box with
+ * sides 5 cm inside the walls; the arms' roofs drop the hidden gable
+ * against the crossing. The lunette and corner-tower windows start above the
+ * arm roofs, which used to bury most of them. The terrain check passes
+ * as before: the 5.4 m plinth clears the west ground (4.7 m), and the stair
+ * to Senate Square stays out, as above.
+ *
  * Night: the cathedral is floodlit white: the walls carry _FLOODLIGHT,
  * strongest on the porticoes and the drum; windows glow.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
-import { at, box, hipRoof, fanPlane, lathe, obox, prism, qf, tf, tubePath, writeModel, type P2, type PF, type XY } from './prague-st-vitus-cathedral'
+import { at, box, fanPlane, lathe, obox, prism, qf, sweep4, tf, tubePath, writeModel, type P2, type PF, type XY } from './prague-st-vitus-cathedral'
 
 type M = { w: Part; roof: Part; dome: Part; gold: Part; win: Part; door: Part; D: boolean }
 
@@ -185,10 +206,18 @@ function arm(m: M, k: number) {
   // the arm walls from the crossing out to its end
   prism(m.w, [R([-AW, -CR]), R([AW, -CR]), R([AW, -AL]), R([-AW, -AL])], Z(0), Z(AEAVE), false)
   // cornice band
-  prism(m.w, [R([-AW - 0.35, -CR]), R([AW + 0.35, -CR]), R([AW + 0.35, -AL - 0.35]), R([-AW - 0.35, -AL - 0.35])], Z(AEAVE - 1.1), Z(AEAVE - 0.4), true)
+  prism(m.w, [R([-AW - 0.35, -CR]), R([AW + 0.35, -CR]), R([AW + 0.35, -AL - 0.35]), R([-AW - 0.35, -AL - 0.35])], Z(AEAVE - 1.1), Z(AEAVE - 0.4), true, true)
   // a plain attic over the cornice, and a low hipped roof behind it
   prism(m.w, [R([-AW, -CR]), R([AW, -CR]), R([AW, -AL]), R([-AW, -AL])], Z(AEAVE - 0.4), Z(AEAVE + 1.3), false)
-  hipRoof(m.roof, [R([-AW, -CR + 0.01]), R([AW, -CR + 0.01]), R([AW, -AL]), R([-AW, -AL])], Z(AEAVE + 1.3), [R([0, -CR + 0.01]), R([0, -AL + AW * 0.8])], Z(ARIDGE))
+  {
+    // the hipped roof: two slopes from the crossing wall and the hip at the end
+    // (no gable triangle against the crossing wall, where it was hidden)
+    const P = (p: XY, z: number): V3 => { const q = R(p); return [q[0], q[1], z] }
+    const ze = Z(AEAVE + 1.3), zr = Z(ARIDGE), ry = -AL + AW * 0.8
+    qf(m.roof, P([AW, -CR], ze), P([AW, -AL], ze), P([0, ry], zr), P([0, -CR], zr), RV([1, 0, 2]))
+    qf(m.roof, P([-AW, -AL], ze), P([-AW, -CR], ze), P([0, -CR], zr), P([0, ry], zr), RV([-1, 0, 2]))
+    tf(m.roof, P([-AW, -AL], ze), P([AW, -AL], ze), P([0, ry], zr), RV([0, -1, 2]))
+  }
   // the portico: platform, columns, entablature, pediment
   box(m.w, Math.min(R([-PW - 0.6, -AL])[0], R([PW + 0.6, -PE - 0.9])[0]), Math.max(R([-PW - 0.6, -AL])[0], R([PW + 0.6, -PE - 0.9])[0]),
     Math.min(R([-PW - 0.6, -AL])[1], R([PW + 0.6, -PE - 0.9])[1]), Math.max(R([-PW - 0.6, -AL])[1], R([PW + 0.6, -PE - 0.9])[1]), Z(0), Z(0.75), true)
@@ -199,12 +228,12 @@ function arm(m: M, k: number) {
   prism(m.w, ent, Z(PENT), Z(PCOR), false, true)
   const cor = [R([-PW - 0.4, -AL]), R([PW + 0.4, -AL]), R([PW + 0.4, -PE - 0.4]), R([-PW - 0.4, -PE - 0.4])]
   prism(m.w, cor, Z(PCOR), Z(PCOR + 0.45), true, true)
-  gable(m.roof, m.w, R([0, 0]), out, PW + 0.4, AL, PE + 0.4, Z(PCOR + 0.45), Z(PAPEX), 0.25)
+  gable(m.roof, m.w, R([0, 0]), out, PW + 0.4, AL, PE + 0.4, Z(PCOR + 0.45), Z(PAPEX), 0)
   const Fp = face(R([0, -PE - 0.4]), R([-1, 0]), out)
   if (D) {
     // raking cornices round the tympanum
-    tubePath(m.w, Fp, [[-PW - 0.3, PCOR + 0.6], [0, PAPEX - 0.05], [PW + 0.3, PCOR + 0.6]], 0.22, 0, 0.35)
-    tubePath(m.w, face(R([0, -PE]), R([-1, 0]), out), [[-PW, PENT + 0.55], [PW, PENT + 0.55]], 0.12, 0, 0.18)
+    tubePath(m.w, Fp, [[-PW - 0.3, Z(PCOR + 0.6)], [0, Z(PAPEX - 0.05)], [PW + 0.3, Z(PCOR + 0.6)]], 0.22, 0, 0.35)
+    tubePath(m.w, face(R([0, -PE]), R([-1, 0]), out), [[-PW, Z(PENT + 0.55)], [PW, Z(PENT + 0.55)]], 0.12, 0, 0.18)
   }
   // the end wall in the portico: the door, a window over it, framed
   const Fe = face(R([0, -AL]), R([-1, 0]), out)
@@ -243,14 +272,17 @@ function arm(m: M, k: number) {
     const mm: V3 = [(a[0] + b[0]) / 2 - lc[0], (a[1] + b[1]) / 2 - lc[1], 0]
     qf(m.w, [a[0], a[1], zl0], [b[0], b[1], zl0], [b[0], b[1], zl1], [a[0], a[1], zl1], mm)
     tf(m.roof, [lc[0], lc[1], zl1 + 0.4], [a[0], a[1], zl1], [b[0], b[1], zl1], [0, 0, 1])
-    // a window in each segment, the half-round thermal window read as panels
-    if (i % 2 === (D ? 1 : 0) || D) {
+    // a window in each segment, the half-round thermal window read as panels,
+    // only on the band of wall that stands clear of the arm roof
+    const lx = (p: V3) => Math.abs(p[0] * side[0] + p[1] * side[1])
+    const zw0 = Z(AEAVE + 1.3) + (Z(ARIDGE) - Z(AEAVE + 1.3)) * (1 - Math.min(lx(a), lx(b)) / AW) + 0.12, zw1 = zl1 - 0.2
+    if ((i % 2 === (D ? 1 : 0) || D) && zw1 - zw0 > 0.35) {
       const sh = 0.18
       const A2: V3 = [a[0] + (b[0] - a[0]) * sh, a[1] + (b[1] - a[1]) * sh, 0], B2: V3 = [b[0] + (a[0] - b[0]) * sh, b[1] + (a[1] - b[1]) * sh, 0]
       const o = 0.05
       const N: V3 = [mm[0], mm[1], 0], l = Math.hypot(N[0], N[1]) || 1
       const off = (p: V3, z: number): V3 => [p[0] + (N[0] / l) * o, p[1] + (N[1] / l) * o, z]
-      qf(m.win, off(A2, zl0 + 0.8), off(B2, zl0 + 0.8), off(B2, zl1 - 0.8), off(A2, zl1 - 0.8), mm)
+      qf(m.win, off(A2, zw0), off(B2, zw0), off(B2, zw1), off(A2, zw1), mm)
     }
   }
   // three apostles on the pediment: the apex and the two ends
@@ -278,7 +310,7 @@ function cornerTower(m: M, q: number) {
     qf(m.roof, C, B, back(B), back(C), [u[0] + n[0] * 0.2, u[1] + n[1] * 0.2, 1])
     if (D) tubePath(m.w, F, [[-TH - 0.1, 26.4 + F0], [0, 28.85 + F0], [TH + 0.1, 26.4 + F0]], 0.16, 0.2, 0.45)
     // the arched window, above the arm roofs
-    const w = 1.0, z0 = Z(20.8), zs = Z(24.0)
+    const w = 1.0, z0 = Z(22.0), zs = Z(24.1)
     const arch: P2[] = []
     const ns = D ? 8 : 4
     for (let i = 0; i <= ns; i++) arch.push([w * Math.cos((Math.PI * i) / ns), zs + w * Math.sin((Math.PI * i) / ns)])
@@ -290,10 +322,10 @@ function cornerTower(m: M, q: number) {
   const prof: [number, number][] = []
   for (let i = 0; i <= (D ? 7 : 4); i++) {
     const t = (Math.PI / 2) * (i / (D ? 7 : 4))
-    prof.push([3.0 * Math.cos(t), Z(30) + 3.4 * Math.sin(t)])
+    prof.push([2.8 * Math.cos(t), Z(30) + 3.4 * Math.sin(t)])
   }
-  lathe(m.dome, c[0], c[1], [[3.1, Z(30)], ...prof], nd, 0, true)
-  lathe(m.gold, c[0], c[1], [[0.35, Z(33.3)], [0.8, Z(34.3)], [0.55, Z(35.3)], [0.12, Z(36)], [0.1, Z(36.6)]], D ? 10 : 6, 0, true)
+  lathe(m.dome, c[0], c[1], prof, nd, 0, true)
+  lathe(m.gold, c[0], c[1], [[0.35, Z(33.3)], [0.8, Z(34.3)], [0.55, Z(35.3)], [0.12, Z(36)], [0.1, Z(36.6)], [0, Z(36.6)]], D ? 10 : 6, 0, true)
   box(m.gold, c[0] - 0.09, c[0] + 0.09, c[1] - 0.09, c[1] + 0.09, Z(36.4), Z(38), true)
   box(m.gold, c[0] - 0.5, c[0] + 0.5, c[1] - 0.08, c[1] + 0.08, Z(37.1), Z(37.35), true, true)
 }
@@ -301,7 +333,8 @@ function cornerTower(m: M, q: number) {
 function crossing(m: M) {
   const D = m.D
   box(m.w, -CR, CR, -CR, CR, Z(0), Z(28), false)
-  box(m.roof, -CR + 0.05, CR - 0.05, -CR + 0.05, CR - 0.05, Z(27.9), Z(28), true)
+  // the flat roof: a lid on the walls (was a thin box whose sides lay 5 cm inside them)
+  qf(m.roof, [-CR, -CR, Z(28)], [CR, -CR, Z(28)], [CR, CR, Z(28)], [-CR, CR, Z(28)], [0, 0, 1])
   box(m.w, -CR - 0.3, CR + 0.3, -CR - 0.3, CR + 0.3, Z(27.2), Z(27.8), true, true)
   // the parapet (a pierced balustrade in detail)
   const ring: XY[] = [[-CR, -CR], [CR, -CR], [CR, CR], [-CR, CR]]
@@ -327,51 +360,53 @@ function drum(m: M) {
   // the base ring with its balustrade
   lathe(m.w, 0, 0, [[7.65, Z(28)], [7.65, Z(31.2)], [7.9, Z(31.2)], [7.9, Z(31.5)], [0, Z(31.5)]], n)
   if (D) {
-    lathe(m.w, 0, 0, [[7.75, Z(32.2)], [7.75, Z(32.45)], [6.0, Z(32.45)]], n)
+    lathe(m.w, 0, 0, [[5.75, Z(32.2)], [7.75, Z(32.2)], [7.75, Z(32.45)], [5.75, Z(32.45)]], n)
     for (let k = 0; k < 48; k++) {
       const t = (2 * Math.PI * k) / 48
       obox(m.w, [7.6 * Math.cos(t), 7.6 * Math.sin(t)], [Math.cos(t), Math.sin(t)], 0.1, 0.1, Z(31.5), Z(32.2), false)
     }
   } else lathe(m.w, 0, 0, [[7.75, Z(31.5)], [7.75, Z(32.3)], [6.0, Z(32.3)]], n)
   // the drum wall, its windows between the twelve columns
-  lathe(m.w, 0, 0, [[5.9, Z(31.5)], [5.9, Z(41)]], n)
+  // a 24-sided wall turned so a flat face lies behind each window (the panes
+  // were on a true circle round a 16/32-gon, up to 0.2 m off its faces, and
+  // set behind the columns)
+  const DW = 24, ap = 5.9 * Math.cos(Math.PI / DW)
+  lathe(m.w, 0, 0, [[5.9, Z(31.5)], [5.9, Z(41)]], DW, -Math.PI / DW)
   for (let k = 0; k < 12; k++) {
-    const t = (2 * Math.PI * (k + 0.5)) / 12 + Math.PI / 12 * 0
-    const tc = (2 * Math.PI * k) / 12 + Math.PI / 12
+    const t = (2 * Math.PI * k) / 12 // a window between each pair of columns
+    const tc = t + Math.PI / 12
     column(m, [6.8 * Math.cos(tc), 6.8 * Math.sin(tc)], 0.55, Z(32.3), Z(41))
-    const F = face([5.9 * Math.cos(t + Math.PI / 12 - Math.PI / 12), 5.9 * Math.sin(t)], [-Math.sin(t), Math.cos(t)], [Math.cos(t), Math.sin(t)])
-    F.o = [5.92 * Math.cos(t), 5.92 * Math.sin(t), 0]
-    fanPlane(m.win, F, [[-0.75, Z(33.3)], [0.75, Z(33.3)], [0.75, Z(37.6)], [-0.75, Z(37.6)]], 0.05)
+    const F = face([ap * Math.cos(t), ap * Math.sin(t)], [-Math.sin(t), Math.cos(t)], [Math.cos(t), Math.sin(t)])
+    fanPlane(m.win, F, [[-0.72, Z(33.3)], [0.72, Z(33.3)], [0.72, Z(37.6)], [-0.72, Z(37.6)]], 0.05)
     fanPlane(m.win, F, [[-0.6, Z(38.4)], [0.6, Z(38.4)], [0.6, Z(40.0)], [-0.6, Z(40.0)]], 0.05)
-    if (D) tubePath(m.w, F, [[-0.95, Z(33.3)], [-0.95, Z(37.85)], [0.95, Z(37.85)], [0.95, Z(33.3)]], 0.14, 0, 0.18)
+    // the surround reaches back into the wall where it runs past the face's edges
+    if (D) tubePath(m.w, F, [[-0.92, Z(33.3)], [-0.92, Z(37.82)], [0.92, Z(37.82)], [0.92, Z(33.3)]], 0.14, -0.12, 0.18)
   }
   // entablature, cornice, attic
-  lathe(m.w, 0, 0, [[7.65, Z(41)], [7.65, Z(43)], [8.25, Z(43)], [8.25, Z(43.5)], [7.65, Z(43.5)], [7.65, Z(45.5)], [7.0, Z(45.5)]], n)
-  lathe(m.w, 0, 0, [[6.9, Z(41)], [0, Z(41)]], n)
+  lathe(m.w, 0, 0, [[5.8, Z(41)], [7.65, Z(41)], [7.65, Z(43)], [8.25, Z(43)], [8.25, Z(43.5)], [7.65, Z(43.5)], [7.65, Z(45.5)], [7.0, Z(45.5)]], n)
   // the dome
   const prof: [number, number][] = []
   const N = D ? 10 : 5
+  // the shell runs up to r 2.2 under the lantern ring (it used to fold back
+  // in from r 1.1 to 2.2 at the top)
+  const tEnd = Math.acos(2.2 / 6.95)
   for (let i = 0; i <= N; i++) {
-    const t = (Math.PI / 2) * (i / N)
-    prof.push([6.95 * Math.cos(t) + (i === N ? 0 : 0), Z(45.5) + 7.4 * Math.sin(t)])
+    const t = tEnd * (i / N)
+    prof.push([6.95 * Math.cos(t), Z(45.5) + 7.4 * Math.sin(t)])
   }
-  prof[N] = [2.2, Z(52.75)]
-  lathe(m.dome, 0, 0, [[7.0, Z(45.5)], ...prof.slice(0, N), [2.2, Z(52.7)]], n, 0, true)
+  lathe(m.dome, 0, 0, [[7.0, Z(45.5)], ...prof], n, 0, true)
   if (D) {
+    // sixteen ribs, solid bars from inside the shell to 0.15 m proud of it
     for (let k = 0; k < 16; k++) {
-      const t = (2 * Math.PI * k) / 16
-      const pts = prof.slice(0, N)
-      for (let i = 0; i < pts.length - 1; i++) {
-        const [r0, z0] = pts[i], [r1, z1] = pts[i + 1]
-        const e = 0.12
-        const P = (r: number, z: number, s: number): V3 => [Math.cos(t) * (r + 0.08) - Math.sin(t) * e * s, Math.sin(t) * (r + 0.08) + Math.cos(t) * e * s, z]
-        qf(m.dome, P(r0, z0, -1), P(r0, z0, 1), P(r1, z1, 1), P(r1, z1, -1), [Math.cos(t), Math.sin(t), 0.4])
-      }
+      const t = (2 * Math.PI * k) / 16, e = 0.12
+      const sec = ([r, z]: [number, number]): V3[] => [[-1, -0.04], [1, -0.04], [1, 0.15], [-1, 0.15]].map(([s, d]) =>
+        [Math.cos(t) * (r + d) - Math.sin(t) * e * s, Math.sin(t) * (r + d) + Math.cos(t) * e * s, z] as V3)
+      sweep4(m.dome, prof.slice(0, N).map(sec))
     }
   }
   // the lantern: a green ring and cap, gilded onion, ball and cross
-  lathe(m.dome, 0, 0, [[2.25, Z(52.4)], [2.25, Z(53.3)], [1.35, Z(53.3)], [1.35, Z(55.4)], [1.55, Z(55.4)], [1.55, Z(55.8)], [0.6, Z(56.7)], [0, Z(56.9)]], D ? 16 : 8)
-  lathe(m.gold, 0, 0, [[0.001, Z(56.6)], [0.75, Z(57.3)], [0.8, Z(57.8)], [0.4, Z(58.6)], [0.15, Z(59.1)], [0.0, Z(59.3)]], D ? 12 : 6, 0, true)
+  lathe(m.dome, 0, 0, [[2.25, Z(52.4)], [2.25, Z(53.3)], [1.35, Z(53.3)], [1.35, Z(55.4)], [1.55, Z(55.4)], [1.55, Z(55.8)], [0.35, Z(56.75)], [0, Z(56.75)]], D ? 16 : 8)
+  lathe(m.gold, 0, 0, [[0.35, Z(56.75)], [0.75, Z(57.3)], [0.8, Z(57.8)], [0.4, Z(58.6)], [0.15, Z(59.1)], [0.0, Z(59.3)]], D ? 12 : 6, 0, true)
   box(m.gold, -0.12, 0.12, -0.12, 0.12, Z(59), Z(61.5), true)
   box(m.gold, -0.75, 0.75, -0.1, 0.1, Z(60.2), Z(60.5), true, true)
 }

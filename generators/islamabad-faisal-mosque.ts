@@ -88,6 +88,13 @@
  * Night: the shells and minarets are floodlit white; the gables glow as
  * windows (the hall is lit inside, and the gables read as lit screens in
  * night photos).
+ *
+ * Fix pass (flicker, floating, open edges): the minarets' gallery openings and
+ * shaft slots stand 0.06 m off the concrete (they were 3 cm); the gallery's
+ * top ring flares out to the spire's foot, closing the open ring between
+ * them that left the spire loose in the detail model; each shell's edge along
+ * the glazed valley is closed down to its underside (it was an open slit
+ * into the slab).
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish, PALETTE } from './palette'
@@ -170,6 +177,9 @@ function build(detail: boolean): Mat[] {
       const dn: V3 = [0, 0, -THICK]
       face(white, add(Cg, dn), add(T, dn), add(A, dn), scl(o, -1))
       quadOut(white, Cg, T, add(T, dn), add(Cg, dn), out)
+      // its edge along the valley, closed down to the underside (open, it showed a slit into the slab)
+      const mid = scl(add(Cg, A), 0.5), cen = scl(add(add(Cg, T), A), 1 / 3)
+      quadOut(white, Cg, A, add(A, dn), add(Cg, dn), [mid[0] - cen[0], mid[1] - cen[1], 0])
       // the marble's seams: thin grey lines across the shell, parallel to its edge (detail)
       if (detail) {
         for (const f of [0.2, 0.4, 0.6, 0.8]) {
@@ -279,12 +289,12 @@ function build(detail: boolean): Mat[] {
     stack(stone, c, [[wAt(8), z(8)], [wAt(57), z(57)]])
     // the gallery: a bold corbelled ring, the band with its openings, a cap ring, then the upper shaft
     const g = wAt(57)
-    if (detail) stack(stone, c, [[g, z(57)], [g + 0.9, z(57.9)], [g + 0.9, z(58.9)], [g + 0.1, z(59.2)], [g + 0.1, z(62.6)], [g + 0.6, z(62.9)], [g + 0.6, z(63.6)], [g - 0.05, z(63.9)], [g - 0.05, z(65)]])
-    else stack(stone, c, [[g, z(57)], [g + 0.7, z(57.9)], [g + 0.7, z(58.7)], [g + 0.1, z(59.0)], [g + 0.1, z(65)]])
+    if (detail) stack(stone, c, [[g, z(57)], [g + 0.9, z(57.9)], [g + 0.9, z(58.9)], [g + 0.1, z(59.2)], [g + 0.1, z(62.6)], [g + 0.6, z(62.9)], [g + 0.6, z(63.6)], [g - 0.05, z(63.9)], [g - 0.05, z(64.8)], [g + 0.15, z(65)]])
+    else stack(stone, c, [[g, z(57)], [g + 0.7, z(57.9)], [g + 0.7, z(58.7)], [g + 0.1, z(59.0)], [g + 0.1, z(64.9)], [g + 0.15, z(65)]])
     // the gallery's openings, one on each face
     for (let f = 0; f < 4; f++) {
       const ang = (f * Math.PI) / 2, nx = Math.cos(ang), ny = Math.sin(ang), tx = -ny, ty = nx
-      const q = (h: number, sd: number): V3 => [c[0] + nx * (g + 0.13) + tx * sd, c[1] + ny * (g + 0.13) + ty * sd, z(h)]
+      const q = (h: number, sd: number): V3 => [c[0] + nx * (g + 0.16) + tx * sd, c[1] + ny * (g + 0.16) + ty * sd, z(h)]
       quadOut(win, q(59.6, -0.9), q(59.6, 0.9), q(62.3, 0.9), q(62.3, -0.9), [nx, ny, 0])
     }
     // the spire, to its pencil point
@@ -293,7 +303,7 @@ function build(detail: boolean): Mat[] {
       // the shaft's dark slot on each face, between the foot and the gallery
       for (let f = 0; f < 4; f++) {
         const ang = (f * Math.PI) / 2, nx = Math.cos(ang), ny = Math.sin(ang), tx = -ny, ty = nx
-        const q = (h: number, sd: number): V3 => [c[0] + nx * (wAt(h) + 0.03) + tx * sd, c[1] + ny * (wAt(h) + 0.03) + ty * sd, z(h)]
+        const q = (h: number, sd: number): V3 => [c[0] + nx * (wAt(h) + 0.06) + tx * sd, c[1] + ny * (wAt(h) + 0.06) + ty * sd, z(h)]
         quadOut(win, q(12, -0.4), q(12, 0.4), q(54, 0.4), q(54, -0.4), [nx, ny, 0])
       }
       // two bold bands on the shaft

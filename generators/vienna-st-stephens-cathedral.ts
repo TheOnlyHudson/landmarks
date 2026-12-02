@@ -103,11 +103,20 @@
  *
  * Night: the cathedral is floodlit: stone carries _FLOODLIGHT, tops dimmer;
  * the windows glow; roofs stay dark.
+ *
+ * Fix pass (2026-12, flicker): the South Tower octagon's eight windows lie
+ * on the taper's sloped faces, 0.06 m off (on a vertical plane they cut
+ * through the faces); the nave's cross roofs run 0.15 m under their gables'
+ * sloped edges (they lay in the same plane); on the choir roof a lozenge is
+ * left out wherever any of it would lie on an eagle's light field (tested
+ * by its centre only, edge lozenges overlapped the field in one plane), so
+ * a thin green margin now frames each field. A degenerate closing triangle
+ * on the choir roof is gone.
  */
 import { Part, cross, sub, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
 import {
-  archPts, at, box, fanPlane, lancet, lathe, obox, pinnacle, prism, qf, railing, tf, tubePath, writeModel,
+  archPts, archRise, at, box, fanPlane, lancet, lathe, obox, pinnacle, prism, qf, railing, tf, tubePath, writeModel,
   type P2, type PF, type XY,
 } from './prague-st-vitus-cathedral'
 
@@ -306,7 +315,9 @@ function build(detail: boolean) {
       const yOut = y + s * 0.05
       for (const side of [-1, 1]) {
         const xe = xc + side * hw
-        qf(m.tile, [xe, yOut, zb], [xe, yIn, zb], [xc, yIn, zt], [xc, yOut, zt], [side * (zt - zb), 0, hw])
+        // 0.15 m under the gable's sloped edges (it lay in their plane and flickered with them)
+        const dz = -0.15
+        qf(m.tile, [xe, yOut, zb + dz], [xe, yIn, zb + dz], [xc, yIn, zt + dz], [xc, yOut, zt + dz], [side * (zt - zb), 0, hw])
       }
     }
   }
@@ -389,12 +400,14 @@ function build(detail: boolean) {
     const eS0: V3 = [XW, CYS, EAVE], eS1: V3 = [42.0, CYS, EAVE], eN1: V3 = [42.0, CYN, EAVE], eN0: V3 = [XW, CYN, EAVE]
     const r0: V3 = [XW, ry, CHOIR_RIDGE], r1: V3 = [rx1, ry, CHOIR_RIDGE]
     const LW = D ? 4.4 : 5.6, LH = D ? 3.6 : 4.6
-    const eagleField = (cs: number, ct: number, hw: number, hh: number) => (s: number, t: number) => Math.abs(s - cs) < hw && Math.abs(t - ct) < hh
+    // a lozenge (centre s, t) is left out where any of it would lie on an eagle's light field (hw, hh: the field's
+    // half sizes); it was tested by its centre only, so lozenges at the field's edge overlapped it in one plane
+    const eagleField = (cs: number, ct: number, hw: number, hh: number) => (s: number, t: number) => Math.abs(s - cs) < hw + LW / 2 - 0.2 && Math.abs(t - ct) < hh + LH / 2 - 0.16
     // south slope: lozenges and the double-headed eagle (1831)
     paintFace(m, [eS0, eS1, r1, r0], eS0, eS1, (s0, s1, T) => {
       const cs = 30, ct = 0.5 * T
       return [
-        ...lattice(s0, s1, 0.5, T, LOZ, LW, LH, (q, t) => 2 + q + 1.5 < 18.5 - 0.4 * t || eagleField(cs, ct, 9.5, 9.5)(q, t)),
+        ...lattice(s0, s1, 0.5, T, LOZ, LW, LH, (q, t) => 2 + q + 1.5 < 18.5 - 0.4 * t || eagleField(cs, ct, 9.3, 9.3)(q, t)),
         { mat: 'tile', poly: [[cs - 9.3, ct - 9.3], [cs + 9.3, ct - 9.3], [cs + 9.3, ct + 9.3], [cs - 9.3, ct + 9.3]] },
       ]
     }, 'green')
@@ -403,7 +416,7 @@ function build(detail: boolean) {
     paintFace(m, [eN1, eN0, r0, r1], eN1, eN0, (s0, s1, T) => {
       const ct = 0.5 * T
       return [
-        ...lattice(s0, s1, 0.5, T, LOZ, LW, LH, (s, t) => 42 - s + 1.5 < 18.5 - 0.4 * t || eagleField(5.0, ct, 6.0, 6.6)(s, t) || eagleField(17.0, ct, 6.0, 6.6)(s, t)),
+        ...lattice(s0, s1, 0.5, T, LOZ, LW, LH, (s, t) => 42 - s + 1.5 < 18.5 - 0.4 * t || eagleField(5.0, ct, 5.8, 6.4)(s, t) || eagleField(17.0, ct, 5.8, 6.4)(s, t)),
         { mat: 'tile', poly: [[-0.8, ct - 6.4], [10.8, ct - 6.4], [10.8, ct + 6.4], [-0.8, ct + 6.4]] },
         { mat: 'tile', poly: [[11.2, ct - 6.4], [22.8, ct - 6.4], [22.8, ct + 6.4], [11.2, ct + 6.4]] },
       ]
@@ -416,8 +429,6 @@ function build(detail: boolean) {
       paintFace(m, [a, b, r1], a, b, (s0, s1, T) => lattice(s0, s1, 0.5, T, LOZ, LW, LH), 'green')
     }
     // the closing faces between the long slopes and the hips
-    const sW: V3 = [42.0, CYS, EAVE], nW: V3 = [42.0, CYN, EAVE]
-    tf(tile, sW, r1, eS1, [0, -1, 1]); void nW
   }
   mark('choir')
 
@@ -572,7 +583,13 @@ function build(detail: boolean) {
       const th = k * 45 * D2R, n: XY = [Math.cos(th), Math.sin(th)]
       const ap = apAt(83) + 0.05
       const F = face([ST[0] + n[0] * ap, ST[1] + n[1] * ap], n)
-      lancet(win, null, F, -0.8, 0.8, 78, 89, { detail: D, k: 0.9 })
+      // the window lies on the taper's sloped face, 0.06 m off it (on a vertical plane it cut through the face)
+      {
+        const k = 0.9, w = 1.6, h = Math.min(archRise(w, k), 11), zs = 89 - h
+        const pts: P2[] = [[-0.8, 78], ...archPts(-0.8, 0.8, zs, k, D ? 4 : 2), [0.8, 78]]
+        const P = ([a, z]: P2): V3 => [ST[0] + n[0] * (apAt(z) + 0.06) - n[1] * a, ST[1] + n[1] * (apAt(z) + 0.06) + n[0] * a, z]
+        for (let i = 1; i < pts.length - 1; i++) tf(win, P(pts[0]), P(pts[i]), P(pts[i + 1]), [n[0], n[1], 0.06])
+      }
       gable(m, F, 0, 1.6, 86.5, 97, 0.4, D)
       const cth = th + Math.PI / 8
       const ca = apAt(80) / Math.cos(Math.PI / 8) + 0.25

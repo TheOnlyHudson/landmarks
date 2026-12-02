@@ -81,6 +81,16 @@
  *   in the photos; all four faces are drawn alike. The reliefs are plain
  *   panels.
  *
+ * Fix pass (flicker, floating, hollows): the shaft windows' white frames
+ *   are rings round the panes, both in one plane 0.05 m off the brick (no
+ *   frame under the pane); the three cornices have undersides (they hung
+ *   open, and the attic and spire floated over the belfry); the Loggetta's
+ *   doors and lunettes stand 0.08 m off its body, its attic reliefs 0.06 m
+ *   off the attic, the niches 0.06 m off the piers; the north terrace
+ *   balustrade runs along the terrace (it lay on the body's side wall); the
+ *   end pairs of columns stand on the piers, clear of the doorways; the
+ *   roof cap sits under the crowning balustrade instead of through it.
+ *
  * Night: the whole tower is floodlit and the bell chamber is lit.
  */
 import { Part, type V3 } from './mesh'
@@ -92,6 +102,14 @@ import {
 
 const C: XY = [0.2, 0] // the shaft's centre
 const H = 6.0 // the shaft's half width
+
+/** A frame between two outlines of the same vertex count (outer round inner), as quads in one plane. */
+function ring(p: Part, f: Face, outer: XY[], inner: XY[], w: number) {
+  for (let i = 0; i < outer.length; i++) {
+    const j = (i + 1) % outer.length
+    flat(p, f, [outer[i], outer[j], inner[j], inner[i]], w)
+  }
+}
 
 /** The four faces of a square of half width h about C, CCW from the south. */
 function faces(h: number): Face[] {
@@ -123,9 +141,11 @@ function build(detail: boolean): Mat[] {
     const wc = CORNER + BAY / 2
     for (let i = 0; i < 8; i++) {
       const z = 9.5 + i * 4.9
+      // the white frame round the pane, both in one plane 0.05 m off the brick
       const frame: XY[] = [[wc - 0.65, z - 0.15], [wc + 0.65, z - 0.15], ...roundArc(wc, 0.65, z + 1.25, detail ? 8 : 4).reverse()]
-      flat(white, f, frame, -RECESS + 0.04)
-      flat(win, f, [[wc - 0.42, z], [wc + 0.42, z], ...roundArc(wc, 0.42, z + 1.25, detail ? 8 : 4).reverse()], -RECESS + 0.07)
+      const pane: XY[] = [[wc - 0.42, z], [wc + 0.42, z], ...roundArc(wc, 0.42, z + 1.25, detail ? 8 : 4).reverse()]
+      ring(white, f, frame, pane, -RECESS + 0.05)
+      flat(win, f, pane, -RECESS + 0.05)
     }
   }
 
@@ -142,7 +162,7 @@ function build(detail: boolean): Mat[] {
     if (detail) for (const o of ops) slab(white, f, [...roundArc((o.a + o.b) / 2, BAY / 2 + 0.25, 52.6, 8), ...roundArc((o.a + o.b) / 2, BAY / 2, 52.6, 8).reverse()], 0, 0.12)
   }
   box(white, cx - H + 0.2, cx + H - 0.2, cy - H + 0.2, cy + H - 0.2, 50, 54.5)
-  box(white, cx - 6.35, cx + 6.35, cy - 6.35, cy + 6.35, 54.5, 55.3)
+  box(white, cx - 6.35, cx + 6.35, cy - 6.35, cy + 6.35, 54.5, 55.3, true)
 
   // ------------------------------------------------------------ the belfry
   // The bell chamber: a dark core seen through the openings.
@@ -177,7 +197,7 @@ function build(detail: boolean): Mat[] {
     }
     boxOn(white, f, -0.1, f.L + 0.1, 61.0, 61.25, 0, 0.12)
   }
-  box(white, cx - 6.5, cx + 6.5, cy - 6.5, cy + 6.5, 63.8, 64.6)
+  box(white, cx - 6.5, cx + 6.5, cy - 6.5, cy + 6.5, 63.8, 64.6, true)
 
   // ------------------------------------------------------------- the attic
   const AH = 5.1
@@ -207,7 +227,7 @@ function build(detail: boolean): Mat[] {
       for (const s of [-1, 1]) slab(white, f, [[f.L / 2 + s * 1.0, 66.0], [f.L / 2 + s * 2.2, 66.0], [f.L / 2 + s * 2.2, 67.6], [f.L / 2 + s * 1.0, 68.0]], 0, 0.25)
     }
   }
-  box(white, cx - 5.4, cx + 5.4, cy - 5.4, cy + 5.4, 73.8, 74.6)
+  box(white, cx - 5.4, cx + 5.4, cy - 5.4, cy + 5.4, 73.8, 74.6, true)
 
   // ------------------------------------------------------------- the spire
   const SH = 4.0, TIP = 95.6
@@ -253,7 +273,8 @@ function build(detail: boolean): Mat[] {
       }
     } else boxOn(white, front, u0, u1, 0.8, 1.9, -0.3, 0)
   }
-  for (const sd of [face([X0 + 0.01, Y0], [16.3, Y0]), face([16.3, Y1], [X0 + 0.01, Y1])]) boxOn(white, sd, X1 - X0, sd.L, 0.8, 1.9, -0.3, 0)
+  boxOn(white, face([X0 + 0.01, Y0], [16.3, Y0]), X1 - X0, 16.3 - X0 - 0.01, 0.8, 1.9, -0.3, 0)
+  boxOn(white, face([16.3, Y1], [X0 + 0.01, Y1]), 0, 16.3 - X1, 0.8, 1.9, -0.3, 0)
   // steps down from the gate
   for (let k = 0; k < 3; k++) box(rose, 16.3 + k * 0.35, 16.3 + (k + 1) * 0.35, -1.6, 1.0, 0, 0.8 - k * 0.27)
   // the body: a block 0.8-8.5 with its front of three arches
@@ -266,20 +287,20 @@ function build(detail: boolean): Mat[] {
   })
   arcadeWall(white, F, 0, L, 0.8, 5.4, -0.6, 0, ops)
   for (const o of ops) {
-    flat(gold, F, [[o.a, o.sill], [o.b, o.sill], [o.b, 4.0], [o.a, 4.0]], -0.58) // bronze doors
-    flat(win, F, [[o.a, 4.0], [o.b, 4.0], ...[...o.head].reverse()], -0.58)
+    flat(gold, F, [[o.a, o.sill], [o.b, o.sill], [o.b, 4.0], [o.a, 4.0]], -0.52) // bronze doors, 0.08 m off the body
+    flat(win, F, [[o.a, 4.0], [o.b, 4.0], ...[...o.head].reverse()], -0.52)
   }
   // paired columns and niches on the four piers
   for (let k = 0; k <= 3; k++) {
     const u = k * pitch
-    for (const du of k === 0 ? [0.35, 1.25] : k === 3 ? [-0.35, -1.25] : [-0.75, 0.75]) {
+    for (const du of k === 0 ? [0.3, 0.9] : k === 3 ? [-0.3, -0.9] : [-0.75, 0.75]) {
       const p = F.at(u + du, 0, 0.3)
       if (detail) column(rose, [p[0], p[1]], 1.2, 5.0, 0.22, 10, white)
       else column(rose, [p[0], p[1]], 1.2, 5.0, 0.24, 5)
     }
     if (detail && k > 0 && k < 3) {
       // a niche with its bronze statue between the paired columns
-      flat(win, F, [[u - 0.4, 1.6], [u + 0.4, 1.6], ...roundArc(u, 0.4, 3.6, 6).reverse()], 0.03)
+      flat(win, F, [[u - 0.4, 1.6], [u + 0.4, 1.6], ...roundArc(u, 0.4, 3.6, 6).reverse()], 0.06)
       const p = F.at(u, 0, 0.15)
       lathe(gold, [[0.2, 1.6], [0.24, 3.0], [0.14, 3.2], [0, 3.55]], 6, [p[0], p[1]])
     }
@@ -289,7 +310,7 @@ function build(detail: boolean): Mat[] {
   boxOn(rose, F, 0, L, 5.4, 7.6, -0.6, 0.15)
   for (let k = 0; k < 3; k++) {
     const c = pitch * (k + 0.5)
-    flat(white, F, [[c - 1.6, 5.75], [c + 1.6, 5.75], [c + 1.6, 7.2], [c - 1.6, 7.2]], 0.17)
+    flat(white, F, [[c - 1.6, 5.75], [c + 1.6, 5.75], [c + 1.6, 7.2], [c - 1.6, 7.2]], 0.21)
   }
   boxOn(white, F, -0.2, L + 0.2, 7.6, 7.8, 0, 0.3)
   for (const f of [face([X1 + 0.15, Y0], [X1 + 0.15, Y1]), face([X0, Y0], [X1 + 0.15, Y0]), face([X1 + 0.15, Y1], [X0, Y1])]) {
@@ -301,7 +322,7 @@ function build(detail: boolean): Mat[] {
       }
     } else boxOn(white, f, 0, f.L, 7.8, 8.5, -0.3, 0)
   }
-  extrude(rose, [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]], 7.6, 7.85, undefined, { caps: [false, true] })
+  extrude(rose, [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]], 7.6, 7.8, undefined, { caps: [false, true] })
 
   const lit = (p: V3, n: V3) => (n[2] > 0.8 ? 0.3 : p[2] > 74 ? 0.6 : 0.9)
   return [

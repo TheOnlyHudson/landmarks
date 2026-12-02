@@ -82,6 +82,23 @@
  * the outline and left out.
  *
  * Night: floodlit (render and stone carry _FLOODLIGHT); windows glow.
+ *
+ * Flicker fixes (faces of different materials stacked within a few cm):
+ * - the base ring left out the outline edges that the gate tower, the keep,
+ *   the south turret and the west round tower already wall (COVERED): their
+ *   stone and the ring's render lay in one plane, with doubled windows;
+ * - the courtyard corners 0.03–0.14 m off the keep's south-west wall are
+ *   moved onto it and that stretch of courtyard wall is left to the keep;
+ * - the courtyard walls and galleries now face into the courtyard (prism
+ *   and edges face out of a ring whichever way it winds, so reversing it
+ *   did nothing and the galleries stood inside the wings, on the keep wall);
+ * - the gallery front is a timber frame round its lights, in their plane,
+ *   not lights 0.03 m over a filled panel; its top beam no longer pokes
+ *   behind the wall; the outer windows stop below a gallery's floor beam;
+ * - stone patches are slabs 0.15 m proud, kept clear of the windows, not
+ *   flat panels 0.03 m off the render;
+ * - the west tower's cone gets a soffit back to its drum, so it no longer
+ *   floats.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -109,6 +126,40 @@ const WINGS: { q: XY[]; e: number; r: number }[] = [
 const cen = (q: XY[]): XY => [q.reduce((s, p) => s + p[0], 0) / q.length, q.reduce((s, p) => s + p[1], 0) / q.length]
 const circle = (ac: number, zc: number, r: number, n: number): P2[] => Array.from({ length: n }, (_, i) => [ac + r * Math.cos((2 * Math.PI * i) / n), zc + r * Math.sin((2 * Math.PI * i) / n)] as P2)
 const area2 = (r: XY[]) => r.reduce((s, a, i) => { const b = r[(i + 1) % r.length]; return s + a[0] * b[1] - b[0] * a[1] }, 0)
+/** Distance from q to the boundary of ring r. */
+const edgeDist = (q: XY, r: XY[]) => Math.min(...r.map((a, i) => {
+  const b = r[(i + 1) % r.length], d: XY = [b[0] - a[0], b[1] - a[1]], L2 = d[0] * d[0] + d[1] * d[1]
+  const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * d[0] + (q[1] - a[1]) * d[1]) / L2))
+  return Math.hypot(q[0] - a[0] - d[0] * t, q[1] - a[1] - d[1] * t)
+}))
+/**
+ * OUTER edges whose wall the gate tower, the keep, the south turret or the
+ * west round tower
+ * already draws (on, or within 0.6 m of, the same plane): the base ring
+ * leaves these out, so two walls never lie one on the other.
+ */
+const COVERED = new Set(OUTER.map((a, i) => {
+  const b = OUTER[(i + 1) % OUTER.length], m: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+  const dw = (q: XY) => Math.hypot(q[0] - WT[0], q[1] - WT[1])
+  const on = (q: XY) => edgeDist(q, GATE) < 0.65 || edgeDist(q, KEEP) < 0.65 || Math.hypot(q[0] - ST[0], q[1] - ST[1]) < 2.6 || (dw(q) > 5.5 && dw(q) < 6.3)
+  return on(a) && on(b) && on(m) ? i : -1
+}).filter((i) => i >= 0))
+/**
+ * The courtyard ring with the two corners that lie 0.03–0.14 m off the
+ * keep's south-west wall moved onto it, so that stretch of courtyard wall is
+ * the keep's own wall (drawn once) and not a second face beside it.
+ */
+const COURT_K: XY[] = COURT.map((q) => {
+  const a = KEEP[3], b = KEEP[0], d: XY = [b[0] - a[0], b[1] - a[1]], L2 = d[0] * d[0] + d[1] * d[1]
+  const t = ((q[0] - a[0]) * d[0] + (q[1] - a[1]) * d[1]) / L2, p: XY = [a[0] + d[0] * t, a[1] + d[1] * t]
+  return Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.2 ? p : q
+})
+/** Where q lies along the keep's south-west wall (0..1 on it), or NaN off its line. */
+const keepT = (q: XY) => {
+  const a = KEEP[3], b = KEEP[0], d: XY = [b[0] - a[0], b[1] - a[1]], L2 = d[0] * d[0] + d[1] * d[1]
+  const t = ((q[0] - a[0]) * d[0] + (q[1] - a[1]) * d[1]) / L2
+  return Math.hypot(q[0] - a[0] - d[0] * t, q[1] - a[1] - d[1] * t) < 1e-6 ? t : NaN
+}
 
 function build(D: boolean) {
   const wall = new Part(), stone = new Part(), tile = new Part(), timber = new Part(), win = new Part()
@@ -133,12 +184,12 @@ function build(D: boolean) {
   /** The rough stone shows up to here on a wall, stepping irregularly with the rock. */
   const stoneTop = (seed: number, k: number) => 8.2 + 4.8 * hash(seed, 99) + Math.round((hash(seed, k) - 0.5) * 5) * 0.9
   /** Walls round a ring: rough stone to an irregular line, white render above. */
-  const stepWall = (ring: XY[], top: number, seed0: number, seg = 3.2) => {
+  const stepWall = (ring: XY[], top: number, seed0: number, seg = 3.2, skip?: Set<number>) => {
     const sgn = area2(ring) > 0 ? 1 : -1
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length]
       const L = Math.hypot(b[0] - a[0], b[1] - a[1])
-      if (L < 1e-6) return
+      if (L < 1e-6 || skip?.has(i)) return
       const n = Math.max(1, Math.round(L / seg))
       const hint: V3 = [sgn * (b[1] - a[1]), -sgn * (b[0] - a[0]), 0]
       for (let k = 0; k < n; k++) {
@@ -163,6 +214,7 @@ function build(D: boolean) {
   }
   /** Small, deep, irregular windows along a face between zlo and zhi. */
   const punched = (F: PF, L: number, seed: number, zlo: number, zhi: number, pitch = 3.0) => {
+    const used: [number, number, number, number][] = [] // [a0, a1, z0, z1] of each window with its sill
     const n = Math.max(1, Math.floor(L / pitch))
     for (let k = 0; k < n; k++) {
       for (let z = zlo + 1.2, row = 0; z < zhi - 1.4; z += 3.1, row++) {
@@ -173,6 +225,7 @@ function build(D: boolean) {
         const zz = z + (hash(seed + 9, k) - 0.5) * 0.6
         // the opening, set into a reveal: a projecting sill and, in detail, a frame
         fanPlane(win, F, [[a - w / 2, zz], [a + w / 2, zz], [a + w / 2, zz + h], [a - w / 2, zz + h]], 0.05)
+        used.push([a - w / 2 - 0.15, a + w / 2 + 0.15, zz - 0.2, zz + h + 0.24])
         // the sill: a front and a top, 0.25 m proud
         const s0 = a - w / 2 - 0.15, s1 = a + w / 2 + 0.15
         qf(wall, at(F, s0, zz - 0.2, 0.25), at(F, s1, zz - 0.2, 0.25), at(F, s1, zz, 0.25), at(F, s0, zz, 0.25), F.n)
@@ -189,10 +242,24 @@ function build(D: boolean) {
         }
       }
     }
+    return used
   }
-  /** Patches of exposed rough stone in the render. */
-  const patch = (F: PF, a: number, z: number, w: number, h: number) =>
-    fanPlane(stone, F, [[a - w / 2, z], [a + w * 0.3, z - 0.4], [a + w / 2, z + h * 0.6], [a + w * 0.1, z + h], [a - w / 2, z + h * 0.7]], 0.03)
+  /**
+   * Patches of exposed rough stone in the render: a low slab 0.15 m proud
+   * (a flat panel a few cm off the wall flickered), kept clear of windows.
+   */
+  const patch = (F: PF, a: number, z: number, w: number, h: number, used: [number, number, number, number][] = []) => {
+    const hit = (a: number) => used.some(([a0, a1, z0, z1]) => a + w / 2 + 0.1 > a0 && a - w / 2 - 0.1 < a1 && z + h + 0.1 > z0 && z - 0.5 < z1)
+    const tries = [0, 1.2, -1.2, 2.4, -2.4].map((s) => a + s).filter((x) => x > w / 2 && !hit(x))
+    if (!tries.length) return
+    a = tries[0]
+    const pts: P2[] = [[a - w / 2, z], [a + w * 0.3, z - 0.4], [a + w / 2, z + h * 0.6], [a + w * 0.1, z + h], [a - w / 2, z + h * 0.7]]
+    fanPlane(stone, F, pts, 0.15)
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length], da = q[0] - p[0], dz = q[1] - p[1]
+      qf(stone, at(F, p[0], p[1], 0), at(F, q[0], q[1], 0), at(F, q[0], q[1], 0.15), at(F, p[0], p[1], 0.15), [F.u[0] * dz, F.u[1] * dz, -da])
+    })
+  }
   /**
    * A gabled dormer (or, flush, a wall gable) at eave point P with outward
    * normal n on a roof of eave e: front wall, gable, two roof planes running
@@ -225,26 +292,49 @@ function build(D: boolean) {
     const mid = at(F, L / 2, 0, out / 2)
     obox(timber, [mid[0], mid[1]], [F.u[0], F.u[1]], L / 2 - 0.3, out / 2, z0 - 0.35, z0, true, true)
     // the gallery's dark timber front, with small lights between the posts
+    // (the timber is a frame round the lights, in their plane, not a panel under them)
     const Fg: PF = { ...F, o: at(F, 0, 0, out - 0.15) }
-    fanPlane(timber, Fg, [[0.4, z0], [L - 0.4, z0], [L - 0.4, z1 - 0.3], [0.4, z1 - 0.3]], 0)
+    const lo = z0 + 1.3, hi = z1 - 0.8
+    fanPlane(timber, Fg, [[0.4, z0], [L - 0.4, z0], [L - 0.4, lo], [0.4, lo]], 0)
+    fanPlane(timber, Fg, [[0.4, hi], [L - 0.4, hi], [L - 0.4, z1 - 0.3], [0.4, z1 - 0.3]], 0)
     const nl = Math.max(1, Math.floor(L / 2.4))
+    let prev = 0.4
     for (let k = 0; k < nl; k++) {
       const ac = (L * (k + 0.5)) / nl
-      fanPlane(win, Fg, [[ac - 0.45, z0 + 1.3], [ac + 0.45, z0 + 1.3], [ac + 0.45, z1 - 0.8], [ac - 0.45, z1 - 0.8]], 0.03)
+      if (ac - 0.45 > prev) fanPlane(timber, Fg, [[prev, lo], [ac - 0.45, lo], [ac - 0.45, hi], [prev, hi]], 0)
+      fanPlane(win, Fg, [[ac - 0.45, lo], [ac + 0.45, lo], [ac + 0.45, hi], [ac - 0.45, hi]], 0)
+      prev = ac + 0.45
     }
+    if (L - 0.4 > prev) fanPlane(timber, Fg, [[prev, lo], [L - 0.4, lo], [L - 0.4, hi], [prev, hi]], 0)
     obox(timber, [mid[0], mid[1]], [F.u[0], F.u[1]], L / 2 - 0.3, out / 2, z0 + 0.9, z0 + 1.1, true, true) // the rail
     const m = Math.max(2, Math.round(L / (D ? 1.3 : 3.0)))
     for (let k = 0; k <= m; k++) {
       const q = at(F, 0.35 + ((L - 0.7) * k) / m, 0, out - 0.1)
       obox(timber, [q[0], q[1]], [F.u[0], F.u[1]], 0.11, 0.11, z0, z1, false)
     }
-    obox(timber, [mid[0], mid[1]], [F.u[0], F.u[1]], L / 2 - 0.3, out / 2 + 0.05, z1 - 0.3, z1, true, true)
+    const mt = at(F, L / 2, 0, out / 2 + 0.05) // the top beam, from the wall face out (it used to poke 0.05 m behind it)
+    obox(timber, [mt[0], mt[1]], [F.u[0], F.u[1]], L / 2 - 0.3, out / 2 + 0.05, z1 - 0.3, z1, true, true)
   }
 
   // the base ring: the whole outline with the courtyard open, to 22; rough
   // stone below an irregular line, white render above
-  stepWall(OUTER, 22, 1)
-  prism(wall, [...COURT].reverse(), 6, 22, false) // courtyard walls face inward; floor left to the map
+  stepWall(OUTER, 22, 1, 3.2, COVERED)
+  // courtyard walls face into the courtyard (prism and edges face out of a
+  // ring whichever way it winds, so these are flipped by hand); floor left
+  // to the map; the keep draws its own stretch
+  edges(COURT_K, (F, L) => {
+    let a: XY = [F.o[0], F.o[1]], b: XY = [F.o[0] + F.u[0] * L, F.o[1] + F.u[1] * L]
+    const ta = keepT(a), tb = keepT(b)
+    if (!isNaN(ta) && !isNaN(tb)) {
+      // only the stretch beyond the keep's corner is drawn
+      const clip = (t: number): XY => [KEEP[3][0] + (KEEP[0][0] - KEEP[3][0]) * t, KEEP[3][1] + (KEEP[0][1] - KEEP[3][1]) * t]
+      const lo = Math.min(ta, tb), hi = Math.max(ta, tb)
+      if (lo < 0) [a, b] = [ta < tb ? a : b, clip(0)]
+      else if (hi > 1) [a, b] = [ta > tb ? a : b, clip(1)]
+      else return
+    }
+    qf(wall, [a[0], a[1], 6], [b[0], b[1], 6], [b[0], b[1], 22], [a[0], a[1], 22], [-F.n[0], -F.n[1], 0])
+  }, 0)
   // wings: walls to their eaves, hipped tile roofs, dormers on the long slopes
   WINGS.forEach((w, wi) => {
     prism(wall, w.q, 21.5, w.e, false)
@@ -266,27 +356,35 @@ function build(D: boolean) {
       })
     }
   })
+  /** The covered timber gallery's floor on the upper south and east sides, or 0 for none. */
+  const galleryZ = (F: PF, L: number) => {
+    const mx = F.o[0] + F.u[0] * L / 2, my = F.o[1] + F.u[1] * L / 2
+    if (F.n[1] < -0.45 && mx > -13 && mx < 8) return 20.6
+    if (F.n[0] > 0.45 && my > -2 && my < 19 && mx < 13.5) return 22.0
+    return 0
+  }
   // windows on the outer walls: small, deep and irregular, mostly in the render
+  // (below a gallery's floor beam, which the top row used to run into)
   edges(OUTER, (F, L, i) => {
+    if (COVERED.has(i)) return
     // keep windows clear of the map's ground, which rises ~13 m to the south-east
     const mx = F.o[0] + F.u[0] * L / 2, my = F.o[1] + F.u[1] * L / 2
     const g = 0.17 * (mx + 33) + 0.12 * (29 - my)
-    punched(F, L, i + 3, Math.max(9.5, g + 2.5), 22)
-    if (hash(i, 17) > 0.45 && L > 4) patch(F, L * (0.3 + 0.4 * hash(i, 3)), 13 + 5 * hash(i, 4), 1.8 + 1.6 * hash(i, 5), 1.4 + 1.6 * hash(i, 6))
+    const gz = L >= 3 ? galleryZ(F, L) : 0
+    const used = punched(F, L, i + 3, Math.max(9.5, g + 2.5), gz ? Math.min(22, gz - 0.6) : 22)
+    if (hash(i, 17) > 0.45 && L > 4) patch(F, L * (0.3 + 0.4 * hash(i, 3)), 13 + 5 * hash(i, 4), 1.8 + 1.6 * hash(i, 5), 1.4 + 1.6 * hash(i, 6), used)
   })
   // the covered timber galleries on the upper south and east sides
   edges(OUTER, (F, L) => {
-    const mx = F.o[0] + F.u[0] * L / 2, my = F.o[1] + F.u[1] * L / 2
-    const south = F.n[1] < -0.45 && mx > -13 && mx < 8
-    const east = F.n[0] > 0.45 && my > -2 && my < 19 && mx < 13.5
-    if (south) gallery(F, L, 20.6, 23.9)
-    else if (east) gallery(F, L, 22.0, 24.9)
+    const gz = galleryZ(F, L)
+    if (gz) gallery(F, L, gz, gz === 20.6 ? 23.9 : 24.9, 0.9)
   }, 3)
   // the courtyard: timber galleries round the top two storeys, windows below
-  edges([...COURT].reverse(), (F, L, i) => {
+  edges(COURT_K, (F0, L, i) => {
+    const F: PF = { o: at(F0, L, 0), u: [-F0.u[0], -F0.u[1], 0], n: [-F0.n[0], -F0.n[1], 0] } // facing into the courtyard
     gallery(F, L, 17.8, 21.4, 0.8)
     if (D && L > 3.5) gallery(F, L, 14.2, 17.4, 0.8)
-    punched(F, L, 40 + i, 8.6, 14.0, 2.6)
+    punched(F, L, 40 + (2 * COURT_K.length - 2 - i) % COURT_K.length, 8.6, 14.0, 2.6) // the seeds the reversed ring gave
   }, 2)
 
   // corbelled turrets (bartizans) with small cones on the outer corners
@@ -311,7 +409,7 @@ function build(D: boolean) {
     }
     lathe(tile, cx, cy, [[6.6, 24.2], [3.9, 27.2]], RN + 4)
     lathe(wall, cx, cy, [[3.9, 26.8], [3.9, 28.6]], RN)
-    lathe(tile, cx, cy, [[4.5, 28.3], [4.4, 28.7], [0, 39.0]], RN)
+    lathe(tile, cx, cy, [[3.9, 28.3], [4.5, 28.3], [4.4, 28.7], [0, 39.0]], RN) // with a soffit back to the drum, so the cone sits on it
     lathe(timber, cx, cy, [[0.08, 38.8], [0.08, 40.7], [0, 40.8]], 4)
     if (D) for (const s of [-1, 1]) obox(timber, [cx, cy], [s > 0 ? 1 : 0, s > 0 ? 0 : 1], 0.5, 0.06, 39.9, 40.05, true, true)
     // small windows round the drums

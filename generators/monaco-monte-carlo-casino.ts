@@ -85,6 +85,33 @@
  * The opera's grand staircase to the sea terrace lies outside the outline
  * and is left to the map. Sculpture is left out or drawn as knobs.
  *
+ * Fixes (floating windows; 101 loose groups in each level, now none):
+ * every facade now sits on its own OSM wall. The north-east annex's square
+ * front was drawn from the casino wing's corner (-18.5, -6.2) rather than
+ * its own wall from (-19.1, -1.1), so its arcade, shop fronts, cornice and
+ * balustrade stood up to 4.6 m out in front of it (its dome is kept where it
+ * was); its terrace side was one straight line with the panes 1 m off it
+ * and across its two recesses, now its bays follow each wall. The front
+ * wings were on one line y = -5.4: the left wing's wall is skew (panes in
+ * front at one end, buried at the other), the right wing's 2.2 m further
+ * back (three bays re-spaced on its 10.5 m). The south-west side was one
+ * line x = 28 over the chamfered corner, the skew wall and the terrace bay,
+ * which the casino block's prism also filled to full height: the bay is cut
+ * out above its one storey, the side's windows go on its two walls and the
+ * bay's arches on its two long faces. The opera's side bays were swapped
+ * (FY's a runs east to west), so the east pair floated 2.3 m off the set-
+ * back wall and the west pair were buried; its podium and cornice bands
+ * follow that step too. The opera pavilion's front is on its OSM wall, which
+ * stood 0.6 m proud of the old box and hid the portal. Also: mouldings run
+ * from the wall face out, with no back face, so their tops no longer lie
+ * 1 cm under the roof decks; the sea towers' lower ledges stand clear of
+ * the deck; panes 0.02–0.03 m off their walls are now 0.05; the belfry
+ * lantern panes sit on the octagon's flat faces; lids close the domes'
+ * tops under their lanterns (the polygon counts differ, leaving slits), the
+ * front towers' drums stand on closed shafts, the clock pediment has its
+ * curved top and the attic roof covers its front rim; faces shared with a
+ * taller neighbour are left out.
+ *
  * Night: the stone is floodlit (_FLOODLIGHT on render and trim, roofs
  * barely), windows and the marquee glow.
  */
@@ -132,6 +159,27 @@ function roundHead(ac: number, w: number, z0: number, z1: number, seg: number): 
   pts.push([ac + r, z0])
   return pts
 }
+/** The face on an outline edge p→q (the outline's outside on its right),
+ *  a measured from p along the edge. */
+function edgeFace(p: XY, q: XY): PF & { L: number } {
+  const L = Math.hypot(q[0] - p[0], q[1] - p[1])
+  const u: XY = [(q[0] - p[0]) / L, (q[1] - p[1]) / L]
+  return { o: [p[0], p[1], 0], u: [u[0], u[1], 0], n: [u[1], -u[0], 0], L }
+}
+/** A path moved d to its left (inside, for an outline walked outside-on-the-right), mitred. */
+function insetPath(pts: XY[], d: number): XY[] {
+  const nrm = (a: XY, b: XY): XY => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L] }
+  return pts.map((p, i) => {
+    const n0 = i > 0 ? nrm(pts[i - 1], p) : nrm(p, pts[i + 1]), n1 = i < pts.length - 1 ? nrm(p, pts[i + 1]) : n0
+    const m: XY = [n0[0] + n1[0], n0[1] + n1[1]], k = m[0] * n0[0] + m[1] * n0[1] || 1
+    return [p[0] + (m[0] * d) / k, p[1] + (m[1] * d) / k] as XY
+  })
+}
+/** Bays spread evenly along a length: centres of n = round(L / pitch) bays. */
+const spread = (a0: number, a1: number, pitch: number) => {
+  const n = Math.max(1, Math.round((a1 - a0) / pitch)), s = (a1 - a0) / n
+  return Array.from({ length: n }, (_, k) => a0 + s * (k + 0.5))
+}
 const circle = (ac: number, zc: number, r: number, n: number): P2[] => Array.from({ length: n }, (_, i) => [ac + r * Math.cos((2 * Math.PI * i) / n), zc + r * Math.sin((2 * Math.PI * i) / n)] as P2)
 
 function build(D: boolean) {
@@ -140,11 +188,23 @@ function build(D: boolean) {
   const RN = D ? 16 : 10
 
   /** A projecting moulding (cornice, string course, sill band) along a face. */
+  // (from the wall face out, so its top never lies under a roof deck, and
+  // with no back face against the wall)
   const band = (F: PF, a0: number, a1: number, z0: number, z1: number, d: number, p = trim) => {
-    const A = at(F, a0, 0, d / 2 - 0.05), B = at(F, a1, 0, d / 2 - 0.05)
-    const L = Math.hypot(B[0] - A[0], B[1] - A[1])
-    obox(p, [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], [F.u[0], F.u[1]], L / 2, d / 2 + 0.05, z0, z1, true, true)
+    const ring = ([[a0, 0], [a1, 0], [a1, d], [a0, d]] as P2[]).map(([a, e]) => { const q = at(F, a, 0, e); return [q[0], q[1]] as XY })
+    prism(p, ring, z0, z1, true, true, (a) => a === ring[0])
   }
+  /** Bands along an outline path, each run past its ends by d at the outside corners. */
+  const bandPath = (pts: XY[], z0: number, z1: number, d: number) => {
+    const convex = (i: number) => {
+      if (i <= 0 || i >= pts.length - 1) return false
+      const a = pts[i - 1], b = pts[i], c = pts[i + 1]
+      return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) > 0
+    }
+    for (let i = 0; i < pts.length - 1; i++) { const F = edgeFace(pts[i], pts[i + 1]); band(F, convex(i) ? -d : 0, F.L + (convex(i + 1) ? d : 0), z0, z1, d) }
+  }
+  /** A balustrade along an outline path, inset from its faces. */
+  const balustradePath = (pts: XY[], z: number, h = 1.0, inset = 0.3) => railing(trim, insetPath(pts, inset), z, h, 0.4, D, 0.9)
   /** A balustrade along a face, on top of a wall at z. */
   const balustrade = (F: PF, a0: number, a1: number, z: number, h = 1.0, inset = 0.3) => {
     const A = at(F, a0, 0, -inset), B = at(F, a1, 0, -inset)
@@ -158,12 +218,20 @@ function build(D: boolean) {
   // the north-east annex.
   const garnier = clipX(OUTLINE, -18.5, 1)
   const annex = clipX(OUTLINE, -18.5, -1)
-  const front = clipY(garnier, 27.5, -1) // the casino block, square to the opera
+  // the casino block, square to the opera; the one-storey terrace bay on
+  // its south-west side (OSM, y 11.6–27.5) is cut out and built below
+  const front = clipY(garnier, 27.5, -1).filter(([x, y]) => !(x > 29 && y > 11.8))
+  front.splice(front.findIndex(([x, y]) => x === 26.9 && y === 11.6), 0, [27.5, 27.5])
   const opera = clipY(garnier, 27.5, 1) // the Salle Garnier
-  prism(wall, front, 0, GS + 11.3, false)
-  prism(roof, front, GS + 11.3, GS + 11.31, true) // roof deck behind the balustrade
-  prism(wall, opera, 0, GT + 16.8, false)
-  prism(roof, opera, GT + 16.8, GT + 16.81, true)
+  // (faces shared with a taller neighbour are left out: the casino's against
+  // the annex and the opera, the opera's against the annex)
+  const onX = (a: XY, b: XY) => a[0] === -18.5 && b[0] === -18.5
+  const hidF = (a: XY, b: XY) => onX(a, b) || (a[1] === 27.5 && b[1] === 27.5)
+  const hidO = (a: XY, b: XY) => onX(a, b) || (a[0] === 29.4 && a[1] === 35.0) // (and the opera pavilion's front)
+  prism(wall, front, 0, GS + 11.3, false, false, hidF)
+  prism(roof, front, GS + 11.3, GS + 11.31, true, false, hidF) // roof deck behind the balustrade
+  prism(wall, opera, 0, GT + 16.8, false, false, hidO)
+  prism(roof, opera, GT + 16.8, GT + 16.81, true, false, hidO)
   prism(wall, annex, 0, GS + 14.5, false)
   prism(roof, annex, GS + 14.5, GS + 14.51, true)
 
@@ -171,36 +239,42 @@ function build(D: boolean) {
   // The front on the Place du Casino. The pavilion spans x -4.95..15.35,
   // towers 6 m square at its ends; wings either side.
   const XC = 5.2 // the axis of the front
-  const FW = face([XC, -5.4], [0, -1]) // wing face (y ≈ -5.4); a = x - XC
   const FP = face([XC, -6.6], [0, -1]) // pavilion face
   const zc = GS + 11.3 // main cornice
   // the pavilion's projection
   box(wall, -4.95, 15.35, -6.6, -4.8, 0, zc, false)
-  // cornice and balustrade, both wings
+  // The wings, each on its own OSM wall: the left one slightly skew, the
+  // right one 2.2 m further back, then the chamfered corner and the
+  // south-west side (to the bay, then over it to the opera pavilion).
+  const WL: XY[] = [[-18.5, -6.2], [-4.9, -4.8]]
+  const WR: XY[] = [[15.35, -2.714], [26.0, -1.7], [28.1, 1.0], [26.9, 11.6], [27.5, 27.5]]
+  bandPath(WL, zc - 0.9, zc, 0.8)
+  bandPath(WR, zc - 0.9, zc, 0.8)
+  balustradePath([[-18.4, -6.19], WL[1]], zc) // (clear of the annex's end wall)
+  balustradePath(WR, zc)
   for (const s of [-1, 1]) {
-    const a0 = s < 0 ? -23.6 : 10.15, a1 = s < 0 ? -10.15 : 22.8
-    band(FW, a0, a1, zc - 0.9, zc, 0.8)
-    band(FW, a0, a1, GS + 5.4, GS + 5.9, 0.6) // first-floor balcony line
-    balustrade(FW, a0 + 0.3, a1 - 0.3, zc)
+    const F = s < 0 ? edgeFace(WL[0], WL[1]) : edgeFace(WR[0], WR[1])
+    band(F, 0, F.L, GS + 5.4, GS + 5.9, 0.6) // first-floor balcony line
     // windows: three bays a wing, ground (square heads) and first floor
-    for (const k of [0, 1, 2]) {
-      const ac = s < 0 ? -12.6 - 4.1 * k : 12.6 + 4.1 * k
-      rect(FW, ac - 0.95, ac + 0.95, GS + 1.0, GS + 4.6)
-      rect(FW, ac - 0.9, ac + 0.9, GS + 6.4, GS + 9.9)
-      if (D) band(FW, ac - 1.3, ac + 1.3, GS + 10.1, GS + 10.45, 0.25)
+    const bays = s < 0 ? [-12.6, -16.7, -20.8].map((a) => (XC + a + 18.5) / F.u[0]) : spread(0.1, F.L - 0.1, 3.45)
+    for (const ac of bays) {
+      rect(F, ac - 0.95, ac + 0.95, GS + 1.0, GS + 4.6)
+      rect(F, ac - 0.9, ac + 0.9, GS + 6.4, GS + 9.9)
+      if (D) band(F, ac - 1.3, ac + 1.3, GS + 10.1, GS + 10.45, 0.25)
     }
     // mansard behind the balustrade: polychrome tile slope, flat zinc top
-    const xa = XC + a0, xb = XC + a1
-    qf(tile, [xa, -4.5, zc], [xb, -4.5, zc], [xb, -3.9, zc + 3.6], [xa, -3.9, zc + 3.6], [0, -3.6, 0.6])
-    box(roof, xa, xb, -3.9, 8, zc, zc + 3.6, true)
-    // two dormers a wing (pale stone, round pediments, window)
-    for (const k of [0, 1]) {
-      const ac = s < 0 ? -12.6 - 4.1 * k : 12.6 + 4.1 * k
-      const x = XC + ac
-      box(trim, x - 1.2, x + 1.2, -4.4, -2.2, zc, zc + 3.4, true)
-      const FD = face([XC, -4.4], [0, -1])
-      rect(FD, ac - 0.6, ac + 0.6, zc + 0.6, zc + 2.6, win, 0.04)
-      lathe(trim, x, -4.4, [[0, zc + 3.4], [1.3, zc + 3.4], [0, zc + 4.6]], 4, Math.PI / 4)
+    const a0 = 0, a1 = F.L, rot = Math.atan2(F.u[1], F.u[0])
+    qf(tile, at(F, a0, zc, -0.9), at(F, a1, zc, -0.9), at(F, a1, zc + 3.6, -1.5), at(F, a0, zc + 3.6, -1.5), [F.n[0] * 3.6, F.n[1] * 3.6, 0.6])
+    // (the zinc top kept out of the annex, x < -18.4, that the skew wing leans into)
+    const top = ([[a0, -1.5], [a1, -1.5], [a1, -13.4], [a0, -13.4]] as P2[]).map(([a, e]) => { const q = at(F, a, 0, e); return [q[0], q[1]] as XY })
+    prism(roof, clipX(top, -18.4, 1), zc, zc + 3.6, true)
+    // two dormers a wing, over the inner bays (pale stone, round pediments, window)
+    for (const ac of bays.slice(0, 2)) {
+      const c = at(F, ac, 0, -2.1), q = at(F, ac, 0, -1.0)
+      obox(trim, [c[0], c[1]], [F.u[0], F.u[1]], 1.2, 1.1, zc, zc + 3.4, true)
+      const FD: PF = { ...F, o: at(F, 0, 0, -1.0) }
+      rect(FD, ac - 0.6, ac + 0.6, zc + 0.6, zc + 2.6, win, 0.05)
+      lathe(trim, q[0], q[1], [[0, zc + 3.4], [1.3, zc + 3.4], [0, zc + 4.6]], 4, Math.PI / 4 + rot)
     }
   }
   // the pavilion between the towers: three doors, three windows, the attic
@@ -213,13 +287,18 @@ function build(D: boolean) {
   band(FP, -10.15, 10.15, GS + 5.4, GS + 5.9, 0.6)
   // attic storey between the towers, with the clock and segmental pediment
   box(wall, XC - 4.15, XC + 4.15, -6.6, -1.5, zc, GS + 15.6, false)
-  box(roof, XC - 4.15, XC + 4.15, -6.0, -1.5, GS + 15.6, GS + 15.61, true)
+  box(roof, XC - 4.15, XC + 4.15, -6.6, -1.5, GS + 15.6, GS + 15.61, true)
   {
     const pts: P2[] = []
     const n = SEG + 2
     for (let i = 0; i <= n; i++) { const t = Math.PI - (Math.PI * i) / n; pts.push([2.4 * Math.cos(t), GS + 15.6 + 1.6 * Math.sin(t)]) }
     fanPlane(trim, FP, pts, 0.3)
     fanPlane(trim, { ...FP, n: [0, 1, 0], o: [FP.o[0], FP.o[1] + 0.6, 0] }, pts.map(([a, z]) => [-a, z] as P2), 0)
+    // its curved top, closing the slit between the two faces
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [a0, z0] = pts[i], [a1, z1] = pts[i + 1]
+      qf(trim, at(FP, a0, z0, 0.3), at(FP, a1, z1, 0.3), at(FP, a1, z1, -0.6), at(FP, a0, z0, -0.6), [-(z1 - z0) * FP.u[0], -(z1 - z0) * FP.u[1], a1 - a0])
+    }
     // the clock face (glows a little as a lit dial)
     fanPlane(trim, FP, circle(0, GS + 14.6, 1.25, RN), 0.12)
     fanPlane(win, FP, circle(0, GS + 14.6, 0.95, RN), 0.2)
@@ -230,15 +309,15 @@ function build(D: boolean) {
   // the corner towers (corner pavilions): shaft, oculus, cornice, tiled dome, lantern
   for (const s of [-1, 1]) {
     const cx = XC + s * 7.15, cy = -3.6
-    box(wall, cx - 3.0, cx + 3.0, -6.6, -0.6, zc, GS + 17.4, false)
+    box(wall, cx - 3.0, cx + 3.0, -6.6, -0.6, zc, GS + 17.4, true)
     const FT = face([cx, -6.6], [0, -1])
-    band(FT, -3.2, 3.2, GS + 17.0, GS + 17.6, 0.6)
+    band(FT, -3.0, 3.0, GS + 17.0, GS + 17.6, 0.6)
     fanPlane(trim, FT, circle(0, GS + 14.6, 1.05, RN), 0.15)
     fanPlane(win, FT, circle(0, GS + 14.6, 0.75, RN), 0.25)
     // niche with a statue on the main storey
     arch(FT, 0, 1.4, GS + 6.0, GS + 10.0, win, 0.05)
     // drum and dome (tiles), lantern (trim), finial (green)
-    lathe(trim, cx, cy, [[3.05, GS + 17.6], [3.05, GS + 18.2], [2.85, GS + 18.2]], RN)
+    lathe(trim, cx, cy, [[3.05, GS + 17.4], [3.05, GS + 18.2], [2.85, GS + 18.2]], RN) // (standing on the shaft)
     const prof: [number, number][] = []
     for (let i = 0; i <= SEG; i++) {
       const t = (Math.PI / 2) * (i / SEG)
@@ -247,7 +326,8 @@ function build(D: boolean) {
     prof[prof.length - 1][0] = 0.7
     prof[prof.length - 1][1] = GS + 21.8
     lathe(tile, cx, cy, prof, RN, 0, true)
-    lathe(trim, cx, cy, [[0.7, GS + 21.8], [0.6, GS + 21.8], [0.6, GS + 22.8], [0.85, GS + 22.8], [0, GS + 23.5]], D ? 8 : 6)
+    lathe(tile, cx, cy, [[0.75, GS + 21.8], [0, GS + 21.8]], RN) // lid under the lantern
+    lathe(trim, cx, cy, [[0.6, GS + 21.8], [0.6, GS + 22.8], [0.85, GS + 22.8], [0, GS + 23.5]], D ? 8 : 6)
     lathe(green, cx, cy, [[0.14, GS + 23.4], [0.14, GS + 25.0], [0, GS + 25.1]], 4)
   }
   // the marquee over the doors: iron and glass on brackets
@@ -263,33 +343,44 @@ function build(D: boolean) {
   // ---------------------------------------------------------------------
   // South-west side: the long wing, its ground-floor terrace bay (OSM) and
   // the opera entrance pavilion.
-  const FS = face([28.0, 6], [1, 0]) // a = y - 6 (towards the sea)
-  band(FS, -7.5, 21.5, zc - 0.9, zc, 0.8)
-  balustrade(FS, -7.4, 21.4, zc)
-  for (let k = 0; k < 6; k++) {
-    const ac = -5.0 + 4.3 * k
-    arch(FS, ac, 1.8, GS - 0.8, GS + 4.2)
-    rect(FS, ac - 0.85, ac + 0.85, GS + 6.4, GS + 9.9)
+  // the side's two walls (cornice and balustrade above, with the wing's):
+  // arched doors and windows below the bay, windows above it
+  {
+    const F1 = edgeFace(WR[2], WR[3]), F2 = edgeFace(WR[3], WR[4])
+    for (const ac of spread(0, F1.L, 3.5)) {
+      arch(F1, ac, 1.8, GS - 0.8, GS + 4.2)
+      rect(F1, ac - 0.85, ac + 0.85, GS + 6.4, GS + 9.9)
+    }
+    for (const ac of spread(0.4, F2.L - 1.2, 4.3)) rect(F2, ac - 0.85, ac + 0.85, GS + 6.4, GS + 9.9)
   }
   // the terrace bay along the wing (OSM 12–28): one storey, balustrade on top
   {
     const bay: XY[] = [[26.9, 11.6], [31.9, 12.1], [31.1, 19.7], [32.3, 19.8], [33.8, 21.6], [33.3, 26.0], [31.4, 27.8], [30.2, 27.7], [27.5, 27.5]]
-    prism(wall, bay, 0, GS + 4.9, true)
-    const FB = face([32.6, 20], [1, 0.05])
-    band(FB, -8.5, 8.0, GS + 4.4, GS + 4.9, 0.6)
-    balustrade(FB, -7.8, 7.5, GS + 4.9, 0.9, 0.5)
-    for (let k = 0; k < 4; k++) arch(FB, -6.0 + 3.6 * k, 1.9, GS - 1.0, GS + 3.6, win, 0.08)
+    // (the edges against the casino wall and the opera pavilion are hidden)
+    prism(wall, bay, 0, GS + 4.9, true, false, (a) => a[0] === 30.2 || a[0] === 27.5)
+    const out = bay.slice(0, 8)
+    bandPath(out, GS + 4.4, GS + 4.9, 0.6)
+    balustradePath(out, GS + 4.9, 0.9, 0.5)
+    // its arched openings, on its two long faces
+    const B1 = edgeFace(bay[1], bay[2]), B2 = edgeFace(bay[4], bay[5])
+    for (const [F, ac] of [[B1, B1.L * 0.25], [B1, B1.L * 0.75], [B2, B2.L / 2]] as [PF, number][]) arch(F, ac, 1.9, GS - 1.0, GS + 3.6, win, 0.05)
   }
   // the opera's entrance pavilion on the south-west (OSM 28–37), taller, with its portal
   {
-    box(wall, 23.5, 29.6, 27.5, 36.5, 0, GT + 18.0, true)
-    const FO = face([29.6, 32], [1, 0])
-    band(FO, -4.6, 4.6, GT + 17.2, GT + 18.0, 0.7)
-    balustrade(FO, -4.4, 4.4, GT + 18.0, 1.0, 0.4)
-    arch(FO, 0, 3.4, GS - 1.5, GS + 5.0, win, 0.06)
-    lathe(trim, 29.6, 32, [[2.3, GS + 5.0], [2.3, GS + 5.6], [0, GS + 5.6]], 4, Math.PI / 4)
+    // its front on the OSM wall (30.2, 27.7)–(29.4, 35.0), which stands up
+    // to 0.6 m proud of the old x = 29.6 box face and hid the portal
+    const P0: XY = [30.2, 27.7], P1: XY = [29.4, 35.0]
+    // (its back 5 cm into the casino block, clear of the opera roof's edge)
+    prism(wall, [[23.5, 27.45], [30.23, 27.45], P0, P1, [29.4, 36.5], [23.5, 36.5]], 0, GT + 18.0, true)
+    const E = edgeFace(P0, P1), am = E.L / 2
+    const FO: PF = { ...E, o: at(E, am, 0) } // a from the middle of the face
+    band(FO, -am, am, GT + 17.2, GT + 18.0, 0.7)
+    balustrade(FO, -am + 0.3, am - 0.3, GT + 18.0, 1.0, 0.4)
+    arch(FO, 0, 3.4, GS - 1.5, GS + 5.0, win, 0.05)
+    const hood = at(FO, 0, 0)
+    lathe(trim, hood[0], hood[1], [[0, GS + 5.0], [2.3, GS + 5.0], [2.3, GS + 5.6], [0, GS + 5.6]], 4, Math.PI / 4 + Math.atan2(E.u[1], E.u[0]))
     fanPlane(trim, FO, circle(0, GS + 9.2, 1.4, RN), 0.12)
-    for (const s of [-1, 1]) rect(FO, s * 3.0 - 0.7, s * 3.0 + 0.7, GS + 6.2, GS + 10.0)
+    for (const s of [-1, 1]) rect(FO, s * 2.65 - 0.6, s * 2.65 + 0.6, GS + 6.2, GS + 10.0)
   }
   // the sea end of the south-west side (opera)
   {
@@ -303,15 +394,19 @@ function build(D: boolean) {
   const FY = face([SX, 53.57], [-0.0995, 0.995]) // the sea facade, slightly skew as in OSM
   const TX = 9.75 // tower half-spacing
   // podium (white), main storey, cornice, attic of oculi between the towers
-  band(FY, -20.3, 20.3, GT + 6.6, GT + 7.2, 0.8)
-  band(FY, -20.3, 20.3, GT + 15.9, GT + 16.8, 1.0)
+  // (east of the towers, a < -11.5, the wall stands 2.3 m further back)
+  const FYe: PF = { ...FY, o: at(FY, 0, 0, -2.3) }
+  for (const [F, a0, a1] of [[FY, -11.5, 20.3], [FYe, -20.3, -11.5]] as [PF, number, number][]) {
+    band(F, a0, a1, GT + 6.6, GT + 7.2, 0.8)
+    band(F, a0, a1, GT + 15.9, GT + 16.8, 1.0)
+  }
   prism(trim, ([[-9.4, -0.6], [9.4, -0.6], [9.4, 0.7], [-9.4, 0.7]] as P2[]).map(([a, d]) => { const q = at(FY, a, 0, d); return [q[0], q[1]] as XY }), 0, GT + 6.6, true)
   // the three great arched windows of the main storey (and the panels below them)
   for (const k of [-1, 0, 1]) {
     const ac = 4.25 * k
-    arch(FY, ac, 3.4, GT + 7.6, GT + 14.6, win, 0.08)
+    arch(FY, ac, 3.4, GT + 7.6, GT + 14.6, win, 0.05)
     rect(FY, ac - 1.5, ac + 1.5, GT + 1.0, GT + 5.6, win, 0.76)
-    if (D) for (const s of [-1, 1]) obox(trim, [at(FY, ac + s * 2.1, 0, 0.35)[0], at(FY, ac + s * 2.1, 0, 0.35)[1]], [FY.u[0], FY.u[1]], 0.3, 0.3, GT + 7.2, GT + 14.6, true)
+    if (D) for (const s of [-1, 1]) obox(trim, [at(FY, ac + s * 2.1, 0, 0.3)[0], at(FY, ac + s * 2.1, 0, 0.3)[1]], [FY.u[0], FY.u[1]], 0.3, 0.3, GT + 7.2, GT + 14.6, true)
   }
   // attic with three oculi
   {
@@ -322,7 +417,7 @@ function build(D: boolean) {
       fanPlane(trim, FY, circle(4.25 * k, GT + 18.5, 1.05, RN), 0.16)
       fanPlane(win, FY, circle(4.25 * k, GT + 18.5, 0.75, RN), 0.24)
     }
-    band(FY, -TX + 2.7, TX - 2.7, GT + 20.0, GT + 20.6, 0.7)
+    band({ ...FY, o: at(FY, 0, 0, 0.1) }, -TX + 2.7, TX - 2.7, GT + 20.0, GT + 20.6, 0.6) // on the attic's face
     // the green crest over the centre of the attic
     const c = at(FY, 0, 0, -0.6)
     lathe(green, c[0], c[1], [[1.8, GT + 20.6], [1.3, GT + 22.2], [0, GT + 22.6]], 4, 0.1)
@@ -330,7 +425,7 @@ function build(D: boolean) {
   // the dome over the hall: copper, its crown and lantern
   {
     const cx = SX - 0.8, cy = 41.5, r = 9.0, z0 = GT + 18.8
-    lathe(wall, cx, cy, [[r + 0.2, GT + 16.8], [r + 0.2, z0], [r - 0.2, z0]], RN * 2)
+    lathe(wall, cx, cy, [[r + 0.2, GT + 16.8], [r + 0.2, z0], [0, z0]], RN * 2)
     const prof: [number, number][] = []
     const n = D ? 10 : 6
     for (let i = 0; i <= n; i++) {
@@ -339,6 +434,7 @@ function build(D: boolean) {
     }
     prof[prof.length - 1][0] = 2.2
     lathe(green, cx, cy, prof, D ? 32 : 16, 0, true)
+    lathe(green, cx, cy, [[2.2, z0 + 7.2], [0, z0 + 7.2]], D ? 32 : 16) // lid under the crown
     // crown: a green openwork cresting, drawn as a band and knobs
     lathe(green, cx, cy, [[2.2, z0 + 7.2], [2.2, z0 + 8.6], [1.4, z0 + 8.6], [0, z0 + 9.4]], 8)
     for (let i = 0; i < 8; i++) knob(green, [cx + 2.2 * Math.cos((i * Math.PI) / 4), cy + 2.2 * Math.sin((i * Math.PI) / 4)], z0 + 8.4, 0.35, 1.3)
@@ -348,7 +444,7 @@ function build(D: boolean) {
       const d: XY = [Math.cos(t), Math.sin(t)]
       const c: XY = [cx + d[0] * (r - 0.6), cy + d[1] * (r - 0.6)]
       obox(green, c, [-d[1], d[0]], 0.9, 0.8, z0, z0 + 2.3, true)
-      fanPlane(win, face([cx + d[0] * (r + 0.2), cy + d[1] * (r + 0.2)], d), circle(0, z0 + 1.3, 0.6, 8), 0.02)
+      fanPlane(win, face([cx + d[0] * (r + 0.2), cy + d[1] * (r + 0.2)], d), circle(0, z0 + 1.3, 0.6, 8), 0.05)
     }
   }
   // green mansards over the side parts of the opera
@@ -360,8 +456,9 @@ function build(D: boolean) {
     qf(green, [x0, 30, zr], [x1, 30, zr], [x1, 32, zr + 2.6], [x0, 32, zr + 2.6], [0, -2.6, 2])
     qf(green, [x0, 51.2 + off + (x0 - SX) * 0.1, zr], [x1, 51.2 + off + (x1 - SX) * 0.1, zr], [x1, 49.2 + off + (x1 - SX) * 0.1, zr + 2.6], [x0, 49.2 + off + (x0 - SX) * 0.1, zr + 2.6], [0, 2.6, 2])
     box(roof, x0, x1, 32, 49.2 + off + ((x0 + x1) / 2 - SX) * 0.1, zr + 2.59, zr + 2.6, true)
-    // side bays: two windows each on the main storey
-    for (const a of s < 0 ? [-16.5, -13.0] : [13.0, 16.5]) {
+    // side bays: two windows each on the main storey (FY's a runs east to
+    // west: the west bays are a > 0, the east ones on the set-back wall a < 0)
+    for (const a of s < 0 ? [13.2, 16.5] : [-13.5, -16.8]) {
       rect(FYs, a - 0.8, a + 0.8, GT + 8.2, GT + 13.6)
       rect(FYs, a - 0.8, a + 0.8, GT + 1.5, GT + 5.4)
     }
@@ -373,9 +470,9 @@ function build(D: boolean) {
     const h = 2.55
     obox(wall, [cx, cy], [FY.u[0], FY.u[1]], h, h, 0, GT + 22.6, false)
     // the shaft's own windows over the cornice
-    for (const [nx, ny] of [[FY.n[0], FY.n[1]], [FY.u[0], FY.u[1]], [-FY.u[0], -FY.u[1]], [-FY.n[0], -FY.n[1]]] as XY[]) arch(face([cx + nx * h, cy + ny * h], [nx, ny]), 0, 1.3, GT + 17.6, GT + 21.0, win, 0.03)
+    for (const [nx, ny] of [[FY.n[0], FY.n[1]], [FY.u[0], FY.u[1]], [-FY.u[0], -FY.u[1]], [-FY.n[0], -FY.n[1]]] as XY[]) arch(face([cx + nx * h, cy + ny * h], [nx, ny]), 0, 1.3, GT + 17.6, GT + 21.0, win, 0.05)
     // ledges
-    for (const z of [GT + 16.0, GT + 22.0]) obox(trim, [cx, cy], [FY.u[0], FY.u[1]], h + 0.3, h + 0.3, z, z + 0.8, true, true)
+    for (const z of [GT + 16.15, GT + 22.0]) obox(trim, [cx, cy], [FY.u[0], FY.u[1]], h + 0.3, h + 0.3, z, z + 0.8, true, true)
     // the belfry stage: open on four sides (detail: corner columns), dark arches in low
     const zb0 = GT + 22.8, zb1 = GT + 28.2
     if (D) {
@@ -387,7 +484,7 @@ function build(D: boolean) {
     } else {
       obox(wall, [cx, cy], [FY.u[0], FY.u[1]], h - 0.2, h - 0.2, zb0, zb1, false)
       for (const [nx, ny] of [[FY.n[0], FY.n[1]], [-FY.n[0], -FY.n[1]], [FY.u[0], FY.u[1]], [-FY.u[0], -FY.u[1]]] as XY[]) {
-        arch(face([cx + nx * (h - 0.2), cy + ny * (h - 0.2)], [nx, ny]), 0, 2.6, zb0 + 0.4, zb1 - 0.3, win, 0.03)
+        arch(face([cx + nx * (h - 0.2), cy + ny * (h - 0.2)], [nx, ny]), 0, 2.6, zb0 + 0.4, zb1 - 0.3, win, 0.05)
       }
     }
     obox(trim, [cx, cy], [FY.u[0], FY.u[1]], h + 0.25, h + 0.25, zb1, zb1 + 0.7, true, true)
@@ -400,9 +497,14 @@ function build(D: boolean) {
     prof[prof.length - 1][0] = 0.9
     lathe(trim, cx, cy, prof, RN, 0, true)
     const zl = zb1 + 3.7
+    lathe(trim, cx, cy, [[1.0, zl], [0, zl]], RN) // lid under the lantern
     lathe(wall, cx, cy, [[0.9, zl], [0.9, zl + 2.4], [1.15, zl + 2.4], [1.15, zl + 2.7]], D ? 8 : 6)
     lathe(green, cx, cy, [[1.15, zl + 2.7], [0.2, zl + 3.9], [0.12, zl + 5.2], [0, zl + 5.3]], D ? 8 : 6)
-    if (D) for (const a of [0, 1, 2, 3]) fanPlane(win, face([cx + Math.cos(a * Math.PI / 2 + 0.1) * 0.92, cy + Math.sin(a * Math.PI / 2 + 0.1) * 0.92], [Math.cos(a * Math.PI / 2 + 0.1), Math.sin(a * Math.PI / 2 + 0.1)]), roundHead(0, 0.8, zl + 0.3, zl + 1.9, 4), 0.03)
+    // its windows, on four of the octagon's flat faces
+    if (D) for (const a of [0, 1, 2, 3]) {
+      const t = Math.PI / 8 + (a * Math.PI) / 2, ap = 0.9 * Math.cos(Math.PI / 8)
+      fanPlane(win, face([cx + Math.cos(t) * ap, cy + Math.sin(t) * ap], [Math.cos(t), Math.sin(t)]), roundHead(0, 0.5, zl + 0.3, zl + 1.9, 4), 0.05)
+    }
   }
 
   // ---------------------------------------------------------------------
@@ -410,15 +512,17 @@ function build(D: boolean) {
   // balustrade, a ribbed dome, and its lower terrace side to the sea.
   {
     const z1 = GS + 14.5
-    // square front: from x -18.5 to -121.7 along the outline's front line
-    const p0: XY = [-18.5, -6.2], p1: XY = [-121.7, -11.5]
+    // square front: the OSM wall from (-19.1, -1.1), 5 m behind the casino
+    // wing's corner, to -121.7 (it was drawn from the wing's corner, so its
+    // windows and cornice stood up to 4.6 m out in front of the wall)
+    const p0: XY = [-19.1, -1.1], p1: XY = [-121.7, -11.5]
     const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1])
     const u: XY = [(p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L]
     const n: XY = [-u[1], u[0]] // out to the square
     const F: PF = { o: [p0[0], p0[1], 0], u: [u[0], u[1], 0], n: [n[0], n[1], 0] }
     // note: F.u runs away from the casino; a = distance from the casino corner
-    band(F, 0, L, z1 - 1.0, z1, 0.9)
-    band(F, 0, L, GS + 4.8, GS + 5.3, 0.6)
+    band(F, -0.1, L, z1 - 1.0, z1, 0.9) // (from inside the casino wing's end wall)
+    band(F, -0.1, L, GS + 4.8, GS + 5.3, 0.6)
     balustrade(F, 0.3, L - 0.3, z1, 1.0, 0.3)
     const bays = Math.floor((L - 4) / 5.4)
     for (let k = 0; k < bays; k++) {
@@ -438,12 +542,14 @@ function build(D: boolean) {
       }
     }
     // the ribbed dome near the casino end, with a balustrade round its foot
-    const dc = at(F, 22, 0, -9)
-    lathe(wall, dc[0], dc[1], [[6.6, z1], [6.6, z1 + 1.6], [6.2, z1 + 1.6]], RN * 2)
+    // (where it stood before the front was moved to its wall)
+    const dc: XY = [-40.93, 1.66]
+    lathe(wall, dc[0], dc[1], [[6.6, z1], [6.6, z1 + 1.6], [0, z1 + 1.6]], RN * 2)
     const prof: [number, number][] = []
     for (let i = 0; i <= SEG; i++) { const t = (Math.PI / 2) * (i / SEG); prof.push([6.2 * Math.cos(t), z1 + 1.6 + 5.6 * Math.sin(t)]) }
     prof[prof.length - 1][0] = 1.4
     lathe(trim, dc[0], dc[1], prof, D ? 24 : 12, 0, true)
+    lathe(trim, dc[0], dc[1], [[1.5, z1 + 7.2], [0, z1 + 7.2]], D ? 24 : 12) // lid under the lantern
     lathe(trim, dc[0], dc[1], [[1.4, z1 + 7.2], [1.4, z1 + 8.2], [0, z1 + 8.6]], 8)
     if (D) for (let i = 0; i < 12; i++) {
       const t = (i * Math.PI) / 6
@@ -457,16 +563,17 @@ function build(D: boolean) {
     band(face([at(F, 0, 0, 0.4)[0], at(F, 0, 0, 0.4)[1]], n), 0, 6.0, z1 + 2.4, z1 + 3.0, 0.5)
     knob(trim, [cp[0], cp[1]], z1 + 3.0, 0.8, 3.2)
     // the terrace side (to the sea): two storeys of arched and square windows
-    const b0: XY = [-78.5, 43.0], b1: XY = [-17.4, 49.1]
-    const Lb = Math.hypot(b1[0] - b0[0], b1[1] - b0[1])
-    const ub: XY = [(b1[0] - b0[0]) / Lb, (b1[1] - b0[1]) / Lb]
-    const FBk: PF = { o: [b0[0], b0[1], 0], u: [ub[0], ub[1], 0], n: [-ub[1], ub[0], 0] }
-    band(FBk, 0, Lb, z1 - 1.0, z1, 0.8)
-    balustrade(FBk, 0.3, Lb - 0.3, z1, 1.0, 0.3)
-    for (let k = 0; k < Math.floor(Lb / 4.6); k++) {
-      const ac = 2.3 + 4.6 * k
-      arch(FBk, ac, 2.0, GB + 1.5, GB + 7.5, win, 1.0)
-      rect(FBk, ac - 0.9, ac + 0.9, GB + 9.5, GB + 13.5, win, 1.0)
+    // along the OSM wall with its two recesses (it was one straight line
+    // with the windows 1 m off it and over the recesses)
+    const BK: XY[] = [[-17.4, 49.1], [-26.0, 48.2], [-25.6, 44.7], [-30.3, 44.3], [-32.2, 42.3], [-31.9, 39.7], [-46.1, 38.3], [-46.6, 43.1], [-49.7, 45.9], [-78.5, 43.0]]
+    bandPath(BK, z1 - 1.0, z1, 0.8)
+    balustradePath(BK, z1)
+    for (const i of [0, 2, 5, 8]) {
+      const Fk = edgeFace(BK[i], BK[i + 1])
+      for (const ac of spread(0, Fk.L, 4.6)) {
+        arch(Fk, ac, 2.0, GB + 1.5, GB + 7.5)
+        rect(Fk, ac - 0.9, ac + 0.9, GB + 9.5, GB + 13.5)
+      }
     }
   }
 

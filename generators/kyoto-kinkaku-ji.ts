@@ -79,6 +79,15 @@
  * Doubts: the heights rest on photo scaling (OSM's are not usable); the
  * north side of the third storey is assumed the same as the others (as
  * published); the Sōsei's roof is drawn as a plain gable.
+ *
+ * Fix pass (flicker; the exported helpers are unchanged): the ground floor's
+ * shutters, side doors and the second floor's door stand 0.06 m off their
+ * walls (they were 3 cm), the shutters' rails standing 0.15 m clear; the
+ * plaster room's top, hidden under the head beam, is left out; the top
+ * storey's katō windows are 1.2 m tall so their points stay under the head
+ * rail (they ran 3 cm behind it); its doors are a gold panel in a dark frame
+ * (they were a dark panel 2 cm under the gold one); a joist end the Sōsei's
+ * ridge ran into is left out.
  */
 import { Part, type V3 } from './mesh'
 import { finish } from './palette'
@@ -205,16 +214,17 @@ function build(S: Sz) {
   // ---- Ground floor (Hōsui-in): dark wood frame, white walls -------------
   // The room: behind the open front bay row (y from -2.6 to 5.2).
   const r0 = YS[1]
-  box(plaster, -W1 + 0.05, r0, Z.deck, W1 - 0.05, D1 - 0.05, Z.beam1, 'b')
+  box(plaster, -W1 + 0.05, r0, Z.deck, W1 - 0.05, D1 - 0.05, Z.beam1, 'tb') // its top hides under the head beam
   // Front of the room: five bays of shitomi shutters (dark lattice).
   for (let i = 0; i < 5; i++) {
     const u0 = XS[i] + 0.15, u1 = XS[i + 1] - 0.15
-    panelWall(wood, 's', r0, u0, u1, Z.deck + 0.1, Z.beam1 - 0.1)
-    if (d) for (let k = 1; k < 6; k++) rbox(plaster, (u0 + u1) / 2, r0 - 0.06, (u1 - u0) / 2 - 0.05, 0.025, Z.deck + 0.1 + k * 0.37, Z.deck + 0.14 + k * 0.37, 0, 'b')
+    panelWall(wood, 's', r0, u0, u1, Z.deck + 0.1, Z.beam1 - 0.1, 0.06)
+    // the shutters' rails: run from inside the panel to 0.15 m in front of it (they were 5 mm off it)
+    if (d) for (let k = 1; k < 6; k++) rbox(plaster, (u0 + u1) / 2, r0 - 0.13, (u1 - u0) / 2 - 0.05, 0.08, Z.deck + 0.1 + k * 0.37, Z.deck + 0.14 + k * 0.37, 0, 'b')
   }
   // Sides: a board door in the front bay of the room, white walls behind.
   for (const [face, at] of [['e', W1 - 0.05], ['w', -W1 + 0.05]] as ['e' | 'w', number][]) {
-    panelWall(wood, face, at, YS[1] + 0.15, YS[2] - 0.15, Z.deck + 0.1, Z.beam1 - 0.3)
+    panelWall(wood, face, at, YS[1] + 0.15, YS[2] - 0.15, Z.deck + 0.1, Z.beam1 - 0.3, 0.06)
   }
   // The open front bay row: its ceiling, and the floor is the deck.
   box(wood, -W1, -D1, Z.beam1 - 0.05, W1, r0, Z.beam1, 'tns')
@@ -237,6 +247,7 @@ function build(S: Sz) {
   if (d) {
     for (const [a, b, out] of [[[-W1, -D1 - 0.1], [W1, -D1 - 0.1], [0, -1]], [[W1, D1 + 0.1], [-W1, D1 + 0.1], [0, 1]], [[W1 + 0.1, -D1], [W1 + 0.1, D1], [1, 0]], [[-W1 - 0.1, D1], [-W1 - 0.1, -D1], [-1, 0]]] as [[number, number], [number, number], [number, number]][])
       for (let k = 0; k <= 10; k++) {
+        if (out[0] === -1 && k === 5) continue // the Sōsei's ridge runs into the wall here
         const f = k / 10, x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f
         rbox(plaster, x + out[0] * 0.35, y + out[1] * 0.35, out[0] ? 0.35 : 0.09, out[1] ? 0.35 : 0.09, Z.floor2 - 0.45, Z.floor2 - 0.25, 0, 'b')
       }
@@ -286,7 +297,7 @@ function build(S: Sz) {
   // Buddha room front (behind the open veranda): middle door, lattice in the side bays.
   lattice('s', r0, XS[0] + 0.25, XS[1] - 0.25, Z.floor2 + 0.8, Z.wall2 - 0.45)
   lattice('s', r0, XS[2] + 0.25, XS[3] - 0.25, Z.floor2 + 0.8, Z.wall2 - 0.45)
-  panelWall(wood, 's', r0, XS[1] + 0.3, XS[2] - 0.3, Z.floor2 + 0.05, Z.wall2 - 0.4)
+  panelWall(wood, 's', r0, XS[1] + 0.3, XS[2] - 0.3, Z.floor2 + 0.05, Z.wall2 - 0.4, 0.06)
   // East room's front: lattice in its two bays (Nacaru's south view)
   lattice('s', -D1, XS[3] + 0.25, XS[4] - 0.25, Z.floor2 + 0.8, Z.wall2 - 0.45)
   lattice('s', -D1, XS[4] + 0.25, XS[5] - 0.25, Z.floor2 + 0.8, Z.wall2 - 0.45)
@@ -312,7 +323,8 @@ function build(S: Sz) {
   }
   box(gold, -W3 - 0.08, -W3 - 0.08, Z.wall3 - 0.3, W3 + 0.08, W3 + 0.08, Z.wall3, 'b')
   // Each side: the panelled door in the middle bay, katō windows either side.
-  const kato = bell(1.05, 1.45, d ? 8 : 4)
+  // 1.2 m tall so its point stays under the head rail (at 1.45 m its head ran 3 cm behind the rail)
+  const kato = bell(1.05, 1.2, d ? 8 : 4)
   for (const [face, at] of [['s', -W3], ['n', W3], ['e', W3], ['w', -W3]] as ['s' | 'n' | 'e' | 'w', number][]) {
     for (const cu of [-1.8, 1.8]) {
       flatShape(wood, face, at, cu, Z.floor3 + 0.55, kato, 0.05)
@@ -325,11 +337,14 @@ function build(S: Sz) {
         }
       }
     }
-    // the door: a slightly inset gold panel with a dark line round it
-    if (face === 's' || face === 'n') panelWall(wood, face, at, -0.62, 0.62, Z.floor3 + 0.1, Z.wall3 - 0.45, 0.03)
-    else panelWall(wood, face, at, -0.62, 0.62, Z.floor3 + 0.1, Z.wall3 - 0.45, 0.03)
-    if (face === 's' || face === 'n') panelWall(gold, face, at, -0.54, 0.54, Z.floor3 + 0.15, Z.wall3 - 0.5, 0.05)
-    else panelWall(gold, face, at, -0.54, 0.54, Z.floor3 + 0.15, Z.wall3 - 0.5, 0.05)
+    // the door: a gold panel with a dark line round it, drawn as a frame round the panel (it was a dark panel
+    // under the gold one, 2 cm apart)
+    const z0 = Z.floor3 + 0.1, z1 = Z.wall3 - 0.45
+    panelWall(wood, face, at, -0.62, -0.54, z0, z1, 0.06)
+    panelWall(wood, face, at, 0.54, 0.62, z0, z1, 0.06)
+    panelWall(wood, face, at, -0.54, 0.54, z0, z0 + 0.05, 0.06)
+    panelWall(wood, face, at, -0.54, 0.54, z1 - 0.05, z1, 0.06)
+    panelWall(gold, face, at, -0.54, 0.54, z0 + 0.05, z1 - 0.05, 0.06)
   }
 
   // ---- The top roof: pyramidal, deep curved eaves ---------------------------

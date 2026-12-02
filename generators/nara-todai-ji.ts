@@ -62,6 +62,13 @@
  * Doubts: the north and west sides are not photographed in the set
  * (drawn as the east side); the upper storey's depth (32 m) is inferred
  * from its front inset; the platform height.
+ *
+ * Fix pass (flicker): the plaster bodies' and the bracket bands' tops, hidden
+ * under the soffits, are left out (they lay in the beams' and posts' tops);
+ * the upper storey's posts are 0.8 m square (they were 1.1, their faces in
+ * the skirt roof's top flashing's face, which now stands 0.15 m proud of
+ * them); the shibi's gilt footing rises 0.15 m over the ridge band's top
+ * (it lay in it).
  */
 import { Part, type V3 } from './mesh'
 import { finish, PALETTE } from './palette'
@@ -89,7 +96,7 @@ function build(S: Sz) {
 
   // ---- Lower storey ---------------------------------------------------------
   const z0 = PL, zl = PL + 7.4, zb = PL + 15.0
-  box(plaster, -L.hx, -L.hy, z0, L.hx, L.hy, zb, 'b')
+  box(plaster, -L.hx, -L.hy, z0, L.hx, L.hy, zb, 'tb') // its top lies hidden under the skirt roof's soffit
   // each bay: dark doors / board walls below, white above; the middle three bays of the front open doors
   const faces: ['s' | 'n' | 'e' | 'w', number[], number][] = [['s', XS, -L.hy], ['n', XS, L.hy], ['e', YS, L.hx], ['w', YS, -L.hx]]
   const panel = (p: Part, F: 's' | 'n' | 'e' | 'w', at: number, u0: number, u1: number, za: number, zz: number, out = 0.05) => {
@@ -111,10 +118,10 @@ function build(S: Sz) {
       else box(wood, x - 0.6, y - 0.6, z0, x + 0.6, y + 0.6, zb, 'b')
     }
   }
-  const ring = (p: Part, hx: number, hy: number, za: number, zz: number, out = 0.12) => box(p, -hx - out, -hy - out, za, hx + out, hy + out, zz, 'b')
+  const ring = (p: Part, hx: number, hy: number, za: number, zz: number, out = 0.12, skip = 'b') => box(p, -hx - out, -hy - out, za, hx + out, hy + out, zz, skip)
   ring(wood, L.hx, L.hy, zl - 0.6, zl + 0.3)
   // the skirt's bracket band: white with dark bracket stacks and beams
-  ring(wood, L.hx, L.hy, zb - 0.9, zb, 0.2)
+  ring(wood, L.hx, L.hy, zb - 0.9, zb, 0.2, 'tb') // its top: under the soffit
   brackets(wood, L.hx, L.hy, XS, YS, zl + 0.3, zb - 0.9, d)
 
   // The kansō-mado: the window under the karahafu, in the middle of the front's bracket band.
@@ -134,12 +141,15 @@ function build(S: Sz) {
 
   // ---- Upper storey ------------------------------------------------------------
   const zu0 = PL + 18.7, zu1 = PL + 26.0
-  box(plaster, -U.hx, -U.hy, PL + 17.5, U.hx, U.hy, zu1, 'b')
+  box(plaster, -U.hx, -U.hy, PL + 17.5, U.hx, U.hy, zu1, 'tb')
   const UX = [-19.5, -13.0, -6.5, 0, 6.5, 13.0, 19.5], UY = [-16, -8, 0, 8, 16]
-  for (const u of UX) for (const y of [-U.hy, U.hy]) box(wood, u - 0.55, y - 0.55, PL + 17.5, u + 0.55, y + 0.55, zu1, 'b')
-  for (const u of UY) for (const x of [-U.hx, U.hx]) box(wood, x - 0.55, u - 0.55, PL + 17.5, x + 0.55, u + 0.55, zu1, 'b')
+  // the posts 0.8 m square, so the skirt roof's top flashing (its face 0.55 m out from the wall line) stands
+  // 0.15 m proud of them (at 1.1 m their faces lay in the flashing's face) and the karahafu's ridge clears the
+  // middle front post
+  for (const u of UX) for (const y of [-U.hy, U.hy]) box(wood, u - 0.4, y - 0.4, PL + 17.5, u + 0.4, y + 0.4, zu1, 'b')
+  for (const u of UY) for (const x of [-U.hx, U.hx]) box(wood, x - 0.4, u - 0.4, PL + 17.5, x + 0.4, u + 0.4, zu1, 'b')
   ring(wood, U.hx, U.hy, zu0, zu0 + 0.6)
-  ring(wood, U.hx, U.hy, zu1 - 1.0, zu1, 0.25)
+  ring(wood, U.hx, U.hy, zu1 - 1.0, zu1, 0.25, 'tb')
   brackets(wood, U.hx, U.hy, UX, UY, zu0 + 0.6, zu1 - 1.0, d)
 
   // ---- The main roof: hipped, the ridge 14.5 m long --------------------------------
@@ -247,7 +257,7 @@ function shibi(p: Part, x: number, y: number, z: number, s: number, detail: bool
   }
   const T = pts[n]
   quadOut(p, [T[0] - 0.2, y - 0.2, T[2]], [T[0] + 0.2, y - 0.2, T[2]], [T[0] + 0.2, y + 0.2, T[2]], [T[0] - 0.2, y + 0.2, T[2]], [0, 0, 1])
-  rbox(p, x, y, 0.7, 0.55, z - 0.4, z + 0.1, 0, 'b')
+  rbox(p, x, y, 0.7, 0.55, z - 0.4, z + 0.25, 0, 'b') // its top 0.15 m over the ridge band's
 }
 
 if (import.meta.main) {

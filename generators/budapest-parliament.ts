@@ -83,6 +83,54 @@
  *
  * Night: the Parliament is floodlit gold-white: stone carries _FLOODLIGHT,
  * the windows glow.
+ *
+ * Ground on the map (2026-12, fix pass): Mapterhorn has only z12 here (no
+ * z15 tiles), a global surface model that carries a copy of the building:
+ * a smooth mound centred under the dome, 36-39 m over the Danube's water at
+ * the middle of the plan, 25-28 m under the river range's arcade, 13-21 m
+ * under the river projection's front, 2-13 m at the south end, 15-20 m at
+ * the main entrance on Kossuth tér and up to 38 m in the forecourts beside
+ * the east range (`terrain.ts grid --zoom 12`, model frame). The real site
+ * is the flat embankment a few metres over the river. The map puts y = 0 at
+ * the mound's lowest point under the footprint (the south-west corner, at
+ * the water), so as first built the building sank into it: the river
+ * arcade up to 26 m, the east forecourt façades up to 38 m, 1293 of 3947
+ * m² of visible tops under the ground. Elevation stays 0 (an ordinary
+ * building; nothing OSM leaves out stands under it). Instead the whole
+ * building stands LIFT = 39 m up on a stone embankment, drawn as the quay
+ * it really stands on: the least lift that frees every façade's base all
+ * round by at least 1 m (the highest ground outside a façade is 37.9 m, in
+ * the forecourt north of the link wing); the river arcade now has 13 m to
+ * spare and the main entrance 20 m. The embankment: each ground-standing
+ * solid runs down to y = 0 (walls shared with a neighbour at least as tall
+ * left out), the river arcades stand on plain strips whose tops are their
+ * floors, and along the outer outline (the solids' union, merged) runs a
+ * coping projecting 0.45 m at the top with a bevelled underside and, in
+ * detail, three courses 0.2 m proud, all mitred at the corners. A broad
+ * flight (a stepped ramp at about 28 deg) runs from y = 0 at the water up
+ * to the centre of the river projection, and one before the main entrance
+ * from the square's ground as the map draws it (15 m up; below its foot
+ * its block runs on down to y = 0). The courts stay open down to y = 0.
+ * Off the map's terrain, and over the water at the south end, the
+ * embankment shows its full 39 m. Heights above are above the
+ * embankment's top: the spire's tip is 96 m over it, 135 m over y = 0. If
+ * the map gets a finer DEM here, LIFT should go back to 0 and the
+ * embankment come out.
+ *
+ * Fix pass (2026-12, flicker and loose parts): the doors in the arcade's
+ * shade stand 0.06 m off the shadowed back panel (0.02 m, they flickered);
+ * the river screen's central gable stands 0.7 m out, in front of the
+ * pinnacles' spires that crossed it; in detail the river range's pinnacle
+ * at its south end, whose spire ran into the projection's corner pier, is
+ * left out. The river towers rise from the ground inside the projection
+ * (they stood on nothing at 28 m, 2.7 m under its roof), the chamber and
+ * end pavilions' corner turrets' shafts run down inside their blocks (they
+ * started under the roof slopes, touching nothing), the dome hall's base
+ * runs down with the plinth, and in the low model each turret's spire
+ * starts on its shaft's top at the shaft's width (it stood 0.6 m up, over
+ * an open shaft). To fit the embankment in the budget, the low model's
+ * lantern loses its little cornice, its spire one break of slope, and on a
+ * front with an odd number of bays the pinnacle on the pier before last.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -92,6 +140,8 @@ const D2R = Math.PI / 180
 const RIVER_X = -32.4 // the river front of the long range
 const WALL = 23.5 // range walls (rectified river-front photo: cornice 23.3)
 const DOME_C: XY = [-9.3, 0]
+/** How far the whole building stands above y = 0 on its plinth (see "Ground on the map" in the header). */
+const LIFT = 39
 
 type Mats = { stone: Part; roof: Part; slate: Part; win: Part; copper: Part; D: boolean }
 
@@ -122,12 +172,13 @@ function flatHip(p: Part, top: Part, x0: number, x1: number, y0: number, y1: num
 }
 
 /** A slender turret: square or octagonal shaft, a ring, and a pointed slate spire. */
-function turret(m: Mats, c: XY, r: number, z0: number, z1: number, tip: number, sides = 8, white = false) {
+function turret(m: Mats, c: XY, r: number, z0: number, z1: number, tip: number, sides = 8, white = false, foot = z0) {
   if (!m.D) sides = 6
   const rot = Math.PI / sides
-  lathe(m.stone, c[0], c[1], [[r, z0], [r, z1]], sides, rot)
+  lathe(m.stone, c[0], c[1], [[r, foot], [r, z1]], sides, rot)
   if (m.D) lathe(m.stone, c[0], c[1], [[r * 1.18, z1], [r * 1.18, z1 + 0.6], [r * 0.9, z1 + 0.6]], sides, rot)
-  lathe(white ? m.stone : m.slate, c[0], c[1], [[r * 0.95, z1 + 0.6], [0, tip]], sides, rot)
+  // the low model has no ring: its spire starts on the shaft's top, as wide (it stood 0.6 m up, over an open shaft)
+  lathe(white ? m.stone : m.slate, c[0], c[1], m.D ? [[r * 0.95, z1 + 0.6], [0, tip]] : [[r, z1], [0, tip]], sides, rot)
   if (m.D) {
     // crockets as little gablets round the spire's foot, and a finial knob
     for (let k = 0; k < sides; k++) {
@@ -154,7 +205,7 @@ function pinn(m: Mats, c: XY, hw: number, z0: number, z1: number, tip: number) {
   lathe(m.stone, c[0], c[1], [[0.08, tip - 0.1], [hw * 0.4, tip + 0.1], [0, tip + hw * 0.8]], 4)
 }
 
-type FrontOpts = { arcade?: boolean; rows: [number, number][]; bay?: number; eave: number; pinnacles?: boolean; gables?: boolean; pier?: number }
+type FrontOpts = { arcade?: boolean; rows: [number, number][]; bay?: number; eave: number; pinnacles?: boolean; gables?: boolean; pier?: number; noPinn?: XY[] }
 
 /**
  * One straight front from A to B (outward normal n): piers between bays,
@@ -207,8 +258,10 @@ function front(m: Mats, A: XY, B: XY, o: FrontOpts) {
     const c = Math.max(-L / 2 + pierW / 2, Math.min(L / 2 - pierW / 2, -L / 2 + w * k))
     if (!D && k % 2 && k !== nb) continue
     if (D || !o.arcade) proud(m.stone, F, c - pierW / 2, c + pierW / 2, z0p, o.eave, 0.45, false)
-    if ((o.pinnacles || D) && (D || k % 2 === 0 || k === nb)) {
+    // (low: on every other pier and the last, but not the one just before the last on an odd count, under the budget)
+    if ((o.pinnacles || D) && (D || ((k % 2 === 0 || k === nb) && !(nb % 2 === 1 && k === nb - 1)))) {
       const q = at(F, c, 0, 0.2)
+      if (o.noPinn?.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1)) continue
       pinn(m, [q[0], q[1]], pierW * 0.45, o.eave, o.eave + 2.6, o.eave + 5.2)
     }
   }
@@ -246,8 +299,62 @@ function arcadeBay(m: Mats, F: PF, c: number, w: number) {
   fanPlane(m.slate, F, [[c - aw, 0], [c + aw, 0], ...[...arch].reverse()], 0.04)
   if (D) {
     // a door or window in the shade behind
-    fanPlane(m.win, F, [[c - aw * 0.45, 0.2], [c + aw * 0.45, 0.2], [c + aw * 0.45, 3.4], [c - aw * 0.45, 3.4]], 0.06)
+    // 0.06 m off the shadowed back panel (it lay 0.02 m off it and flickered)
+    fanPlane(m.win, F, [[c - aw * 0.45, 0.2], [c + aw * 0.45, 0.2], [c + aw * 0.45, 3.4], [c - aw * 0.45, 3.4]], 0.10)
   }
+}
+
+/**
+ * The outer outline of a union of axis-aligned rectangles: boundary segments (merged where collinear) whose outside is
+ * open ground reachable from beyond the plan, with their outward normal. Enclosed courts are left out.
+ */
+function outerOutline(rs: { x0: number; x1: number; y0: number; y1: number }[]) {
+  const X = [...new Set(rs.flatMap((r) => [r.x0, r.x1]))].sort((p, q) => p - q), Yv = [...new Set(rs.flatMap((r) => [r.y0, r.y1]))].sort((p, q) => p - q)
+  const nx = X.length + 1, ny = Yv.length + 1 // cells with a border ring of open cells
+  const cx = (i: number) => (i === 0 ? X[0] - 1 : i === nx - 1 ? X[X.length - 1] + 1 : (X[i - 1] + X[i]) / 2)
+  const cy = (j: number) => (j === 0 ? Yv[0] - 1 : j === ny - 1 ? Yv[Yv.length - 1] + 1 : (Yv[j - 1] + Yv[j]) / 2)
+  const full = (i: number, j: number) => i > 0 && j > 0 && i < nx - 1 && j < ny - 1 && rs.some((r) => cx(i) > r.x0 && cx(i) < r.x1 && cy(j) > r.y0 && cy(j) < r.y1)
+  const out = new Uint8Array(nx * ny), q = [0]
+  out[0] = 1
+  while (q.length) {
+    const k = q.pop()!, i = k % nx, j = (k / nx) | 0
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const a = i + di, b = j + dj
+      if (a < 0 || b < 0 || a >= nx || b >= ny || out[b * nx + a] || full(a, b)) continue
+      out[b * nx + a] = 1; q.push(b * nx + a)
+    }
+  }
+  const segs: { a: XY; b: XY; n: XY }[] = []
+  const add = (a: XY, b: XY, n: XY) => {
+    const l = segs[segs.length - 1]
+    if (l && l.n[0] === n[0] && l.n[1] === n[1] && Math.abs(l.b[0] - a[0]) < 1e-9 && Math.abs(l.b[1] - a[1]) < 1e-9) l.b = b
+    else segs.push({ a, b, n })
+  }
+  // vertical edges between cell columns i-1 | i, scanned along y; then horizontal edges
+  for (let i = 1; i < nx; i++) for (let j = 1; j < ny - 1; j++) {
+    const L = full(i - 1, j), R = full(i, j), x = X[i - 1]
+    if (L && !R && out[j * nx + i]) add([x, Yv[j - 1]], [x, Yv[j]], [1, 0])
+    if (R && !L && out[j * nx + i - 1]) add([x, Yv[j - 1]], [x, Yv[j]], [-1, 0])
+  }
+  for (let j = 1; j < ny; j++) for (let i = 1; i < nx - 1; i++) {
+    const Bm = full(i, j - 1), T = full(i, j), y = Yv[j - 1]
+    if (Bm && !T && out[j * nx + i]) add([X[i - 1], y], [X[i], y], [0, 1])
+    if (T && !Bm && out[(j - 1) * nx + i]) add([X[i - 1], y], [X[i], y], [0, -1])
+  }
+  return segs
+}
+
+/**
+ * A broad flight up to the plinth's top (z = 0 before the lift): its head on the edge a..b, running out along `dir`
+ * and down at about 28° to its foot at `foot`; under it a solid block down to -LIFT (y = 0). Its sides and, where the
+ * foot is above y = 0, its end are drawn; the face against the plinth is not.
+ */
+function flight(m: Mats, a: XY, b: XY, dir: XY, foot: number) {
+  const run = -foot / 0.53
+  const P = (p: XY, t: number, z: number): V3 => [p[0] + dir[0] * t, p[1] + dir[1] * t, z]
+  qf(m.stone, P(a, 0, 0), P(b, 0, 0), P(b, run, foot), P(a, run, foot), [dir[0], dir[1], 1.9])
+  for (const [p, q] of [[a, b], [b, a]] as [XY, XY][]) qf(m.stone, P(p, 0, -LIFT), P(p, run, -LIFT), P(p, run, foot), P(p, 0, 0), [p[0] - q[0], p[1] - q[1], 0])
+  if (foot > -LIFT + 0.01) qf(m.stone, P(a, run, -LIFT), P(b, run, -LIFT), P(b, run, foot), P(a, run, foot), [dir[0], dir[1], 0])
 }
 
 // ---------------------------------------------------------------------------
@@ -264,18 +371,24 @@ function build(detail: boolean) {
     last = t
   }
   const PITCH = 1.3
+  // the solids standing on the ground, drawn after the loop from -LIFT (the plinth) with the walls they share
+  // with a neighbour at least as tall left out (see "Ground on the map")
+  const solids: { x0: number; x1: number; y0: number; y1: number; z1: number; top: boolean }[] = []
 
   for (const sy of [1, -1]) {
     const Y = (y: number) => sy * y
-    const bx = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, top = true) =>
-      box(stone, x0, x1, Math.min(Y(y0), Y(y1)), Math.max(Y(y0), Y(y1)), z0, z1, top)
+    const bx = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, top = true) => {
+      if (z0 === 0) solids.push({ x0, x1, y0: Math.min(Y(y0), Y(y1)), y1: Math.max(Y(y0), Y(y1)), z1, top })
+      else box(stone, x0, x1, Math.min(Y(y0), Y(y1)), Math.max(Y(y0), Y(y1)), z0, z1, top)
+    }
     const hip = (x0: number, x1: number, y0: number, y1: number, ze: number, h: number, pitch = PITCH) =>
       flatHip(roof, copper, x0, x1, Math.min(Y(y0), Y(y1)), Math.max(Y(y0), Y(y1)), ze, pitch, h)
     const fr = (a: XY, b: XY, o: FrontOpts) => {
       // keep fronts wound outward on both halves
       const A: XY = [a[0], Y(a[1])], B: XY = [b[0], Y(b[1])]
-      if (sy > 0) front(m, A, B, o)
-      else front(m, B, A, o)
+      const oo = o.noPinn ? { ...o, noPinn: o.noPinn.map(([x, y]) => [x, Y(y)] as XY) } : o
+      if (sy > 0) front(m, A, B, oo)
+      else front(m, B, A, oo)
     }
 
     // ---------------------------------------------------------------------
@@ -300,7 +413,8 @@ function build(detail: boolean) {
     mark('ranges')
 
     // River front: the range, with arcade, paired windows, pinnacled piers and gables
-    fr([RIVER_X, 102.2], [RIVER_X, 25.9], { arcade: true, rows: [[10.6, 15.4], [17, 21.2]], eave: WALL, pinnacles: true, gables: D, bay: 5.4 })
+    // (in detail no pinnacle at its south end: the projection side front's taller corner pier stands there, and the spire ran into it)
+    fr([RIVER_X, 102.2], [RIVER_X, 25.9], { arcade: true, rows: [[10.6, 15.4], [17, 21.2]], eave: WALL, pinnacles: true, gables: D, bay: 5.4, noPinn: D ? [[RIVER_X, 26.2]] : undefined })
     // the courtyard/side faces of the ranges get plain windows
     fr([13.0, 41.4], [13.0, 102.0], { rows: [[10.6, 15.4], [17, 21.2]], eave: WALL, bay: D ? 5.2 : 6.5 })
     fr([13.0, 32.0], [50.6, 32.0], { rows: [[3, 8], [10.6, 15.4], [17, 21.2]], eave: WALL, bay: D ? 5.2 : 6.5 })
@@ -316,14 +430,14 @@ function build(detail: boolean) {
     if (sy > 0) {
       const F = face([-46.9, 0], [-1, 0])
       const g: P2[] = [[-6, 35], [6, 35], [0, 42]]
-      const f = g.map(([a, z]) => at(F, a, z, 0.3))
+      const f = g.map(([a, z]) => at(F, a, z, 0.7)) // in front of the screen's pinnacles (at 0.3 their spires crossed it)
       tf(stone, f[0], f[1], f[2], F.n)
     }
     fr([-46.9, 25.9], [-46.9, 0], { arcade: true, rows: [[10.6, 16.5], [18.5, 25.5]], eave: 28, pinnacles: true, bay: 5.2 })
     if (D) fr([RIVER_X, 25.9], [-46.9, 25.9], { rows: [[10.6, 16.5], [18.5, 25.5]], eave: 28, bay: D ? 5.2 : 7.2 })
     {
       const c: XY = [-42.2, Y(21.5)]
-      box(stone, c[0] - 2.9, c[0] + 2.9, c[1] - 2.9, c[1] + 2.9, 28, 41.5, true)
+      box(stone, c[0] - 2.9, c[0] + 2.9, c[1] - 2.9, c[1] + 2.9, -LIFT, 41.5, true) // from the ground, inside the projection (it stood on nothing at 28)
       for (const [sx, s2] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pinn(m, [c[0] + sx * 2.5, c[1] + s2 * 2.5], 0.45, 41.5, 45, 48.5)
       turret(m, c, 2.2, 41.5, 51.5, 68.5, 8, true)
       lathe(slate, c[0], c[1], [[0.25, 68], [0, 70.5]], 4)
@@ -338,7 +452,7 @@ function build(detail: boolean) {
     // Chamber pavilions: tall blocks with steep red roofs and four corner turrets
     bx(-24.0, 5.6, 41.4, 74.8, 0, 38.5, false)
     hip(-24.0, 5.6, 41.4, 74.8, 38.5, 10, 1.6)
-    for (const [x, y] of [[-21.2, 48.6], [1.3, 48.6], [-21.2, 71.6], [1.3, 71.6]] as XY[]) turret(m, [x, Y(y)], 2.6, 38.5, 46, 57, 8)
+    for (const [x, y] of [[-21.2, 48.6], [1.3, 48.6], [-21.2, 71.6], [1.3, 71.6]] as XY[]) turret(m, [x, Y(y)], 2.6, 38.5, 46, 57, 8, false, -LIFT)
     fr([-24.0, 74.8], [-24.0, 41.4], { rows: [[12, 19], [21.5, 29], [31, 36.5]], eave: 38.5, bay: 5.6, pinnacles: D })
     if (D) fr([5.6, 41.4], [5.6, 74.8], { rows: [[21.5, 29], [31, 36.5]], eave: 38.5, bay: 5.6 })
     if (D) fr([-24.0, 74.8], [5.6, 74.8], { rows: [[31, 36.5]], eave: 38.5, bay: 5.6 })
@@ -351,7 +465,7 @@ function build(detail: boolean) {
       bx(x0, x1, y0, y1, 0, 25, false)
       hip(x0, x1, y0, y1, 25, 10, 2.0)
     }
-    for (const [x, y] of [[-38.8, 105.5], [-38.8, 123.6], [20.4, 105.5], [20.4, 123.6]] as XY[]) turret(m, [x, Y(y)], 2.0, 25, 34, 44, 8)
+    for (const [x, y] of [[-38.8, 105.5], [-38.8, 123.6], [20.4, 105.5], [20.4, 123.6]] as XY[]) turret(m, [x, Y(y)], 2.0, 25, 34, 44, 8, false, -LIFT)
     fr([-42.0, 125.9], [-42.0, 102.2], { arcade: true, rows: [[10.6, 15.4], [17, 22.6]], eave: 25, pinnacles: true, bay: 5.4 })
     if (D) fr([-42.0, 102.2], [RIVER_X, 102.2], { rows: [[10.6, 15.4], [17, 22.6]], eave: 25, bay: 4.7 })
     fr([-16.9, 125.9], [-42.0, 125.9], { rows: [[10.6, 15.4], [17, 22.6]], eave: 25, bay: D ? 4.7 : 6.3, pinnacles: D })
@@ -365,7 +479,7 @@ function build(detail: boolean) {
     // East: the towers by the wing, the wing itself, the east front block
     {
       const c: XY = [15.1, Y(33.0)]
-      box(stone, c[0] - 2.7, c[0] + 2.7, c[1] - 2.7, c[1] + 2.7, 0, 30, true)
+      bx(c[0] - 2.7, c[0] + 2.7, Y(c[1]) - 2.7, Y(c[1]) + 2.7, 0, 30, true)
       turret(m, c, 2.3, 30, 36, 50, 8)
     }
     bx(13.0, 51.0, 0, 8.5, 0, 26, false)
@@ -395,7 +509,6 @@ function build(detail: boolean) {
     // the entrance arches
     for (const a of [-3, 3]) fanPlane(m.win, F, [[a - 1.6, 0.4], [a + 1.6, 0.4], ...archPts(a - 1.6, a + 1.6, 6.5, 0.75, D ? 4 : 2).reverse()], 0.05)
     // the steps up to it
-    if (D) box(stone, 71.5, 76.5, -6, 6, 0, 1.2, true)
   }
   mark('east gable')
 
@@ -405,7 +518,7 @@ function build(detail: boolean) {
     const N = 16, rot = Math.PI / N
     const [cx, cy] = DOME_C
     const Rb = 12.9, Rd = 11.4
-    lathe(stone, cx, cy, [[Rb, 0], [Rb, 30], [Rd + 0.3, 30]], N, rot)
+    lathe(stone, cx, cy, [[Rb, -LIFT], [Rb, 30], [Rd + 0.3, 30]], N, rot)
     lathe(stone, cx, cy, D ? [[Rd, 30], [Rd, 49.1], [Rd + 0.6, 49.1], [Rd + 0.6, 50], [Rd, 50]] : [[Rd, 30], [Rd, 49.1], [Rd + 0.6, 50], [Rd, 50]], N, rot)
     // windows round the drum, two tall lights per face
     for (let k = 0; k < N; k++) {
@@ -457,16 +570,69 @@ function build(detail: boolean) {
       }
     }
     // lantern and spire
-    lathe(stone, cx, cy, [[2.5, 76], [2.5, 81.2], [2.9, 81.2], [2.9, 82], [0.01, 82]], 8, Math.PI / 8)
+    lathe(stone, cx, cy, D ? [[2.5, 76], [2.5, 81.2], [2.9, 81.2], [2.9, 82], [0.01, 82]] : [[2.5, 76], [2.5, 82], [0.01, 82]], 8, Math.PI / 8)
     for (let k = 0; k < (D ? 8 : 0); k++) {
       const th = (2 * Math.PI * k) / 8, n: XY = [Math.cos(th), Math.sin(th)]
       const F = face([cx + n[0] * 2.2, cy + n[1] * 2.2], n)
       fanPlane(m.win, F, [[-0.45, 77], [0.45, 77], ...archPts(-0.45, 0.45, 80.0, 0.8, 1).reverse()], 0.04)
     }
-    lathe(slate, cx, cy, [[1.9, 82], [0.9, 87], [0.35, 92.5], [0, 96]], 8, Math.PI / 8)
+    lathe(slate, cx, cy, D ? [[1.9, 82], [0.9, 87], [0.35, 92.5], [0, 96]] : [[1.9, 82], [0.35, 92.5], [0, 96]], 8, Math.PI / 8)
     if (D) lathe(stone, cx, cy, [[0.15, 94.8], [0.3, 95.3], [0, 96.4]], 6)
   }
   mark('dome')
+
+  // ---------------------------------------------------------------------
+  // The plinth (see "Ground on the map"): the ground-standing solids from -LIFT, the floors of the river fronts'
+  // arcades carried down as plain strips. The courts stay open down to y = 0 (as courts open to the ground do;
+  // on the map the coarse terrain fills them).
+  {
+    const strip = ARC_D + 0.25
+    for (const [x0, x1, y0, y1] of [[-46.9 - strip, -46.9, -25.9, 25.9], [RIVER_X - strip, RIVER_X, 25.9, 102.2], [RIVER_X - strip, RIVER_X, -102.2, -25.9], [-42.0 - strip, -42.0, 102.2, 125.9], [-42.0 - strip, -42.0, -125.9, -102.2]]) {
+      solids.push({ x0, x1, y0, y1, z1: 0, top: true })
+    }
+    const inside = (q: XY, o: (typeof solids)[number]) => q[0] > o.x0 && q[0] < o.x1 && q[1] > o.y0 && q[1] < o.y1
+    for (const b of solids) {
+      const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2
+      const skip = (a: XY, e: XY) => {
+        const mx = (a[0] + e[0]) / 2, my = (a[1] + e[1]) / 2
+        const q: XY = Math.abs(a[0] - e[0]) < 1e-6 ? [mx + Math.sign(mx - cx) * 0.1, my] : [mx, my + Math.sign(my - cy) * 0.1]
+        return solids.some((o) => o !== b && o.z1 >= b.z1 - 0.01 && inside(q, o))
+      }
+      prism(stone, [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]], -LIFT, b.z1, b.top, false, skip)
+    }
+    // The embankment's dress, along the plinth's outer outline (the union of the solids, merged; the courts'
+    // walls are left plain): a chamfered coping projecting 0.45 m at the top, and in detail courses 0.2 m proud.
+    const outline = outerOutline(solids)
+    if (process.env.DEBUG) console.log('outline segments', outline.length, outline.map((o) => Math.hypot(o.b[0] - o.a[0], o.b[1] - o.a[1]).toFixed(1)).join(' '))
+    // at each end of a segment, +1 where the outline turns out (a convex corner), -1 where it turns in
+    const turn = (p: XY, n: XY, d: XY) => {
+      const o = outline.find((q) => (q.n[0] !== n[0] || q.n[1] !== n[1]) && [q.a, q.b].some((r) => Math.abs(r[0] - p[0]) < 1e-6 && Math.abs(r[1] - p[1]) < 1e-6))
+      return o ? Math.sign(o.n[0] * d[0] + o.n[1] * d[1]) : 1
+    }
+    for (const { a, b, n } of outline) {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), d: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
+      const sa = turn(a, n, [-d[0], -d[1]]), sb = turn(b, n, d)
+      const P = (t: number, e: number, z: number): V3 => [a[0] + d[0] * t + n[0] * e, a[1] + d[1] * t + n[1] * e, z]
+      // a wedge along the wall, e proud, its top flat at z1 and its underside bevelled down to the wall at z0; its
+      // ends mitred, so the pieces of neighbouring segments meet on the corners' diagonals with no open ends
+      const wedge = (e: number, z0: number, z1: number) => {
+        const t0 = -sa * e, t1 = L + sb * e
+        qf(stone, P(0, 0, z0), P(L, 0, z0), P(t1, e, z1), P(t0, e, z1), [n[0], n[1], -1])
+        qf(stone, P(t0, e, z1), P(t1, e, z1), P(L, 0, z1), P(0, 0, z1), [0, 0, 1])
+      }
+      wedge(0.45, -0.9, 0) // the coping
+      if (D) for (const z of [-LIFT * 0.75, -LIFT * 0.5, -LIFT * 0.25]) wedge(0.2, z - 0.35, z) // three courses
+    }
+    // Steps up from the ground: one broad flight at the river front's centre, from y = 0 at the water out in front of
+    // the central projection up to its arcade, and one before the main entrance on Kossuth tér, from the square's
+    // ground as the map draws it (15 m up there; below its foot the flight's block runs on down to y = 0).
+    // Drawn as broad stepped ramps at about 28°.
+    flight(m, [-46.9 - strip, 8], [-46.9 - strip, -8], [-1, 0], -LIFT)
+    flight(m, [71.5, -6.5], [71.5, 6.5], [1, 0], 15 - LIFT)
+  }
+  mark('plinth')
+  // everything stands LIFT up
+  for (const p of parts) for (let i = 1; i < p.pos.length; i += 3) p.pos[i] += LIFT
 
   const lit = (k: number) => (_p: V3, n: V3) => (n[2] > 0.7 ? 0.3 * k : k)
   return [
@@ -478,7 +644,6 @@ function build(detail: boolean) {
   ]
 }
 
-void prism
 if (import.meta.main) {
   const extras = { name: 'Hungarian Parliament Building', source: 'generators/budapest-parliament.ts' }
   const nl = !!process.env.NOLIMIT

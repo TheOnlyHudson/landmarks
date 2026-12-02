@@ -48,6 +48,16 @@
  * Doubts: the height of the porch towers and of the mondops rests on
  *   photos taken close and low; OSM mondop outlines (11.5 × 3.7 m) disagree
  *   with the photos (about 8 m square), the photos are followed.
+ * Fix pass (2026-12, flicker / floating / see-through sweep): the dark
+ *   niches and the mondops' teal windows stand 6 cm proud of their walls,
+ *   following the batter where the wall is battered (they were 1–2 cm off,
+ *   or cut through it); the gabled portals at the stair feet, which stood
+ *   wholly inside the mondops with faces on the mondops' faces, are gone;
+ *   the spirelets stand on the ruean that's band (low model: on a block
+ *   filling the notched corner; they floated 0.5 m up); the terrace coping
+ *   and the terrace balustrades are closed solids (they were outward skins,
+ *   see-through from inside); the mondops' gables are wedges back into the
+ *   roof and the niche frames are closed below. The kit is unchanged.
  */
 import { Part, writeGlb, type V3 } from './mesh'
 import { finish, type Swatch } from './palette'
@@ -217,6 +227,12 @@ export type ThaiRoofOpts = {
   /** draw porch-like gables on both ends (pediment triangles) */
   gables?: boolean
   /** also put gables at the transverse ends (cruciform crossing); default false */
+  /**
+   * how far the pediment triangle stands out from the roof's open end
+   * (default 0.04: a 4 cm slit between them shows at an angle). Pass a
+   * small negative value to set it just inside the end and close the slit.
+   */
+  gableOffset?: number
 }
 
 export function thaiRoof(o: ThaiRoofOpts) {
@@ -257,8 +273,9 @@ export function thaiRoof(o: ThaiRoofOpts) {
       const pts = prof.map(([b, z]) => at(a, b, z))
       const n0 = at(s, 0, 0), n1 = at(0, 0, 0)
       const n: V3 = [n0[0] - n1[0], n0[1] - n1[1], 0]
-      // the pediment as one triangle, a hair proud of the roof's end
-      const off = (q: V3): V3 => [q[0] + n[0] * 0.04, q[1] + n[1] * 0.04, q[2]]
+      // the pediment as one triangle, a hair proud of the roof's end (or inside it)
+      const go = o.gableOffset ?? 0.04
+      const off = (q: V3): V3 => [q[0] + n[0] * go, q[1] + n[1] * go, q[2]]
       triN(o.gable, off(pts[0]), off(pts[4]), off(pts[2]), n)
       if (o.chofa) {
         const cs = o.chofaSize ?? 1.2
@@ -414,11 +431,18 @@ function build(detail: boolean): Mat[] {
     pale.loft([lo, hi])
     fan(pale, hi, true, [0, 0, PLATFORM])
     // a coping band so the terrace edge reads
+    // (a closed band: outer face, top and inner face; it used to be two
+    // outward-facing skins with an open top, see-through from the terrace)
     const ins = half.map(([x, y]) => [x * 0.985, y * 0.985, PLATFORM] as V3)
     const up = ins.map(([x, y]) => [x, y, PLATFORM + 0.6] as V3)
     if (detail) {
+      const inLo = ins.map(([x, y, z]) => [x * 0.99, y * 0.99, z] as V3), inUp = up.map(([x, y, z]) => [x * 0.99, y * 0.99, z] as V3)
       pale.loft([ins, up])
-      pale.loft([up.map((v) => v).reverse(), ins.map((v) => v).reverse()].map((r) => r.map(([x, y, z]) => [x * 0.99, y * 0.99, z] as V3)))
+      for (let i = 0; i < up.length; i++) {
+        const j = (i + 1) % up.length
+        pale.quad(up[i], up[j], inUp[j], inUp[i])
+      }
+      pale.loft([[...inLo].reverse(), [...inUp].reverse()])
     }
   }
 
@@ -469,6 +493,8 @@ function build(detail: boolean): Mat[] {
   ])
   central.push([COB0, 3.1, P])
   stack(central, ring(0, 0))
+  // the ledge on top of the ruean that's moulded band, where the spirelets stand
+  const RT_LEDGE = Math.max(...central.filter(([, w]) => w === 5.9).map(([z]) => z))
 
   sec('central stack')
   // the cob (fak khao phot): ribbed rings tapering to a rounded tip
@@ -500,14 +526,20 @@ function build(detail: boolean): Mat[] {
   // four spirelets on the corners of the ruean that, rising past the cob's foot
   for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
     const cx = sx * 4.4, cy = sy * 4.4, z = RT1 + 0.7
-    if (detail) stack([[z, 0.9, B], [z + 1.0, 0.9, B], [z + 1.0, 0.78, P]], ring(cx, cy, 0.3))
+    // the base stands on the band's ledge (it used to start 0.5 m above it)
+    if (detail) stack([[RT_LEDGE, 0.9, B], [z + 1.0, 0.9, B], [z + 1.0, 0.78, P]], ring(cx, cy, 0.3), P, true)
+    // low model: the corners of the ruean that are notched, so the spirelet
+    // gets a block filling the notch and bearing on the band and the tier above
+    else box(body, Math.min(sx * 2.7, sx * 5.1), Math.max(sx * 2.7, sx * 5.1), Math.min(sy * 2.7, sy * 5.1), Math.max(sy * 2.7, sy * 5.1), RT_LEDGE - 0.5, z, true)
     latheFlat(body, cx, cy, detail ? [[0.78, z + 1.0], [0.82, z + 3.4], [0.68, z + 5.4], [0.35, z + 6.6], [0, z + 7.4]] : [[0.9, z], [0.8, z + 4.4], [0, z + 7.4]], detail ? 8 : 4, Math.PI / 4)
   }
 
   sec('spirelets')
   // Gabled niche (sum) on each face of the ruean that, with a standing
   // figure in it; the four porch towers (with Indra on Erawan in their
-  // niches) on terrace 2, above the stairs; a gabled portal at each stair foot.
+  // niches) on terrace 2, above the stairs. (The gabled portal once drawn at
+  // each stair foot stood wholly inside its mondop, its faces on the
+  // mondop's: removed.)
   for (let f = 0; f < 4; f++) {
     const u: XY = [[1, 0], [0, 1], [-1, 0], [0, -1]][f] as XY
     const at = frame([0, 0], u) // a: outward, b: across
@@ -519,13 +551,15 @@ function build(detail: boolean): Mat[] {
       const nl = at(0, -1, 1), nr = at(0, 1, 1), o0 = at(0, 0, 0)
       quadN(part, g0, g2, h2, h0, [nl[0] - o0[0], nl[1] - o0[1], 1])
       quadN(part, g1, h1, h2, g2, [nr[0] - o0[0], nr[1] - o0[1], 1])
+      quadN(part, g0, h0, h1, g1, [0, 0, -1]) // its underside, closed
     }
     // gable niche on the ruean that
     {
       const a = 5.55, zb = RT0 + 2.5, zt = RT0 + 9
-      obox(pale, [u[0] * (a + 0.3), u[1] * (a + 0.3)], u, 0.45, 2.0, zb - 1, zt)
+      obox(pale, [u[0] * (a + 0.3), u[1] * (a + 0.3)], u, 0.45, 2.0, zb - 1, zt, true)
       gableWedge(a - 0.2, a + 0.75, 2.2, zt, 2.8, pale)
-      quadN(shade, at(a + 0.76, 0.9, zb), at(a + 0.76, -0.9, zb), at(a + 0.76, -0.9, zt - 0.6), at(a + 0.76, 0.9, zt - 0.6), out)
+      // the dark niche 6 cm proud of the frame (it was 1 cm, and flickered)
+      quadN(shade, at(a + 0.81, 0.9, zb), at(a + 0.81, -0.9, zb), at(a + 0.81, -0.9, zt - 0.6), at(a + 0.81, 0.9, zt - 0.6), out)
     }
     // porch tower on terrace 2
     {
@@ -534,9 +568,11 @@ function build(detail: boolean): Mat[] {
       const sq = (w: number, z: number) => redent(c[0], c[1], w, z, detail ? 1 : 0, 0.3)
       stack(detail ? [[z0, hw + 0.3, P], [z0 + 0.9, hw + 0.3, P], [z0 + 0.9, hw, P], [z0 + 5.0, hw, B], [z0 + 5.0, hw + 0.3, P], [z0 + 5.6, hw + 0.3, P], [z0 + 5.6, hw - 0.2, P],
         [z0 + 7.0, hw - 0.3, B], [z0 + 7.0, hw - 0.5, P]] : [[z0, hw + 0.2, P], [z0 + 5.6, hw + 0.1, B], [z0 + 5.6, hw - 0.3, P], [z0 + 7.0, hw - 0.4, B], [z0 + 7.0, hw - 0.5, P]], sq)
-      // niche with the Indra figure: dark opening on the outward face
-      const fa = d + hw + 0.02
-      quadN(shade, at(fa, 0.9, z0 + 1.1), at(fa, -0.9, z0 + 1.1), at(fa, -0.9, z0 + 4.6), at(fa, 0.9, z0 + 4.6), out)
+      // niche with the Indra figure: dark opening on the outward face, 6 cm
+      // proud of the face (detail: 2 cm, flickering; low: it was inside the
+      // battered face), following the batter
+      const fa = (z: number) => d + 0.06 + (detail ? hw : hw + 0.2 - (0.1 * (z - z0)) / 5.6)
+      quadN(shade, at(fa(z0 + 1.1), 0.9, z0 + 1.1), at(fa(z0 + 1.1), -0.9, z0 + 1.1), at(fa(z0 + 4.6), -0.9, z0 + 4.6), at(fa(z0 + 4.6), 0.9, z0 + 4.6), out)
       // the porch's own small cob, gilded tip
       cob(c[0], c[1], z0 + 7.0, z0 + 14.0, 1.7, 1.8, detail ? 4 : 2, 0.3, detail ? 1 : 0)
       latheFlat(gold, c[0], c[1], [[0.25, z0 + 13.7], [0.3, z0 + 14.2], [0.0, z0 + 16.2]], 5)
@@ -567,13 +603,6 @@ function build(detail: boolean): Mat[] {
           quadN(pale, at(ta, -hw, zb), at(tb, -hw, zb), at(tb, hw, zb), at(ta, hw, zb), [0, 0, 1])
         }
       }
-      // gabled portal at the stair foot: white frame, dark doorway, pointed gable
-      {
-        const pa = 20.4, pd = 1.6, hb = 3.0, zt = Z + 6.2
-        obox(pale, [u[0] * pa, u[1] * pa], u, pd, hb, Z, zt)
-        gableWedge(pa - pd, pa + pd, hb + 0.3, zt, 3.6, pale)
-        quadN(shade, at(pa + pd + 0.02, 1.2, Z), at(pa + pd + 0.02, -1.2, Z), at(pa + pd + 0.02, -1.2, Z + 4.6), at(pa + pd + 0.02, 1.2, Z + 4.6), out)
-      }
     }
   }
 
@@ -588,6 +617,8 @@ function build(detail: boolean): Mat[] {
       const j = (i + 1) % r.length
       pale.quad(top[i], top[j], ins[j], ins[i])
     }
+    // its inner face (the walkway side), so the wall is not see-through from the tower
+    pale.loft([ins.map(([x, y]) => [x, y, zT] as V3).reverse(), [...ins].reverse()])
     for (let i = 0; i < r.length; i++) {
       const a = r[i], b = r[(i + 1) % r.length]
       const L = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -622,8 +653,10 @@ function build(detail: boolean): Mat[] {
     for (let f = 0; f < 4; f++) {
       const u: XY = [[1, 0], [0, 1], [-1, 0], [0, -1]][f] as XY
       const at = frame([cx, cy], u)
-      const a = 2.17
-      quadN(shade, at(a, 0.55, Z + 12.4), at(a, -0.55, Z + 12.4), at(a, -0.55, Z + 16.2), at(a, 0.55, Z + 16.2), [u[0], u[1], 0])
+      // 6 cm proud of the battered face (2.2 m at Z + 11 to 2.1 m at Z + 17); it
+      // used to stand vertical at 2.17 m and cut through it
+      const a = (z: number) => 2.2 - (0.1 * (z - Z - 11)) / 6 + 0.06
+      quadN(shade, at(a(Z + 12.4), 0.55, Z + 12.4), at(a(Z + 12.4), -0.55, Z + 12.4), at(a(Z + 16.2), -0.55, Z + 16.2), at(a(Z + 16.2), 0.55, Z + 16.2), [u[0], u[1], 0])
     }
   }
 
@@ -652,11 +685,26 @@ function build(detail: boolean): Mat[] {
     for (let g = 0; g < 4; g++) {
       const v: XY = [[1, 0], [0, 1], [-1, 0], [0, -1]][g] as XY
       const at = frame(c, v)
-      const a = 3.72
-      quadN(teal, at(a, 0.8, Z + 2.2), at(a, -0.8, Z + 2.2), at(a, -0.8, Z + 6.0), at(a, 0.8, Z + 6.0), [v[0], v[1], 0])
-      // gable over each face of the roof's first tier
-      const g0 = at(a + 0.42, -1.9, Z + 7.8), g1 = at(a + 0.42, 1.9, Z + 7.8), g2 = at(a + 0.42 - 0.9, 0, Z + 10.4)
+      // 6 cm proud of the wall (it was 2 cm and flickered; in the low model
+      // the wall is battered, 3.8 m at the foot to 3.7 m at Z + 7)
+      const a = (z: number) => (detail ? 3.7 : 3.8 - (0.1 * (z - Z)) / 7) + 0.06
+      quadN(teal, at(a(Z + 2.2), 0.8, Z + 2.2), at(a(Z + 2.2), -0.8, Z + 2.2), at(a(Z + 6.0), -0.8, Z + 6.0), at(a(Z + 6.0), 0.8, Z + 6.0), [v[0], v[1], 0])
+      // gable over each face of the roof's first tier: a wedge back into the
+      // roof (it was a lone plate standing 0.44 m off the roof, open behind)
+      const g0 = at(3.72 + 0.42, -1.9, Z + 7.8), g1 = at(3.72 + 0.42, 1.9, Z + 7.8), g2 = at(3.72 + 0.42 - 0.9, 0, Z + 10.4)
+      const h0 = at(3.4, -1.9, Z + 7.8), h1 = at(3.4, 1.9, Z + 7.8), h2 = at(2.4, 0, Z + 10.4)
       triN(pale, g0, g1, g2, [v[0], v[1], 0])
+      const nl = at(0, -1, 1), nr = at(0, 1, 1), o0 = at(0, 0, 0)
+      const L: V3 = [nl[0] - o0[0], nl[1] - o0[1], 1], R: V3 = [nr[0] - o0[0], nr[1] - o0[1], 1]
+      if (detail) {
+        quadN(pale, g0, g2, h2, h0, L)
+        quadN(pale, g1, h1, h2, g2, R)
+      } else {
+        // low model (byte budget): two sides meeting at the back of the base
+        const hb = at(3.4, 0, Z + 7.8)
+        triN(pale, g0, g2, hb, L)
+        triN(pale, g1, hb, g2, R)
+      }
     }
   }
 

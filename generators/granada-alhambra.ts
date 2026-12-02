@@ -90,6 +90,22 @@
  * 0xdcb88e; Charles V's sandstone 0xdcc9a6 with pale stone columns; the
  * tiled roofs terracotta.
  *
+ * Fix pass (flicker, floating, open faces): Charles V's piano nobile
+ * windows on the wall in a frame ring (they and their filled frames hung
+ * 0.3 m off it and flickered), the courses, string course, entablature,
+ * pilasters and portal as proud courses without buried back faces and
+ * closed underneath, the cornice closed above and below, the galleries'
+ * floor and roof run back to the court wall (an open ring down into them),
+ * the ridge's inner slope fitted to the ridge rectangle (corner holes and a
+ * 5 cm slit in the low model); the Nasrid roofs face out whichever way the
+ * OSM ring runs (on clockwise rings they faced in and down, open to the
+ * sky); the low model's wall merlons double-sided plates and its tower
+ * merlons closed blocks; the Justicia's arch on its tower's face (the
+ * circuit wall no longer stands across it) and the Vino's on its skewed
+ * face; the Partal's lean-to and lintel closed. Pieces on the plateau stand
+ * on the map's ground, not on y = 0: `floating.ts` lists them, a
+ * terrain-aware check finds none.
+ *
  * Doubts: the terrain is the map's 10 m grid, so the walls' feet follow it
  * only roughly on the steep north side. The Nasrid halls are drawn from
  * their OSM outlines with one roof form each; the Partal's tower and
@@ -199,18 +215,23 @@ function merlonLine(p: Part, a: XY, b: XY, z: number, t: number, pitch: number, 
   for (let k = 0; k < n; k++) {
     const s = (L - (n - 1) * pitch) / 2 + k * pitch
     const c: XY = [a[0] + u[0] * s, a[1] + u[1] * s]
-    if (cheap) merlon2(p, c, u, 0.7, t, z, 1.8)
+    if (cheap) merlonPlate(p, c, u, 0.7, z, 1.8)
     else obox(p, c, u, 0.55, t / 2, z, z + 1.6, true)
   }
 }
 
-/** A cheap merlon for the low model: its two faces and its top. */
-function merlon2(p: Part, c: XY, u: XY, hw: number, t: number, z: number, h: number) {
+/**
+ * A cheap merlon for the low model's walls: a plate on the wall's middle line
+ * drawn from both sides (the old two faces and a top were open at the ends).
+ */
+function merlonPlate(p: Part, c: XY, u: XY, hw: number, z: number, h: number) {
   const v: XY = [-u[1], u[0]]
-  const P4 = (su: number, sv: number, zz: number): V3 => [c[0] + u[0] * hw * su + v[0] * t / 2 * sv, c[1] + u[1] * hw * su + v[1] * t / 2 * sv, zz]
-  qf(p, P4(-1, 1, z), P4(1, 1, z), P4(1, 1, z + h), P4(-1, 1, z + h), [v[0], v[1], 0])
-  qf(p, P4(1, -1, z), P4(-1, -1, z), P4(-1, -1, z + h), P4(1, -1, z + h), [-v[0], -v[1], 0])
-  qf(p, P4(-1, -1, z + h), P4(-1, 1, z + h), P4(1, 1, z + h), P4(1, -1, z + h), [0, 0, 1])
+  const A: V3 = [c[0] - u[0] * hw, c[1] - u[1] * hw, z], B: V3 = [c[0] + u[0] * hw, c[1] + u[1] * hw, z]
+  for (const s of [1, -1]) qf(p, A, B, [B[0], B[1], z + h], [A[0], A[1], z + h], [v[0] * s, v[1] * s, 0])
+}
+/** A corner merlon for the low model's towers: a closed block. */
+function merlon2(p: Part, c: XY, u: XY, hw: number, t: number, z: number, h: number) {
+  obox(p, c, u, hw, t / 2, z, z + h, true)
 }
 
 /** A wall along a polyline: each run stands from its lowest ground to H above its highest. */
@@ -221,6 +242,8 @@ function wall(P: Parts, pts: XY[], H: number, T: number, closed = false) {
     if (Math.min(a[0], b[0]) < X_MIN || Math.max(a[0], b[0]) > X_MAX || Math.min(a[1], b[1]) < Y_MIN || Math.max(a[1], b[1]) > Y_MAX) continue
     const L = Math.hypot(b[0] - a[0], b[1] - a[1])
     if (L < 0.5) continue
+    // the Puerta de la Justicia's outer face is its tower's own (the wall stood 1.3 m in front of the arch)
+    if (a[0] === 33.7 && a[1] === -96.6 && b[0] === 47.3 && b[1] === -99.4) continue
     // long runs are split so the wall follows the slope
     const k = Math.max(1, Math.ceil(L / (P.detail ? 12 : 40)))
     for (let s = 0; s < k; s++) {
@@ -329,12 +352,24 @@ function towers(P: Parts) {
   tower(P, R['way/283661651'], 11) // Puerta del Vino
   tower(P, R['way/1483011129'], 12) // Rocas
   // the horseshoe arch of the Puerta de la Justicia (its outer face, to the south-west)
+  // (both on their towers' real faces: the Vino's ran into its skewed face and flickered)
   const jr = R['way/92528709'], [jlo] = gRange(jr)
   const jc: XY = [jr.reduce((s, q) => s + q[0], 0) / jr.length, jr.reduce((s, q) => s + q[1], 0) / jr.length]
-  horseshoe(P, [jc[0] - 2, jc[1] - 8.3], [0, -1], 2.4, jlo + 4.0)
+  const jf = onFace(jr[1], jr[2], [jc[0] - 2, jc[1] - 8.3], 0, jc)
+  horseshoe(P, jf.c, jf.n, 2.4, jlo + 4.0)
   const wr = R['way/283661651'], [wlo] = gRange(wr)
   const wc: XY = [wr.reduce((s, q) => s + q[0], 0) / wr.length, wr.reduce((s, q) => s + q[1], 0) / wr.length]
-  horseshoe(P, [wc[0], wc[1] - 4.6], [0, -1], 1.6, wlo + 3.4)
+  const wf = onFace(wr[6], wr[0], [wc[0], wc[1] - 4.6], 0, wc)
+  horseshoe(P, wf.c, wf.n, 1.6, wlo + 3.4)
+}
+
+/** The point of plan edge a→b nearest q, and the edge's normal pointing away from the ring's centre `in`. */
+function onFace(a: XY, b: XY, q: XY, off: number, inside: XY): { c: XY; n: XY } {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
+  let n: XY = [u[1], -u[0]]
+  if ((inside[0] - a[0]) * n[0] + (inside[1] - a[1]) * n[1] > 0) n = [-n[0], -n[1]]
+  const t = (q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1]
+  return { c: [a[0] + u[0] * t + n[0] * off, a[1] + u[1] * t + n[1] * off], n }
 }
 
 /** A horseshoe-arched opening, flat on a wall facing n, with a pale frame. */
@@ -368,9 +403,12 @@ function nasrid(P: Parts) {
     let cap: [number, number, number][] = []
     try { cap = ri.every((q) => Number.isFinite(q[0]) && Number.isFinite(q[1])) ? earcut(ri) : [] } catch { cap = [] }
     if (!cap.length) { prism(P.ti, r, ze, ze + 0.15, true); continue }
+    // the slopes face out and up whichever way the OSM ring runs (on clockwise rings they faced
+    // in and down, so the map culled them and the hall stood open to the sky)
+    const sg = r.reduce((t, a, i) => { const b = r[(i + 1) % r.length]; return t + a[0] * b[1] - b[0] * a[1] }, 0) > 0 ? 1 : -1
     for (let i = 0; i < r.length; i++) {
-      const j = (i + 1) % r.length
-      qf(P.ti, [r[i][0], r[i][1], ze], [r[j][0], r[j][1], ze], [ri[j][0], ri[j][1], ze + d * 0.6], [ri[i][0], ri[i][1], ze + d * 0.6], [r[j][1] - r[i][1], -(r[j][0] - r[i][0]), 1])
+      const j = (i + 1) % r.length, L = Math.hypot(r[j][0] - r[i][0], r[j][1] - r[i][1]) || 1
+      qf(P.ti, [r[i][0], r[i][1], ze], [r[j][0], r[j][1], ze], [ri[j][0], ri[j][1], ze + d * 0.6], [ri[i][0], ri[i][1], ze + d * 0.6], [(sg * (r[j][1] - r[i][1])) / L, (-sg * (r[j][0] - r[i][0])) / L, 1])
     }
     for (const [a, b, c] of cap) tf(P.ti, [ri[a][0], ri[a][1], ze + d * 0.6], [ri[b][0], ri[b][1], ze + d * 0.6], [ri[c][0], ri[c][1], ze + d * 0.6], [0, 0, 1])
   }
@@ -389,7 +427,14 @@ function carlosV(P: Parts) {
   const Rc = 15.2, Rw = 19.4, N = detail ? 32 : 12
   // outer walls and cornice
   prism(sa, sq, base, EA - 0.8, false)
-  prism(sa, insetRing(sq, -0.4), EA - 0.8, EA, false)
+  // the cornice: a band 0.4 proud, closed on top and underneath (it was open both ways)
+  { const so = insetRing(sq, -0.4)
+    prism(sa, so, EA - 0.8, EA, false)
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4
+      qf(sa, [sq[i][0], sq[i][1], EA], [sq[j][0], sq[j][1], EA], [so[j][0], so[j][1], EA], [so[i][0], so[i][1], EA], [0, 0, 1])
+      qf(sa, [sq[i][0], sq[i][1], EA - 0.8], [sq[j][0], sq[j][1], EA - 0.8], [so[j][0], so[j][1], EA - 0.8], [so[i][0], so[i][1], EA - 0.8], [0, 0, -1])
+    } }
   // the court wall (inside the gallery): a ring facing the court
   const ring = (r: number, n: number, rot = 0): XY[] => Array.from({ length: n }, (_, i) => { const t = rot + (2 * Math.PI * i) / n; return [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)] as XY })
   const rw = ring(Rw, N)
@@ -413,13 +458,22 @@ function carlosV(P: Parts) {
   }
   // inner slope from the ridge square down to the gallery wall ring: fan per ring segment to its nearest ridge point
   const toSq = (q: XY): XY => {
-    const dx = q[0] - c[0], dy = q[1] - c[1], s = Math.max(Math.abs(dx), Math.abs(dy)) || 1
-    const h = (rs[1][0] - rs[0][0]) / 2
-    return [c[0] + (dx / s) * h, c[1] + (dy / s) * h]
+    // onto the ridge rectangle itself (62.5 × 62.6: a square's half-width left a 5 cm slit along two ridges)
+    const hx = (rs[1][0] - rs[0][0]) / 2, hy = (rs[2][1] - rs[1][1]) / 2, cx = (rs[0][0] + rs[1][0]) / 2, cy = (rs[1][1] + rs[2][1]) / 2
+    const dx = q[0] - cx, dy = q[1] - cy, s = Math.max(Math.abs(dx) / hx, Math.abs(dy) / hy) || 1
+    return [cx + dx / s, cy + dy / s]
   }
   for (let i = 0; i < N; i++) {
     const j = (i + 1) % N, A = rw[i], B = rw[j], As = toSq(A), Bs = toSq(B)
-    qf(ti, [B[0], B[1], EA], [A[0], A[1], EA], [As[0], As[1], RI], [Bs[0], Bs[1], RI], [A[0] - c[0], A[1] - c[1], 3].map((v, k) => (k < 2 ? -v : v)) as V3)
+    const h: V3 = [c[0] - A[0], c[1] - A[1], 3]
+    // where the segment's ends fall on two sides of the ridge square, run the ridge through its corner
+    // (in the low model the corners were cut off, leaving a hole at each corner of the ridge)
+    const corner = rs.find((k) => Math.abs(As[0] - Bs[0]) > 1e-3 && Math.abs(As[1] - Bs[1]) > 1e-3 && (Math.abs(k[0] - As[0]) < 1e-3 || Math.abs(k[1] - As[1]) < 1e-3) && (Math.abs(k[0] - Bs[0]) < 1e-3 || Math.abs(k[1] - Bs[1]) < 1e-3))
+    if (corner) {
+      tf(ti, [B[0], B[1], EA], [A[0], A[1], EA], [As[0], As[1], RI], h)
+      tf(ti, [B[0], B[1], EA], [As[0], As[1], RI], [corner[0], corner[1], RI], h)
+      tf(ti, [B[0], B[1], EA], [corner[0], corner[1], RI], [Bs[0], Bs[1], RI], h)
+    } else qf(ti, [B[0], B[1], EA], [A[0], A[1], EA], [As[0], As[1], RI], [Bs[0], Bs[1], RI], h)
   }
   void ridge
   // the two orders of columns round the court and their entablatures
@@ -431,13 +485,15 @@ function carlosV(P: Parts) {
     }
   }
   for (const [z0, z1] of [[F + 7.6, F + 9.0], [F + 16.0, EA]]) {
-    const ro = ring(Rc + 0.55, N), ri2 = ring(Rc - 0.45, N)
+    const ri2 = ring(Rc - 0.45, N)
     for (let i = 0; i < N; i++) {
       const j = (i + 1) % N
       qf(mb, [ri2[i][0], ri2[i][1], z0], [ri2[j][0], ri2[j][1], z0], [ri2[j][0], ri2[j][1], z1], [ri2[i][0], ri2[i][1], z1], [c[0] - ri2[i][0], c[1] - ri2[i][1], 0])
       // the gallery ceiling from the entablature back to the wall
       qf(sa, [ri2[j][0], ri2[j][1], z0], [ri2[i][0], ri2[i][1], z0], [rw[i][0], rw[i][1], z0], [rw[j][0], rw[j][1], z0], [0, 0, -1])
-      qf(mb, [ri2[i][0], ri2[i][1], z1], [ri2[j][0], ri2[j][1], z1], [ro[j][0], ro[j][1], z1], [ro[i][0], ro[i][1], z1], [0, 0, 1])
+      // its top runs back to the gallery wall: the upper gallery's floor, and over it the gallery's roof
+      // (both stopped at the entablature, an open ring down into the galleries)
+      qf(mb, [ri2[i][0], ri2[i][1], z1], [ri2[j][0], ri2[j][1], z1], [rw[j][0], rw[j][1], z1], [rw[i][0], rw[i][1], z1], [0, 0, 1])
     }
   }
   // the gallery floor of the upper storey is the lower ceiling; the balustrade between the upper columns
@@ -454,29 +510,44 @@ function carlosV(P: Parts) {
       const m = at(s, d)
       qf(p, [m[0] - u[0] * hw, m[1] - u[1] * hw, z0], [m[0] + u[0] * hw, m[1] + u[1] * hw, z0], [m[0] + u[0] * hw, m[1] + u[1] * hw, z1], [m[0] - u[0] * hw, m[1] - u[1] * hw, z1], [n[0], n[1], 0])
     }
+    /** A frame ring flat on the wall round an opening (a filled panel under the glass flickered with it). */
+    const frame = (p: Part, s: number, ho: number, hi: number, zo0: number, zi0: number, zi1: number, zo1: number, d: number) => {
+      const m = at(s, d), Q = (a: number, z: number): V3 => [m[0] + u[0] * a, m[1] + u[1] * a, z]
+      for (const [a0, a1, z0, z1] of [[-ho, -hi, zo0, zo1], [hi, ho, zo0, zo1], [-hi, hi, zo0, zi0], [-hi, hi, zi1, zo1]]) qf(p, Q(a0, z0), Q(a1, z0), Q(a1, z1), Q(a0, z1), [n[0], n[1], 0])
+    }
+    /** A course standing d proud of the wall along s0..s1: no back face (it was buried in the wall, coplanar with the next course's), closed underneath if `bot`. */
+    const proud = (p: Part, s0: number, s1: number, d: number, z0: number, z1: number, bot: boolean, top = true) => {
+      const A = at(s0, 0), B = at(s1, 0), C = at(s1, d), D = at(s0, d)
+      const V = (q: XY, z: number): V3 => [q[0], q[1], z]
+      qf(p, V(D, z0), V(C, z0), V(C, z1), V(D, z1), [n[0], n[1], 0])
+      qf(p, V(A, z0), V(D, z0), V(D, z1), V(A, z1), [-u[0], -u[1], 0])
+      qf(p, V(C, z0), V(B, z0), V(B, z1), V(C, z1), [u[0], u[1], 0])
+      if (top) qf(p, V(A, z1), V(D, z1), V(C, z1), V(B, z1), [0, 0, 1])
+      if (bot) qf(p, V(A, z0), V(B, z0), V(C, z0), V(D, z0), [0, 0, -1])
+    }
     // rustication: projecting courses on the ground storey (each course in detail, a plinth and bands in low)
     const courses = detail ? [F + 0.0, F + 1.35, F + 2.7, F + 4.05, F + 5.4, F + 6.75] : [F + 4.0]
-    for (const z of courses) { const m = at(L / 2, 0.15); obox(sa, m, u, L / 2 + 0.15, 0.15, z, z + (detail ? 1.05 : 1.2), true) }
+    for (const z of courses) proud(sa, -0.15, L + 0.15, 0.3, z, z + (detail ? 1.05 : 1.2), z > F)
     // the string course between the storeys, the entablature under the cornice
-    { const m = at(L / 2, 0.3); obox(mb, m, u, L / 2 + 0.3, 0.3, F + 8.2, F + 9.0, true) }
-    if (detail) { const m = at(L / 2, 0.2); obox(mb, m, u, L / 2 + 0.2, 0.2, EA - 1.6, EA - 0.8, true) }
+    proud(mb, -0.3, L + 0.3, 0.6, F + 8.2, F + 9.0, true)
+    if (detail) proud(mb, -0.2, L + 0.2, 0.4, EA - 1.6, EA - 0.8, true)
     // the bays: pilasters between them, a big window with a pediment in each (alternating triangle and segment)
     const nb = 8, bw = L / nb
     for (let i = 0; i <= nb; i++) {
       if (!detail && i % 2) continue
-      const m = at(i * bw, 0.25)
-      obox(sa, m, u, detail ? 0.45 : 0.55, 0.25, F + 9.0, EA - 1.6, false)
+      const hw = detail ? 0.45 : 0.55
+      proud(sa, i * bw - hw, i * bw + hw, 0.5, F + 9.0, EA - 1.6, false, !detail) // closed on top where no entablature covers it
     }
     for (let i = 0; i < nb; i++) {
       const s = (i + 0.5) * bw
       if (Math.abs(s - L / 2) < 6) continue
       if (!detail && (i === 1 || i === 6)) continue
-      // ground storey: a square window set in the rustication
-      flat(win, s, 0.85, F + 2.4, F + 5.4, 0.32)
-      // piano nobile: tall window, pale frame, pediment
-      flat(mb, s, 1.35, F + 10.2, F + 14.9, 0.27)
-      flat(win, s, 1.0, F + 10.5, F + 14.4, 0.3)
-      const c = at(s, 0.3)
+      // ground storey: a square window on the face of the rustication
+      flat(win, s, 0.85, F + 2.4, F + 5.4, 0.36)
+      // piano nobile: tall window on the wall in its pale frame, pediment (they hung 0.3 m off the wall)
+      frame(mb, s, 1.35, 1.0, F + 10.2, F + 10.5, F + 14.4, F + 14.9, 0.06)
+      flat(win, s, 1.0, F + 10.5, F + 14.4, 0.06)
+      const c = at(s, 0.06)
       if (i % 2 === 0 || !detail) {
         tf(mb, [c[0] - u[0] * 1.6, c[1] - u[1] * 1.6, F + 14.9], [c[0] + u[0] * 1.6, c[1] + u[1] * 1.6, F + 14.9], [c[0], c[1], F + 16.0], [n[0], n[1], 0])
       } else {
@@ -484,13 +555,12 @@ function carlosV(P: Parts) {
         for (let k = 0; k <= 4; k++) { const t = Math.PI * (1 - k / 4); arc.push([c[0] + u[0] * 1.6 * Math.cos(t), c[1] + u[1] * 1.6 * Math.cos(t), F + 14.9 + 0.8 * Math.sin(t)]) }
         for (let k = 0; k < 4; k++) tf(mb, [c[0], c[1], F + 14.9], arc[k], arc[k + 1], [n[0], n[1], 0])
       }
-      if (detail) flat(win, s, 0.55, F + 6.4, F + 7.5, 0.32) // the mezzanine light over the lower window
+      if (detail) flat(win, s, 0.55, F + 6.4, F + 7.5, 0.36) // the mezzanine light over the lower window
     }
     // the portal: a pale frame, columns, a dark arch
-    const m = at(L / 2, 0.3)
-    obox(mb, m, u, 5.5, 0.3, F, F + 15.5, true)
-    flat(win, L / 2, 1.8, F, F + 6.5, 0.61)
-    flat(win, L / 2, 1.3, F + 10.2, F + 14.4, 0.61)
+    proud(mb, L / 2 - 5.5, L / 2 + 5.5, 0.6, F, F + 15.5, false)
+    flat(win, L / 2, 1.8, F, F + 6.5, 0.66)
+    flat(win, L / 2, 1.3, F + 10.2, F + 14.4, 0.66)
   }
 }
 
@@ -513,7 +583,7 @@ function partal(P: Parts) {
   // the portico: five arches facing south
   const y = 74, z0 = hi - 0.5
   for (let k = 0; k <= 5; k++) obox(pl, [158 + k * 3.6, y - 0.4], [1, 0], 0.35, 0.4, z0, hi + 5.2, false)
-  obox(pl, [167, y - 0.4], [1, 0], 9.4, 0.45, hi + 5.2, hi + 6.6, true)
+  obox(pl, [167, y - 0.4], [1, 0], 9.4, 0.45, hi + 5.2, hi + 6.6, true, true) // the lintel, closed underneath
   for (let k = 0; k < 5; k++) {
     const m = 159.8 + k * 3.6
     const seg = detail ? 8 : 3
@@ -522,7 +592,9 @@ function partal(P: Parts) {
     void pts
   }
   qf(win, [158, y - 0.05, z0], [176, y - 0.05, z0], [176, y - 0.05, hi + 5.2], [158, y - 0.05, hi + 5.2], [0, -1, 0])
-  qf(ti, [157.5, y - 1, hi + 6.6], [176.5, y - 1, hi + 6.6], [176.5, y + 0.2, hi + 7.4], [157.5, y + 0.2, hi + 7.4], [0, -1, 1])
+  // the portico's lean-to, from the lintel's front edge (it overhung it open underneath), its ends closed
+  qf(ti, [157.6, y - 0.85, hi + 6.6], [176.4, y - 0.85, hi + 6.6], [176.4, y + 0.2, hi + 7.4], [157.6, y + 0.2, hi + 7.4], [0, -1, 1])
+  for (const x of [157.6, 176.4]) tf(pl, [x, y - 0.85, hi + 6.6], [x, y + 0.2, hi + 7.4], [x, y + 0.2, hi + 6.6], [x < 167 ? -1 : 1, 0, 0])
 }
 
 if (import.meta.main) {

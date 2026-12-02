@@ -49,20 +49,43 @@
  *   1.1 m detail) in two stone tones with a small lip, jittered in the detail
  *   model; the stair landings are raised platforms on each terrace; the
  *   front platform is three plain stepped blocks.
- * Terrain: see the report; the site is a level plaza in the photos.
+ * Terrain: the site is a level plaza in the photos; see Fixes.
  * Look-only: none.
  * Doubts: the east and south faces are less photographed; drawn like the
  *   north. The lower stair's split flights are simplified to one flight.
+ *
+ * Fixes (2026-12 sweep):
+ *  - The map's ground: Mapterhorn is z12 only here (about 18 m a pixel, a
+ *    global DEM) and it holds a blurred copy of the pyramid itself, a 55 m
+ *    mound that spills past the footprint (`terrain.ts grid -98.8435408
+ *    19.6924073 140 10 --bearing 15.5 --zoom 12`): the ground just outside
+ *    reads 7-10 m on the west front but 1-2 m on the east. The real plaza
+ *    is level (photos 1-3). The map puts y = 0 on the low east side, so the
+ *    west foot, the front platform and the first flight sank up to 8.5 m
+ *    (8431 of 17243 m² of visible tops under the ground). Elevation stays
+ *    0. As at havana-capitolio, the pyramid stands LIFT = 8.8 m up on a
+ *    plain stone plinth that carries the base's, the front platform's and
+ *    the first flight's outlines down to y = 0; on the map it is in the
+ *    ground on the west and shows as a plain base up to about 7 m on the
+ *    east. Heights in this file are above the plaza (the plinth's top). If
+ *    the map gets a finer DEM here, LIFT should go back to 0.
+ *  - The landings' terrace-stone tops were 0.02 m slabs on the platform
+ *    blocks and flickered; each is now one top, a platform-stone border
+ *    round a terrace-stone field. The flights up the front platform ended
+ *    with their last riser on the next level's lip face (the detail's
+ *    flicker); they now run up to that face.
  */
 import { Part, type V3 } from './mesh'
 import { finish } from './palette'
-import { annulus, box, crect, fan, quadN, saveLods, triN, type Mat } from './chichen-itza-el-castillo'
+import { annulus, box, crect, extrude, fan, prism, quadN, saveLods, triN, type Mat, type XY } from './chichen-itza-el-castillo'
 
 // tiers: [z top, half width at the foot of the talud]; OSM 3373276/75/77/78
 const Z = [0, 16.25, 32.5, 48.75, 61, 65]
 const B = [112.5, 84.4, 56.3, 31.6, 18.6, 14.0] // B[k] = foot of tier k; B[5] = top platform (photo 4: 28 m)
 const LEDGES = [8, 6, 5, 3] // terrace depth above each body (photo 4)
 const RISERS = [1.6, 2.2, 3.2, 2.6] // the dark near-vertical riser under each terrace (photos 1, 4)
+/** How far the pyramid stands above y = 0 on its plinth (see Fixes: the map's ground). */
+const LIFT = 8.8
 
 /** Deterministic jitter for the rough stone. */
 function rnd(a: number, b: number) {
@@ -180,8 +203,10 @@ function build(detail: boolean): Mat[] {
   const st = (h: number) => (detail ? Math.round(h / 0.3) : Math.max(4, Math.round(h / 1.2)))
   // front platform's broad stair from the plaza to its first level, then up the levels
   flight(-125, 0, -118.5, 4, 11, st(4))
-  flight(-118.2, 4, -114, 8, 8, st(4))
-  flight(-113.7, 8, -110, 12, 6, st(4))
+  // each up to the face of the next level's lip (0.3 m out), so its last
+  // riser doesn't lie on the lip's face
+  flight(-118.2, 4, -114.3, 8, 8, st(4))
+  flight(-113.7, 8, -110.3, 12, 6, st(4))
   // the lower body: from the platform top to the first terrace
   flight(-B[1] - LEDGES[0] - 3.2, 12, -B[1] - LEDGES[0] + 0.3, Z[1], 7, st(4.25))
   // bodies two to four, each from the terrace below to the next terrace
@@ -195,11 +220,25 @@ function build(detail: boolean): Mat[] {
   for (let k = 1; k < 5; k++) {
     const xa = -(B[k] + (k < 5 ? LEDGES[k - 1] : 0)) + 0.2, xb = -B[k] + 0.2
     const hw = (k === 1 ? 7 : 4.5) + 2.2
-    box(plat, xa, xb, -hw, hw, Z[k], Z[k] + 0.7)
-    box(ledge, xa + 0.2, xb, -hw + 0.2, hw - 0.2, Z[k] + 0.7, Z[k] + 0.72)
+    // walls, then the top: a platform-stone border round a terrace-stone
+    // field in one plane (they had been stacked 0.02 m apart)
+    prism(plat, [crect((xa + xb) / 2, 0, (xb - xa) / 2, hw, Z[k]), crect((xa + xb) / 2, 0, (xb - xa) / 2, hw, Z[k] + 0.7)], false)
+    const o = crect((xa + xb) / 2, 0, (xb - xa) / 2, hw, Z[k] + 0.7), i = crect((xa + 0.2 + xb) / 2, 0, (xb - xa - 0.2) / 2, hw - 0.2, Z[k] + 0.7)
+    annulus(plat, o, i)
+    fan(ledge, i, true)
   }
   // a small cap on the top platform's centre (the restored temple base)
   box(ledge, -4, 4, -4, 4, Z[5], Z[5] + 0.4)
+
+  // ---- the plinth for the map's ground (see Fixes): everything above is
+  // lifted by LIFT, and plain walls carry the base's, the front platform's
+  // and the first flight's outlines down to y = 0. No tops: what stands on
+  // them covers them.
+  for (const p of [stone, stone2, ledge, riser, stair, plat]) for (let i = 1; i < p.pos.length; i += 3) p.pos[i] += LIFT
+  const rect = (x0: number, x1: number, y0: number, y1: number): XY[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+  extrude(plat, rect(-B[0], B[0], -B[0], B[0]), 0, LIFT, false, false)
+  extrude(plat, rect(FP[0][0], -100, -FP[0][1], FP[0][1]), 0, LIFT, false, false)
+  extrude(plat, rect(-125, -117, -11.9, 11.9), 0, LIFT, false, false)
 
   return [
     { part: stone, material: finish('sun-pyramid-stone', 0xa9a397) },

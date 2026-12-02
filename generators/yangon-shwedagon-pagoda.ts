@@ -45,10 +45,16 @@
  * Look-only: none.
  * Doubts: the plinth's height (6.1 m, OSM) is not visible in any photo
  *   behind the shrines; the hti's shape is simplified from one photo.
+ * Fix pass (2026-12, flicker / floating / see-through sweep): the shrines'
+ *   green niches stand 6 cm proud (they were 2 cm and flickered); in the low
+ *   model they sit square to the run they are on, also where it turns; the
+ *   four larger ring stupas of the low model get their base block (they
+ *   floated 3.1 m over the plinth); the low shrine run's gilded cornice is
+ *   closed below; the hti and its spike are capped (slits under the orb).
  */
 import { Part, type V3 } from './mesh'
 import { finish } from './palette'
-import { fan, latheFlat, latheSmooth, obox, quadN, redent, saveLods, stack, type Mat, type XY } from './bangkok-wat-arun'
+import { box, fan, latheFlat, latheSmooth, obox, quadN, redent, saveLods, stack, type Mat, type XY } from './bangkok-wat-arun'
 
 const STUPA_TOP = 99
 
@@ -93,15 +99,15 @@ function alongOct(oct: XY[], step: number, gap: number): XY[] {
   return out
 }
 
-/** A wall strip of half-depth hd along a polyline, from z0 to z1, each segment a box. */
-function run(p: Part, path: XY[], hd: number, z0: number, z1: number) {
+/** A wall strip of half-depth hd along a polyline, from z0 to z1, each segment a box (closed below if `bottom`). */
+function run(p: Part, path: XY[], hd: number, z0: number, z1: number, bottom = false) {
   for (let i = 0; i < path.length - 1; i++) {
     const a = path[i], b = path[i + 1]
     const L = Math.hypot(b[0] - a[0], b[1] - a[1])
     if (L < 1e-3) continue
     const u: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
     const c: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-    obox(p, c, u, L / 2 + hd * 0.6, hd, z0, z1)
+    obox(p, c, u, L / 2 + hd * 0.6, hd, z0, z1, bottom)
   }
 }
 
@@ -206,8 +212,10 @@ function build(detail: boolean): Mat[] {
     smooth(gold, [[3.9, 72.4], [4.0, 73.8], [3.85, 75.6], [3.4, 77.8], [2.8, 80.0], [2.1, 82.4], [1.5, 84.4], [1.15, 85.4]], SEG)
     // the hti: tiered umbrella of openwork, then the vane and the diamond orb
     const hs = detail ? 16 : 10
-    latheFlat(hti, 0, 0, [[1.15, 85.4], [2.3, 86.4], [2.6, 87.2], [2.2, 87.6], [2.25, 88.4], [1.8, 88.8], [1.85, 89.6], [1.4, 90.0], [1.4, 90.8], [0.9, 91.2], [0.8, 92.2], [0.4, 92.6]], hs, 0, false)
-    latheFlat(hti, 0, 0, [[0.4, 92.6], [0.25, 95.0], [0.15, 97.6]], 6, 0, false)
+    latheFlat(hti, 0, 0, [[1.15, 85.4], [2.3, 86.4], [2.6, 87.2], [2.2, 87.6], [2.25, 88.4], [1.8, 88.8], [1.85, 89.6], [1.4, 90.0], [1.4, 90.8], [0.9, 91.2], [0.8, 92.2], [0.4, 92.6]], hs, 0, true)
+    // (both capped: the six-sided spike left slits in the umbrella's open top,
+    // and its own open top showed under the orb)
+    latheFlat(hti, 0, 0, [[0.4, 92.6], [0.25, 95.0], [0.15, 97.6]], 6, 0, true)
     // vane: a flat flag, both sides
     {
       const a: V3 = [0.15, 0, 93.6], b: V3 = [1.8, 0, 94.6], c: V3 = [1.6, 0, 95.6], d: V3 = [0.15, 0, 96.2]
@@ -228,6 +236,9 @@ function build(detail: boolean): Mat[] {
       stack([[z0, 1.7 * s, goldDeep], [z0 + 2.2 * s, 1.6 * s, goldDeep], [z0 + 2.2 * s, 1.35 * s, goldDeep]], (w, z) => redent(x, y, w, z, 0, 0))
       latheFlat(gold, x, y, [[1.25 * s, z0 + 2.2 * s], [1.3 * s, z0 + 3.4 * s], [1.0 * s, z0 + 4.8 * s], [0.5 * s, z0 + 5.8 * s], [0.42 * s, z0 + 6.8 * s], [0.15 * s, z0 + 10.0 * s], [0, z0 + 12.8 * s]], n, Math.PI / 8)
     } else {
+      // the four larger stupas stand outside the low model's base band: their
+      // own base block (they used to float 3.1 m over the plinth)
+      if (s > 1) box(goldDeep, x - 1.7 * s, x + 1.7 * s, y - 1.7 * s, y + 1.7 * s, z0, z0 + 2.0 * s)
       latheFlat(gold, x, y, [[1.3 * s, z0 + 2.0 * s], [0, z0 + 12.8 * s]], 4, Math.PI / 4, false)
     }
   }
@@ -247,11 +258,29 @@ function build(detail: boolean): Mat[] {
   {
     const path: XY[] = [[55.6, 13.0], [55.6, 32.0], [52.8, 45.6], [46.2, 52.4]]
     const pts = alongOct(path, 4.3, 13.0)
+    // the outward normal of the low model's run segment nearest a point, and
+    // how far the point stands out from that segment's centre line
+    const segs = cornerRuns([[55.6, 11.2], ...path.slice(1)]).flatMap((r) => r.slice(0, -1).map((a, i) => [a, r[i + 1]] as [XY, XY]))
+    const runNormal = (x: number, y: number): [number, number, number] => {
+      let best = Infinity, n: [number, number, number] = [1, 0, 0]
+      for (const [a, b] of segs) {
+        const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy
+        const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2))
+        const d = Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t)
+        if (d < best) {
+          best = d
+          const L = Math.sqrt(L2), m: XY = [dy / L, -dx / L]
+          const o: XY = m[0] * (a[0] + b[0]) + m[1] * (a[1] + b[1]) > 0 ? m : [-m[0], -m[1]]
+          n = [o[0], o[1], (x - a[0]) * o[0] + (y - a[1]) * o[1]]
+        }
+      }
+      return n
+    }
     if (!detail) {
       // the ring as continuous gilded runs with green niches, spires above
       for (const r of cornerRuns([[55.6, 11.2], ...path.slice(1)])) {
         run(goldDeep, r, 1.55, 0, 4.2)
-        run(gold, r, 1.85, 4.2, 4.7)
+        run(gold, r, 1.85, 4.2, 4.7, true) // its overhang closed below
       }
     }
     for (const [x, y] of pts) {
@@ -261,7 +290,10 @@ function build(detail: boolean): Mat[] {
       const sq = (w: number, z: number) => redent(x, y, w, z, 0, 0)
       if (!detail) {
         latheFlat(gold, x, y, [[hw * 0.85, zb + 0.5], [0, zb + 8.4]], 4, Math.PI / 4, false)
-        const nx = out[0], ny = out[1], tx = -ny, ty = nx, f = hw + 0.02
+        // the niche 6 cm off the run's face, square to the run where it turns
+        // (it was 2 cm off and square to the nearer axis, cutting the run's
+        // slanted corner runs)
+        const [nx, ny, off] = runNormal(x, y), tx = -ny, ty = nx, f = 1.55 + 0.06 - off
         const P = (s: number, z: number): V3 => [x + nx * f + tx * s, y + ny * f + ty * s, z]
         quadN(green, P(-0.65, 0.6), P(0.65, 0.6), P(0.65, 3.3), P(-0.65, 3.3), [nx, ny, 0])
         continue
@@ -274,9 +306,9 @@ function build(detail: boolean): Mat[] {
         stack([[0, hw, goldDeep], [zb, hw, goldDeep], [zb, hw + 0.3, gold], [zb + 0.5, hw + 0.3, gold], [zb + 0.5, hw * 0.8, gold]], sq)
         latheFlat(gold, x, y, [[hw * 0.8, zb + 0.5], [hw * 0.4, zb + 3.0], [0, zb + 8.4]], 4, Math.PI / 4)
       }
-      // green niche on the outward face
+      // green niche on the outward face, 6 cm proud (it was 2 cm and flickered)
       const nx = out[0], ny = out[1], tx = -ny, ty = nx
-      const f = hw + 0.02
+      const f = hw + 0.06
       const P = (s: number, z: number): V3 => [x + nx * f + tx * s, y + ny * f + ty * s, z]
       quadN(green, P(-0.65, 0.6), P(0.65, 0.6), P(0.65, 3.3), P(-0.65, 3.3), [nx, ny, 0])
       if (detail) {

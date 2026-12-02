@@ -48,7 +48,7 @@
  *   foot 35.4 m from the centre, bearing.
  * Estimated (photo 1, scaled to the 55 m base): top platform 17.2 m, temple
  *   12.7 m square and 5.8 m tall, stair 9.2 m between balustrades 1.5 m
- *   wide, stair foot 28.3 m from the centre (the side stairs stay inside the
+ *   wide, stair foot 28.3 m from the centre (now 29.8, see Fixes) (the side stairs stay inside the
  *   terraces' silhouette in photo 1; OSM's outline reaches 35.4 m), doorway
  *   sizes; each terrace a talud leaning in 0.85 m over its lower half, then a
  *   vertical tablero band (photo 5) carrying a row of recessed panels.
@@ -57,12 +57,35 @@
  *   and 0.12 m recesses in the detail; the temple's serpent columns are
  *   square piers.
  * Terrain: Mapterhorn has only z12 here; it shows a 7 m slope across the
- *   site that the photos (a flat plaza) don't, so the check may find the
- *   south terraces under the drawn ground.
+ *   site that the photos (a flat plaza) don't. See Fixes.
  * Look-only: none.
  * Doubts: OSM's temple outline (9.5 m) is smaller than the photos show (about
  *   13 m); the photos are followed. The east and south faces are restored
  *   less than the north and west; the model draws all four restored.
+ *
+ * Fixes (2026-12 sweep):
+ *  - The map's ground: Mapterhorn is z12 only here (about 18 m a pixel, a
+ *    global DEM) and draws the plaza rising about 6 m from the north foot
+ *    to the south one (`terrain.ts grid -88.5686415 20.6829898 40 5
+ *    --bearing 24.1 --zoom 12`); the real plaza is level (photos 1-4). The
+ *    map puts y = 0 on the low north side, so the south stair's foot and the
+ *    lower south terraces sank up to 5 m (232 of 915 m² of visible tops
+ *    under the ground). Elevation stays 0. As at havana-capitolio, the
+ *    pyramid stands LIFT = 5.3 m up on a plain limestone plinth that
+ *    carries the base's, the stairs' and the serpent heads' outlines down to
+ *    y = 0: on the map it is in the ground on the south side and shows as a
+ *    plain base up to about 5 m on the north. Heights in this file are
+ *    above the plaza (the plinth's top). If the map gets a finer DEM here,
+ *    LIFT should go back to 0.
+ *  - The stairs' foot moved from 28.3 to 29.8 m out: at 28.3 every
+ *    terrace's lip stood up to 0.9 m out through the steps and the
+ *    balustrades (the jagged balustrade sides, and risers flickering on the
+ *    terrace faces). Now the steps stand at least 0.38 m clear of every lip.
+ *  - The detail's tablero panels were recesses drawn behind an unbroken band
+ *    face, so they never showed; the band now has an opening for each, and
+ *    each recess a head. The low model's flush panels stood 0.03 m off the
+ *    band and flickered; now 0.06 m. The temple frieze panels (detail),
+ *    0.02 m off the wall, now 0.06 m.
  */
 import { Part, writeGlb, type V3 } from './mesh'
 import { finish, type Swatch } from './palette'
@@ -232,13 +255,27 @@ const LIP = 0.15 // the tablero band stands this far out over the talud's top
 const D = (B0 - B9) / (N_T - 1) // inset from one terrace foot to the next (2.31 m)
 const ZT = N_T * H // 23.94, top platform
 const TOPH = B9 - LEAN + LIP + 0.12 // half top platform (8.6)
-const FOOT = 28.3 // stair foot, from the centre (photo 1: the side stairs stay inside the terraces' silhouette; OSM's outline reaches 35.4)
+const FOOT = 29.8 // stair foot, from the centre (photo 1: the side stairs stay inside the terraces' silhouette; OSM's outline reaches 35.4). 29.8, not 28.3, so the stair runs clear in front of every terrace's lip (see Fixes)
 const SW = 4.6 // half stair width between balustrades (photo 1: 9.2 m)
 const BW = 1.5 // balustrade width
 const TH = 6.35 // temple half width (photo 1: 12.7 m)
+/** How far the pyramid stands above y = 0 on its plinth (see Fixes: the map's ground). */
+const LIFT = 5.3
 
 /** Night: the pyramid is floodlit for the evening show; faces looking up barely. */
 const FLOOD = (_p: V3, n: V3) => (n[2] > 0.8 ? 0.15 : 0.7)
+
+/** The four sides as [outward, along] axes. */
+const SIDES: [XY, XY][] = ([[0, 1], [1, 0], [0, -1], [-1, 0]] as XY[]).map((u) => [u, [-u[1], u[0]] as XY])
+
+/** The tablero panels' spans along a side (as drawn below), sorted. */
+function panelSpans(bb: number): [number, number][] {
+  const start = SW + BW + 0.9, end = bb - 1.0
+  const n = Math.max(1, Math.round((end - start) / 3.4)), pw = (end - start) / n, w = pw - 0.7
+  const out: [number, number][] = []
+  for (const sgn of [-1, 1]) for (let q = 0; q < n; q++) { const s = sgn * (start + (q + 0.5) * pw); out.push([s - w / 2, s + w / 2]) }
+  return out.sort((a, b) => a[0] - b[0])
+}
 
 function build(detail: boolean): Mat[] {
   const lime = new Part() // terrace taluds and tableros: grey limestone
@@ -264,7 +301,22 @@ function build(detail: boolean): Mat[] {
     lime.loft([r0, r1])
     // the band's underside over the talud's top
     for (let i = 0; i < r1.length; i++) { const j = (i + 1) % r1.length; lime.quad(r1[i], r1[j], r1b[j], r1b[i]) }
-    lime.loft([r1b, r2])
+    if (!detail) lime.loft([r1b, r2])
+    else {
+      // the band's face with an opening for each recessed panel: chamfers
+      // whole, each side as strips round the openings
+      for (let i = 1; i < r1b.length; i += 2) { const j = (i + 1) % r1b.length; lime.quad(r1b[i], r1b[j], r2[j], r2[i]) }
+      const zp0 = zt + 0.18, zp1 = z1 - 0.48
+      for (const [u, v] of SIDES) {
+        const Q = (s: number, z: number): V3 => [u[0] * bb + v[0] * s, u[1] * bb + v[1] * s, z]
+        const N: V3 = [u[0], u[1], 0], e = bb - C
+        quadN(lime, Q(-e, zt), Q(e, zt), Q(e, zp0), Q(-e, zp0), N)
+        quadN(lime, Q(-e, zp1), Q(e, zp1), Q(e, z1 - 0.28), Q(-e, z1 - 0.28), N)
+        let s0 = -e
+        for (const [a, b] of panelSpans(bb)) { quadN(lime, Q(s0, zp0), Q(a, zp0), Q(a, zp1), Q(s0, zp1), N); s0 = b }
+        quadN(lime, Q(s0, zp0), Q(e, zp0), Q(e, zp1), Q(s0, zp1), N)
+      }
+    }
     for (let i = 0; i < r2.length; i++) { const j = (i + 1) % r2.length; lime.quad(r2[i], r2[j], r3[j], r3[i]) }
     lime.loft([r3, r4])
     if (k < N_T - 1) {
@@ -287,13 +339,15 @@ function build(detail: boolean): Mat[] {
           const s = sgn * (start + (q + 0.5) * pw)
           const cx = u[0] * bb + v[0] * s, cy = u[1] * bb + v[1] * s
           if (detail) {
-            // a real recess, 0.12 m deep: dark back, lit sill, shaded head
+            // a real recess, 0.12 m deep, behind an opening in the band's
+            // face: dark back, lit sill, shaded jambs and head
             const w = pw - 0.7, d = 0.12
             const P = (t: number, o: number, z: number): V3 => [cx + v[0] * t + u[0] * o, cy + v[1] * t + u[1] * o, z]
             quadN(panel, P(-w / 2, -d, zp0), P(w / 2, -d, zp0), P(w / 2, -d, zp1), P(-w / 2, -d, zp1), [u[0], u[1], 0])
-            quadN(ledge, P(-w / 2, 0.01, zp0), P(w / 2, 0.01, zp0), P(w / 2, -d, zp0), P(-w / 2, -d, zp0), [0, 0, 1])
-            for (const sg of [-1, 1]) quadN(panel, P(sg * w / 2, 0.01, zp0), P(sg * w / 2, -d, zp0), P(sg * w / 2, -d, zp1), P(sg * w / 2, 0.01, zp1), [-v[0] * sg, -v[1] * sg, 0])
-          } else wallPanel(panel, cx, cy, u, pw - 0.7, zp0, zp1, 0.03)
+            quadN(ledge, P(-w / 2, 0, zp0), P(w / 2, 0, zp0), P(w / 2, -d, zp0), P(-w / 2, -d, zp0), [0, 0, 1])
+            quadN(panel, P(-w / 2, 0, zp1), P(w / 2, 0, zp1), P(w / 2, -d, zp1), P(-w / 2, -d, zp1), [0, 0, -1])
+            for (const sg of [-1, 1]) quadN(panel, P(sg * w / 2, 0, zp0), P(sg * w / 2, -d, zp0), P(sg * w / 2, -d, zp1), P(sg * w / 2, 0, zp1), [-v[0] * sg, -v[1] * sg, 0])
+          } else wallPanel(panel, cx, cy, u, pw - 0.7, zp0, zp1, 0.06)
         }
       }
     }
@@ -427,10 +481,30 @@ function build(detail: boolean): Mat[] {
       if (detail) {
         for (const s of [-3.9, 0, 3.9]) {
           const x = u[0] * (TH + 0.05) + v[0] * s, y = u[1] * (TH + 0.05) + v[1] * s
-          wallPanel(panel, x, y, u, 2.2, ZT + 3.15, ZT + 4.3, 0.02)
+          wallPanel(panel, x, y, u, 2.2, ZT + 3.15, ZT + 4.3, 0.06)
         }
       }
     }
+  }
+
+  // ---- the plinth for the map's ground (see Fixes): everything above is
+  // lifted by LIFT and plain walls carry the pyramid's, the stairs' and the
+  // serpent heads' outlines down to y = 0. No tops: what stands on them
+  // covers them.
+  const parts = [lime, ledge, stair, temple, shade, panel]
+  for (const p of parts) for (let i = 1; i < p.pos.length; i += 3) p.pos[i] += LIFT
+  const wall = (ring: XY[]) => extrude(lime, ring, 0, LIFT, false, false)
+  wall(crect(0, 0, B0, B0, 0, C).map(([x, y]) => [x, y] as XY))
+  for (const [u, v] of SIDES) {
+    const P = (out: number, s: number): XY => [u[0] * out + v[0] * s, u[1] * out + v[1] * s]
+    const o = B0 - 0.5, fo = FOOT + 0.2, e = SW + BW
+    // the stair's foot and its balustrades, as one notched outline (CCW)
+    wall([P(o, e), P(o, -e), P(fo, -e), P(fo, -SW), P(FOOT, -SW), P(FOOT, SW), P(fo, SW), P(fo, e)])
+  }
+  for (const sg of [-1, 1]) {
+    // under the serpent heads at the north stair's foot
+    const cs = sg * (SW + BW / 2), hw = 0.95
+    wall([[cs - hw, FOOT - 0.2], [cs + hw, FOOT - 0.2], [cs + hw * 0.92, FOOT + 2.2], [cs - hw * 0.92, FOOT + 2.2]])
   }
 
   return [

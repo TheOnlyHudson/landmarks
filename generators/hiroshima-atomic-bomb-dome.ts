@@ -30,7 +30,7 @@
  *    way/1431530184 / 1431530185 / 1431530187 walls to 13.5 m,
  *    way/1431530186 / 1431530188 the north wing's walls (8.5 m),
  *    way/1431530189 the one-storey walls (4 m), way/1431530190 /
- *    1431530191 inner walls (no height; drawn 4 m).
+ *    1431530191 inner walls (not drawn: see the note near the end of build).
  *  - published: en.wikipedia — the dome 25 m; UNESCO (775): a ruin kept
  *    as it stood after 6 August 1945.
  *  - photo scaling (DXR's west views, the square block's 9.9 m face as the
@@ -216,9 +216,10 @@ function build(S: Sz) {
   // inner walls
   wallPath(stone, [[-3.2, 19.0], [-2.1, 9.8], [-0.6, 9.9], [-0.2, 5.8]], { bay: d ? 3.0 : 99, ow: 1.3, storeys: st1, top: low, th: 0.5 })
   wallPath(stone, [[0.1, 5.9], [-0.1, 8.6], [4.1, 9.1], [4.0, 10.6], [9.4, 11.2]], { bay: d ? 3.0 : 99, ow: 1.3, storeys: st1, top: low, th: 0.5 })
-  // the three-storey block south-east of the tower (way/1431530191, 3 levels; way/1431530190, 2 levels), its brick bare
-  wallPath(brick, [[-4.6, -7.6], [-2.8, -15.2]], { bay: d ? 2.5 : 3.6, ow: 1.2, storeys: st3, top: (k) => 11.5 + jit(k + 300) * 2.0, th: 0.6 })
-  wallPath(brick, [[-2.8, -15.2], [4.2, -13.3]], { bay: d ? 2.4 : 3.6, ow: 1.2, storeys: st3, top: (k) => 7.5 + jit(k + 330) * 2.5, th: 0.6 })
+  // (way/1431530191 and way/1431530190, south-east of the tower, were drawn
+  // here as a free-standing three-storey brick slab taken from their OSM
+  // levels; removed on review: no photo shows such a slab standing there.
+  // The ways stay in `replaces` so the map doesn't draw them either.)
 
   const lit = (p: V3, n: V3) => (n[2] > 0.6 ? 0.2 : Math.max(0.35, 1 - p[2] / 30))
   return [

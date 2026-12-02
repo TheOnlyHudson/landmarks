@@ -107,6 +107,27 @@
  *   photo and is kept plain; the north and south upper gables are fewer and
  *   simpler than the real ones.
  *
+ * Flicker fix (2026-12): no two faces of different materials now lie within
+ *   0.05 m facing the same way (only the 0.06 m window panes remain). The
+ *   lower mass's west face is set 0.15 m behind the portal lunettes and doors
+ *   (the marble back panel under them is gone, the portal wall runs 3.15 m
+ *   deep, and the central door's head stops under its lunette); archivolts,
+ *   gable mouldings, the gable lunettes and great window, the narthex flank
+ *   lunettes and bands and the treasury/north blind arcades are solid pieces
+ *   0.15-0.2 m proud in the detail model and flat panels that far out in the
+ *   low one; the central gable's gold crown stands 0.12 m clear of the
+ *   moulding and no longer crosses itself; the reveal colonnettes stand clear
+ *   of the jambs; the low brick blocks lose their tops under the lead roofs
+ *   (now 17.05 m, 0.15 m under the tabernacle floors), the narthex block is
+ *   set 0.2 m in from the flank screens and their ends 0.2 m off it; the arm
+ *   walls are lead on the long sides only (the ends sat 0.06 m behind the
+ *   brick gables), the west arm's gable stands 0.2 m inside the west dome
+ *   bay; drum windows sit 0.06 m off the drum's flat faces (16 a drum in both
+ *   models, as published), the arm gable windows 0.06 m off the brick.
+ *   Floating: each dome's eave now starts 0.15 m off its drum rim (it was
+ *   0.25 m), and the low lanterns stand on the dome, a little wider, with the
+ *   onion resting on them.
+ *
  * Night: the west front and the domes are floodlit (night photos of the
  *   piazza); the great window, the doors and the drum windows glow.
  */
@@ -356,6 +377,9 @@ const DOMES: Dome[] = [
 function build(detail: boolean): Mat[] {
   const marble = new Part(), lead = new Part(), brick = new Part(), gold = new Part(), win = new Part(), poly = new Part()
   const SEG = detail ? 32 : 16
+  // A panel standing proud of a wall from w0 to w1: a solid piece in the
+  // detail model, a flat panel at w1 (clear of the wall) in the low one.
+  const proud = (p: Part, f: Face, poly: XY[], w0: number, w1: number) => (detail ? slab(p, f, poly, w0, w1, [false, true]) : flat(p, f, poly, w1))
 
   // ---------------------------------------------------------- lower mass
   // The outline, simplified (OSM way/138800932), up to the terrace level.
@@ -366,12 +390,13 @@ function build(detail: boolean): Mat[] {
   ]
   // The west narthex front is built as the portal wall below; the rest of
   // the outline is a plain mass to the terrace level.
-  const back: XY[] = outline.map(([x, y]) => [x === FRONT ? RECESS : x, y] as XY)
+  // (its west face set 0.15 m back behind the portal lunettes and doors)
+  const back: XY[] = outline.map(([x, y]) => [x === FRONT ? RECESS + 0.15 : x, y] as XY)
   prismUp(marble, back, 0, TERRACE)
   // a cornice band round the flanks at the terrace
   for (let i = 0; i < back.length; i++) {
     const a = back[i], b = back[(i + 1) % back.length]
-    if (a[0] === RECESS && b[0] === RECESS) continue
+    if (a[0] === RECESS + 0.15 && b[0] === RECESS + 0.15) continue
     const f = face(a, b)
     if (f.L < 2 || !detail) continue
     boxOn(marble, f, 0, f.L, TERRACE - 0.6, TERRACE, 0, 0.3)
@@ -389,25 +414,24 @@ function build(detail: boolean): Mat[] {
     const c = U(q.y), r = q.w / 2
     return { a: c - r, b: c + r, sill: 0, head: roundArc(c, r, q.s, detail ? 12 : 8) }
   })
-  arcadeWall(marble, W, 0, W.L, 0, TERRACE, -3.0, 0, ops)
+  arcadeWall(marble, W, 0, W.L, 0, TERRACE, -3.15, 0, ops)
   for (const [k, q] of portals.entries()) {
     const c = U(q.y), r = q.w / 2, o = ops[k]
-    // the back of the recess: gold lunette over a marble wall with the door
+    // the back of the recess: gold lunette over the door, on the marble core
+    // 0.15 m behind (the core's face is the marble wall round the door)
     const lunette: XY[] = [[c - r, q.s - 1.4], [c + r, q.s - 1.4], ...[...roundArc(c, r, q.s, detail ? 12 : 8)].reverse()]
-    flat(gold, W, lunette, -2.98)
-    flat(marble, W, [[c - r, 0], [c + r, 0], [c + r, q.s - 1.4], [c - r, q.s - 1.4]], -2.99)
-    const dw = k === 0 ? 1.9 : 1.35, dh = k === 0 ? 6.0 : 4.8
-    flat(win, W, [[c - dw, 0], [c + dw, 0], [c + dw, dh], ...roundArc(c, dw, dh, 6).reverse().slice(1, -1), [c - dw, dh]], -2.96)
+    flat(gold, W, lunette, -2.97)
+    const dw = k === 0 ? 1.9 : 1.35, dh = k === 0 ? q.s - 1.4 - dw : 4.8 // the door's head stops under the lunette
+    flat(win, W, [[c - dw, 0], [c + dw, 0], [c + dw, dh], ...roundArc(c, dw, dh, 6).reverse().slice(1, -1), [c - dw, dh]], -2.97)
     // the archivolt: a band round the opening, standing a little proud
     const ro = r + (k === 0 ? 0.9 : 0.55)
     const band: XY[] = [...roundArc(c, ro, q.s, detail ? 14 : 8), ...roundArc(c, r, q.s, detail ? 12 : 8).reverse()]
-    if (detail) slab(k === 0 ? marble : poly, W, band, 0, 0.25)
-    else flat(k === 0 ? marble : poly, W, band, 0.04)
+    proud(k === 0 ? marble : poly, W, band, 0, 0.25)
     // column clusters: in front of the piers, and (detail) lining the reveals
     for (const side of [-1, 1]) {
       const edge = side < 0 ? o.a : o.b
       const spots: [number, number][] = [[edge - side * 0.4, 0.3]]
-      if (detail) spots.push([edge - side * 0.95, 0.3], [edge + side * 0.3, -0.7], [edge + side * 0.3, -1.6])
+      if (detail) spots.push([edge - side * 0.95, 0.3], [edge + side * 0.05, -0.7], [edge + side * 0.05, -1.6]) // reveal shafts stand clear of the jamb
       for (const [u, w] of spots) {
         const at = W.at(u, 0, w), cpt: XY = [at[0], at[1]]
         if (detail) {
@@ -421,8 +445,8 @@ function build(detail: boolean): Mat[] {
   boxOn(marble, W, 0, W.L, 0, 0.6, 0, 0.35)
   // cornice under the terrace
   const cc = U(Y0)
-  boxOn(marble, W, 0, cc - 5.7, TERRACE - 0.9, TERRACE, 0, 0.45)
-  boxOn(marble, W, cc + 5.7, W.L, TERRACE - 0.9, TERRACE, 0, 0.45)
+  slab(marble, W, [[0, TERRACE - 0.9], [cc - 5.7, TERRACE - 0.9], [cc - 5.7, TERRACE], [0, TERRACE]], 0, 0.45, [false, true])
+  slab(marble, W, [[cc + 5.7, TERRACE - 0.9], [W.L, TERRACE - 0.9], [W.L, TERRACE], [cc + 5.7, TERRACE]], 0, 0.45, [false, true])
   // the terrace floor and its balustrade
   plan(marble, [[FRONT, -24.2], [SCREEN, -24.2], [SCREEN, 24.6], [FRONT, 24.6]], TERRACE)
   if (detail) {
@@ -453,21 +477,21 @@ function build(detail: boolean): Mat[] {
     smooth(marble, (m) => slab(m, f, [[g.c - g.ro, foot], ...outer, [g.c + g.ro, foot], [g.c + g.ri, foot], ...inner, [g.c - g.ri, foot]], w0, w0 + 0.7), 50)
     // a coloured moulding inside the ring
     const mould = [...roundArc(g.c, g.ri + 0.55, g.s, nA), ...roundArc(g.c, g.ri, g.s, nA).reverse()]
-    if (detail) slab(poly, f, mould, w0 + 0.7, w0 + 0.82)
-    else flat(poly, f, mould, w0 + 0.72)
+    proud(poly, f, mould, w0 + 0.7, w0 + 0.88)
     // the infill behind: the screen up to the ring, with the lunette
     smooth(marble, (m) => slab(m, f, [[g.c - g.ro, g.s - 0.01], [g.c + g.ro, g.s - 0.01], ...[...outer].reverse()], w0 - 1.2, w0), 50)
     const lb = g.central ? 13.9 : TERRACE + 1.2
     const lun: XY[] = [[g.c - g.ri, lb], [g.c + g.ri, lb], ...roundArc(g.c, g.ri, g.s, nA).reverse()]
-    flat(g.central ? win : gold, f, lun, w0 + 0.03)
+    // standing 0.15 m proud of the infill, as a solid panel
+    proud(g.central ? win : gold, f, lun, w0, w0 + 0.15)
     if (g.central) {
       // the window's tracery grid: a few bold bars
       if (detail) {
-        for (const du of [-2.1, 0, 2.1]) boxOn(marble, f, g.c + du - 0.1, g.c + du + 0.1, lb, g.s + Math.sqrt(Math.max(0, g.ri ** 2 - du * du)), w0 + 0.03, w0 + 0.15)
-        boxOn(marble, f, g.c - g.ri, g.c + g.ri, g.s - 0.1, g.s + 0.1, w0 + 0.03, w0 + 0.15)
+        for (const du of [-2.1, 0, 2.1]) proud(marble, f, [[g.c + du - 0.1, lb], [g.c + du + 0.1, lb], [g.c + du + 0.1, g.s + Math.sqrt(Math.max(0, g.ri ** 2 - du * du))], [g.c + du - 0.1, g.s + Math.sqrt(Math.max(0, g.ri ** 2 - du * du))]], w0 + 0.15, w0 + 0.32)
+        proud(marble, f, [[g.c - g.ri, g.s - 0.1], [g.c + g.ri, g.s - 0.1], [g.c + g.ri, g.s + 0.1], [g.c - g.ri, g.s + 0.1]], w0 + 0.15, w0 + 0.32)
       }
       // the gold-starred field of the crown and the winged lion
-      flat(gold, f, ogeeArc(g.c - g.ro + 0.6, g.c + g.ro - 0.6, g.s + 0.6, g.apex - g.s - 1.0, nA, 0.62).concat(roundArc(g.c, g.ro - 0.3, g.s + 0.6, nA).reverse()), w0 + 0.72)
+      proud(gold, f, ogeeArc(g.c - g.ro + 0.3, g.c + g.ro - 0.3, g.s + 0.6, g.apex - g.s - 1.0, nA, 0.62).concat(roundArc(g.c, g.ro - 0.45, g.s + 0.6, nA).reverse()), w0 + 0.7, w0 + 1.0) // (its curves no longer cross; clear of the moulding's edge, 0.12 m proud of its face)
       boxOn(gold, f, g.c - 1.3, g.c + 1.3, g.s + g.ro + 0.2, g.s + g.ro + 1.4, w0 + 0.7, w0 + 1.0)
     }
     // the statue on the apex
@@ -514,16 +538,14 @@ function build(detail: boolean): Mat[] {
   // ---------------------------------------- north and south narthex fronts
   // Lower register: blind arcades; upper: two ogee gables between tabernacles.
   const N1 = face([-8.5, 24.6], [FRONT, 24.6])
-  arcadeWall(marble, N1, 0, N1.L, 0, TERRACE, 0, 0.6, [])
   const S1 = face([FRONT, -24.2], [-17.1, -24.2])
   for (const [f, cs] of [[N1, [7.5, 19.0]], [S1, [6.0, 15.7]]] as [Face, number[]][]) {
+    slab(marble, f, [[0, 0], [f.L, 0], [f.L, TERRACE], [0, TERRACE]], 0, 0.6, [false, true])
     for (const c of cs) {
-      flat(marble, f, [[c - 3.1, 0], [c + 3.1, 0], ...roundArc(c, 3.1, 7.0, 8).reverse()].map(([u, v]) => [u, v] as XY), 0.62)
       const bd = [...roundArc(c, 3.4, 7.0, 8), ...roundArc(c, 3.1, 7.0, 8).reverse()]
-      if (detail) slab(poly, f, bd, 0.6, 0.8)
-      else flat(poly, f, bd, 0.64)
-      flat(gold, f, [[c - 2.6, 7.0 - 1.0], [c + 2.6, 7.0 - 1.0], ...roundArc(c, 2.6, 7.0, 8).reverse()], 0.64)
-      flat(win, f, [[c - 1.2, 0], [c + 1.2, 0], [c + 1.2, 3.8], [c - 1.2, 3.8]], 0.64)
+      proud(poly, f, bd, 0.6, 0.8)
+      proud(gold, f, [[c - 2.6, 7.0 - 1.0], [c + 2.6, 7.0 - 1.0], ...roundArc(c, 2.6, 7.0, 8).reverse()], 0.6, 0.75)
+      flat(win, f, [[c - 1.2, 0], [c + 1.2, 0], [c + 1.2, 3.8], [c - 1.2, 3.8]], 0.66)
     }
   }
   // the treasury's south wall and the north wall beyond the narthex:
@@ -532,13 +554,13 @@ function build(detail: boolean): Mat[] {
     const n = Math.floor(f.L / 6.4), pitch = f.L / n
     for (let i = 0; i < n; i++) {
       const c = pitch * (i + 0.5), r = pitch * 0.36
-      flat(poly, f, [[c - r - 0.35, 0.6], ...roundArc(c, r + 0.35, 6.5, 6), [c + r + 0.35, 0.6], [c + r, 0.6], ...roundArc(c, r, 6.5, 6).reverse(), [c - r, 0.6]], 0.04)
-      if (i % 2 === 0) flat(gold, f, [[c - r, 5.5], [c + r, 5.5], ...roundArc(c, r, 6.5, 6).reverse()], 0.03)
+      proud(poly, f, [[c - r - 0.35, 0.6], ...roundArc(c, r + 0.35, 6.5, 6), [c + r + 0.35, 0.6], [c + r, 0.6], ...roundArc(c, r, 6.5, 6).reverse(), [c - r, 0.6]], 0, 0.2)
+      if (i % 2 === 0) proud(gold, f, [[c - r, 5.5], [c + r, 5.5], ...roundArc(c, r, 6.5, 6).reverse()], 0, 0.15)
     }
   }
   // upper: screen walls on the flanks of the narthex, with gables
-  const N2 = face([-9.0, 24.6], [SCREEN + 1.5, 24.6])
-  const S2 = face([SCREEN + 1.5, -24.2], [-17.6, -24.2])
+  const N2 = face([-9.0, 24.6], [SCREEN + 1.2, 24.6]) // its end buried in the west screen, clear of the brick behind
+  const S2 = face([SCREEN + 1.2, -24.2], [-17.6, -24.2])
   for (const [f, cs] of [[N2, [6.2, 17.6]], [S2, [4.9, 12.4]]] as [Face, number[]][]) {
     arcadeWall(marble, f, 0, f.L, TERRACE, 19.0, -1.4, 0, [])
     for (const c of cs) gableOn(f, { c, ri: 2.6, ro: 3.3, s: 16.0, apex: 23.2, statue: 2.2 }, 0)
@@ -548,23 +570,28 @@ function build(detail: boolean): Mat[] {
 
   // ------------------------------------------------------- upper masses
   // Behind the screen: the narthex roofs (lead, low) round the west arm.
-  box(brick, SCREEN_BACK, -0.5, -24.2, 24.6, TERRACE, 17.2)
-  plan(lead, [[SCREEN_BACK, -24.2], [-0.5, -24.2], [-0.5, 24.6], [SCREEN_BACK, 24.6]], 17.25)
-  box(brick, -17.1, 20.3, -31.5, -8.4, TERRACE, 17.2)
-  plan(lead, [[-17.1, -31.5], [20.3, -31.5], [20.3, -8.4], [-17.1, -8.4]], 17.25)
-  box(brick, -0.5, 21.6, 7.5, 31.2, TERRACE, 17.2)
-  plan(lead, [[-0.5, 7.5], [21.6, 7.5], [21.6, 31.2], [-0.5, 31.2]], 17.25)
-  box(brick, 14.5, 36.4, -15.4, 15.0, TERRACE, 17.2)
-  plan(lead, [[14.5, -15.4], [36.4, -15.4], [36.4, 15.0], [14.5, 15.0]], 17.25)
+  // (brick walls without top caps: the lead roof is the top; the narthex
+  // block is set 0.2 m in behind the flank screen walls)
+  const LOW_ROOF = 17.05 // 0.15 m under the tabernacles' floors
+  const lowRoof = (x0: number, x1: number, y0: number, y1: number) => {
+    extrude(brick, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], TERRACE, LOW_ROOF, undefined, { caps: [false, false] })
+    plan(lead, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], LOW_ROOF)
+  }
+  lowRoof(SCREEN_BACK, -0.5, -24.0, 24.4)
+  lowRoof(-17.1, 20.3, -31.5, -8.4)
+  lowRoof(-0.5, 21.6, 7.5, 31.2)
+  lowRoof(14.5, 36.4, -15.4, 15.0)
   // The arms of the cross: brick walls with lead barrel roofs, round gable ends.
   const ARM = 21
   const armW = (x0: number, x1: number, y0: number, y1: number, alongX: boolean) => {
     // the side walls are lead-clad like the roofs; the round gable ends are brick, down to the low roofs
-    const e = 0.06
-    extrude(lead, alongX ? [[x0 + e, y0], [x1 - e, y0], [x1 - e, y1], [x0 + e, y1]] : [[x0, y0 + e], [x1, y0 + e], [x1, y1 - e], [x0, y1 - e]], 17.2, ARM, undefined, { caps: [false, false] })
-    barrel(lead, brick, x0 - (alongX ? 0 : 0.3), x1 + (alongX ? 0 : 0.3), y0 - (alongX ? 0.3 : 0), y1 + (alongX ? 0.3 : 0), ARM, 3.2, alongX, detail ? 10 : 6, ARM - 17.2)
+    // (the long sides only: the ends are the brick gables, which used to
+    // stand 0.06 m in front of lead end walls)
+    const sides = alongX ? [face([x0, y0], [x1, y0]), face([x1, y1], [x0, y1])] : [face([x1, y0], [x1, y1]), face([x0, y1], [x0, y0])]
+    for (const f of sides) flat(lead, f, [[0, LOW_ROOF], [f.L, LOW_ROOF], [f.L, ARM], [0, ARM]])
+    barrel(lead, brick, x0 - (alongX ? 0 : 0.3), x1 + (alongX ? 0 : 0.3), y0 - (alongX ? 0.3 : 0), y1 + (alongX ? 0.3 : 0), ARM, 3.2, alongX, detail ? 10 : 6, ARM - LOW_ROOF)
   }
-  armW(SCREEN_BACK, -3.8, Y0 - 7.9, Y0 + 7.9, true)
+  armW(SCREEN_BACK, -4.0, Y0 - 7.9, Y0 + 7.9, true) // its east gable 0.2 m inside the west dome bay's wall
   armW(15.0, 36.5, -8.4, 7.4, true)
   armW(-0.5, 14.5, 7.4, 31.0, false)
   armW(-0.5, 14.5, -31.0, -8.4, false)
@@ -572,7 +599,7 @@ function build(detail: boolean): Mat[] {
   // window (a big lunette) as a flat window.
   for (const [y, s] of [[31.0, 1], [-31.0, -1]] as [number, number][]) {
     const f = s > 0 ? face([14.5, y], [-0.5, y]) : face([-0.5, y], [14.5, y])
-    flat(win, f, [[4.5, 17.8], [10.5, 17.8], ...roundArc(7.5, 3.0, 19.2, 8).reverse()], 0.03)
+    flat(win, f, [[4.5, 17.8], [10.5, 17.8], ...roundArc(7.5, 3.0, 19.2, 8).reverse()], 0.06)
   }
 
   // ------------------------------------------------------------- the domes
@@ -598,14 +625,17 @@ function build(detail: boolean): Mat[] {
     // the brick drum with its arched windows
     lathe(brick, [[d.r, d.drum0 - 0.5], [d.r, d.drum1]], SEG, d.c, { hard: !detail })
     if (detail) lathe(lead, [[d.r + 0.3, d.drum0 + 0.25], [d.r + 0.3, d.drum0 + 0.4], [d.r, d.drum0 + 0.45]], SEG, d.c, { hard: true })
-    const nwin = detail ? 16 : 12
+    // the windows: one on each flat face of the drum (every other face in
+    // the detail model), 0.06 m off it
+    const nwin = 16, step = SEG / nwin
     for (let i = 0; i < nwin; i++) {
-      const a = (i + 0.5) / nwin * TAU
-      const p0: XY = [cx + (d.r + 0.03) * Math.cos(a - 0.09), cy + (d.r + 0.03) * Math.sin(a - 0.09)]
-      const p1: XY = [cx + (d.r + 0.03) * Math.cos(a + 0.09), cy + (d.r + 0.03) * Math.sin(a + 0.09)]
-      const f = face(p0, p1)
+      const j = i * step
+      const v0: XY = [cx + d.r * Math.cos((j / SEG) * TAU), cy + d.r * Math.sin((j / SEG) * TAU)]
+      const v1: XY = [cx + d.r * Math.cos(((j + 1) / SEG) * TAU), cy + d.r * Math.sin(((j + 1) / SEG) * TAU)]
+      const f = face(v0, v1) // counter-clockwise ring: outward on the right of v0 -> v1
+      const pw = 0.18 * d.r, u0 = (f.L - pw) / 2, u1 = u0 + pw
       const zw = d.drum1 - 2.1
-      flat(win, f, detail ? [[0, zw], [f.L, zw], ...roundArc(f.L / 2, f.L / 2, zw + 1.3, 4).reverse().slice(1, -1), [0, zw + 1.3]] : [[0, zw], [f.L, zw], [f.L, zw + 1.6], [0, zw + 1.6]], 0.02)
+      flat(win, f, detail ? [[u0, zw], [u1, zw], ...roundArc((u0 + u1) / 2, pw / 2, zw + 1.3, 4).reverse().slice(1, -1), [u0, zw + 1.3]] : [[u0, zw], [u1, zw], [u1, zw + 1.6], [u0, zw + 1.6]], 0.06)
     }
     // the lead dome: a stilted helmet, nearly vertical at first
     const H = d.top - d.drum1, R = d.r + 0.25
@@ -616,7 +646,7 @@ function build(detail: boolean): Mat[] {
       const r = R * Math.cos(a) ** 0.9 * (1 + 0.04 * Math.sin(a * 2))
       prof.push([i === rows ? 0 : r, d.drum1 + H * Math.sin(a) ** 0.8])
     }
-    prof.unshift([R, d.drum1 - 0.05])
+    prof.unshift([d.r + 0.15, d.drum1 - 0.05]) // the eave's foot 0.15 m off the drum's rim (it sat 0.25 m off, floating)
     lathe(lead, prof, SEG, d.c)
     if (detail) {
       // the lead seams: 24 shallow ribs
@@ -641,7 +671,14 @@ function build(detail: boolean): Mat[] {
       lathe(win, [[lr * 0.55, z0 + 0.35], [lr * 0.55, z0 + 1.9]], 8, d.c, { hard: true })
     } else {
       // low: the lantern as a dark drum between lead posts
-      lathe(win, [[lr * 0.8, z0 + 0.35], [lr * 0.8, z0 + 1.9]], 6, d.c, { hard: true })
+      // its foot dropped onto the dome's surface
+      const rr = lr * 0.95 // (wider than before, 0.8, so the onion rests on it)
+      let zf = d.top
+      for (let k = 1; k < prof.length; k++) {
+        const [ra, za] = prof[k - 1], [rb, zb] = prof[k]
+        if ((ra - rr) * (rb - rr) <= 0 && ra !== rb) zf = za + ((rr - ra) / (rb - ra)) * (zb - za)
+      }
+      lathe(win, [[rr, zf - 0.05], [rr, z0 + 1.9]], 6, d.c, { hard: true })
       for (let i = 0; i < 0; i++) {
         const a = (i / 3) * TAU + 0.5
         box(lead, cx + lr * 0.8 * Math.cos(a) - 0.17, cx + lr * 0.8 * Math.cos(a) + 0.17, cy + lr * 0.8 * Math.sin(a) - 0.17, cy + lr * 0.8 * Math.sin(a) + 0.17, z0 + 0.35, z0 + 1.9)

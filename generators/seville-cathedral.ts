@@ -115,6 +115,27 @@
  * simplified; the many small pinnacles are reduced to the ones on the
  * buttress lines.
  *
+ * Fix pass (flicker, floating, open faces): the domes of the Capilla Real
+ * and the Sacristía are closed on top with their lanterns standing on them,
+ * the Sacristía dome on its roof (it hung 0.4 m clear), the Giralda's round
+ * stage closed under the tinaja; the oculi and annex windows, the Sagrario's
+ * west windows, the Puerta del Nacimiento and the south body's east window
+ * on their real (skewed) walls; in detail the Puerta de la Asunción on the
+ * back of the frontispiece's recess (it hung across its mouth); the west
+ * front's pinnacle shafts 0.15 m proud of it; no frontispiece parapet inside
+ * the aisle wall; the south transept front built down to the ground (it hung
+ * open below 24.4 m); the patio's outer walls from the ground (their
+ * parapets overhung the ranges, and nothing north of the east range); the
+ * Giralda's and the stages' cornices, the detail rails and solid parapets
+ * closed underneath; the Perdón's merlons inside its top; the chapter
+ * house's lantern on a flat cap; the low model's north porch portal on the
+ * porch's front (it was inside it). The ground rises about 2.5 m to the
+ * east and south-east (Mapterhorn z15, a real slope): the portals' doors
+ * and everything above them start on the street at each (`portal`'s z0:
+ * Príncipe 1.85, Concepción 1.4, Bautismo 1.0, Asunción 0.7, Nacimiento
+ * 0.65, Perdón 1.35); from y = 0 the map's ground buried their feet. The
+ * kit's exports are unchanged.
+ *
  * Exports the small kit (cprism, wallFace, merlonRow, stepMerlon) that
  * seville-plaza-de-espana.ts, cordoba-mezquita.ts and granada-alhambra.ts
  * import; merge this generator first.
@@ -180,6 +201,20 @@ export function wallFace(side: 'N' | 'S' | 'E' | 'W', c: number): PF & { along: 
   }
 }
 
+/**
+ * The face plane of a (possibly slightly skewed) wall from plan point a to b,
+ * n out towards `hint`; `along(q)` is a plan point's coordinate on it. Local:
+ * the OSM walls are a few cm off the axes, and a pane on the axis-aligned
+ * plane ends up in the wall or floating off it.
+ */
+function edgeFace(a: XY, b: XY, hint: XY): PF & { along: (q: XY) => number } {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), d: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
+  let n: XY = [d[1], -d[0]]
+  if (n[0] * hint[0] + n[1] * hint[1] < 0) n = [-n[0], -n[1]]
+  const u: XY = [-n[1], n[0]]
+  return { ...pf(a, u, n), along: (q) => (q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1] }
+}
+
 /** Square merlons along a plan polyline, on a wall t thick, from z up h. */
 export function merlonRow(p: Part, pts: XY[], z: number, h: number, t: number, w = 0.9, gap = 0.9) {
   for (let i = 0; i < pts.length - 1; i++) {
@@ -237,6 +272,7 @@ const BAYS_W = [-62.4, -50.3, -38.1, -26.0, -13.9, -1.7]
 const BAYS_E = [15.5, 26.5, 37.4, 48.4]
 const AYS = -28.9, AYN = 18.2 // inner/outer aisle line
 const GC: XY = [56.95, 34.4], GH = 6.8 // the Giralda
+const SE_E: [XY, XY] = [[68.6, -33.4], [68.4, -65.3]] // the south-east annex's east wall
 
 type Parts = { st: Part; ter: Part; br: Part; win: Part; tile: Part; brz: Part; detail: boolean }
 
@@ -256,21 +292,42 @@ function build(detail: boolean) {
   return mats
 }
 
+/** A wall or rail along a plan edge, t thick, closed underneath (it overhangs a chamfer or stands on posts). */
+function sbox(p: Part, a: XY, b: XY, t: number, z0: number, z1: number) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1])
+  if (L < 1e-6) return
+  obox(p, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [(b[0] - a[0]) / L, (b[1] - a[1]) / L], L / 2, t / 2, z0, z1, true, true)
+}
+/** The kit's pierced railing, with the rail closed underneath so it can't be seen into from the street. */
+function rail(p: Part, pts: XY[], z: number, h: number, t: number, gap: number) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (L < 0.05) continue
+    sbox(p, a, b, t, z + h - 0.28, z + h)
+    const n = Math.max(1, Math.round(L / gap)), d: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
+    for (let k = 0; k < n; k++) {
+      const s = (k + 0.5) / n
+      obox(p, [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s], d, 0.1, t * 0.4, z, z + h - 0.28, false)
+    }
+  }
+}
+
 /** A balustrade round a closed ring, solid in the low model, pierced in detail. */
-function balustrade(P: Parts, ring: XY[], z: number, h = 1.2, t = 0.45, pierced = false) {
-  if (P.detail && pierced) { railing(P.st, [...ring, ring[0]], z, h, t, true, 2.6); return }
+function balustrade(P: Parts, ring: XY[], z: number, h = 1.2, t = 0.45, pierced = false, skip?: (a: XY, b: XY) => boolean) {
+  if (P.detail && pierced) { rail(P.st, [...ring, ring[0]], z, h, t, 2.6); return }
   // low model: a solid parapet on the long runs only
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length]
-    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 3) ebox(P.st, a, b, t, z, z + h)
+    if (skip?.(a, b)) continue
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 3) (P.detail ? sbox : ebox)(P.st, a, b, t, z, z + h)
   }
 }
 
 /** A flat terrace roof: walls, chamfered top in terrace colour, balustrade. */
-function terraceBlock(P: Parts, ring: XY[], z0: number, z1: number, bal = true, pierced = false) {
+function terraceBlock(P: Parts, ring: XY[], z0: number, z1: number, bal = true, pierced = false, skip?: (a: XY, b: XY) => boolean) {
   prism(P.st, ring, z0, z1 - 0.5, false)
   cprism(P.ter, ring, z1 - 0.5, z1, 0.35)
-  if (bal) balustrade(P, insetRing(ring, 0.25), z1, 1.2, 0.45, pierced)
+  if (bal) balustrade(P, insetRing(ring, 0.25), z1, 1.2, 0.45, pierced, skip)
 }
 
 /** A buttress against a wall: d out, w wide, with a pinnacle. */
@@ -303,6 +360,8 @@ function body(P: Parts) {
     [NXW, NY0], [TX0, NY0], [TX0, TS], [TX1, TS], [TX1, NY0], [NXE, NY0], [NXE, NY1], [TX1, NY1], [TX1, TN], [TX0, TN], [TX0, NY1], [NXW, NY1],
   ]
   terraceBlock(P, cross, HA - 1, HN, true, true)
+  // the south transept front stands out past the aisle wall from the ground (it hung open below the aisle roof)
+  prism(st, [[TX0, YS + 0.2], [TX0, TS], [TX1, TS], [TX1, YS + 0.2]], 0, HA - 1, false)
   // crossing cimborio
   terraceBlock(P, rect(-0.5, 14.4, -12.5, 2.0), HN, HX, false)
   balustrade(P, rect(-0.3, 14.2, -12.3, 1.8), HX, 1.4, 0.5, true)
@@ -351,23 +410,23 @@ function body(P: Parts) {
     if (detail && (y === YS || y === AYS || y === AYN)) buttress(P, [XE, y], [1, 0], 2.0, 2.0, HA - 1.5, 33)
   }
   // east wall oculi (the round windows of the photos)
-  const E = wallFace('E', 68.5)
+  const E = edgeFace(SE_E[0], SE_E[1], [1, 0])
   for (const y of [-57.5, -47]) {
-    if (detail) rose(win, st, E, E.along(y), 14.5, 1.6, false)
-    else fanPlane(win, E, circlePts(E.along(y), 14.5, 1.6, 8), 0.04)
+    if (detail) rose(win, st, E, E.along([68.5, y]), 14.5, 1.6, false)
+    else fanPlane(win, E, circlePts(E.along([68.5, y]), 14.5, 1.6, 8), 0.06)
   }
   // south transept front: rose, portal (Puerta del Príncipe), corner turrets
   const S = wallFace('S', TS), mS = (TX0 + TX1) / 2
   if (detail) rose(win, st, S, mS, 29.5, 3.6, detail)
   else fanPlane(win, S, circlePts(mS, 29.5, 3.6, 10), 0.05)
-  portal(P, S, mS, 6.6, 15, 21)
+  portal(P, S, mS, 6.6, 15, 21, 1.85) // the street at the Puerta del Príncipe
   for (const x of [TX0 - 0.6, TX1 + 0.6]) turret(P, [x, TS + 0.6], HN + 1.2, HN + 9)
   // north transept: the porch of the Puerta de la Concepción (27 m)
   const porch: XY[] = !detail ? [[-5.7, YN], [19.6, YN], [18.9, 36.0], [16, 38.8], [-2.1, 38.8], [-4.9, 36.0]] : [[-5.7, YN], [19.6, YN], [18.9, 36.0], [17, 36.6], [16, 38.8], [13.7, 38.8], [12.7, 36.6], [1.1, 36.6], [0.1, 38.8], [-2.1, 38.8], [-3.2, 36.6], [-4.9, 36.0]]
   terraceBlock(P, porch, 0, 27)
-  const Np = wallFace('N', 36.6)
-  portal(P, Np, Np.along(mS), 6.2, 14, 20)
-  lancet(win, detail ? st : null, Np, Np.along(mS) - 3, Np.along(mS) + 3, 21, 25.6, { k: 0.75, detail })
+  const Np = wallFace('N', detail ? 36.6 : 38.8)
+  portal(P, Np, Np.along(mS), 6.2, 14, 20, 1.4)
+  lancet(win, detail ? st : null, Np, Np.along(mS) - 3, Np.along(mS) + 3, 22, 25.8, { k: 0.75, detail })
   for (const x of [-1, 14.85]) {
     obox(st, [x, 37.7], [1, 0], 1.1, 1.1, 27, 29)
     if (detail) pinnacle(st, [x, 37.7], [1, 0], 0.9, 0.9, 29, 31, 36, false)
@@ -396,19 +455,21 @@ function body(P: Parts) {
   // west front: the frontispiece (24.4) and the nave's west wall above it
   const wf: XY[] = detail ? [[-61.1, 17.5], [-62.3, 17.6], [-63.9, 14.8], [-66.5, 13.9], [-66.4, 4.8], [-68.5, 4.8], [-68.5, 1.1], [-65.8, 1.1], [-65.6, -11.6], [-68.5, -11.5], [-68.4, -15.2], [-66.3, -15.2], [-66.3, -24.2], [-64, -26.8], [-61.6, -28.2], [-60.6, -28.2]]
     : [[-61.1, 17.5], [-63.9, 14.8], [-66.5, 13.9], [-66.4, 4.8], [-68.5, 4.8], [-68.5, -15.2], [-66.3, -15.2], [-66.3, -24.2], [-64, -26.8], [-60.6, -28.2]]
-  terraceBlock(P, wf, 0, 24.4)
+  terraceBlock(P, wf, 0, 24.4, true, false, (a, b) => a[0] > -61.5 && b[0] > -61.5)
   for (const [y0, y1, h] of [[-43.4, -31.1, 20], [20.4, 32.8, 20]]) terraceBlock(P, rect(-65, XW + 0.1, y0, y1), 0, h, detail)
-  const W = wallFace('W', -68.5)
-  portal(P, W, W.along(-5.2), 7.0, 15.5, 22.5) // Puerta de la Asunción
+  // Puerta de la Asunción: in detail on the back of the frontispiece's deep recess, not hanging across its mouth
+  const Wr = edgeFace([-65.8, 1.1], [-65.6, -11.6], [-1, 0]), Wf = wallFace('W', -68.5)
+  if (detail) portal(P, Wr, Wr.along([-65.7, -5.2]), 7.0, 15.5, 22.5, 0.7)
+  else portal(P, Wf, Wf.along(-5.2), 7.0, 15.5, 22.5, 0.7)
   for (const y of [-13.4, 3]) {
-    obox(st, [-67.5, y], [1, 0], 1.0, 1.1, 0, 26.2)
-    if (detail) pinnacle(st, [-67.5, y], [1, 0], 0.8, 0.8, 26.2, 28.5, 32.5, false)
-    else spike(st, [-67.5, y], [1, 0], 0.9, 26.2, 32.5)
+    obox(st, [-67.65, y], [1, 0], 1.0, 1.1, 0, 26.2)
+    if (detail) pinnacle(st, [-67.65, y], [1, 0], 0.8, 0.8, 26.2, 28.5, 32.5, false)
+    else spike(st, [-67.65, y], [1, 0], 0.9, 26.2, 32.5)
   }
-  const W2 = wallFace('W', -66.4)
   if (detail) {
-    portal(P, W2, W2.along(-19.7), 4.6, 11, 15) // Puerta del Bautismo
-    portal(P, W2, W2.along(9.4), 4.6, 11, 15) // Puerta del Nacimiento
+    const Wb = wallFace('W', -66.3), Wn2 = edgeFace([-66.5, 13.9], [-66.4, 4.8], [-1, 0])
+    portal(P, Wb, Wb.along(-19.7), 4.6, 11, 15, 1.0) // Puerta del Bautismo
+    portal(P, Wn2, Wn2.along([-66.45, 9.4]), 4.6, 11, 15, 0.65) // Puerta del Nacimiento
   }
   const Wn = wallFace('W', NXW)
   lancet(win, detail ? st : null, Wn, Wn.along(NY1) + 4.5, Wn.along(NY0) - 4.5, 25.6, 34.6, { k: 0.75, detail, lights: 4 })
@@ -421,32 +482,36 @@ function turret(P: Parts, c: XY, z1: number, tip: number) {
 }
 
 const zbOf = (hDoor: number) => hDoor + 0.2
-/** A Gothic portal: recessed pointed doorway with a frame and wimperg. */
-function portal(P: Parts, F: PF, m: number, w: number, hDoor: number, hTop: number) {
+/**
+ * A Gothic portal: recessed pointed doorway with a frame and wimperg. z0 is
+ * the street at its door (the map's ground, Mapterhorn z15): the doors and
+ * everything above start there, the jambs still run down to y = 0.
+ */
+function portal(P: Parts, F: PF, m: number, w: number, hDoor: number, hTop: number, z0 = 0) {
   const { st, win, brz, detail } = P
   const a0 = m - w / 2, a1 = m + w / 2
   // door leaves and the tympanum
-  fanPlane(brz, F, [[a0 + 0.6, 0], [a1 - 0.6, 0], [a1 - 0.6, hDoor * 0.55], [a0 + 0.6, hDoor * 0.55]], 0.06)
-  const arch = archPts(a0 + 0.6, a1 - 0.6, hDoor * 0.62, 0.75, detail ? 6 : 2)
-  fanPlane(win, F, [[a0 + 0.6, hDoor * 0.55], [a1 - 0.6, hDoor * 0.55], ...arch.slice().reverse()], 0.05)
+  fanPlane(brz, F, [[a0 + 0.6, z0], [a1 - 0.6, z0], [a1 - 0.6, z0 + hDoor * 0.55], [a0 + 0.6, z0 + hDoor * 0.55]], 0.06)
+  const arch = archPts(a0 + 0.6, a1 - 0.6, z0 + hDoor * 0.62, 0.75, detail ? 6 : 2)
+  fanPlane(win, F, [[a0 + 0.6, z0 + hDoor * 0.55], [a1 - 0.6, z0 + hDoor * 0.55], ...arch.slice().reverse()], 0.05)
   // jambs and archivolt
   if (!detail) {
-    tubePath(st, F, [[a0 - 0.8, zbOf(hDoor)], [m, hTop], [a1 + 0.8, zbOf(hDoor)]], 0.4, 0, 0.8, false, false)
-    for (const a of [a0 - 0.9, a1 + 0.9]) { const c = at(F, a, 0, 0.6); obox(st, [c[0], c[1]], [F.u[0], F.u[1]], 0.6, 0.6, 0, hTop - 1.5, true) }
+    tubePath(st, F, [[a0 - 0.8, z0 + zbOf(hDoor)], [m, z0 + hTop], [a1 + 0.8, z0 + zbOf(hDoor)]], 0.4, 0, 0.8, false, false)
+    for (const a of [a0 - 0.9, a1 + 0.9]) { const c = at(F, a, 0, 0.6); obox(st, [c[0], c[1]], [F.u[0], F.u[1]], 0.6, 0.6, 0, z0 + hTop - 1.5, true) }
     return
   }
-  tubePath(st, F, [[a0, 0], ...archPts(a0, a1, hDoor * 0.62, 0.75, 6), [a1, 0]], 0.55, 0, 0.9)
+  tubePath(st, F, [[a0, 0], ...archPts(a0, a1, z0 + hDoor * 0.62, 0.75, 6), [a1, 0]], 0.55, 0, 0.9)
   if (detail) {
-    tubePath(st, F, [[a0 - 0.7, 0], ...archPts(a0 - 0.7, a1 + 0.7, hDoor * 0.62, 0.75, 6), [a1 + 0.7, 0]], 0.3, 0, 1.3)
-    tubePath(st, F, [[a0 + 0.3, 0], ...archPts(a0 + 0.3, a1 - 0.3, hDoor * 0.62, 0.75, 6), [a1 - 0.3, 0]], 0.18, 0, 0.6)
+    tubePath(st, F, [[a0 - 0.7, 0], ...archPts(a0 - 0.7, a1 + 0.7, z0 + hDoor * 0.62, 0.75, 6), [a1 + 0.7, 0]], 0.3, 0, 1.3)
+    tubePath(st, F, [[a0 + 0.3, 0], ...archPts(a0 + 0.3, a1 - 0.3, z0 + hDoor * 0.62, 0.75, 6), [a1 - 0.3, 0]], 0.18, 0, 0.6)
   }
   // wimperg: a flat triangular gable standing proud of the wall
-  const zb = hDoor + 0.2
-  tubePath(st, F, [[a0 - 0.8, zb], [m, hTop], [a1 + 0.8, zb]], 0.35, 0, detail ? 1.1 : 0.8, false, true)
+  const zb = z0 + hDoor + 0.2
+  tubePath(st, F, [[a0 - 0.8, zb], [m, z0 + hTop], [a1 + 0.8, zb]], 0.35, 0, detail ? 1.1 : 0.8, false, true)
   for (const a of [a0 - 1.2, a1 + 1.2]) {
     const c = at(F, a, 0, 0.8)
-    obox(st, [c[0], c[1]], [F.u[0], F.u[1]], 0.6, 0.8, 0, hTop - 1.5)
-    if (detail) pinnacle(st, [c[0], c[1]], [F.u[0], F.u[1]], 0.45, 0.45, hTop - 1.5, hTop - 0.5, hTop + 2.5, false)
+    obox(st, [c[0], c[1]], [F.u[0], F.u[1]], 0.6, 0.8, 0, z0 + hTop - 1.5)
+    if (detail) pinnacle(st, [c[0], c[1]], [F.u[0], F.u[1]], 0.45, 0.45, z0 + hTop - 1.5, z0 + hTop - 0.5, z0 + hTop + 2.5, false)
   }
 }
 
@@ -460,8 +525,8 @@ function eastEnd(P: Parts) {
   cprism(ter, cr, 31.4, 32, 0.3)
   balustrade(P, insetRing(cr, 0.3), 32, 1.1)
   const cc: XY = [56.55, -5.1]
-  lathe(ter, cc[0], cc[1], [[7.3, 32], [7.3, 32.8], [6.6, 34.6], [5.2, 36.1], [3.0, 37]], detail ? 24 : 10, 0, true)
-  lathe(st, cc[0], cc[1], detail ? [[2.4, 36.8], [2.4, 39.6], [2.7, 39.6], [2.7, 40.1], [1.9, 40.1], [1.2, 41.2], [0.3, 41.4], [0, 42.6]] : [[2.4, 36.8], [2.4, 40.1], [1.3, 41.2], [0, 42.6]], detail ? 16 : 8)
+  lathe(ter, cc[0], cc[1], [[7.3, 32], [7.3, 32.8], [6.6, 34.6], [5.2, 36.1], [3.0, 37], [0, 37]], detail ? 24 : 10, 0, true)
+  lathe(st, cc[0], cc[1], detail ? [[2.4, 37], [2.4, 39.6], [2.7, 39.6], [2.7, 40.1], [1.9, 40.1], [1.2, 41.2], [0.3, 41.4], [0, 42.6]] : [[2.4, 37], [2.4, 40.1], [1.3, 41.2], [0, 42.6]], detail ? 16 : 8)
   if (detail) for (let i = 0; i < 8; i++) {
     const t = (2 * Math.PI * (i + 0.5)) / 8
     const F = pf([cc[0] + Math.cos(t) * 2.45, cc[1] + Math.sin(t) * 2.45], [-Math.sin(t), Math.cos(t)], [Math.cos(t), Math.sin(t)])
@@ -472,7 +537,7 @@ function eastEnd(P: Parts) {
   const apse: XY[] = []
   for (let i = 0; i <= 10; i++) { const t = -Math.PI / 2 + (Math.PI * i) / 10; apse.push([ac[0] + 7.3 * Math.cos(t), ac[1] + 7.3 * Math.sin(t)]) }
   prism(st, apse, 0, 22, true)
-  if (detail) railing(st, apse.map(([x, y]) => [x - (x - ac[0]) * 0.04, y - (y - ac[1]) * 0.04] as XY), 22, 1.2, 0.45, detail, 0.9)
+  if (detail) rail(st, apse.map(([x, y]) => [x - (x - ac[0]) * 0.04, y - (y - ac[1]) * 0.04] as XY), 22, 1.2, 0.45, 0.9)
   lathe(ter, ac[0], ac[1], [[6.6, 22], [5.6, 24], [3.4, 25.4], [0, 25.9]], detail ? 16 : 10, 0, true)
   if (detail) for (let i = 1; i < 10; i += 2) {
     const t = -Math.PI / 2 + (Math.PI * i) / 10
@@ -486,7 +551,10 @@ function eastEnd(P: Parts) {
     lathe(st, c[0], c[1], detail ? [[1.7, 18], [1.7, 31], [2.0, 31], [2.0, 32.2], [1.5, 32.2], [1.5, 34.5], [0, 40]] : [[1.7, 18], [1.7, 32.2], [1.4, 34.5], [0, 40]], detail ? 12 : 6, Math.PI / 6)
   }
   const E = wallFace('E', 65.7)
-  for (const y of [8.5, -18]) lancet(win, detail ? st : null, E, E.along(y) - 1.1, E.along(y) + 1.1, 9, 14, { k: 0.6, detail })
+  lancet(win, detail ? st : null, E, E.along(8.5) - 1.1, E.along(8.5) + 1.1, 9, 14, { k: 0.6, detail })
+  // the south body's east wall is skewed (65.8–65.9): its window on that wall, not buried in it
+  const Es = edgeFace([65.8, -14], [65.9, -20], [1, 0]), as = Es.along([65.85, -18])
+  lancet(win, detail ? st : null, Es, as - 1.1, as + 1.1, 9, 14, { k: 0.6, detail })
 }
 
 function annexes(P: Parts) {
@@ -495,13 +563,13 @@ function annexes(P: Parts) {
   const sw: XY[] = [[-62.2, -43.4], [-62.3, -50], [-49.6, -50.1], [-49.7, -66.3], [-45.1, -70.7], [-1.8, -70.6], [-2.5, -58.6], [-3, -52.9], [-5, -51], [-22.2, -50.7], [-22.1, -55.8], [-34.4, -55.8], [-34.5, -43.4]]
   terraceBlock(P, sw, 0, 11, detail)
   // south-east annex (12) and the Sacristía Mayor body (20)
-  const se: XY[] = [[57, -33.5], [68.6, -33.4], [68.4, -65.3], [64, -70.4], [16.3, -70.6], [16.8, -50.6], [15.6, -50.6], [15.6, -43.6], [57.1, -43.4]]
+  const se: XY[] = [[57, -33.5], SE_E[0], SE_E[1], [64, -70.4], [16.3, -70.6], [16.8, -50.6], [15.6, -50.6], [15.6, -43.6], [57.1, -43.4]]
   terraceBlock(P, se, 0, 20, detail)
   const sm: XY[] = [[49.9, -43.5], [50.1, -63.3], [47.1, -63.4], [47.1, -65.3], [30.4, -65.3], [30.4, -63.3], [27.5, -63.3], [27.4, -43.6]]
   terraceBlock(P, sm, 0, 20, detail)
   const dc: XY = [38.6, -54.4]
-  lathe(ter, dc[0], dc[1], [[7.6, 20.4], [7.6, 21.2], [6.9, 24.2], [5.2, 27], [2.2, 28.8]], detail ? 24 : 10, 0, true)
-  lathe(st, dc[0], dc[1], detail ? [[1.8, 28.5], [1.8, 31.2], [2.1, 31.2], [2.1, 31.6], [1.2, 32.6], [0, 34.2]] : [[1.8, 28.5], [1.8, 31.6], [0, 34.2]], detail ? 12 : 6)
+  lathe(ter, dc[0], dc[1], [[7.6, 20], [7.6, 21.2], [6.9, 24.2], [5.2, 27], [2.2, 28.8], [0, 28.8]], detail ? 24 : 10, 0, true)
+  lathe(st, dc[0], dc[1], detail ? [[1.8, 28.8], [1.8, 31.2], [2.1, 31.2], [2.1, 31.6], [1.2, 32.6], [0, 34.2]] : [[1.8, 28.8], [1.8, 31.6], [0, 34.2]], detail ? 12 : 6)
   for (const [x, y] of [[29, -45], [48.6, -45], [29, -64.4], [48.6, -64.4]] as XY[]) { if (detail) pinnacle(st, [x, y], [1, 0], 0.7, 0.7, 20, 21.6, 25, false); else spike(st, [x, y], [1, 0], 0.7, 20, 25) }
   // chapter house: oval drum, dome, lantern
   const oc: XY = [61.75, -52.65]
@@ -516,18 +584,20 @@ function annexes(P: Parts) {
       qf(ter, [r0[i][0], r0[i][1], rings[k][1]], [r0[j][0], r0[j][1], rings[k][1]], [r1[j][0], r1[j][1], rings[k + 1][1]], [r1[i][0], r1[i][1], rings[k + 1][1]], [(r0[i][0] + r0[j][0]) / 2 - oc[0], (r0[i][1] + r0[j][1]) / 2 - oc[1], 2])
     }
   }
-  prism(ter, ring(0.2), 15.4, 15.41, true)
+  { const r = ring(0.2); for (const [i, j, k] of earcut(r)) tf(ter, [r[i][0], r[i][1], 15.4], [r[j][0], r[j][1], 15.4], [r[k][0], r[k][1], 15.4], [0, 0, 1]) }
   lathe(st, oc[0], oc[1], [[1.0, 15.2], [1.0, 17.4], [0, 18.6]], detail ? 8 : 5)
   // windows on the annex fronts (two storeys of Renaissance windows)
-  const Ssw = wallFace('S', -70.7), Sse = wallFace('S', -70.6)
-  for (let x = -42; x < -4; x += 6.2) {
-    if (detail) fanPlane(win, Ssw, [[x - 0.9, 3], [x + 0.9, 3], [x + 0.9, 6.2], [x - 0.9, 6.2]], 0.04)
+  const Ssw = edgeFace([-45.1, -70.7], [-1.8, -70.6], [0, -1]), Sse = edgeFace([64, -70.4], [16.3, -70.6], [0, -1])
+  for (let x0 = -42; x0 < -4; x0 += 6.2) {
+    const x = Ssw.along([x0, -70.7])
+    if (detail) fanPlane(win, Ssw, [[x - 0.9, 3], [x + 0.9, 3], [x + 0.9, 6.2], [x - 0.9, 6.2]], 0.06)
     if (detail) tubePath(st, Ssw, [[x - 1.2, 2.8], [x + 1.2, 2.8], [x + 1.2, 6.5], [x - 1.2, 6.5]], 0.15, 0, 0.25, true)
   }
-  if (detail) for (let x = 20; x < 62; x += 6.2) fanPlane(win, Sse, [[x - 0.9, 3.5], [x + 0.9, 3.5], [x + 0.9, 7], [x - 0.9, 7]], 0.04)
-  const Ee = wallFace('E', 68.5)
+  if (detail) for (let x0 = 20; x0 < 62; x0 += 6.2) { const x = Sse.along([x0, -70.6]); fanPlane(win, Sse, [[x - 0.9, 3.5], [x + 0.9, 3.5], [x + 0.9, 7], [x - 0.9, 7]], 0.06) }
+  const Ee = edgeFace(SE_E[0], SE_E[1], [1, 0])
   for (let y = -63; y < -36; y += 5.8) {
-    if (detail) fanPlane(win, Ee, [[Ee.along(y) - 0.8, 3.2], [Ee.along(y) + 0.8, 3.2], [Ee.along(y) + 0.8, 6.4], [Ee.along(y) - 0.8, 6.4]], 0.04)
+    const a = Ee.along([68.5, y])
+    if (detail) fanPlane(win, Ee, [[a - 0.8, 3.2], [a + 0.8, 3.2], [a + 0.8, 6.4], [a - 0.8, 6.4]], 0.06)
   }
   void box
 }
@@ -541,11 +611,11 @@ function patio(P: Parts) {
   const sc: XY = [-55.3, 72.7]
   lathe(ter, sc[0], sc[1], [[7.9, 25.4], [7.9, 26.4], [7.0, 29.2], [4.6, 31.4], [2.8, 32]], detail ? 24 : 10, 0, true)
   lathe(st, sc[0], sc[1], detail ? [[2.8, 31.8], [2.8, 36.0], [3.1, 36.0], [3.1, 36.8], [1.6, 36.8], [1.4, 39], [0.2, 40.5], [0, 43]] : [[2.8, 31.8], [2.8, 36.8], [1.4, 37.5], [1.2, 39.5], [0, 43]], detail ? 12 : 6)
-  const Ws = wallFace('W', -65.3)
+  const Ws = edgeFace([-64.9, 32.6], [-65.3, 89.8], [-1, 0])
   if (detail) for (let y = 38; y < 88; y += 7) {
-    const a = Ws.along(y)
-    fanPlane(win, Ws, [[a - 1, 6], [a + 1, 6], [a + 1, 10.5], ...(detail ? circlePts(a, 10.5, 1, 8).slice(1, 4) as P2[] : [[a, 11.5] as P2]), [a - 1, 10.5]], 0.04)
-    fanPlane(win, Ws, [[a - 0.9, 15], [a + 0.9, 15], [a + 0.9, 18.5], [a - 0.9, 18.5]], 0.04)
+    const a = Ws.along([-65.1, y])
+    fanPlane(win, Ws, [[a - 1, 6], [a + 1, 6], [a + 1, 10.5], ...(detail ? circlePts(a, 10.5, 1, 8).slice(1, 4) as P2[] : [[a, 11.5] as P2]), [a - 1, 10.5]], 0.06)
+    fanPlane(win, Ws, [[a - 0.9, 15], [a + 0.9, 15], [a + 0.9, 18.5], [a - 0.9, 18.5]], 0.06)
   }
   // the north and east ranges: walls, tiled gables, stepped merlons outside
   const range = (x0: number, x1: number, y0: number, y1: number, alongX: boolean) => {
@@ -570,7 +640,7 @@ function patio(P: Parts) {
   range(33.5, 49.9, 41.6, 78, false)
   // the outer walls of the patio rise as a crenellated parapet
   const wallTop = (a: XY, b: XY) => {
-    ebox(st, a, b, 0.9, 12, 13.6)
+    ebox(st, a, b, 0.9, 0, 13.6)
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
     const pitch = detail ? 2.6 : 7, n = Math.floor(L / pitch)
     for (let k = 0; k < n; k++) {
@@ -581,7 +651,7 @@ function patio(P: Parts) {
   wallTop([-44.4, 89.9], [-11, 89.9])
   wallTop([-2.2, 89.5], [49.9, 89.5])
   if (detail) wallTop([50.2, 41.6], [50.2, 89.2])
-  else ebox(st, [50.2, 41.6], [50.2, 89.2], 0.9, 12, 13.6)
+  else ebox(st, [50.2, 41.6], [50.2, 89.2], 0.9, 0, 13.6)
   // inner patio walls: blind arcades
   const Sp = wallFace('S', 78), Wp = wallFace('W', 33.5)
   if (detail) for (let x = -40; x < 30; x += 6.5) if (x < -12 || x > -1) {
@@ -594,19 +664,19 @@ function patio(P: Parts) {
   // the Puerta del Perdón: 24 m gate block, horseshoe arch, stepped merlons
   cprism(st, rect(-11, -2.2, 78, 89.4), 0, 21.8, 0.3)
   const N = wallFace('N', 89.4)
-  const m = N.along(-6.6)
+  const m = N.along(-6.6), zg = 1.35 // the street at the gate (Mapterhorn z15): the door starts there
   const hs: P2[] = []
   for (let i = 0; i <= (detail ? 14 : 8); i++) {
     const t = -0.25 * Math.PI + (1.5 * Math.PI * i) / (detail ? 14 : 8)
-    hs.push([m + 2.4 * Math.cos(Math.PI - t), 9.4 + 2.4 * Math.sin(Math.PI - t)])
+    hs.push([m + 2.4 * Math.cos(Math.PI - t), zg + 9.4 + 2.4 * Math.sin(Math.PI - t)])
   }
-  fanPlane(P.brz, N, [[m - 1.7, 0], [m + 1.7, 0], [m + 1.7, 7.7], [m - 1.7, 7.7]], 0.06)
-  fanPlane(win, N, [[m - 1.7, 7.7], [m + 1.7, 7.7], ...hs.filter((q) => q[1] > 7.7).reverse()], 0.05)
-  if (detail) tubePath(st, N, [[m - 1.8, 0.5], [m - 1.8, 7.0], ...hs.slice().reverse(), [m + 1.8, 7.0], [m + 1.8, 0.5]].map(([a, z]) => [a, z] as P2), 0.45, 0, 0.9)
-  tubePath(st, N, [[m - 3.6, 0], [m - 3.6, 15], [m + 3.6, 15], [m + 3.6, 0]], 0.35, 0, 0.6)
+  fanPlane(P.brz, N, [[m - 1.7, zg], [m + 1.7, zg], [m + 1.7, zg + 7.7], [m - 1.7, zg + 7.7]], 0.06)
+  fanPlane(win, N, [[m - 1.7, zg + 7.7], [m + 1.7, zg + 7.7], ...hs.filter((q) => q[1] > zg + 7.7).reverse()], 0.05)
+  if (detail) tubePath(st, N, [[m - 1.8, 0.5], [m - 1.8, zg + 7.0], ...hs.slice().reverse(), [m + 1.8, zg + 7.0], [m + 1.8, 0.5]].map(([a, z]) => [a, z] as P2), 0.45, 0, 0.9)
+  tubePath(st, N, [[m - 3.6, 0], [m - 3.6, zg + 15], [m + 3.6, zg + 15], [m + 3.6, 0]], 0.35, 0, 0.6)
   for (let k = 0; k < 4; k++) {
-    const x = -10.2 + k * 2.6
-    stepMerlon(st, [x, 83.7], [1, 0], 1.3, 11, 21.8, 2.2, detail)
+    const x = -6.6 + (k - 1.5) * 2.3 // four merlons inside the chamfer of the gate's top (they overhung its east edge)
+    stepMerlon(st, [x, 83.7], [1, 0], 1.2, 10.6, 21.8, 2.2, detail)
   }
   void ter
 }
@@ -678,8 +748,8 @@ function giralda(P: Parts) {
       }
     }
   }
-  cprism(br, rect(cx - GH - 0.15, cx + GH + 0.15, cy - GH - 0.15, cy + GH + 0.15), 45.1, 45.5, 0.15)
-  cprism(br, rect(cx - GH - 0.25, cx + GH + 0.25, cy - GH - 0.25, cy + GH + 0.25), H0 - 0.6, H0, 0.2)
+  cprism(br, rect(cx - GH - 0.15, cx + GH + 0.15, cy - GH - 0.15, cy + GH + 0.15), 45.1, 45.5, 0.15, true)
+  cprism(br, rect(cx - GH - 0.25, cx + GH + 0.25, cy - GH - 0.25, cy + GH + 0.25), H0 - 0.6, H0, 0.2, true)
 
   // the bell stage (Renaissance, stone-trimmed): five arches a side
   const BG = 6.45
@@ -701,9 +771,9 @@ function giralda(P: Parts) {
       if (detail) tubePath(st, Fi, [[a0, H0 + 1], [a0, zs], ...(circlePts((a0 + a1) / 2, zs, (a1 - a0) / 2, 12).slice(1, 6) as P2[]), [a1, zs], [a1, H0 + 1]], 0.09, -0.9, -0.3, false, false, false)
     }
     // entablature
-    if (detail) tubePath(st, Fi, [[-BG, H1 - 0.8], [BG, H1 - 0.8]], 0.2, 0, 0.25, false, false, false)
+    if (detail) tubePath(st, Fi, [[-BG, H1 - 0.8], [BG, H1 - 0.8]], 0.2, 0, 0.25, false, true, false)
   }
-  cprism(st, rect(cx - BG - 0.2, cx + BG + 0.2, cy - BG - 0.2, cy + BG + 0.2), H1 - 1.2, H1, 0.25)
+  cprism(st, rect(cx - BG - 0.2, cx + BG + 0.2, cy - BG - 0.2, cy + BG + 0.2), H1 - 1.2, H1, 0.25, true)
   // terrace of the azucenas: balustrade and the four corner jars
   balustrade(P, rect(cx - BG, cx + BG, cy - BG, cy + BG), H1, 1.1, 0.35)
   for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
@@ -714,7 +784,7 @@ function giralda(P: Parts) {
   // clock stage (7.6 m square, 60.45–65.3) and the star stage (6.0 m, 65.3–74.4)
   const stage = (half: number, z0: number, z1: number, w: number, zTop: number) => {
     prism(st, rect(cx - half, cx + half, cy - half, cy + half), z0, z1 - 0.5, false)
-    cprism(st, rect(cx - half - 0.2, cx + half + 0.2, cy - half - 0.2, cy + half + 0.2), z1 - 0.5, z1, 0.2)
+    cprism(st, rect(cx - half - 0.2, cx + half + 0.2, cy - half - 0.2, cy + half + 0.2), z1 - 0.5, z1, 0.2, true)
     for (const { F } of faces) {
       const Fi: PF = { ...F, o: [F.o[0] - F.n[0] * (GH - half), F.o[1] - F.n[1] * (GH - half), 0] }
       const zs = zTop - w
@@ -736,7 +806,7 @@ function giralda(P: Parts) {
   }
   // the round stage of the carambolas, the tinaja dome, the Giraldillo
   const n = detail ? 16 : 8
-  lathe(st, cx, cy, [[2.4, H3], [2.4, H4 - 0.6], [2.75, H4 - 0.6], [2.75, H4]], n)
+  lathe(st, cx, cy, [[2.4, H3], [2.4, H4 - 0.6], [2.75, H4 - 0.6], [2.75, H4], [0, H4]], n)
   if (true) {
     for (let k = 0; k < (detail ? 8 : 6); k++) {
       const t = (2 * Math.PI * (k + 0.5)) / (detail ? 8 : 6)

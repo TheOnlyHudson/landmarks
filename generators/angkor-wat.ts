@@ -79,20 +79,41 @@
  *   puts the north and south halves 1–2 m apart in places); bas-relief
  *   walls, naga balustrades, lions and the elephant gates are left out.
  *
- * Terrain: Mapterhorn here is a surface model with the temple and the trees
- * in it (a 17 m hump at the centre, 2-3 m of canopy round the west side).
- * The map fills the terrain under a model from the ground outside it, but
- * the open outer court is not "under" the galleries, so a downward-facing
- * quad at y = 0.02 spans the outer gallery's rectangle (invisible: it faces
- * the ground) and makes the courts count as covered. After that the check
- * still finds the outer plinth steps (1.1 and 2.0 m) and the Terrace of
- * Honour up to 1.9 m under the drawn ground on the west, where the surface
- * model carries the tree canopy; the real site is flat, so the model stays
- * true to the photos (docs/evidence.md, "Terrain that is wrong for the site").
+ * Terrain: Mapterhorn here is only z12 and a surface model with the temple
+ * and the trees in it (a 17 m hump at the centre, 2-3 m of canopy round the
+ * west side). The map fills the terrain under a model from the ground
+ * outside it, but the open outer court is not "under" the galleries, so a
+ * downward-facing quad at y = 0.02 spans the outer gallery's rectangle
+ * (invisible: it faces the ground) and makes the courts count as covered.
+ * Built on y = 0 the check still found the outer plinth steps (1.1 and
+ * 2.0 m), the Terrace of Honour and the west flights up to 1.93 m under the
+ * drawn ground on the west, where the surface model carries the canopy; the
+ * real site is flat. As for borobudur and havana-capitolio, the whole
+ * temple now stands LIFT = 3.0 m up on a plain plinth: every base that
+ * stood on the ground (the gallery plinth, terraces, platforms, landings)
+ * runs down to y = 0, and every flight from the ground stands on a plain
+ * block of the plinth (extended flights still reached down into the
+ * canopy). Heights below are above the temple's ground, 3 m over y = 0.
+ * Elevation stays 0. If the map gets a finer DEM here, LIFT should go back
+ * to 0.
  * Colours: sandstone #b8ae9a, weathered bases #938f82, roofs #80786c, the
  * five towers a little lighter #c2b597 (they also read better at 80 px),
  * shadow #56534d for colonnade depth, doorways and windows. No night
  * lighting: the temple is not floodlit.
+ *
+ * Fix pass (2026-12): the porch pediments' feet lay level with the porch
+ * roofs' undersides, and the last colonnade pillar of each cloister arm
+ * stood 2 cm behind the crossing gallery's dark back wall (flicker); the
+ * pediments now start 0.1 m up and end pillars stand 0.5 m in. The ruined
+ * tower stubs hung inside their vaults touching nothing (6 floating in the
+ * detail model); their foot now runs down to the core they stand on. The
+ * stair sides now run through every step's nose (the low model had a notch
+ * open under each tread). The cloister's end pavilions hung 2.8 m over the
+ * court, open underneath, their doorways 1 m out in the air: each now runs
+ * from the gallery's end to the stair head on its own platform, its roof's
+ * ridge continuing the gallery's (closing the low model's uncapped vault
+ * end). The detail model's colonnade back walls are one panel per run, not
+ * one per 6 m (for the budget).
  *
  * Look-only: none.
  * Doubts: the second-level court height (10 m) rests on the published 13 m
@@ -112,6 +133,9 @@ const L2 = 10 // second-level court
 const L3 = 23 // Bakan floor (65 - 42, published)
 const CENTRAL_TOP = 65
 const CORNER_TOP = 50
+/** The plain plinth under the whole temple for the map's coarse ground (see
+ * the header): built with its foot at -LIFT, then stood LIFT up. */
+const LIFT = 3.0
 
 // ------------------------------------------------------------------- shapes
 
@@ -188,6 +212,7 @@ function solid(p: Part, v: V3[]) {
 /** Box with a soft top edge. */
 let DETAIL = false
 function box(p: Part, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, b = 0.25) {
+  if (z0 === 0) z0 = -LIFT // everything on the ground runs down the plinth
   prism(p, rect((x0 + x1) / 2, (y0 + y1) / 2, Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2), z0, z1, DETAIL ? b : 0)
 }
 
@@ -310,17 +335,15 @@ function build(detail: boolean): Mat[] {
         }
       } else {
         // dark back wall (the shaded relief wall) and real square pillars
+        // (one panel for the whole run: it was cut every 6 m to no effect)
         const backFace = inner + out * 0.04
-        for (let w = 0; w < L - 0.01; w += 6) {
-          const w1 = Math.min(L, w + 6)
-          const c = at(backFace, 0, (w + w1) / 2)
-          panel(shade, [c[0], c[1], 0], [n[0] * out, n[1] * out], w1 - w, o.floor, o.colTop)
-        }
+        const c = at(backFace, 0, L / 2)
+        panel(shade, [c[0], c[1], 0], [n[0] * out, n[1] * out], L, o.floor, o.colTop)
         const step = o.colStep ?? 3
         const nCol = Math.max(1, Math.round(L / step))
         const colU = outer - out * 0.45
         for (let i = 0; i <= nCol; i++) {
-          const wpos = Math.min(L - 0.4, Math.max(0.4, (i / nCol) * L))
+          const wpos = Math.min(L - 0.5, Math.max(0.5, (i / nCol) * L))
           const c = at(colU, 0, wpos)
           const pr = 0.26
           pillar(stone, c[0], c[1], pr, o.floor, o.colTop)
@@ -384,7 +407,7 @@ function build(detail: boolean): Mat[] {
   }
 
   /** A ruined (truncated) gopura tower stub: a few tapering tiers, flat top. */
-  function stub(cx: number, cy: number, z0: number, z1: number, w: number) {
+  function stub(cx: number, cy: number, z0: number, z1: number, w: number, zFoot?: number) {
     const n = detail ? 3 : 2
     const rows: [number, number][] = []
     for (let i = 0; i < n; i++) {
@@ -392,6 +415,9 @@ function build(detail: boolean): Mat[] {
       const wa = w * (1 - 0.13 * i), wb = w * (1 - 0.13 * (i + 0.6))
       rows.push([za, wa * 0.94], [zb, wb])
     }
+    // the foot runs down inside the vault to the core it stands on (it
+    // hung in the vault, touching nothing)
+    if (zFoot !== undefined) rows[0][0] = zFoot
     redentLoft(stone, cx, cy, rows, detail ? 1 : 0, 0.16, 'flat')
   }
 
@@ -437,11 +463,12 @@ function build(detail: boolean): Mat[] {
         const t: XY = [-dy, dx]
         const ea = o.eave - 0.8, er = o.ridge - 2.8 + 1.2
         const P = (s: number, z: number, off: number): V3 => [ex + dx * off + t[0] * s, ey + dy * off + t[1] * s, z]
-        const ring: XY[] = [[-pw, ea], [pw, ea], [pw * 0.45, (ea + er) / 2 + 0.3], [0, er], [-pw * 0.45, (ea + er) / 2 + 0.3]]
+        // (its foot 0.1 m above the porch roof's underside, not level with it)
+        const ring: XY[] = [[-pw, ea + 0.1], [pw, ea + 0.1], [pw * 0.45, (ea + er) / 2 + 0.3], [0, er], [-pw * 0.45, (ea + er) / 2 + 0.3]]
         extrude(stone, ring, 0.05, 0.6, (u, v, w) => P(u, v, w))
       }
     }
-    if (o.stubTop > o.ridge) stub(cx, cy, o.ridge - 1.2, o.stubTop, o.stubHalf)
+    if (o.stubTop > o.ridge) stub(cx, cy, o.ridge - 1.2, o.stubTop, o.stubHalf, detail ? o.eave + 1.6 : undefined)
   }
 
   /**
@@ -450,6 +477,16 @@ function build(detail: boolean): Mat[] {
    * dir, `width` across.
    */
   function stair(x: number, y: number, dir: XY, width: number, zBot: number, zTop: number, run: number, n: number, cheeks = false) {
+    // a flight from the ground stands on the plinth too: a plain block
+    // under its foot down to the map's lowest ground (extended flights
+    // reached down into the canopy-raised ground west of the temple)
+    if (zBot === 0) {
+      const t0: XY = [-dir[1], dir[0]], W0 = width / 2 + (cheeks && detail ? Math.min(0.9, width * 0.12) : 0)
+      const xs = [x - dir[0] * 0.4, x + dir[0] * (run + 0.3)], ys = [y - dir[1] * 0.4, y + dir[1] * (run + 0.3)]
+      const ax = [xs[0] - t0[0] * W0, xs[0] + t0[0] * W0, xs[1] - t0[0] * W0, xs[1] + t0[0] * W0]
+      const ay = [ys[0] - t0[1] * W0, ys[0] + t0[1] * W0, ys[1] - t0[1] * W0, ys[1] + t0[1] * W0]
+      box(base, Math.min(...ax), Math.max(...ax), Math.min(...ay), Math.max(...ay), 0, 0, 0)
+    }
     const h = (zTop - zBot) / n, r = run / n
     const t: XY = [-dir[1], dir[0]]
     const at = (u: number, v: number, w: number): V3 => [x + dir[0] * u + t[0] * w, y + dir[1] * u + t[1] * w, v]
@@ -464,7 +501,9 @@ function build(detail: boolean): Mat[] {
     // the two sides, cut along the nosing line (they read as cheek walls)
     for (const s of [-1, 1]) {
       const nn: V3 = [t[0] * s, t[1] * s, 0]
-      face(base, [at(-0.4, zBot, s * W), at(run, zBot, s * W), at(run, zBot + h, s * W), at(0, zTop, s * W), at(-0.4, zTop, s * W)], nn)
+      // (through every step's nose: cut from the first nose to the wall
+      // they left a notch open under each tread in the low model)
+      face(base, [at(-0.4, zBot, s * W), at(run, zBot, s * W), at(run, zBot + h, s * W), at(r, zTop, s * W), at(-0.4, zTop, s * W)], nn)
     }
     if (cheeks && detail) {
       // stepped side walls flanking the flight
@@ -506,7 +545,7 @@ function build(detail: boolean): Mat[] {
         const t: XY = [-dy, dx]
         const pw = hw + 0.4, ea = pz, er = pz + 3.6
         const P = (s: number, z: number, off: number): V3 => [ex + dx * off + t[0] * s, ey + dy * off + t[1] * s, z]
-        extrude(stone, [[-pw, ea], [pw, ea], [pw * 0.5, ea + 1.6], [0, er], [-pw * 0.5, ea + 1.6]], 0.05, 0.6, P)
+        extrude(stone, [[-pw, ea + 0.1], [pw, ea + 0.1], [pw * 0.5, ea + 1.6], [0, er], [-pw * 0.5, ea + 1.6]], 0.05, 0.6, P)
         // the side windows of the cella (false doors read as dark panels)
         for (const s of [-1, 1]) {
           const c: V3 = [cx + dx * (wc + 0.04) + t[0] * s * wc * 0.7, cy + dy * (wc + 0.04) + t[1] * s * wc * 0.7, 0]
@@ -620,7 +659,7 @@ function build(detail: boolean): Mat[] {
   // seen (it faces the terrain), so the map counts the courts as covered and
   // its terrain fill clears the temple-shaped bump that Mapterhorn's surface
   // model has here (up to 17 m) instead of drawing it through the galleries.
-  face(base, [[X0, -Y1, 0.02], [X0, Y1, 0.02], [X1, Y1, 0.02], [X1, -Y1, 0.02]], [0, 0, -1])
+  face(base, [[X0, -Y1, 0.02 - LIFT], [X0, Y1, 0.02 - LIFT], [X1, Y1, 0.02 - LIFT], [X1, -Y1, 0.02 - LIFT]], [0, 0, -1])
 
   // Terrace of Honour, the cruciform platform before the west entrance
   {
@@ -651,8 +690,14 @@ function build(detail: boolean): Mat[] {
     gallery([-89.5, -23.5], [-89.5, 23.5], detail ? cl : { ...cl, aisle: 'none', w: 0 })
     for (const s of [-1, 1]) gallery([-89.5, s * 23.5], [-89.5, s * 29.5], { ...cl, aisle: 'none', W: 3.4, w: 3.4 })
     for (const s of [-1, 1]) {
-      box(stone, -92.5, -86.5, s * 31.5 - 2, s * 31.5 + 2, 2.8, 7.4, 0.2)
-      wingRoof(-89.5, s * 32.5, 3, 3, 7.4, 10.4)
+      // the end pavilion runs from the gallery's end to the stair head, on
+      // its own platform (it hung 2.8 m over the court, open underneath,
+      // with its doorway 1 m out in the air)
+      box(stone, -92.5, -86.5, Math.min(s * 29.5, s * 34.5), Math.max(s * 29.5, s * 34.5), 2.8, 7.4, 0.2)
+      box(base, -93, -86, Math.min(s * 26, s * 34.5), Math.max(s * 26, s * 34.5), 0, 2.8, 0.2)
+      // its roof's ridge runs on from the gallery's (north-south), so it
+      // closes the low model's uncapped gallery vault where they meet
+      wingRoof(-89.5, s * 32.5, 2.99, 3, 7.4, 10.4)
       panel(shade, [-89.5, s * (34.54), 0], [0, s], 2, 2.8, 6)
       stair(-89.5, s * 34.5, [0, s], 3.5, 0, 2.8, 2.4, detail ? 6 : 2)
     }
@@ -789,6 +834,8 @@ function build(detail: boolean): Mat[] {
   sanctuary(0, 0, L3, 39, CENTRAL_TOP, 7.6, 6.5, 2.1)
 
   sec('central')
+  // stand it all LIFT up: the plinth's foot (built at -LIFT) goes to y = 0
+  for (const p of [stone, base, roof, shade, tower]) for (let i = 1; i < p.pos.length; i += 3) p.pos[i] += LIFT
   const sandstone = finish('angkor-sandstone', 0xb8ae9a)
   return [
     { part: stone, material: sandstone },

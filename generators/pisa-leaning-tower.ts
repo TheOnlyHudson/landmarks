@@ -103,6 +103,18 @@
  * Night: the whole tower is floodlit warm white (photo 7); faces looking
  *   up are lit less; the bell chamber and doorway (window-2) glow, as the
  *   lit belfry does in photo 7.
+ *
+ * Fix pass (2026-12): the lozenges (grey square with a white one stacked on
+ *   it, 0.5-1.5 cm off the lunette), the doorway (2 cm) and the belfry's
+ *   grey arch heads (2 cm) flickered; the lozenge is now a grey frame round
+ *   a white centre side by side, all three 0.06 m off their walls. Closed:
+ *   the hollow shaft, which was open up into the bell openings' recesses
+ *   (a floor under the belfry, and the terrace now runs in under the
+ *   belfry's chord walls to floor the recesses); the low model's gallery
+ *   ceilings (only the detail model had them); hairline slits where the
+ *   first gallery's 30-bay core met the 15-bay ground storey's cornice, and
+ *   where the 12-sided roof cone met the cornice ring; the low model's
+ *   open capital tops.
  */
 import { Part, type V3 } from './mesh'
 import { finish, windowVariant } from './palette'
@@ -236,20 +248,25 @@ function build(detail: boolean): Mat[] {
       const RF = R_WALL + 0.2
       arcadeFace(marble, a0, a1, RF, ZS, AR, 10.8)
       if (detail) soffit(marble, a0, a1, RF, ZS, AR, 0.2)
-      // The lozenge in the lunette: a grey square on its corner, flush.
-      const { at, n } = bayFrame(a0, a1, R_WALL + 0.01)
-      const h = 0.85, cz = ZS + 0.72
+      // The lozenge in the lunette: a grey frame (square on its corner)
+      // round a white centre, side by side one layer (0.06 m) off the
+      // lunette, not stacked on each other.
+      const { at, n } = bayFrame(a0, a1, R_WALL)
+      const L1 = -0.06
+      const h = 0.85, cz = ZS + 0.72, h2 = 0.5
       const L: XY[] = [[0, cz - h], [h, cz], [0, cz + h], [-h, cz]]
-      face(grey, L, (u, v) => at(u, v, -0.005), n)
-      // A white inner square, so the lozenge reads as a frame.
-      const h2 = 0.5
-      face(marble, [[0, cz - h2], [h2, cz], [0, cz + h2], [-h2, cz]], (u, v) => at(u, v, -0.012), n)
+      const I: XY[] = [[0, cz - h2], [h2, cz], [0, cz + h2], [-h2, cz]]
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4
+        quad(grey, at(...L[i], L1), at(...L[j], L1), at(...I[j], L1), at(...I[i], L1), n)
+      }
+      face(marble, I, (u, v) => at(u, v, L1), n)
       // The doorway, on the west, under the bay-0 arch.
       if (k === 0) {
         const D: XY[] = [[-0.95, 0.7], [0.95, 0.7], [0.95, 4.2]]
         for (let j = 1; j < ARC; j++) { const t = (Math.PI * j) / ARC; D.push([0.95 * Math.cos(t), 4.2 + 0.95 * Math.sin(t)]) }
         D.push([-0.95, 4.2])
-        face(dark, D, (u, v) => at(u, v, -0.01), n)
+        face(dark, D, (u, v) => at(u, v, L1), n)
       }
       // The engaged column at the bay's start: shaft, capital, base.
       const ca = a0, cx = R_COL * Math.cos(ca), cy = R_COL * Math.sin(ca)
@@ -259,7 +276,7 @@ function build(detail: boolean): Mat[] {
         shaft(marble, cx, cy, 0.33, 0.5, ZS - 0.55, ZS, 12, ca, true)
       } else {
         shaft(marble, cx, cy, 0.4, 0.34, 0.7, ZS - 0.55, 6, ca, false)
-        shaft(marble, cx, cy, 0.34, 0.5, ZS - 0.55, ZS, 6, ca, false)
+        shaft(marble, cx, cy, 0.34, 0.5, ZS - 0.55, ZS, 6, ca, true) // capped
       }
     }
     // The cornice over the ground storey: the floor of the first gallery.
@@ -278,9 +295,17 @@ function build(detail: boolean): Mat[] {
     // The core wall, shaded, and the gallery ceiling.
     // The core wall: lit below, in the shadow of the arches and the
     // cornice above (photos 1, 3), which is what makes the arcade read.
-    lathe(shade, [[R_CORE, z0], [R_CORE, zs - 0.5]], NR, GPH)
+    // (the first gallery's core reaches down into the ground storey's
+    // cornice: that ring is phased with the 15 bays, and its inner edge
+    // left hairline slits against the 30-bay core)
+    lathe(shade, [[R_CORE, g === 0 ? z0 - 0.7 : z0], [R_CORE, zs - 0.5]], NR, GPH)
     lathe(deep, [[R_CORE, zs - 0.5], [R_CORE, zc]], NR, GPH)
-    if (detail) annulus(deep, R_CORE, R_BAND - BAND_T, zc, false, NR, GPH)
+    // The gallery's ceiling (both levels: the low model's was open, and
+    // the cornice ring could be seen through from below).
+    annulus(deep, R_CORE, R_BAND - BAND_T, zc, false, NR, GPH)
+    // Under the belfry: a floor closing the hollow shaft, which was open up
+    // into the bell openings' recesses.
+    if (g === NGAL - 1) annulus(shade, 0.01, R_CORE, zc, true, NR, GPH)
     for (let k = 0; k < NG; k++) {
       const a0 = GPH + k * gstep, a1 = a0 + gstep
       if (!detail) {
@@ -322,7 +347,10 @@ function build(detail: boolean): Mat[] {
       }
     }
     // The cornice ring over the gallery (the next floor, or the terrace).
-    const rin = g === NGAL - 1 ? R_BELL : R_CORE
+    // Under the belfry the terrace runs in under the bell chamber's chord
+    // walls to its dark core, flooring the bell openings' recesses (with
+    // the belfry's 12 bays on a 30- or 60-sided ring it left a slit).
+    const rin = g === NGAL - 1 ? 4.8 : R_CORE
     lathe(marble, detail
       ? [[R_BAND, zc], [R_CORN - 0.05, zc + 0.2], [R_CORN, ztop - 0.12], [R_CORN - 0.1, ztop], [rin, ztop]]
       : [[R_BAND, zc], [R_CORN, zc + 0.25], [R_CORN, ztop], [rin, ztop]], NR, GPH)
@@ -360,7 +388,7 @@ function build(detail: boolean): Mat[] {
       const ro = ar + 0.45
       for (let j = 0; j <= ARC; j++) { const t = Math.PI - (Math.PI * j) / ARC; H.push([ro * Math.cos(t), zs + ro * Math.sin(t)]) }
       for (let j = ARC; j >= 0; j--) { const t = Math.PI - (Math.PI * j) / ARC; H.push([ar * Math.cos(t), zs + ar * Math.sin(t)]) }
-      face(grey, H, (u, v) => at(u, v, -0.02), n)
+      face(grey, H, (u, v) => at(u, v, -0.06), n) // one layer off the wall
       // Engaged column at a0.
       const cx = (R_BELL + 0.12) * Math.cos(a0), cy = (R_BELL + 0.12) * Math.sin(a0)
       shaft(marble, cx, cy, 0.24, 0.22, z0, zs - 0.4, detail ? 10 : 4, a0, false)
@@ -370,7 +398,8 @@ function build(detail: boolean): Mat[] {
     lathe(grey, [[R_BELL + 0.005, zTopWall - 0.55], [R_BELL + 0.005, zTopWall]], NR, PH)
     lathe(marble, [[R_BELL, zTopWall], [R_BELL_CORN, zTopWall + 0.35], [R_BELL_CORN, BELL_TOP - 0.1], [R_BELL_CORN - 0.1, BELL_TOP], [4.6, BELL_TOP], [4.6, BELL_TOP - 0.6]], NR, PH)
     // The roof of the bell chamber, a low cone inside the parapet.
-    lathe(shade, [[4.6, BELL_TOP - 0.6], [0.01, BELL_TOP + 0.3]], 12, PH)
+    // (as many sides as the cornice ring it meets, so no slit between them)
+    lathe(shade, [[4.6, BELL_TOP - 0.6], [0.01, BELL_TOP + 0.3]], NR, PH)
     if (detail) {
       // Corbel table under the cornice: small blocks round the wall.
       const NC = 60

@@ -64,6 +64,18 @@
  *   statues are drawn as plain panels.
  *
  * Night: floodlit all over (as the cathedral), the terrace dimmer.
+ *
+ * Fix pass (2026-12): the stages were stacked panels (white reliefs 1-3 cm
+ *   over coloured grounds over the wall, window surrounds and gablets
+ *   layered) and flickered (~7,770 / 7,410 units at 3.5 cm). Now every
+ *   coloured ground, band and window lies one layer (0.06 m) off the wall;
+ *   the hexagons, lozenges, squares, statues, mullions and roundels are
+ *   solid reliefs standing 0.15-0.2 m clear; the white surrounds and gablet
+ *   fields (marble on marble) are dropped and the gablets drawn as their
+ *   green rakes; sills and balconies are solid blocks (the top sill floated
+ *   as a loose panel). The mast stands in the roof's apex (it floated 0.25 m
+ *   over it) and the corner piers are capped where they stand out past the
+ *   cornice's shaft. Flicker 0, floating 0.
  */
 import { Part, writeGlb, type V3 } from './mesh'
 import { finish, PALETTE } from './palette'
@@ -112,6 +124,28 @@ function build(detail: boolean): Mat[] {
     return pts
   }
   const W = 4.45 // the face between the piers spans u in +-W
+  /** The inlay layer: bands, panels and windows lie this far off the wall,
+   * one layer only (no colour is drawn over another). */
+  const L1 = 0.06
+  /** A convex polygon standing out of the face from d0 to d1: front and sides. */
+  const relief = (p: Part, f: Fc, ring: XY[], d0: number, d1: number) => {
+    flat(p, f, ring, d1)
+    const cu = ring.reduce((s, q) => s + q[0], 0) / ring.length, cv = ring.reduce((s, q) => s + q[1], 0) / ring.length
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length]
+      const mu = (a[0] + b[0]) / 2 - cu, mv = (a[1] + b[1]) / 2 - cv
+      quad(p, at(f, ...a, d0), at(f, ...b, d0), at(f, ...b, d1), at(f, ...a, d1), [f.t[0] * mu, f.t[1] * mu, mv])
+    }
+  }
+  const box = (p: Part, f: Fc, u0: number, u1: number, v0: number, v1: number, d0: number, d1: number) =>
+    relief(p, f, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], d0, d1)
+  /** The two raking bars of a gablet (outer apex/base, inner apex/base). */
+  const rakes = (p: Part, f: Fc, uc: number, ob: number, ov: number, oa: number, ib: number, iv: number, ia: number) => {
+    for (const s of [-1, 1]) {
+      const ring: XY[] = [[uc + s * ob, ov], [uc, oa], [uc, ia], [uc + s * ib, iv]]
+      quad(p, at(f, ...ring[0], L1), at(f, ...ring[1], L1), at(f, ...ring[2], L1), at(f, ...ring[3], L1), [f.n[0], f.n[1], 0])
+    }
+  }
 
   // ---------------------------------------------------------- shaft
   // The face walls between the piers (the piers cover the corners).
@@ -128,6 +162,7 @@ function build(detail: boolean): Mat[] {
     for (const z of STAGES) rows.push(ring(PR, z - 0.5), ring(PR + 0.15, z - 0.5), ring(PR + 0.15, z), ring(PR, z))
     rows.push(ring(PR, TOP))
     marble.loft(rows)
+    marble.cap(ring(PR, TOP), true) // closed where it stands out past the cornice's shaft
     // Pink and green inlays down the pier's two outer faces (as panels).
     for (let s = 0; s < STAGES.length; s++) {
       const z0 = s === 0 ? 0.8 : STAGES[s - 1] + 0.8, z1 = STAGES[s] - 1.2
@@ -137,7 +172,7 @@ function build(detail: boolean): Mat[] {
         if (f.n[0] * sx + f.n[1] * sy <= 0) continue
         const uc = f.t[0] * cx + f.t[1] * cy
         const w: Fc = { n: f.n, t: f.t }
-        const d = PC + PR - F + 0.02
+        const d = PC + PR - F + L1
         rect(s % 2 ? green : pink, w, uc - 0.38, uc + 0.38, z0, z1, d)
       }
     }
@@ -145,7 +180,7 @@ function build(detail: boolean): Mat[] {
     for (const [z0, z1] of [[57.5, 68.0], [69.0, TOP - 1.0]] as [number, number][]) for (const f of faces) {
       if (f.n[0] * sx + f.n[1] * sy <= 0) continue
       const uc = f.t[0] * cx + f.t[1] * cy
-      rect(pink, f, uc - 0.38, uc + 0.38, z0, z1, PC + PR - F + 0.02)
+      rect(pink, f, uc - 0.38, uc + 0.38, z0, z1, PC + PR - F + L1)
     }
   }
   // String courses round the faces between the piers.
@@ -156,50 +191,51 @@ function build(detail: boolean): Mat[] {
   }
 
   // ---------------------------------------------------------- stages
+  // Every coloured ground lies one layer (L1) off the wall; the white
+  // reliefs, statues, mullions and sills on it are solid pieces standing
+  // 0.15 m or more clear, never panels stacked on panels.
   for (const f of faces) {
-    const d = 0.03
+    const d = L1, RD = L1 + 0.15
     // 1. The hexagon reliefs on a green ground.
     rect(green, f, -W, W, 0.3, 4.3, d)
     for (let k = 0; k < 5; k++) {
       const uc = -W + (k + 0.5) * (2 * W / 5), r = 0.75
-      flat(marble, f, Array.from({ length: 6 }, (_, i) => [uc + r * Math.cos((i / 6) * TAU), 2.3 + r * Math.sin((i / 6) * TAU)] as XY), d + 0.01)
+      relief(marble, f, Array.from({ length: 6 }, (_, i) => [uc + r * Math.cos((i / 6) * TAU), 2.3 + r * Math.sin((i / 6) * TAU)] as XY), d, RD)
     }
     // 2. The lozenges, white on pink panels.
     rect(pink, f, -W, W, 5.3, 10.7, d)
     for (let k = 0; k < 5; k++) {
       const uc = -W + (k + 0.5) * (2 * W / 5), h = 1.0
-      flat(marble, f, [[uc, 8.0 - 1.9], [uc + h, 8.0], [uc, 8.0 + 1.9], [uc - h, 8.0]], d + 0.01)
+      relief(marble, f, [[uc, 8.0 - 1.9], [uc + h, 8.0], [uc, 8.0 + 1.9], [uc - h, 8.0]], d, RD)
     }
-    // 3. Niches with statues (four), a small window at the centre.
+    // 3. Niches with statues (four).
     for (const uc of [-3.3, -1.3, 1.3, 3.3]) {
       flat(green, f, roundArch(uc - 0.7, uc + 0.7, 12.2, 17.2), d)
-      rect(marble, f, uc - 0.32, uc + 0.32, 12.4, 16.8, d + 0.03)
+      box(marble, f, uc - 0.32, uc + 0.32, 12.4, 16.8, d, 0.4)
     }
     rect(pink, f, -W, W, 18.4, 19.2, d)
     // 4. Blind lancets, pink, and the centre light.
     for (const uc of [-3.3, -1.3, 1.3, 3.3]) flat(pink, f, lancet(uc - 0.65, uc + 0.65, 20.9, 24.5), d)
-    if (detail) for (const uc of [-3.3, -1.3, 1.3, 3.3]) rect(marble, f, uc - 0.22, uc + 0.22, 21.4, 24.0, d + 0.03)
+    if (detail) for (const uc of [-3.3, -1.3, 1.3, 3.3]) box(marble, f, uc - 0.22, uc + 0.22, 21.4, 24.0, d, RD + 0.05)
     // 5. A band of square panels.
     rect(green, f, -W, W, 27.2, 30.0, d)
-    for (let k = 0; k < 6; k++) { const uc = -W + (k + 0.5) * (2 * W / 6); rect(marble, f, uc - 0.45, uc + 0.45, 27.7, 29.5, d + 0.01) }
-    // 6, 7. Two stages of paired two-light windows, each under a gablet.
+    for (let k = 0; k < 6; k++) { const uc = -W + (k + 0.5) * (2 * W / 6); box(marble, f, uc - 0.45, uc + 0.45, 27.7, 29.5, d, RD) }
+    // 6, 7. Two stages of paired two-light windows, each under a gablet
+    // (the white surround and the gablet's field are the marble wall).
     for (const [v0, v1] of [[30.8, 43.0], [43.0, 56.7]] as [number, number][]) {
       const wv0 = v0 + 3.3, ws = wv0 + 5.1
       // Pink frames at the sides of the stage.
       rect(pink, f, -W, -W + 0.6, v0 + 0.5, v1 - 1.2, d)
       rect(pink, f, W - 0.6, W, v0 + 0.5, v1 - 1.2, d)
       for (const uc of [-2.0, 2.0]) {
-        // White surround, the dark lights, the gablet over it.
-        flat(marble, f, lancet(uc - 1.55, uc + 1.55, wv0 - 0.6, ws), d + 0.02)
-        flat(win, f, lancet(uc - 1.2, uc + 1.2, wv0, ws), d + 0.05)
-        // The gablet springs at the window's head and encloses it.
-        flat(green, f, [[uc - 1.9, ws - 0.2], [uc + 1.9, ws - 0.2], [uc, ws + 4.4]], d + 0.005)
-        flat(marble, f, [[uc - 1.45, ws + 0.1], [uc + 1.45, ws + 0.1], [uc, ws + 3.8]], d + 0.012)
+        flat(win, f, lancet(uc - 1.2, uc + 1.2, wv0, ws), d)
+        // The gablet's green rakes spring beside the window's head.
+        rakes(green, f, uc, 1.85, ws - 0.2, ws + 4.4, 1.45, ws + 0.1, ws + 3.8)
         if (detail) {
-          rect(marble, f, uc - 0.09, uc + 0.09, wv0, ws + 0.4, d + 0.07)
-          flat(marble, f, circle(uc, ws + 1.25, 0.35, 8), d + 0.07)
+          relief(marble, f, [[uc - 0.09, wv0], [uc + 0.09, wv0], [uc + 0.09, ws + 0.4], [uc - 0.09, ws + 0.4]], d, RD + 0.05)
+          relief(marble, f, circle(uc, ws + 1.25, 0.35, 8), d, RD + 0.05)
           // The balcony under the window.
-          rect(marble, f, uc - 1.4, uc + 1.4, wv0 - 0.6, wv0, d + 0.25)
+          box(marble, f, uc - 1.4, uc + 1.4, wv0 - 0.6, wv0, 0, 0.28)
         }
       }
     }
@@ -208,18 +244,16 @@ function build(detail: boolean): Mat[] {
       const v0 = 60.5, vs = 71.0, hw = 2.4
       rect(pink, f, -W, -W + 0.6, 57.5, TOP - 1.0, d)
       rect(pink, f, W - 0.6, W, 57.5, TOP - 1.0, d)
-      flat(marble, f, lancet(-hw - 0.5, hw + 0.5, v0 - 0.8, vs), d + 0.02)
-      flat(win, f, lancet(-hw, hw, v0, vs), d + 0.05)
-      // The gable over the window (green outline, white field).
-      flat(green, f, [[-hw - 1.0, vs + 2.6], [hw + 1.0, vs + 2.6], [0, TOP - 0.6]], d + 0.01)
-      flat(marble, f, [[-hw - 0.4, vs + 2.9], [hw + 0.4, vs + 2.9], [0, TOP - 1.3]], d + 0.02)
-      rect(marble, f, -hw - 0.2, hw + 0.2, v0 - 1.6, v0 - 0.8, d + 0.3)
-      // Mullions: three lights (detail), a single central bar (low).
+      flat(win, f, lancet(-hw, hw, v0, vs), d)
+      // The gable over the window: green rakes on the white wall.
+      rakes(green, f, 0, hw + 1.0, vs + 2.6, TOP - 0.6, hw + 0.4, vs + 2.9, TOP - 1.3)
+      box(marble, f, -hw - 0.2, hw + 0.2, v0 - 1.6, v0 - 0.8, 0, 0.33)
+      // Mullions: three lights (detail), a single central bar (low), solid.
       if (detail) {
-        for (const u of [-0.8, 0.8]) rect(marble, f, u - 0.1, u + 0.1, v0, vs + 0.9, d + 0.07)
-        rect(marble, f, -hw, hw, 65.6, 65.85, d + 0.07)
-        flat(marble, f, circle(0, vs + 2.2, 0.6, 10), d + 0.07)
-      } else rect(marble, f, -0.1, 0.1, v0, vs + 0.9, d + 0.07)
+        for (const u of [-0.8, 0.8]) box(marble, f, u - 0.1, u + 0.1, v0, vs + 0.9, d, RD + 0.05)
+        box(marble, f, -hw, hw, 65.6, 65.85, d, RD + 0.05)
+        relief(marble, f, circle(0, vs + 2.2, 0.6, 10), d, RD + 0.05)
+      } else box(marble, f, -0.1, 0.1, v0, vs + 0.9, d, RD + 0.05)
     }
   }
 
@@ -244,15 +278,15 @@ function build(detail: boolean): Mat[] {
     for (let i = 0; i < 4; i++) tri(roof, R0[i], R0[(i + 1) % 4], [0, 0, PARA - 0.25], [R0[i][0] + R0[(i + 1) % 4][0], R0[i][1] + R0[(i + 1) % 4][1], 2])
     // Pink and green bands on the cornice's face.
     for (const f of faces) {
-      rect(pink, f, -O + 0.05, O - 0.05, CORN - 1.6, CORN - 0.9, O - F + 0.02)
-      rect(green, f, -O + 0.05, O - 0.05, TOP + 2.2, TOP + 2.7, O - F + 0.02)
+      rect(pink, f, -O + 0.05, O - 0.05, CORN - 1.6, CORN - 0.9, O - F + L1)
+      rect(green, f, -O + 0.05, O - 0.05, TOP + 2.2, TOP + 2.7, O - F + L1)
       if (detail) for (let k = 0; k < 11; k++) {
         const uc = -O + 0.6 + (k + 0.5) * ((2 * O - 1.2) / 11)
-        flat(green, f, roundArch(uc - 0.35, uc + 0.35, CORN + 0.1, CORN + 0.55, 4), O - 0.45 - F + 0.02)
+        flat(green, f, roundArch(uc - 0.35, uc + 0.35, CORN + 0.1, CORN + 0.55, 4), O - 0.45 - F + L1)
       }
       // Corbels: blocks under the cornice; dark recesses between them.
       const nC = detail ? 13 : 9
-      rect(green, f, -7.15, 7.15, TOP + 0.2, TOP + 1.8, 0.77)
+      rect(green, f, -7.15, 7.15, TOP + 0.2, TOP + 1.8, 0.75 + L1)
       for (let k = 0; k < nC; k++) {
         const uc = -7.2 + (k + 0.5) * (14.4 / nC), hw = detail ? 0.22 : 0.3
         const P = (u: number, v: number, dd: number): V3 => at(f, u, v, dd)
@@ -261,8 +295,8 @@ function build(detail: boolean): Mat[] {
         for (const s of [-1, 1]) tri(marble, P(uc + s * hw, z0, d0), P(uc + s * hw, z1, d1), P(uc + s * hw, z1, d0), [f.t[0] * s, f.t[1] * s, 0])
       }
     }
-    // The mast.
-    prism(green, [[-0.15, -0.15], [0.15, -0.15], [0.15, 0.15], [-0.15, 0.15]], PARA, 90, 0.02)
+    // The mast, standing in the roof's apex.
+    prism(green, [[-0.15, -0.15], [0.15, -0.15], [0.15, 0.15], [-0.15, 0.15]], PARA - 0.6, 90, 0.02)
   }
 
   function circle(uc: number, vc: number, r: number, n: number): XY[] {

@@ -37,10 +37,23 @@
  * Look-only: none.
  * Doubts: the depth of the end pavilions and the rear of the roofs (no
  *   photo from the south used); the spire heights are photo estimates.
+ * Fix pass (2026-12, flicker / floating / see-through sweep): the walls of
+ *   the centre block, wings and end pavilions run into each other (a 10 cm
+ *   slit through the building at each junction); the basement arcade sits
+ *   on the basement face (it stood 0.25 m off); the three spires' feet run
+ *   down through the roofs to the walls' top (they stood on open feet over
+ *   the slopes); no baluster stands inside a column; the upper windows are
+ *   0.85 m half-wide and the upper columns 0.28 m, so no column stands on
+ *   glass; the wing roofs' eaves are flush with the cornice; the stair's
+ *   risers face down the flight (they were culled), the flights are closed
+ *   behind and their sloped balustrade is a solid rail; the centre block's
+ *   side windows, hidden behind the wings, are dropped; the roofs' gable
+ *   triangles sit flush in the roofs' open ends (`gableOffset: 0`; 4 cm
+ *   proud they left a hairline slit).
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
-import { box, fan, prasatSpire, quadN, saveLods, thaiRoof, type Mat, type XY } from './bangkok-wat-arun'
+import { box, fan, prasatSpire, quadN, redent, saveLods, stack, thaiRoof, type Mat, type XY } from './bangkok-wat-arun'
 
 // Plan (model frame, metres; the front hall, OSM relation/18593471, made
 // symmetric): the centre pavilion, the two wings and their end pavilions.
@@ -59,24 +72,39 @@ function build(detail: boolean): Mat[] {
   // ---------------------------------------------------------- bodies
   // Balustrade along a run parallel to x (low model: a solid parapet; detail:
   // balusters and a rail), on the edge at y, from z.
-  const balX = (x0: number, x1: number, y: number, z: number) => {
+  // The front columns' x positions (see "columns and arcade"): no baluster
+  // is drawn inside a column (they used to cut through them, faces 2 cm apart).
+  const pitch = (PX - CX - 3.2) / 8
+  const colX: number[] = [-7.0, -2.3, 2.3, 7.0]
+  for (const s of [-1, 1]) {
+    for (let i = 0; i <= 8; i++) colX.push(s * (CX + 1.6 + i * pitch))
+    for (let i = 0; i <= 3; i++) colX.push(s * (PX + ((WX - PX) * i) / 3))
+  }
+  const balX = (x0: number, x1: number, y: number, z: number, skip: number[] = []) => {
     if (!detail) { box(white, x0, x1, y - 0.12, y + 0.12, z, z + 0.95); return }
     box(white, x0, x1, y - 0.16, y + 0.16, z + 0.8, z + 0.95)
     box(white, x0, x1, y - 0.14, y + 0.14, z, z + 0.15)
     const n = Math.max(1, Math.round((x1 - x0) / 0.45))
-    for (let i = 0; i < n; i++) { const x = x0 + ((i + 0.5) * (x1 - x0)) / n; box(white, x - 0.07, x + 0.07, y - 0.07, y + 0.07, z + 0.15, z + 0.8) }
+    for (let i = 0; i < n; i++) {
+      const x = x0 + ((i + 0.5) * (x1 - x0)) / n
+      if (skip.some((c) => Math.abs(x - c) < 0.5)) continue
+      box(white, x - 0.07, x + 0.07, y - 0.07, y + 0.07, z + 0.15, z + 0.8)
+    }
   }
   const TER = 1.6 // the basement terrace in front of the main floor
   const body = (x0: number, x1: number, y0: number, y1: number, zTop: number, front = true) => {
     box(base, x0 - 0.2, x1 + 0.2, y0, y1 + (front ? TER : 0.2), 0, BASE)
-    box(white, x0 + 0.05, x1 - 0.05, y0 + 0.05, y1 - 0.05, BASE, zTop)
+    // the walls run 5 cm into the neighbouring block (they used to stop 5 cm
+    // short, leaving a 10 cm slit through the facade at each junction); the
+    // outer ends stay 5 cm in
+    box(white, x0 === -WX ? x0 + 0.05 : x0 - 0.05, x1 === WX ? x1 - 0.05 : x1 + 0.05, y0 + 0.05, y1 - 0.05, BASE, zTop)
     // cornice: a projecting band
     box(white, x0 - 0.45, x1 + 0.45, y0 - 0.45, y1 + 0.45, zTop - 0.6, zTop)
     // balcony ledge under the upper storey
     box(white, x0 - 0.3, x1 + 0.3, y0, y1 + 0.6, 13.0, 13.25)
     if (front) {
       balX(x0, x1, y1 + TER - 0.15, BASE)
-      balX(x0, x1, y1 + 0.45, 13.25)
+      balX(x0, x1, y1 + 0.45, 13.25, colX)
     }
   }
   body(-CX, CX, CB, CF, CEAVE)
@@ -114,7 +142,7 @@ function build(detail: boolean): Mat[] {
     for (let i = 0; i < 8; i++) {
       const xc = s * (CX + 1.6 + (i + 0.5) * ((PX - CX - 3.2) / 8))
       for (const [y, nrm] of [[WF, 1], [WB, -1]] as [number, number][]) {
-        arch(y, nrm, xc, 0.95, 14.2, 18.4)
+        arch(y, nrm, xc, 0.85, 14.2, 18.4) // 0.85 (was 0.95): clear of the columns, which overlapped the glass
         rect(y, nrm, xc, 0.7, 8.6, 12.4)
         if (detail) rect(y, nrm, xc, 0.6, 5.6, 7.6)
       }
@@ -141,29 +169,27 @@ function build(detail: boolean): Mat[] {
       arch(y, nrm, xc, 0.9, 15.0, 19.6)
     }
   }
-  for (const s of [-1, 1]) for (const yc of [CF - 3, CF - 9.5]) {
-    sideRect(s * CX, s, yc, 0.7, 8.6, 12.4)
-    sideRect(s * CX, s, yc, 0.7, 15.0, 19.0)
-  }
+  // (the centre block's side windows were dropped: they lay behind the
+  // wings' end walls, wholly hidden)
 
   // ---------------------------------------------------------- columns and arcade
   // A column order between the upper arched windows and pilasters below,
   // the basement's arcade as arched openings (photo supanut2).
   const col = (x: number, y: number, nrm: number, z0: number, z1: number, hw = 0.32) => box(base, x - hw, x + hw, nrm > 0 ? y - 0.1 : y - 0.42, nrm > 0 ? y + 0.42 : y + 0.1, z0, z1)
   for (const s of [-1, 1]) {
-    const pitch = (PX - CX - 3.2) / 8
     for (let i = 0; i <= 8; i++) {
       const x = s * (CX + 1.6 + i * pitch)
       for (const [y, nrm] of [[WF, 1], [WB, -1]] as [number, number][]) {
-        col(x, y, nrm, 13.25, EAVE - 0.6)
+        col(x, y, nrm, 13.25, EAVE - 0.6, 0.28)
         if (detail || nrm > 0) col(x, y, nrm, BASE, 13.0, 0.26)
       }
-      if (i < 8) arch(WF + TER + 0.2, 1, s * (CX + 1.6 + (i + 0.5) * pitch), 0.75, 0.5, 3.3)
+      // the arcade's openings on the basement face (they stood 0.25 m off it)
+      if (i < 8) arch(WF + TER, 1, s * (CX + 1.6 + (i + 0.5) * pitch), 0.75, 0.5, 3.3)
     }
     for (let i = 0; i <= 3; i++) {
       const x = s * (PX + ((WX - PX) * i) / 3)
       col(x, WF + 0.6, 1, 13.25, EAVE - 0.6)
-      if (i < 3) arch(WF + 0.6 + TER + 0.2, 1, s * (PX + ((WX - PX) * (i + 0.5)) / 3), 0.75, 0.5, 3.3)
+      if (i < 3) arch(WF + 0.6 + TER, 1, s * (PX + ((WX - PX) * (i + 0.5)) / 3), 0.75, 0.5, 3.3)
     }
   }
   for (const x of [-7.0, -2.3, 2.3, 7.0]) col(x, CF, 1, BASE, CEAVE - 0.6, 0.4)
@@ -172,7 +198,7 @@ function build(detail: boolean): Mat[] {
   // Low hipped roofs in orange-red tiles with a green border (photo supanut2)
   for (const s of [-1, 1]) {
     const x0 = s > 0 ? CX : -PX, x1 = s > 0 ? PX : -CX
-    const o = 0.5, ze = EAVE, zr = EAVE + 2.8
+    const o = 0.45, ze = EAVE, zr = EAVE + 2.8 // eave flush with the cornice (0.5 left a 5 cm slit under it)
     const e: V3[] = [[x0 - o, WB - o, ze], [x1 + o, WB - o, ze], [x1 + o, WF + o, ze], [x0 - o, WF + o, ze]]
     const ym = (WB + WF) / 2
     const r0: V3 = [x0 + 3, ym, zr], r1: V3 = [x1 - 3, ym, zr]
@@ -193,7 +219,14 @@ function build(detail: boolean): Mat[] {
   }
 
   // ---------------------------------------------------------- the three prasat roofs
-  const roofs = { field: gold, border: green, borderFrac: 0.08, gable: gold, chofa: gold, skirtField: roof, skirtBorder: green }
+  // A spire's base carried down through the roofs to the body's top (the
+  // spires' open feet stood 1.4–1.8 m over the slopes either side of the
+  // ridge): the base ring of prasatSpire (w0 · 0.78, redented as it is)
+  // from z1 down to z0.
+  const spireFoot = (cx: number, cy: number, z1: number, w0: number, z0: number) =>
+    stack([[z0, w0 * 0.78, gold], [z1, w0 * 0.78, gold]], (w, z) => redent(cx, cy, w, z, detail ? 1 : 0, 0.3), null)
+  // gables flush with the roofs' open ends (4 cm proud left a hairline slit)
+  const roofs = { field: gold, border: green, borderFrac: 0.08, gable: gold, chofa: gold, skirtField: roof, skirtBorder: green, gableOffset: 0 }
   // end pavilions: cruciform tiered roofs, gables to all four sides
   for (const s of [-1, 1]) {
     const cx = s * (PX + WX) / 2, cy = (WB - 0.4 + WF + 0.6) / 2
@@ -201,6 +234,7 @@ function build(detail: boolean): Mat[] {
     thaiRoof({ c: [cx, cy], u: [0, 1], L, W: W * 0.95, z0: EAVE + 0.2, h: 7.4, ends: 1, endStep: 2.0, endDrop: 1.3, skirts: 2, skirtDrop: 1.0, skirtOut: 1.0, ...roofs, chofaSize: 1.3 })
     thaiRoof({ c: [cx, cy], u: [1, 0], L: W, W: L * 0.55, z0: EAVE - 0.4, h: 5.8, ends: 0, ...roofs, chofaSize: 1.2 })
     prasatSpire(gold, gold, cx, cy, EAVE + 5.6, 3.3, 4, 33.8, 39.8, detail ? 1 : 0, detail ? 10 : 6)
+    spireFoot(cx, cy, EAVE + 5.6, 3.3, EAVE)
   }
   // centre: the tallest, layered gables to the front
   {
@@ -208,6 +242,7 @@ function build(detail: boolean): Mat[] {
     thaiRoof({ c: [0, cy], u: [0, 1], L: CF - CB, W: 2 * CX * 0.85, z0: CEAVE + 0.2, h: 7.2, ends: 2, endStep: 2.4, endDrop: 1.2, skirts: 1, skirtDrop: 1.0, skirtOut: 1.0, ...roofs, chofaSize: 1.5 })
     thaiRoof({ c: [0, cy + 2], u: [1, 0], L: 2 * CX, W: 12, z0: CEAVE + 0.2, h: 7.2, ends: 1, endStep: 2.2, endDrop: 1.1, ...roofs, chofaSize: 1.2 })
     prasatSpire(gold, gold, 0, cy + 2, CEAVE + 6.0, 4.0, 5, 37.4, 48.0, detail ? 1 : 0, detail ? 10 : 6)
+    spireFoot(0, cy + 2, CEAVE + 6.0, 4.0, CEAVE)
   }
 
   // ---------------------------------------------------------- the front stair
@@ -226,17 +261,34 @@ function build(detail: boolean): Mat[] {
         const ZB = 1.4 // the flights land on a stone block, the paving falls away from the hall
         const za = BASE - (BASE - ZB) * (i / n), zb = BASE - (BASE - ZB) * ((i + 1) / n)
         if (detail) {
-          quadN(white, [xa, y0, zb], [xa, y1, zb], [xa, y1, za], [xa, y0, za], [-s, 0, 0])
+          // the riser faces down the flight (it faced up it, culled: the
+          // arcade showed through between the treads); the first is the landing's own face
+          if (i > 0) quadN(white, [xa, y0, zb], [xa, y1, zb], [xa, y1, za], [xa, y0, za], [s, 0, 0])
           quadN(white, [xa, y0, zb], [xb, y0, zb], [xb, y1, zb], [xa, y1, zb], [0, 0, 1])
-        } else quadN(white, [xa, y0, za], [xa, y1, za], [xb, y1, zb], [xb, y0, zb], [s * 0.6, 0, 1])
+          quadN(base, [xa, y0, 0], [xb, y0, 0], [xb, y0, zb], [xa, y0, zb], [0, -1, 0]) // the flight's back, stepped
+        } else {
+          quadN(white, [xa, y0, za], [xa, y1, za], [xb, y1, zb], [xb, y0, zb], [s * 0.6, 0, 1])
+          quadN(base, [xa, y0, 0], [xb, y0, 0], [xb, y0, zb], [xa, y0, za], [0, -1, 0]) // the flight's back
+        }
       }
       // the flight's front cheek and its sloped balustrade
       quadN(base, [xi, y1, 0], [xo, y1, 0], [xo, y1, 1.4], [xi, y1, BASE], [0, 1, 0])
       box(base, Math.min(xo, xo + s * 1.4), Math.max(xo, xo + s * 1.4), y0, y1, 0, 1.4)
-      const rail = (y: number) => {
-        quadN(white, [xi, y, BASE + 0.95], [xo, y, 1.4 + 0.95], [xo, y, 1.4], [xi, y, BASE], [0, y > y0 ? 1 : -1, 0])
+      // the sloped balustrade as a solid rail (it was one face, see-through from the stair)
+      {
+        const ya = y1 - 0.22, yb = y1 + 0.02, h = 0.95
+        const B = (x: number, y: number, z: number): V3 => [x, y, z]
+        const [p0, p1, p2, p3] = [B(xi, ya, BASE), B(xo, ya, 1.4), B(xo, yb, 1.4), B(xi, yb, BASE)]
+        const up = (p: V3): V3 => [p[0], p[1], p[2] + h]
+        const [q0, q1, q2, q3] = [up(p0), up(p1), up(p2), up(p3)]
+        const slope: V3 = [s * (BASE - 1.4), 0, xo - xi > 0 ? xo - xi : xi - xo]
+        quadN(white, p3, p2, q2, q3, [0, 1, 0])
+        quadN(white, p0, p1, q1, q0, [0, -1, 0])
+        quadN(white, q0, q1, q2, q3, slope)
+        quadN(white, p0, p1, p2, p3, [-slope[0], 0, -slope[2]])
+        quadN(white, p1, p2, q2, q1, [s, 0, 0])
+        quadN(white, p0, p3, q3, q0, [-s, 0, 0])
       }
-      rail(y1 + 0.02)
     }
   }
 

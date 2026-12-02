@@ -72,6 +72,22 @@
  * west (mirrored gables); which block of the north range is the east keep
  * (drawn at the range's east end); the small keeps' storey heights; the
  * lower base's 11.2 m is an estimate.
+ *
+ * Flicker fixes (roofs flashing on the map): faces lying within a few cm
+ * of each other and facing the same way were moved apart or removed.
+ * The karahafu now stand 0.4 m proud of their skirt's eave (their white
+ * board lay in the eave fascia's plane); the chidori's gable triangle is
+ * set 0.2 m behind the bargeboards (was 0.06) and their detail ridges stop
+ * in front of the next storey's window frames; the low small keeps' ridges
+ * are 0.36 m wide so the 0.6 m shachi blocks' sides stand clear of them;
+ * the great keep's top gable is 2.9 m deep (was 3.3), off the 45° pitch
+ * that put each verge bar's end in the opposite slope's plane; the Ni
+ * watari's walls are 5.9 m (was 6.2) so its roof corner no longer lies on
+ * the Ro watari's; the east keep's south chidori (buried in the Ni watari,
+ * flush with its wall), the storeys' top faces, the window frames' backs
+ * and the windows on walls hidden inside a neighbouring building are left
+ * out. In the low model the small keeps' and watari's eaves get a flat
+ * white ceiling so their roofs rest on their walls.
  */
 import { Part, type V3 } from './mesh'
 import { finish } from './palette'
@@ -96,6 +112,8 @@ function onFace(F: Face, cx: number, cy: number, hx: number, hy: number) {
 }
 const outward = (F: Face): V3 => (F === 's' ? [0, -1, 0] : F === 'n' ? [0, 1, 0] : F === 'e' ? [1, 0, 0] : [-1, 0, 0])
 const faceLen = (F: Face, hx: number, hy: number) => (F === 's' || F === 'n' ? hx : hy)
+/** The rbox face letter of the side facing back into the wall from face F. */
+const back = (F: Face) => ({ s: 'n', n: 's', e: 'w', w: 'e' })[F]
 
 /** A chidori gable: a small gabled roof standing on a skirt, its white triangle facing out. */
 function chidori(M: Parts, at: (u: number, d: number, z: number) => V3, F: Face, u0: number, w: number, zb: number, zp: number, d0: number, d1: number, detail: boolean) {
@@ -119,16 +137,18 @@ function chidori(M: Parts, at: (u: number, d: number, z: number) => V3, F: Face,
     // eave edge along the side
     quadOut(M.tile, pt(s, 0, d0, -th), pt(s, 0, d1, -th), pt(s, 0, d1), pt(s, 0, d0), [at(u0 + s, 0, 0)[0] - at(u0, 0, 0)[0], at(u0 + s, 0, 0)[1] - at(u0, 0, 0)[1], 0])
   }
-  // the white gable triangle, set back under the bargeboards
-  const db = d1 - 0.06
+  // the white gable triangle, set back 0.2 m under the bargeboards (at
+  // 0.06 it lay in the bargeboards' plane, close enough to flicker)
+  const db = d1 - 0.2
   triOut(M.plaster, at(u0 - w + 0.3, db, zb - th - 0.6), at(u0 + w - 0.3, db, zb - th - 0.6), at(u0, db, zp - th - 0.1), o)
   quadOut(M.plaster, at(u0 - w + 0.3, db, zb - th - 0.6), at(u0 + w - 0.3, db, zb - th - 0.6), at(u0 + w - 0.3, d0, zb - th - 0.6), at(u0 - w + 0.3, d0, zb - th - 0.6), [0, 0, -1])
   // the ridge
-  if (detail) bar(M.tile, [at(u0, d1 + 0.1, zp), at(u0, d0, zp)], 0.4, 0.3, 0.05, true, false)
+  // (ending just in front of the next storey's window frames, not through them)
+  if (detail) bar(M.tile, [at(u0, d1 + 0.1, zp), at(u0, d0 + 0.3 + 0.19, zp)], 0.4, 0.3, 0.05, true, false)
   if (detail) {
     // gegyo: the hanging ornament at the peak, and a small window in the gable
-    const q = at(u0, db + 0.06, 0)
-    rbox(M.plaster, q[0], q[1], F === 's' || F === 'n' ? 0.35 : 0.06, F === 's' || F === 'n' ? 0.06 : 0.35, zp - th - 1.0, zp - th - 0.2, 0, '')
+    const q = at(u0, db + 0.04, 0)
+    rbox(M.plaster, q[0], q[1], F === 's' || F === 'n' ? 0.35 : 0.04, F === 's' || F === 'n' ? 0.04 : 0.35, zp - th - 1.0, zp - th - 0.2, 0, back(F))
   }
 }
 
@@ -175,7 +195,9 @@ function keep(M: Parts, S: Sz, o: {
   const L = o.levels
   for (let i = 0; i < L.length; i++) {
     const l = L[i]
-    box(M.plaster, cx - l.hx, cy - l.hy, zb + l.z0, cx + l.hx, cy + l.hy, zb + l.z1, i === 0 ? 'b' : 'bt')
+    // no top: it lies under the roofs, and the ground storey's top met the
+    // ends of the watari roofs that run into it
+    box(M.plaster, cx - l.hx, cy - l.hy, zb + l.z0, cx + l.hx, cy + l.hy, zb + l.z1, 'bt')
     // windows: groups of small rectangular openings, one group per bay,
     // white plaster mullions between them (the wall shows through) and, in
     // the detail model, a proud white frame round each group
@@ -204,11 +226,11 @@ function keep(M: Parts, S: Sz, o: {
           const o2 = outward(F)
           const P0 = at(u, 0.09, 0)
           const along = F === 's' || F === 'n'
-          rbox(M.plaster, P0[0], P0[1], along ? gw / 2 + 0.15 : 0.09, along ? 0.09 : gw / 2 + 0.15, wz0 - 0.18, wz0, 0, '')
-          rbox(M.plaster, P0[0], P0[1], along ? gw / 2 + 0.15 : 0.09, along ? 0.09 : gw / 2 + 0.15, wz1, wz1 + 0.15, 0, '')
+          rbox(M.plaster, P0[0], P0[1], along ? gw / 2 + 0.15 : 0.09, along ? 0.09 : gw / 2 + 0.15, wz0 - 0.18, wz0, 0, back(F))
+          rbox(M.plaster, P0[0], P0[1], along ? gw / 2 + 0.15 : 0.09, along ? 0.09 : gw / 2 + 0.15, wz1, wz1 + 0.15, 0, back(F))
           for (const e of [-1, 1]) {
             const Q = at(u + e * (gw / 2 + 0.07), 0.09, 0)
-            rbox(M.plaster, Q[0], Q[1], along ? 0.08 : 0.09, along ? 0.09 : 0.08, wz0, wz1, 0, 'tb')
+            rbox(M.plaster, Q[0], Q[1], along ? 0.08 : 0.09, along ? 0.09 : 0.08, wz0, wz1, 0, 'tb' + back(F))
           }
           void o2
         }
@@ -222,6 +244,7 @@ function keep(M: Parts, S: Sz, o: {
         lift: 1.35, flare: 0.7, sag: 0.3, th: 0.26, pow: 2.2, soffit: d || !o.lite ? { bx: l.hx, by: l.hy, zb: zb + l.z1 } : undefined,
         hipRidge: { w: 0.32, h: 0.28 },
       })
+      if (!d && o.lite) ceiling(M.plaster, cx, cy, l.hx + ov, l.hy + ov, zb + l.z1 + 0.35 - 0.26 + 0.05)
       // white band where the skirt meets the wall above
       if (d) box(M.plaster, cx - next.hx - 0.06, cy - next.hy - 0.06, zb + next.z0, cx + next.hx + 0.06, cy + next.hy + 0.06, zb + next.z0 + 0.35, 'bt')
       // gables on this skirt
@@ -231,7 +254,10 @@ function keep(M: Parts, S: Sz, o: {
         // from the eave line back to the next storey's wall
         const back = -((g.F === 's' || g.F === 'n' ? l.hy - next.hy : l.hx - next.hx)) - 0.3
         if (g.kind === 'c') chidori(M, at, g.F, g.u, g.w, ze + 0.1, ze + g.h, back, ov - 0.15, d)
-        else karahafu(M, at, g.F, g.u, g.w, ze + 0.05, ze + g.h, back, ov + 0.1, d)
+        // the karahafu stands 0.4 m proud of the skirt's eave, so its white
+        // board (0.3 m proud) is clear of the eave fascia it used to lie in,
+        // flare included
+        else karahafu(M, at, g.F, g.u, g.w, ze + 0.05, ze + g.h, back, ov + 0.4, d)
       }
     }
   }
@@ -241,9 +267,12 @@ function keep(M: Parts, S: Sz, o: {
   const opts = { coarse: d ? false : 2 as boolean | 2, lite, cx: 0, cy: 0, kind: 'paljak' as const,
     ex: (o.ridgeY ? t.hy : t.hx) + T.over, ey: (o.ridgeY ? t.hx : t.hy) + T.over, ze: zb + t.z1 + 0.35, gx: T.gx, gy: T.gy, zg: zb + T.zg, zr: zb + T.zr, rx: T.gx * 0.92,
     lift: 1.3, flare: 0.7, sag: 0.4, th: 0.28, pow: 2.0, soffit: { bx: o.ridgeY ? t.hy : t.hx, by: o.ridgeY ? t.hx : t.hy, zb: zb + t.z1 },
-    ridge: { h: 0.5, w: 0.6, ornament: d ? 1.3 : 1.1 }, ridgeSag: 0.05, hipRidge: { w: 0.32, h: 0.28 } }
+    // (the low model's small keeps and watari: a 0.36 m ridge, so the 0.6 m
+    // shachi blocks' sides stand clear of it and it rests on the roof's apex)
+    ridge: { h: 0.5, w: lite ? 0.36 : 0.6, ornament: d ? 1.3 : 1.1 }, ridgeSag: 0.05, hipRidge: { w: 0.32, h: 0.28 } }
   const Q = placed({ tile: M.tile, plaster: M.plaster, win: M.win }, o.ridgeY ? Math.PI / 2 : 0, cx, cy)
   jroof({ roof: Q.tile, stone: Q.plaster, red: Q.plaster, green: Q.plaster, teal: Q.plaster, lattice: Q.win, edge: d ? Q.tile : undefined }, opts)
+  if (lite) ceiling(M.plaster, cx, cy, t.hx + T.over, t.hy + T.over, zb + t.z1 + 0.35 - 0.28 + 0.05)
   if (lite && T.zr - t.z1 > 3.5) {
     // shachi as plain blocks on the ridge ends
     const rl = T.gx * 0.92 + 0.3
@@ -254,12 +283,21 @@ function keep(M: Parts, S: Sz, o: {
   }
 }
 
+/**
+ * The low model's small keeps and watari have no soffits: a flat white
+ * ceiling just inside the eave fascia and 0.05 m above its lower edge
+ * closes the eaves, so the roofs sit on their walls instead of floating.
+ */
+function ceiling(p: Part, cx: number, cy: number, ex: number, ey: number, z: number) {
+  quadOut(p, [cx - ex + 0.05, cy - ey + 0.05, z], [cx + ex - 0.05, cy - ey + 0.05, z], [cx + ex - 0.05, cy + ey - 0.05, z], [cx - ex + 0.05, cy + ey - 0.05, z], [0, 0, -1])
+}
+
 /** A watari-yagura or plain yagura: a white block with windows under a hip-and-gable roof along its length. */
-function yagura(M: Parts, S: Sz, x0: number, y0: number, x1: number, y1: number, zb: number, h: number, over = 1.1, rise = 3.0) {
+function yagura(M: Parts, S: Sz, x0: number, y0: number, x1: number, y1: number, zb: number, h: number, over = 1.1, rise = 3.0, hidden: Face[] = []) {
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = (x1 - x0) / 2, hy = (y1 - y0) / 2
   const along = hx >= hy
   keep(M, S, { cx, cy, zb, levels: [{ hx, hy, z0: 0, z1: h }], over: [], winStep: S.detail ? 4.2 : 4.8, lite: true,
-    top: { over, zg: h + rise * 0.45, zr: h + rise, gx: (along ? hx : hy) - 1.2, gy: (along ? hy : hx) * 0.45 }, gables: [], ridgeY: !along })
+    top: { over, zg: h + rise * 0.45, zr: h + rise, gx: (along ? hx : hy) - 1.2, gy: (along ? hy : hx) * 0.45 }, gables: [], ridgeY: !along, skipFaces: [hidden] })
 }
 
 function build(S: Sz) {
@@ -302,7 +340,9 @@ function build(S: Sz) {
       { hx: 6.0, hy: 4.9, z0: 20.6, z1: 24.8 },
     ],
     over: [1.35, 1.45, 1.5, 1.5, 1.55],
-    top: { over: 1.75, zg: 27.9, zr: 30.9, gx: 5.2, gy: 3.3 },
+    // (gy 2.9, was 3.3: at 3.3 the top roof's pitch at the ridge was 45°, so
+    // the end of each verge bar lay in the plane of the opposite slope)
+    top: { over: 1.75, zg: 27.9, zr: 30.9, gx: 5.2, gy: 2.9 },
     gables: [
       [],
       [{ F: 's', kind: 'k', u: 0, w: 3.6, h: 3.4 }, { F: 'n', kind: 'k', u: 0, w: 3.6, h: 3.4 }, { F: 'w', kind: 'k', u: 5.4, w: 2.4, h: 2.8 }, { F: 'e', kind: 'k', u: 5.4, w: 2.4, h: 2.8 }],
@@ -319,29 +359,34 @@ function build(S: Sz) {
   keep(M, S, { lite: true, cx: -14.8, cy: -3.4, zb: P2,
     levels: [{ hx: 4.2, hy: 3.6, z0: 0, z1: 3.6 }, { hx: 3.8, hy: 3.2, z0: 5.0, z1: 7.4 }, { hx: 3.1, hy: 2.6, z0: 8.9, z1: 11.6 }],
     over: [1.15, 1.2], top: { over: 1.3, zg: 13.6, zr: 16.0, gx: 2.3, gy: 1.5 },
-    gables: [[{ F: 's', kind: 'c', u: 0, w: 2.6, h: 2.6 }, { F: 'w', kind: 'c', u: 0, w: 2.2, h: 2.3 }], [{ F: 'w', kind: 'k', u: 0, w: 1.4, h: 1.2 }]],
+    gables: [[{ F: 's', kind: 'c', u: 0, w: 2.6, h: 2.6 }, { F: 'w', kind: 'c', u: 0, w: 2.2, h: 2.3 }], [{ F: 'w', kind: 'k', u: 0, w: 1.4, h: 1.2 }]], skipFaces: [['e']],
   })
   // Inui keep (north-west), the largest of the three, four storeys under three roofs.
   keep(M, S, { lite: true, cx: -18.0, cy: 12.6, zb: P2,
     levels: [{ hx: 4.5, hy: 4.4, z0: 0, z1: 3.8 }, { hx: 4.1, hy: 4.0, z0: 5.3, z1: 7.8 }, { hx: 3.3, hy: 3.2, z0: 9.4, z1: 12.8 }],
     over: [1.2, 1.3], top: { over: 1.4, zg: 14.8, zr: 17.4, gx: 2.4, gy: 1.8 }, ridgeY: true,
-    gables: [[{ F: 'w', kind: 'c', u: 0, w: 2.8, h: 2.7 }, { F: 'n', kind: 'k', u: 0, w: 2.2, h: 2.0 }, { F: 's', kind: 'c', u: 0, w: 2.4, h: 2.4 }], [{ F: 'w', kind: 'k', u: 0, w: 1.5, h: 1.3 }]],
+    gables: [[{ F: 'w', kind: 'c', u: 0, w: 2.8, h: 2.7 }, { F: 'n', kind: 'k', u: 0, w: 2.2, h: 2.0 }, { F: 's', kind: 'c', u: 0, w: 2.4, h: 2.4 }], [{ F: 'w', kind: 'k', u: 0, w: 1.5, h: 1.3 }]], skipFaces: [['s']],
   })
   // East keep, at the east end of the north range.
   keep(M, S, { lite: true, cx: 15.0, cy: 16.0, zb: P2,
     levels: [{ hx: 3.4, hy: 3.3, z0: 0, z1: 3.4 }, { hx: 3.0, hy: 2.9, z0: 4.8, z1: 7.0 }, { hx: 2.5, hy: 2.4, z0: 8.4, z1: 10.8 }],
     over: [1.1, 1.15], top: { over: 1.25, zg: 12.4, zr: 14.4, gx: 1.8, gy: 1.2 },
-    gables: [[{ F: 'e', kind: 'c', u: 0, w: 2.0, h: 2.1 }, { F: 's', kind: 'c', u: 0, w: 2.0, h: 2.1 }], []],
+    // (its south chidori was buried in the Ni watari, its side flush with the watari's west wall)
+    gables: [[{ F: 'e', kind: 'c', u: 0, w: 2.0, h: 2.1 }], []], skipFaces: [['s', 'w']],
   })
 
   tally('small keeps')
   // ---- Watari-yagura --------------------------------------------------------
-  yagura(M, S, -13.5, 13.6, 11.6, 19.4, P2, 6.4, 1.1, 3.2) // Ro, the north range
-  yagura(M, S, -19.0, 0.6, -12.6, 8.2, P2, 6.2, 1.0, 2.8) // Ha, west keep to inui keep
-  yagura(M, S, 13.0, 5.0, 18.4, 12.7, P2, 6.2, 1.0, 2.8) // Ni, east keep to the great keep
-  yagura(M, S, -10.6, -6.0, -0.35, -1.8, P2, 6.0, 1.0, 2.6) // I, west keep to the great keep, over the Mizu-no-go gate
+  yagura(M, S, -13.5, 13.6, 11.6, 19.4, P2, 6.4, 1.1, 3.2, ['w', 'e']) // Ro, the north range
+  yagura(M, S, -19.0, 0.6, -12.6, 8.2, P2, 6.2, 1.0, 2.8, ['n']) // Ha, west keep to inui keep
+  // (Ni's walls 5.9 m, were 6.2: at 6.2 its flared north-west roof corner
+  // lay along the Ro watari's south-east corner, the two within 2 cm)
+  yagura(M, S, 13.0, 5.0, 18.4, 12.7, P2, 5.9, 1.0, 2.8, ['n']) // Ni, east keep to the great keep
+  yagura(M, S, -10.6, -6.0, -0.35, -1.8, P2, 6.0, 1.0, 2.6, ['w', 'e']) // I, west keep to the great keep, over the Mizu-no-go gate
   yagura(M, S, -10.8, 7.6, -1.2, 13.4, P2, 5.6, 0.9, 2.6) // the kitchen yagura in the court's north-west
 
+  // (windows on the walls where a watari meets a keep were inside the
+  // other building: left out, as are those keeps' ground-storey windows there)
   tally('watari')
   const lit = (p: V3, nn: V3) => (p[2] < P - 0.5 ? 0.6 : nn[2] > 0.6 ? 0.35 : 1)
   return [

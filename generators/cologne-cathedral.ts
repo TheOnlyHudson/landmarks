@@ -110,6 +110,30 @@
  * round opening per panel. The 1,250 small pinnacles of the real building
  * are reduced to the ones that make the outline.
  *
+ * Flicker and crack pass (checked with a stacked-faces finder at 0.1 m and
+ * 0.035 m, a floating-piece finder and a boundary-edge/slit finder): the
+ * octagon wimpergs stood 3 cm proud of the ledge band at OCT - 1 (now 0.6
+ * deep, 0.23 clear); the tower buttress gablets were flush with the
+ * buttress fronts (now 0.2 proud); the stage 1 and 2 buttress pinnacles
+ * were flush with, or 0.1 m off, the next stage's buttress faces (moved
+ * out and the stage 2 ones slimmed, 0.15 m or more clear); the aisle
+ * parapets were flush with the gablets' end faces (set back to AW - 0.1);
+ * the clerestory parapets' west ends lay on the roof's west gable and the
+ * centre-bay balustrade 6 cm off the west gable (both moved); the glass
+ * panels sit 0.05 m off the stone (was 0.04), with the tracery bars 0.17 m
+ * clear of them. The top of the centre bay between the towers was open,
+ * a hole to the sky from above: the nave roof now runs on to the back of
+ * the west gable, which spans ±6.5 on an upright foot so its rakes stay
+ * above that roof. The nave's walls start 0.3 m inside the towers, closing
+ * the 0.1 m slot at the towers' east face. The cross-flowers floated over
+ * the spire tips (now a neck down into the tip, closed below). In the low
+ * model the flyers stopped 1.1 m short of the clerestory wall (now into
+ * it); in the detail model they land in the wall buttresses, which stand
+ * on stone: the transept clerestory windows split at the buttress row
+ * y = 29.9 (was 30.5, so a buttress stood on a window's edge) and the
+ * apse wall buttresses are 1.3 m wide (was 1.8, over the windows' edges). Glass panels
+ * and doors are the only faces within 0.1 m of other faces.
+ *
  * This file exports the small kit (face, gableSlab, gableRoofY, spike, crock,
  * knob, pin, pier, openFlyer) that schwangau-neuschwanstein.ts and
  * strasbourg-cathedral.ts import; merge it first.
@@ -134,6 +158,7 @@ const AISLE = 17.2 // aisle wall top
 const AW = 23.0 // outer aisle wall
 const MID = 15.2 // middle pier line
 const X_TE = -46.0 // the towers' east face, where the nave starts
+const XV = X_TE - 0.3 // the nave's walls start inside the towers (their east face is at -46.1), so no slot is left between
 const XT0 = 0.5, XT1 = 15.7, XTC = (XT0 + XT1) / 2 // transept vessel
 const XA0 = -7.2, XA1 = 23.4 // transept aisle walls
 const YT = 38.6 // transept fronts
@@ -280,7 +305,7 @@ function build(detail: boolean) {
    */
   function win1(F: PF, a0: number, a1: number, z0: number, z1: number, fr: Part, lights = 2, o: { k?: number; roundel?: boolean; transom?: number } = {}) {
     const k = o.k ?? 0.8, w = a1 - a0, rise = Math.min(archRise(w, k), z1 - z0), zs = z1 - rise
-    fanPlane(win, F, [[a0, z0], ...archPts(a0, a1, zs, k, D ? 3 : 2), [a1, z0]], 0.04)
+    fanPlane(win, F, [[a0, z0], ...archPts(a0, a1, zs, k, D ? 3 : 2), [a1, z0]], 0.05)
     if (!D) return
     const bw = Math.min(0.11, w * 0.025 + 0.05), dd = 0.22
     const L = lights, sw = w / L
@@ -338,21 +363,24 @@ function build(detail: boolean) {
   // =========================================================================
   // Central vessel: nave, choir and the 7/12 apse; transept vessel.
   const apseAngles = [-105, -75, -45, -15, 15, 45, 75, 105]
-  const vessel: XY[] = [[X_TE, -HW], ...apseAngles.map((t) => apseV(t)), [X_TE, HW]]
+  const vessel: XY[] = [[XV, -HW], ...apseAngles.map((t) => apseV(t)), [XV, HW]]
   prism(stone, vessel, AISLE - 1, EAVE, false)
   box(stone, XT0, XT1, -YT, YT, 0, EAVE, false)
   {
     const ov = 0.35
-    const ring: XY[] = [[X_TE, -HW - ov], ...apseAngles.map((t) => apseV(t, AR + ov)), [X_TE, HW + ov]]
+    const ring: XY[] = [[XV, -HW - ov], ...apseAngles.map((t) => apseV(t, AR + ov)), [XV, HW + ov]]
     prism(stone, ring, EAVE - 0.7, EAVE, false, D)
     box(stone, XT0 - ov, XT1 + ov, -YT, YT, EAVE - 0.7, EAVE, false, D)
   }
-  hipRoof(roof, [[X_TE, -HW - 0.35], ...apseAngles.map((t) => apseV(t, AR + 0.35)), [X_TE, HW + 0.35]], EAVE, [[X_TE, 0], AC], RIDGE)
+  // the roof runs on between the towers to the back of the west gable (its end is inside the gable)
+  const XR = XW + 0.8
+  hipRoof(roof, [[XR, -HW - 0.35], ...apseAngles.map((t) => apseV(t, AR + 0.35)), [XR, HW + 0.35]], EAVE, [[XR, 0], AC], RIDGE)
   gableRoofY(roof, XT0 - 0.35, XT1 + 0.35, -YT + 0.6, YT - 0.6, EAVE, RIDGE)
   if (D) {
     const o = HW + 0.15
-    parapet(stone, [[X_TE, -o], [XT0 - 0.15, -o]], EAVE, 1.0); parapet(stone, [[XT1 + 0.15, -o], [45.72, -o]], EAVE, 1.0)
-    parapet(stone, [[X_TE, o], [XT0 - 0.15, o]], EAVE, 1.0); parapet(stone, [[XT1 + 0.15, o], [45.72, o]], EAVE, 1.0)
+    // start inside the towers, so their ends are not on the roof's west gable
+    parapet(stone, [[XV, -o], [XT0 - 0.15, -o]], EAVE, 1.0); parapet(stone, [[XT1 + 0.15, -o], [45.72, -o]], EAVE, 1.0)
+    parapet(stone, [[XV, o], [XT0 - 0.15, o]], EAVE, 1.0); parapet(stone, [[XT1 + 0.15, o], [45.72, o]], EAVE, 1.0)
     parapet(stone, apseAngles.map((t) => apseV(t, AR + 0.15)), EAVE, 1.0)
     for (const s of [-1, 1]) {
       parapet(stone, [[XT0 - 0.15, s * o], [XT0 - 0.15, s * (YT - 0.4)]], EAVE, 1.0)
@@ -367,7 +395,7 @@ function build(detail: boolean) {
     for (const [xc, w] of [...bayCentres(NAVE_BAYS), ...bayCentres(CHOIR_BAYS)]) {
       win1(face([xc, s * HW], [0, s]), -(w / 2 - 1.3), w / 2 - 1.3, 26, 43.2, stone, 4)
     }
-    for (const [y0, y1] of [[AW, 30.5], [30.5, YT - 1.2]]) {
+    for (const [y0, y1] of [[AW, 29.9], [29.9, YT - 1.2]]) { // split on the buttress row at 29.9, so it stands on stone
       const yc = s * (y0 + y1) / 2, w = y1 - y0
       for (const [x, n] of [[XT0, -1], [XT1, 1]] as [number, number][]) win1(face([x, yc], [n, 0]), -(w / 2 - 1.3), w / 2 - 1.3, 26, 43.2, stone, 4)
     }
@@ -382,7 +410,7 @@ function build(detail: boolean) {
   // Aisles: the double aisles of nave and choir, the transept aisles.
   for (const s of [-1, 1]) {
     const Y = (a: number, b: number): [number, number] => (s < 0 ? [-b, -a] : [a, b])
-    box(stone, X_TE, XA1, ...Y(HW, AW), 0, AISLE, true)
+    box(stone, XV, XA1, ...Y(HW, AW), 0, AISLE, true)
     box(stone, XA1, 45.72, ...Y(HW, AW), 0, AISLE, true)
     box(stone, XA0, XT0, ...Y(AW - 0.01, YT), 0, AISLE, true)
     box(stone, XT1, XA1, ...Y(AW - 0.01, YT), 0, AISLE, true)
@@ -393,9 +421,10 @@ function build(detail: boolean) {
     // transept aisles: ridges along y, gable at the front
     gableRoofY(roof, XA0 - 0.3, XT0, ...Y(HW, YT), AISLE, 23, 0)
     gableRoofY(roof, XT1, XA1 + 0.3, ...Y(HW, YT), AISLE, 23, 0)
-    const o = s * (AW + 0.15)
+    // set back from the gablets' end faces (AW + 0.3), not flush with them
+    const o = s * (AW - 0.1)
     if (D) {
-      parapet(stone, [[X_TE, o], [XA0, o]], AISLE, 0.9)
+      parapet(stone, [[XV, o], [XA0, o]], AISLE, 0.9)
       parapet(stone, [[XA1, o], [45.72, o]], AISLE, 0.9)
     }
     for (const [xc, w] of [...bayCentres(NAVE_BAYS), ...bayCentres(CHOIR_BAYS)]) win1(face([xc, s * AW], [0, s]), -(w / 2 - 1.7), w / 2 - 1.7, 4.2, 15.2, stone, 2)
@@ -438,15 +467,15 @@ function build(detail: boolean) {
 
   // =========================================================================
   // Flying buttresses: wall pier, middle pier, outer pier; two spans.
-  function buttressSet(W: XY, d: XY, midOff: number, outOff: number | null) {
+  function buttressSet(W: XY, d: XY, midOff: number, outOff: number | null, hv = 0.9) {
     const P = (s: number): XY => [W[0] + d[0] * s, W[1] + d[1] * s]
     const ang = Math.atan2(d[1], d[0]) / D2R
     // wall buttress with its pinnacle above the eaves
-    if (D) obox(stone, P(0.5), d, 0.5, 0.9, AISLE + 4, EAVE - 0.7, false, false)
+    if (D) obox(stone, P(0.5), d, 0.5, hv, AISLE + 4, EAVE - 0.7, false, false)
     pin(stone, P(0.6), 0.55, EAVE - 0.7, EAVE + 2.6, EAVE + 7.5, D, ang)
     // middle pier, up out of the aisle roof
     pier(stone, P(midOff), d, 0.9, 0.9, AISLE, 40.5, 51, D)
-    const wallA = P(1.1), midA = P(midOff - 0.9), midB = P(midOff + 0.9)
+    const wallA = P(D ? 0.9 : -0.1), midA = P(midOff - 0.9), midB = P(midOff + 0.9)
     if (D) {
       openFlyer(stone, wallA, midA, EAVE - 1.0, 39.6, EAVE - 3.2, 36.8, 0.8)
       flyer(stone, wallA, midA, 37.0, 33.0, 35.0, 30.8, 0.7, false, 2)
@@ -475,13 +504,13 @@ function build(detail: boolean) {
         else pier(stone, P(off), d, 2.0, 1.2, 0, 40.5, 51, D)
         const ho = inAisle ? 0.9 : 2.0
         if (D) {
-          openFlyer(stone, P(1.1), P(off - ho), EAVE - 1.0, 39.6, EAVE - 3.2, 36.8, 0.8)
-          flyer(stone, P(1.1), P(off - ho), 37.0, 33.0, 35.0, 30.8, 0.7, false, 2)
-        } else flyer(stone, P(1.1), P(off - ho), EAVE - 1.4, 39.0, EAVE - 4.6, 34.5, 0.9, false, 1)
+          openFlyer(stone, P(0.9), P(off - ho), EAVE - 1.0, 39.6, EAVE - 3.2, 36.8, 0.8)
+          flyer(stone, P(0.9), P(off - ho), 37.0, 33.0, 35.0, 30.8, 0.7, false, 2)
+        } else flyer(stone, P(-0.1), P(off - ho), EAVE - 1.4, 39.0, EAVE - 4.6, 34.5, 0.9, false, 1)
       }
     }
   }
-  for (const t of [-75, -45, -15, 15, 45, 75]) buttressSet(apseV(t), dir(t), RM - AR, RM + 2 * RCH * Math.cos(67.5 * D2R) + 2.4 - AR)
+  for (const t of [-75, -45, -15, 15, 45, 75]) buttressSet(apseV(t), dir(t), RM - AR, RM + 2 * RCH * Math.cos(67.5 * D2R) + 2.4 - AR, 0.65) // narrower: clear of the apse windows
   mark('buttresses')
 
   // =========================================================================
@@ -565,9 +594,11 @@ function build(detail: boolean) {
           obox(dark, xy(q), [base.u[0], base.u[1]], hw, pr / 2, z0, z1 - 0.2, false)
           if (D) {
             const g = face(xy(at(base, aa, 0, pr)), [base.n[0], base.n[1]])
-            gableSlab(stone, g, -hw, hw, z1 - 1.6, z1 + 1.4, -pr, 0, false, true)
+            gableSlab(stone, g, -hw, hw, z1 - 1.6, z1 + 1.4, -pr, 0.2, false, true)
           }
-          if (D || z0 >= S2 || (z0 >= S1 && corner)) pin(stone, xy(q), 0.5, z1 - 0.2, z1 + 2.0, z1 + (z0 >= S2 ? 9 : 6.5), D)
+          // the pinnacles stand clear of the next stage's buttress faces (0.15 m or more)
+          const pq = z0 === 0 ? at(base, aa, 0, pr / 2 + 0.25) : z0 === S1 ? at(base, aa, 0, 1.1) : q
+          if (D || z0 >= S2 || (z0 >= S1 && corner)) pin(stone, xy(pq), z0 === S1 ? 0.4 : 0.5, z1 - 0.2, z1 + 2.0, z1 + (z0 >= S2 ? 9 : 6.5), D)
         }
       }
       // stage 1: portal in the inner bay of the west face, a tall blind window in the outer bay
@@ -602,7 +633,7 @@ function build(detail: boolean) {
       const tm = 45 * i
       const F = face([c[0] + OA * Math.cos(tm * D2R), c[1] + OA * Math.sin(tm * D2R)], dir(tm))
       win1(F, -1.75, 1.75, 78, 96, stone, 2)
-      wimperg(stone, F, -2.4, 2.4, 94.5, 106, 0.4)
+      wimperg(stone, F, -2.4, 2.4, 94.5, 106, 0.6) // 0.23 m proud of the ledge at OCT - 1
       const tv = tm + 22.5
       pier(dark, [c[0] + (r8 + 0.3) * Math.cos(tv * D2R), c[1] + (r8 + 0.3) * Math.sin(tv * D2R)], dir(tv), 0.85, 0.7, S3, 101, 111, D)
     }
@@ -634,10 +665,13 @@ function build(detail: boolean) {
     const F = face([xf, 0], [-1, 0])
     portal(stone, F, 0, 5.6, 16.0, 26.5, 1.4)
     win1(F, -3.7, 3.7, 27.5, 45.0, stone, 4, { roundel: true })
-    gableSlab(dark, F, -TY + TH, TY - TH, 46.0, 63.0, -1.0, 0.6, true)
+    // the gable spans the gap between the third stages (±6.5) on an upright foot, so its rakes stay
+    // 0.5 m or more above the nave roof, which now runs on between the towers behind it
+    gableSlab(dark, F, -(TY - H3), TY - H3, 48.5, 63.0, -1.0, 0.6, true)
+    box(dark, xf - 0.6, xf + 1.0, -(TY - H3), TY - H3, 46.0, 48.5, false)
     win1({ ...F, o: add(F.o, F.n, 0.6) }, -1.7, 1.7, 49.0, 57.5, stone, 2, { k: 0.6 })
     knob(stone, xy(at(F, 0, 0, 0)), 62.6, 0.9, 5.4)
-    if (D) parapet(stone, [[xf - 0.4, -TY + TH], [xf - 0.4, TY - TH]], 45.2, 1.1, true)
+    if (D) parapet(stone, [[xf - 0.7, -TY + TH], [xf - 0.7, TY - TH]], 45.2, 1.1, true)
   }
   mark('westfront')
 
@@ -659,7 +693,8 @@ function build(detail: boolean) {
  */
 function kreuzblume(p: Part, c: XY, z0: number, z1: number, detail: boolean) {
   const h = z1 - z0, r = h * 0.2
-  lathe(p, c[0], c[1], [[r * 0.55, z0], [r * 0.45, z0 + h * 0.3], [r * 0.75, z0 + h * 0.36], [r * 0.35, z0 + h * 0.44], [r * 0.3, z0 + h * 0.72], [r * 0.5, z0 + h * 0.8], [0, z1]], detail ? 8 : 4, Math.PI / 4)
+  // a neck down into the spire's tip, so the flower stands on it and is closed below
+  lathe(p, c[0], c[1], [[0.3, z0 - 0.7], [r * 0.55, z0], [r * 0.45, z0 + h * 0.3], [r * 0.75, z0 + h * 0.36], [r * 0.35, z0 + h * 0.44], [r * 0.3, z0 + h * 0.72], [r * 0.5, z0 + h * 0.8], [0, z1]], detail ? 8 : 4, Math.PI / 4)
   const arm = h * 0.26
   if (!detail) for (const d of [[1, 0], [0, 1]] as XY[]) bar(p, [c[0] - d[0] * arm, c[1] - d[1] * arm, z0 + h * 0.38], [c[0] + d[0] * arm, c[1] + d[1] * arm, z0 + h * 0.38], h * 0.1, h * 0.09)
   if (detail) for (const d of [[1, 0], [0, 1], [-1, 0], [0, -1]] as XY[]) {

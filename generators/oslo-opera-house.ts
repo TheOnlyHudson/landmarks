@@ -89,6 +89,18 @@
  *
  * Night: the foyer glass glows (window); the marble carries a little
  * _FLOODLIGHT on its vertical edges.
+ *
+ * Fix pass (2026-12, flicker): the glass under the blades' north-west edge
+ * was a separate sliver solid whose glass stood 0-3 cm in front of the
+ * blades' own marble walls; it is now drawn on those two solids' edges.
+ * Each glass quad is split along its other diagonal, so where a leaning
+ * glass runs down to its foot no triangle lies flat in the soffit; and a
+ * leaning glass stops where it is 1.5 m tall (the slope reaching the water
+ * at the west tip), with marble under the fascia from there, instead of
+ * running on almost flat in the roof's plane. The mullions are fins with
+ * their face 0.2 m proud of the glass (they were flat strips 7 cm off it,
+ * crossing it where the glass twists). The ends of the recesses under the
+ * leaning glass's overhang are closed.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish, windowVariant } from './palette'
@@ -125,15 +137,44 @@ function solid(m: M, pts: P3[], top: Part, kinds: Edge[] | Edge, foot = 0) {
       const f = 1.1
       const fa = Math.max(foot, za - f), fb = Math.max(foot, zb - f)
       const inset = kd === 'lean' ? 1.8 : 0
-      const A0: V3 = [a[0] - n[0] * inset, a[1] - n[1] * inset, foot], B0: V3 = [b[0] - n[0] * inset, b[1] - n[1] * inset, foot]
-      qf(m.glass, A0, B0, [b[0], b[1], fb], [a[0], a[1], fa], n)
-      qf(m.mar, [a[0], a[1], fa], [b[0], b[1], fb], [b[0], b[1], zb], [a[0], a[1], za], n)
+      let A0: V3 = [a[0] - n[0] * inset, a[1] - n[1] * inset, foot], B0: V3 = [b[0] - n[0] * inset, b[1] - n[1] * inset, foot]
+      let A1: V3 = [a[0], a[1], fa], B1: V3 = [b[0], b[1], fb]
+      qf(m.mar, A1, B1, [b[0], b[1], zb], [a[0], a[1], za], n)
+      // Where a leaning glass runs down to its foot (a slope reaching the water) its last metres would lie almost
+      // flat in the roof's and the soffit's planes and flicker: the glass stops where it is 1.5 m tall and the
+      // outer face below the fascia is marble from there on.
+      const MIN = 1.5, ha = fa - foot, hb = fb - foot
+      if (inset && (ha < MIN || hb < MIN)) {
+        const L3 = (p: V3, q: V3, t: number): V3 => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]
+        const lowB = hb < ha, tc = ha === hb ? 0 : lowB ? (ha - MIN) / (ha - hb) : (MIN - ha) / (hb - ha)
+        const Ac = L3(A0, B0, Math.max(0, Math.min(1, tc))), Uc = L3(A1, B1, Math.max(0, Math.min(1, tc)))
+        const Oc: V3 = [Uc[0], Uc[1], foot]
+        // the marble below the fascia on the short side, and the glass's end
+        if (lowB) {
+          qf(m.mar, Oc, [b[0], b[1], foot], B1, Uc, n)
+          if (Math.max(ha, hb) >= MIN) tf(m.mar, Ac, Oc, Uc, [B0[0] - A0[0], B0[1] - A0[1], 0])
+          B0 = Ac; B1 = Uc
+        } else {
+          qf(m.mar, [a[0], a[1], foot], Oc, Uc, A1, n)
+          if (Math.max(ha, hb) >= MIN) tf(m.mar, Ac, Oc, Uc, [A0[0] - B0[0], A0[1] - B0[1], 0])
+          A0 = Ac; A1 = Uc
+        }
+      }
+      if (Math.max(ha, hb) >= MIN || !inset) {
+        tf(m.glass, A0, B0, A1, n)
+        tf(m.glass, B0, B1, A1, n)
+        // close the ends of the recess under the overhang, where the glass meets the outer line
+        const e: V3 = [b[0] - a[0], b[1] - a[1], 0]
+        if (inset && A0[0] === a[0] - n[0] * inset && A0[1] === a[1] - n[1] * inset) tf(m.mar, A0, [a[0], a[1], foot], A1, e)
+        if (inset && B0[0] === b[0] - n[0] * inset && B0[1] === b[1] - n[1] * inset) tf(m.mar, B0, B1, [b[0], b[1], foot], [-e[0], -e[1], 0])
+      }
       if (inset) {
         // the soffit under the overhang, and the foot below the glass
-        qf(m.mar, A0, [a[0], a[1], foot], [b[0], b[1], foot], B0, [0, 0, -1])
-        qf(m.mar, [a[0] - n[0] * inset, a[1] - n[1] * inset, 0], [b[0] - n[0] * inset, b[1] - n[1] * inset, 0], B0, A0, n)
+        const I0: V3 = [a[0] - n[0] * inset, a[1] - n[1] * inset, foot], I1: V3 = [b[0] - n[0] * inset, b[1] - n[1] * inset, foot]
+        qf(m.mar, I0, [a[0], a[1], foot], [b[0], b[1], foot], I1, [0, 0, -1])
+        qf(m.mar, [I0[0], I0[1], 0], [I1[0], I1[1], 0], I1, I0, n)
       } else if (foot > 0) qf(m.mar, [a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], foot], [a[0], a[1], foot], n)
-      slantedMullions(m, A0, B0, [a[0], a[1], fa], [b[0], b[1], fb], n)
+      if (Math.max(ha, hb) >= MIN || !inset) slantedMullions(m, A0, B0, A1, B1, n)
     } else {
       const p = kd === 'alu' || kd === 'plain' ? m.alu : m.mar
       qf(p, [a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], zb], [a[0], a[1], za], n)
@@ -150,8 +191,9 @@ function slantedMullions(m: M, A0: V3, B0: V3, A1: V3, B1: V3, n: V3) {
   const at = (t: number, s: number): V3 => {
     const b: V3 = [A0[0] + (B0[0] - A0[0]) * t, A0[1] + (B0[1] - A0[1]) * t, A0[2] + (B0[2] - A0[2]) * t]
     const u: V3 = [A1[0] + (B1[0] - A1[0]) * t, A1[1] + (B1[1] - A1[1]) * t, A1[2] + (B1[2] - A1[2]) * t]
-    return [b[0] + (u[0] - b[0]) * s + n[0] * 0.07, b[1] + (u[1] - b[1]) * s + n[1] * 0.07, b[2] + (u[2] - b[2]) * s]
+    return [b[0] + (u[0] - b[0]) * s, b[1] + (u[1] - b[1]) * s, b[2] + (u[2] - b[2]) * s]
   }
+  const off = (p: V3, k: number): V3 => [p[0] + n[0] * k, p[1] + n[1] * k, p[2]]
   const d: V3 = [(B0[0] - A0[0]) / (L || 1), (B0[1] - A0[1]) / (L || 1), 0]
   const w = m.D ? 0.14 : 0.18
   for (let k = 1; k < cnt; k++) {
@@ -159,7 +201,12 @@ function slantedMullions(m: M, A0: V3, B0: V3, A1: V3, B1: V3, n: V3) {
     const slant = k % 3 === 0 ? (k % 2 ? 1 : -1) * Math.min(0.9, 6 / (L || 1)) : 0
     const p = at(t0, 0), q = at(Math.max(0.02, Math.min(0.98, t0 + slant)), 1)
     if (q[2] - p[2] < 1.5) continue
-    qf(m.mar, [p[0] - d[0] * w, p[1] - d[1] * w, p[2]], [p[0] + d[0] * w, p[1] + d[1] * w, p[2]], [q[0] + d[0] * w, q[1] + d[1] * w, q[2]], [q[0] - d[0] * w, q[1] - d[1] * w, q[2]], n)
+    // a fin: its face 0.2 m proud of the glass, its sides running back into the glass
+    const pl: V3 = [p[0] - d[0] * w, p[1] - d[1] * w, p[2]], pr: V3 = [p[0] + d[0] * w, p[1] + d[1] * w, p[2]]
+    const ql: V3 = [q[0] - d[0] * w, q[1] - d[1] * w, q[2]], qr: V3 = [q[0] + d[0] * w, q[1] + d[1] * w, q[2]]
+    qf(m.mar, off(pl, 0.2), off(pr, 0.2), off(qr, 0.2), off(ql, 0.2), n)
+    qf(m.mar, off(pl, -0.1), off(pl, 0.2), off(ql, 0.2), off(ql, -0.1), [-d[0], -d[1], 0])
+    qf(m.mar, off(pr, 0.2), off(pr, -0.1), off(qr, -0.1), off(qr, 0.2), [d[0], d[1], 0])
   }
 }
 
@@ -226,9 +273,10 @@ function build(D: boolean) {
   // the quay apron along the south front
   solid(m, [[-60, -57, 0.2], [42, -61, 3.0], [66, -51, 3.0], [44, -50, 3.0], [-42, -50, 3.0]], m.mar, 'marble')
   // 2. The north-west slope climbing past the foyer's north glass to the roof's north edge, glass under its blades
-  solid(m, [[-52, 17, 3.0], [-44, -3, 7.0], [-14, 12, 14.5], [-25, 39, 13.0], [-45, 23, 5.2]], m.mar, ['glass', 'marble', 'marble', 'marble', 'marble'], 3)
-  solid(m, [[-25, 39, 13.0], [-14, 12, 14.5], [16, 28, 20.5], [-6, 55, 21.5]], m.mar, 'marble', 3)
-  solid(m, [[-45, 23, 5.2], [-25, 39, 13.0], [-6, 55, 21.5]], m.mar, ['marble', 'marble', 'glass'], 3)
+  // (the glass under the blades' north-west edge is drawn on these two solids' own edges: a separate sliver solid
+  // for it put its glass 0-3 cm in front of their marble walls, where it flickered)
+  solid(m, [[-52, 17, 3.0], [-44, -3, 7.0], [-14, 12, 14.5], [-25, 39, 13.0], [-45, 23, 5.2]], m.mar, ['glass', 'marble', 'marble', 'glass', 'marble'], 3)
+  solid(m, [[-25, 39, 13.0], [-14, 12, 14.5], [16, 28, 20.5], [-6, 55, 21.5]], m.mar, ['marble', 'marble', 'marble', 'glass'], 3)
   // and the low wedge north of it, down to the water at the north-west
   solid(m, [[-76, 51, 0.3], [-52, 17, 3.0], [-45, 23, 5.2], [-6, 55, 11.0]], m.mar, 'marble')
   // 3. The plateau over the foyer: tall leaning glass on its west, north-west and south, the slab overhanging

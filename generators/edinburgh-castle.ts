@@ -95,6 +95,22 @@
  *
  * Night: the castle is floodlit: the sandstone carries _FLOODLIGHT on its
  * walls; windows glow.
+ *
+ * Fix pass (2026-12): every building's, battery's and curtain wall's foot
+ * now runs down to y = 0 (STYLE: the walls on the uphill side run down to
+ * y = 0), into the rock the map draws; they stopped 2 m under their own
+ * lowest ground, so off the terrain whole wards stood in the air on
+ * nothing. On the map's terrain nothing shows of it. A curtain wall's
+ * stretch that runs inside a building or along its wall (within reach of
+ * its faces, near parallel) is left out there, the building's wall being
+ * the wall; its faces crossed the building's at shallow angles and
+ * flickered (the Palace's east side, the Governor's House). Each kept run
+ * is closed at its ends, and a curtain's own ends run 0.3 m on so an end
+ * meeting a building stops inside it. A window that another wall of the
+ * same facing passes within 4 cm of is left out (an outer building and its
+ * parts are simplified differently, so their walls cross; 14 low / 8
+ * detail windows). Gabled roofs' slopes pass through the wall tops and the
+ * gables rise to the ridge (a 0.1 m slit into the roof space).
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -166,7 +182,7 @@ const G0 = (() => {
 })()
 const gz = (x: number, y: number) => ground(x, y) - G0
 
-type M = { stone: Part; wall: Part; roof: Part; win: Part; D: boolean }
+type M = { stone: Part; wall: Part; roof: Part; win: Part; D: boolean; wins: { q: V3[]; n: XY }[]; rings: XY[][] }
 
 /** Douglas-Peucker on a closed ring (tolerance tol metres). */
 function simplify(r: XY[], tol: number): XY[] {
@@ -247,10 +263,45 @@ function windows(m: M, ring: XY[], z0: number, z1: number) {
       const p: XY = [a[0] + d[0] * s + n[0] * 0.05, a[1] + d[1] * s + n[1] * 0.05]
       const zb = Math.max(z0 + 1.2, gz(p[0] + n[0] * 3, p[1] + n[1] * 3) + 1.2)
       for (let z = zb; z + ph < z1 - 1.0; z += rowH) {
-        qf(m.win, [p[0] - d[0] * pw / 2, p[1] - d[1] * pw / 2, z], [p[0] + d[0] * pw / 2, p[1] + d[1] * pw / 2, z], [p[0] + d[0] * pw / 2, p[1] + d[1] * pw / 2, z + ph], [p[0] - d[0] * pw / 2, p[1] - d[1] * pw / 2, z + ph], [n[0], n[1], 0])
+        m.wins.push({ q: [[p[0] - d[0] * pw / 2, p[1] - d[1] * pw / 2, z], [p[0] + d[0] * pw / 2, p[1] + d[1] * pw / 2, z], [p[0] + d[0] * pw / 2, p[1] + d[1] * pw / 2, z + ph], [p[0] - d[0] * pw / 2, p[1] - d[1] * pw / 2, z + ph]], n })
       }
     }
   }
+}
+
+/**
+ * Draw the windows collected by windows(), leaving out any that another wall of the same facing passes within
+ * 4 cm of (an outer building and its parts are simplified differently, so their walls cross at shallow angles and a
+ * part's windows flickered against the outer building's wall).
+ */
+function flushWindows(m: M) {
+  const P = m.stone.pos, tris: { a: V3; e1: V3; e2: V3; n: V3; lo: V3; hi: V3 }[] = []
+  for (let i = 0; i < P.length; i += 9) {
+    // glTF (x, y, z) back to this frame: (x, -z, y)
+    const v = [0, 1, 2].map((k) => [P[i + k * 3], -P[i + k * 3 + 2], P[i + k * 3 + 1]] as V3)
+    const e1: V3 = [v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2]], e2: V3 = [v[2][0] - v[0][0], v[2][1] - v[0][1], v[2][2] - v[0][2]]
+    const c: V3 = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], L = Math.hypot(...c)
+    if (L < 1e-6 || Math.abs(c[2]) / L > 0.2) continue
+    tris.push({ a: v[0], e1, e2, n: [c[0] / L, c[1] / L, c[2] / L], lo: [0, 1, 2].map((k) => Math.min(v[0][k], v[1][k], v[2][k]) - 0.1) as V3, hi: [0, 1, 2].map((k) => Math.max(v[0][k], v[1][k], v[2][k]) + 0.1) as V3 })
+  }
+  const near = (p: V3, n: XY) => tris.some((t) => {
+    if (p[0] < t.lo[0] || p[0] > t.hi[0] || p[1] < t.lo[1] || p[1] > t.hi[1] || p[2] < t.lo[2] || p[2] > t.hi[2]) return false
+    if (t.n[0] * n[0] + t.n[1] * n[1] < 0.99) return false
+    const w: V3 = [p[0] - t.a[0], p[1] - t.a[1], p[2] - t.a[2]], dist = w[0] * t.n[0] + w[1] * t.n[1] + w[2] * t.n[2]
+    if (Math.abs(dist) > 0.04) return false
+    // barycentric test of the point's projection
+    const d00 = t.e1[0] ** 2 + t.e1[1] ** 2 + t.e1[2] ** 2, d01 = t.e1[0] * t.e2[0] + t.e1[1] * t.e2[1] + t.e1[2] * t.e2[2], d11 = t.e2[0] ** 2 + t.e2[1] ** 2 + t.e2[2] ** 2
+    const d20 = w[0] * t.e1[0] + w[1] * t.e1[1] + w[2] * t.e1[2], d21 = w[0] * t.e2[0] + w[1] * t.e2[1] + w[2] * t.e2[2], den = d00 * d11 - d01 * d01
+    const bv = (d11 * d20 - d01 * d21) / den, bw = (d00 * d21 - d01 * d20) / den
+    return bv >= -0.01 && bw >= -0.01 && bv + bw <= 1.01
+  })
+  for (const { q, n } of m.wins) {
+    const c: V3 = [0, 1, 2].map((k) => (q[0][k] + q[1][k] + q[2][k] + q[3][k]) / 4) as V3
+    const pts = [c, ...q.map((p) => [0, 1, 2].map((k) => p[k] * 0.9 + c[k] * 0.1) as V3)]
+    if (pts.some((p) => near(p, n))) continue
+    qf(m.win, q[0], q[1], q[2], q[3], [n[0], n[1], 0])
+  }
+  m.wins = []
 }
 
 /** Crenellations along a ring at z: merlons with gaps. */
@@ -366,8 +417,9 @@ function building(m: M, b: Bld, parts: Bld[]) {
   const pitched = ['gabled', 'hipped', 'mansard', 'pyramidal', 'dome'].includes(b.roof) || (!b.roof && h >= 7 && !hasParts)
   const rise = Math.min(7, o.hv * 0.95, h * 0.45)
   const eave = pitched && !hasParts ? top - rise : top
-  const sink = (q: XY) => gz(q[0], q[1]) - 2
-  walls(m.stone, r, sink, eave)
+  // the walls run down to y = 0, into the rock (see "Fix pass" in the header)
+  walls(m.stone, r, () => 0, eave)
+  m.rings.push(r)
   if (h >= (m.D ? 4 : 11) && !hasParts) windows(m, r, level, eave)
   if (hasParts) { ringRoof(m, r, eave, Math.min(4.5, o.hv * 0.45), 3.2); return }
   const v: XY = [-o.u[1], o.u[0]]
@@ -388,14 +440,17 @@ function building(m: M, b: Bld, parts: Bld[]) {
     // gable over the box, ridge along the long axis; stone gable ends
     const hu = o.hu, hv = o.hv, ov = 0.3
     const hip = b.roof === 'hipped' || b.roof === 'mansard' ? Math.min(hv, hu * 0.5) : 0
-    qf(m.roof, C(-hu - ov, -hv - ov, eave - 0.2), C(hu + ov, -hv - ov, eave - 0.2), C(hu - hip, 0, eave + rise), C(-hu + hip, 0, eave + rise), [-v[0], -v[1], 1])
-    qf(m.roof, C(hu + ov, hv + ov, eave - 0.2), C(-hu - ov, hv + ov, eave - 0.2), C(-hu + hip, 0, eave + rise), C(hu - hip, 0, eave + rise), [v[0], v[1], 1])
+    // the slopes pass through the wall tops and the gables' rakes run up them to the ridge (the roof's foot stood
+    // 0.2 m low and the gables stopped 0.1 m short of the ridge, a slit into the roof space)
+    const ze = eave - (rise * ov) / hv
+    qf(m.roof, C(-hu - ov, -hv - ov, ze), C(hu + ov, -hv - ov, ze), C(hu - hip, 0, eave + rise), C(-hu + hip, 0, eave + rise), [-v[0], -v[1], 1])
+    qf(m.roof, C(hu + ov, hv + ov, ze), C(-hu - ov, hv + ov, ze), C(-hu + hip, 0, eave + rise), C(hu - hip, 0, eave + rise), [v[0], v[1], 1])
     if (hip > 0) {
-      tf(m.roof, C(hu + ov, -hv - ov, eave - 0.2), C(hu + ov, hv + ov, eave - 0.2), C(hu - hip, 0, eave + rise), [o.u[0], o.u[1], 1])
-      tf(m.roof, C(-hu - ov, hv + ov, eave - 0.2), C(-hu - ov, -hv - ov, eave - 0.2), C(-hu + hip, 0, eave + rise), [-o.u[0], -o.u[1], 1])
+      tf(m.roof, C(hu + ov, -hv - ov, ze), C(hu + ov, hv + ov, ze), C(hu - hip, 0, eave + rise), [o.u[0], o.u[1], 1])
+      tf(m.roof, C(-hu - ov, hv + ov, ze), C(-hu - ov, -hv - ov, ze), C(-hu + hip, 0, eave + rise), [-o.u[0], -o.u[1], 1])
     } else {
-      tf(m.stone, C(hu, -hv, eave), C(hu, hv, eave), C(hu, 0, eave + rise - 0.1), [o.u[0], o.u[1], 0])
-      tf(m.stone, C(-hu, hv, eave), C(-hu, -hv, eave), C(-hu, 0, eave + rise - 0.1), [-o.u[0], -o.u[1], 0])
+      tf(m.stone, C(hu, -hv, eave), C(hu, hv, eave), C(hu, 0, eave + rise), [o.u[0], o.u[1], 0])
+      tf(m.stone, C(-hu, hv, eave), C(-hu, -hv, eave), C(-hu, 0, eave + rise), [-o.u[0], -o.u[1], 0])
       // crow-stepped gables on the taller ranges, and a chimney stack on each gable
       if (h >= (m.D ? 8 : 12) && hv > 2.5) for (const s of [-1, 1]) crowSteps(m, C(s * hu, 0, 0), [o.u[0] * s, o.u[1] * s], hv, eave, rise)
       if (m.D || h >= 9) for (const s of [-1, 1]) chimney(m, C(s * (hu - 0.7), 0, 0), o.u, eave + rise - 0.6, eave + rise + 2.0)
@@ -426,6 +481,14 @@ function chimney(m: M, c: V3, u: XY, z0: number, z1: number) {
 
 const cen = (r: XY[]): XY => [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length]
 
+/** The distance between two plan segments. */
+function segX(a: XY, b: XY, c: XY, d: XY) {
+  const pd = (q: XY, u: XY, v: XY) => { const dx = v[0] - u[0], dy = v[1] - u[1], l2 = dx * dx + dy * dy || 1e-9; const w = Math.max(0, Math.min(1, ((q[0] - u[0]) * dx + (q[1] - u[1]) * dy) / l2)); return Math.hypot(q[0] - u[0] - dx * w, q[1] - u[1] - dy * w) }
+  const o = (p: XY, q: XY, r: XY) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]))
+  if (o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0) return 0
+  return Math.min(pd(a, c, d), pd(b, c, d), pd(c, a, b), pd(d, a, b))
+}
+
 /** A curtain wall along a line: from the lower ground beside it to a parapet over the higher. */
 function simplifyLine(pts: XY[], tol: number): XY[] {
   if (pts.length < 3) return pts
@@ -440,11 +503,19 @@ function simplifyLine(pts: XY[], tol: number): XY[] {
 }
 
 function curtain(m: M, pts0: XY[], t = 1.8, park = 2.2) {
-  const pts = m.D ? pts0 : simplifyLine(pts0, 2.0)
-  // resample every ~5 m
+  const pts = (m.D ? pts0 : simplifyLine(pts0, 2.0)).map((p) => [...p] as XY)
+  // the ends run 0.3 m on, so an end that meets a building's face stops inside it, not in its plane
+  for (const [e, f] of [[0, 1], [pts.length - 1, pts.length - 2]]) {
+    const L = Math.hypot(pts[e][0] - pts[f][0], pts[e][1] - pts[f][1]) || 1
+    pts[e] = [pts[e][0] + ((pts[e][0] - pts[f][0]) / L) * 0.3, pts[e][1] + ((pts[e][1] - pts[f][1]) / L) * 0.3]
+  }
+  // resample every ~5 m (detail) or ~9 m (low), so the stretches that run along or inside a building can be left out
   const P: XY[] = []
   for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = m.D ? Math.max(1, Math.ceil(L / 5)) : 1
+    const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    // the low model splits only stretches that come near a building
+    const near = m.D || m.rings.some((r) => r.some((q, k) => segX(a, b, q, r[(k + 1) % r.length]) < t / 2 + 1))
+    const k = near ? Math.max(1, Math.ceil(L / (m.D ? 5 : 9))) : 1
     for (let j = 0; j < k; j++) P.push([a[0] + ((b[0] - a[0]) * j) / k, a[1] + ((b[1] - a[1]) * j) / k])
   }
   P.push(pts[pts.length - 1])
@@ -455,9 +526,34 @@ function curtain(m: M, pts0: XY[], t = 1.8, park = 2.2) {
     return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L] as XY
   })
   const tops = P.map((p, i) => Math.max(gz(p[0] + side[i][0] * 4, p[1] + side[i][1] * 4), gz(p[0] - side[i][0] * 4, p[1] - side[i][1] * 4), gz(p[0], p[1])) + park)
-  const bots = P.map((p, i) => Math.min(gz(p[0] + side[i][0] * 4, p[1] + side[i][1] * 4), gz(p[0] - side[i][0] * 4, p[1] - side[i][1] * 4)) - 2).map((z) => Math.max(0, z))
+  const bots = P.map(() => 0)
   const L = (i: number, s: number): V3 => [P[i][0] + side[i][0] * s * t / 2, P[i][1] + side[i][1] * s * t / 2, 0]
+  // a stretch whose middle lies inside a building, or that runs along a building's wall within reach of its faces, is
+  // the building's wall there (the curtain's faces crossed the building's at shallow angles and flickered)
+  const segD = (q: XY, a: XY, b: XY) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1e-9; const u = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l2)); return Math.hypot(q[0] - a[0] - dx * u, q[1] - a[1] - dy * u) }
+  const keep = Array.from({ length: N - 1 }, (_, i) => {
+    const a = P[i], b = P[i + 1], q: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    for (const r of m.rings) {
+      if (insidePoly(q, r)) return false
+      for (let k = 0; k < r.length; k++) {
+        const c = r[k], d = r[(k + 1) % r.length], ld = Math.hypot(d[0] - c[0], d[1] - c[1]) || 1
+        const cos = Math.abs(((b[0] - a[0]) * (d[0] - c[0]) + (b[1] - a[1]) * (d[1] - c[1])) / (l * ld))
+        if (cos > 0.9 && segD(q, c, d) < t / 2 + 0.6) return false
+        // or where either of its faces passes within 0.3 m of the building's wall, near parallel
+        if (cos > 0.9 && [1, -1].some((sd) => { const A = L(i, sd), B = L(i + 1, sd); return segX([A[0], A[1]], [B[0], B[1]], c, d) < 0.3 })) return false
+      }
+    }
+    return true
+  })
   for (let i = 0; i < N - 1; i++) {
+    if (!keep[i]) continue
+    // close the ends of each kept run
+    for (const [j, first] of [[i, true], [i + 1, false]] as [number, boolean][]) {
+      if (first ? i > 0 && keep[i - 1] : i + 1 < N - 1 && keep[i + 1]) continue
+      const a = L(j, 1), b = L(j, -1)
+      const n: V3 = first ? [P[i][0] - P[i + 1][0], P[i][1] - P[i + 1][1], 0] : [P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1], 0]
+      qf(m.wall, [a[0], a[1], bots[j]], [b[0], b[1], bots[j]], [b[0], b[1], tops[j]], [a[0], a[1], tops[j]], n)
+    }
     for (const s of [1, -1]) {
       const a = L(i, s), b = L(i + 1, s)
       qf(m.wall, [a[0], a[1], bots[i]], [b[0], b[1], bots[i + 1]], [b[0], b[1], tops[i + 1]], [a[0], a[1], tops[i]], [side[i][0] * s, side[i][1] * s, 0])
@@ -479,18 +575,12 @@ function curtain(m: M, pts0: XY[], t = 1.8, park = 2.2) {
       }
     }
   }
-  // end caps
-  for (const i of [0, N - 1]) {
-    const a = L(i, 1), b = L(i, -1)
-    const n: V3 = i === 0 ? [P[0][0] - P[1][0], P[0][1] - P[1][1], 0] : [P[N - 1][0] - P[N - 2][0], P[N - 1][1] - P[N - 2][1], 0]
-    qf(m.wall, [a[0], a[1], bots[i]], [b[0], b[1], bots[i]], [b[0], b[1], tops[i]], [a[0], a[1], tops[i]], n)
-  }
 }
 
 /** A battery: a solid platform from the rock up to `top`, with a parapet round its outer edge. */
 function battery(m: M, ring: XY[], top: number, parapetRing?: XY[]) {
   const r = ccw(ring)
-  walls(m.wall, r, (q) => gz(q[0], q[1]) - 2, top)
+  walls(m.wall, r, () => 0, top)
   cap(m.wall, r, top)
   if (parapetRing) {
     walls(m.wall, ccw(parapetRing), () => top - 0.1, top + 1.8)
@@ -500,13 +590,14 @@ function battery(m: M, ring: XY[], top: number, parapetRing?: XY[]) {
 }
 
 function build(D: boolean) {
-  const m: M = { stone: new Part(), wall: new Part(), roof: new Part(), win: new Part(), D }
+  const m: M = { stone: new Part(), wall: new Part(), roof: new Part(), win: new Part(), D, wins: [], rings: [] }
   const parts = BUILDINGS.filter((b) => b.part)
   for (const b of BUILDINGS) {
     if (b.kind === 'chimney') { const c = cen(b.pts); if (D) chimney(m, [c[0], c[1], 0], [1, 0], gz(c[0], c[1]) + 8, gz(c[0], c[1]) + 15); continue }
     building(m, b, parts)
   }
   for (const w of WALLS) curtain(m, w.pts)
+  flushWindows(m)
   // the Half Moon Battery: its curved drum filled out from the OSM parapet band to the Palace and Forewall
   const hm = AREAS.find((a) => a.name === 'Half-Moon Battery')!
   // pushed out 3.5 m from the chord to the full width the photos show, and carried up past the upper ward

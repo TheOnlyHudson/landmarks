@@ -89,6 +89,16 @@
  *
  * Night: the palace is floodlit: walls and trim carry _FLOODLIGHT, the
  * windows glow.
+ *
+ * Fix pass (2026-12): the light courts' upper walls faced into the palace
+ * (inside out), so from above the courts showed straight through to the
+ * hollow inside; they now face the court. In detail the ground floor's
+ * rustication lines were strips 0.03 m proud running across the windows
+ * and the garden doors (they flickered with both); they are small ledges
+ * 0.15 m proud, broken round each opening. The detail chimneys start just
+ * into the roof under their lowest corner (they began 2.5 m down and
+ * touched nothing), and the courtyard clock's plinth stands on the attic
+ * instead of hanging 0.2 m above it.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -109,6 +119,8 @@ const ATTIC = 25.6, ATTIC_BAL = 26.9
 const GARDEN_GROUND = 1.7, COURT_GROUND = 0.95
 
 const D2R = Math.PI / 180
+/** The central block's garden doors, along its garden face from the axis. */
+const GARDEN_DOORS = [-11.2, -7.2, -3.4, 0, 3.4, 7.2, 11.2]
 
 /** A wall plane with outward normal n through o; u runs to the viewer's right. */
 const face = (o: XY, n: XY, z = 0): PF => ({ o: [o[0], o[1], z], u: [-n[1], n[0], 0], n: [n[0], n[1], 0] })
@@ -227,7 +239,7 @@ function build(detail: boolean) {
     const ring: XY[] = [[x0, y0], [x0, y1], [x1, y1], [x1, y0]] // clockwise: walls face inward
     for (let i = 0; i < 4; i++) {
       const a = ring[i], b = ring[(i + 1) % 4]
-      const n: V3 = [-(b[1] - a[1]), b[0] - a[0], 0]
+      const n: V3 = [b[1] - a[1], -(b[0] - a[0]), 0] // into the court (they faced the palace's inside and were culled)
       qf(wall, [a[0], a[1], 13], [b[0], b[1], 13], [b[0], b[1], EAVE], [a[0], a[1], EAVE], n)
     }
     qf(glass, [x0, y0, 13], [x1, y0, 13], [x1, y1, 13], [x0, y1, 13], [0, 0, 1])
@@ -358,7 +370,7 @@ function build(detail: boolean) {
     // garden centre: the eagle group on a raised plinth; courtyard: the clock with the eagle
     box(trim, XC - 2.6, XC + 2.6, -24.8, -23.4, ATTIC_BAL - 0.2, ATTIC_BAL + 0.7)
     lathe(trim, XC, -24.1, [[0.9, ATTIC_BAL + 0.7], [1.1, ATTIC_BAL + 1.4], [0.6, ATTIC_BAL + 2.4], [0, ATTIC_BAL + 2.8]], D ? 10 : 6)
-    box(trim, XC - 2.2, XC + 2.2, -1.2, 0.0, ATTIC_BAL - 0.2, ATTIC_BAL + 1.6)
+    box(trim, XC - 2.2, XC + 2.2, -1.2, 0.0, ATTIC, ATTIC_BAL + 1.6) // from the attic's top (it hung at ATTIC_BAL - 0.2)
     {
       const F = face(W(0, 0.0), [0, 1])
       const ring: P2[] = Array.from({ length: D ? 16 : 8 }, (_, k) => [0.9 * Math.cos((2 * Math.PI * k) / (D ? 16 : 8)), ATTIC_BAL + 0.75 + 0.9 * Math.sin((2 * Math.PI * k) / (D ? 16 : 8))] as P2)
@@ -393,7 +405,7 @@ function build(detail: boolean) {
     }
     // doors behind the columns (ground floor of the central block)
     const F = face(W(0, CB_Y), [0, -1])
-    for (const c of [-11.2, -7.2, -3.4, 0, 3.4, 7.2, 11.2]) fanPlane(win, F, roundHead(c - 0.9, c + 0.9, 0.3, 4.4, D ? 8 : 4), 0.05)
+    for (const c of GARDEN_DOORS) fanPlane(win, F, roundHead(c - 0.9, c + 0.9, 0.3, 4.4, D ? 8 : 4), 0.05)
   }
   mark('garden stairs')
 
@@ -451,7 +463,10 @@ function build(detail: boolean) {
             const cy = alongX ? (y0 + y1) / 2 : y0 + (y1 - y0) * t
             if (Math.abs(cx - XC) < 18.5 && cy < 0) continue
             const ridge = EAVE + Math.min(RIDGE_H, PITCH * (Math.min(x1 - x0, y1 - y0) / 2))
-            box(trim, cx - 0.5, cx + 0.5, cy - 0.35, cy + 0.35, ridge - 2.5, ridge + 1.1)
+            // seated just into the roof under its lowest corner (it started 2.5 m down, touching nothing)
+            const roofAt = (x: number, y: number) => EAVE + Math.min(RIDGE_H, PITCH * Math.min(x - x0, x1 - x, y - y0, y1 - y))
+            const zb = Math.min(...[[-0.5, -0.35], [0.5, -0.35], [0.5, 0.35], [-0.5, 0.35]].map(([dx, dy]) => roofAt(cx + dx, cy + dy))) - 0.1
+            box(trim, cx - 0.5, cx + 0.5, cy - 0.35, cy + 0.35, zb, ridge + 1.1)
             box(trim, cx - 0.62, cx + 0.62, cy - 0.47, cy + 0.47, ridge + 1.1, ridge + 1.3)
           }
           // dormers down both long slopes
@@ -544,8 +559,18 @@ function facade(m: Mats, F: PF, L: number, o: FacadeOpts) {
     proud(m.trim, F, c - 0.45, c + 0.45, STRING1, CORN0, 0.22, false)
     if (D) proud(m.trim, F, c - 0.6, c + 0.6, CORN0 - 0.6, CORN0, 0.34, false, true) // capital
   }
-  // banded ground floor in detail (rustication lines as shallow strips)
-  if (D) for (const z of [1.6, 2.7, 3.8]) proud(m.trim, F, -L / 2 + 0.05, L / 2 - 0.05, z, z + 0.08, 0.03, true)
+  // banded ground floor in detail: rustication lines as small ledges 0.15 m proud, broken round the openings (they
+  // were strips 0.03 m proud running across the windows and doors, and flickered with both)
+  if (D) {
+    const gaps: [number, number][] = []
+    if (!(o.central && o.garden)) for (let k = 0; k < nb; k++) { const c = -L / 2 + w * (k + 0.5); gaps.push([c - 0.95, c + 0.95]) }
+    else if (Math.abs(F.o[0] - XC) < 0.5) for (const c of GARDEN_DOORS) gaps.push([c - 1.0, c + 1.0])
+    const runs: [number, number][] = []
+    let a = -L / 2 + 0.05
+    for (const [g0, g1] of gaps.sort((p, q) => p[0] - q[0])) { if (g0 - a > 0.3) runs.push([a, g0]); a = Math.max(a, g1) }
+    if (L / 2 - 0.05 - a > 0.3) runs.push([a, L / 2 - 0.05])
+    for (const z of [1.6, 2.7, 3.8]) for (const [r0, r1] of runs) proud(m.trim, F, r0, r1, z, z + 0.08, 0.15, true, true)
+  }
 }
 
 const rect = (a0: number, a1: number, z0: number, z1: number): P2[] => [[a0, z0], [a1, z0], [a1, z1], [a0, z1]]

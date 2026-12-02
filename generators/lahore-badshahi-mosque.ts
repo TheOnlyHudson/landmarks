@@ -10,8 +10,8 @@
  * their three balconies and chhatris on the courtyard's corners; the
  * courtyard walls with their arcade of cells on the inside and the
  * crenellated parapet; the gateway on the east with its iwan, corner turrets
- * and the flight of steps up to it. The courtyard floor is not modelled
- * (the OSM outline has it as a hole). Writes
+ * and the flight of steps up to it; the courtyard's floor (a hole in the OSM
+ * outline) is drawn as the top of the plinth (see "Ground on the map"). Writes
  * models/lahore-badshahi-mosque.glb (low) and
  * models/lahore-badshahi-mosque.detail.glb (merlons, the upper blind
  * panels, the full arcade, the steps one by one, rounder domes).
@@ -61,19 +61,51 @@
  * - "Badshahi Mosque -Lahore 02.jpg", Harvinder Chandigarh, CC BY-SA 4.0 (night)
  * No look-only sources were used.
  *
- * Terrain: Mapterhorn has only z12 here, which smears the hall's mass into
- * a 4 to 9 m mound over the courtyard in front of it (the courtyard is a
- * hole in the outline, so the map draws that mound). The model keeps the
- * courtyard at 4.5 m as the steps show; the low step along the hall's front
- * is left out so no top of the model sits in the mound, and the hall's lower
- * facade may show partly buried until finer terrain arrives.
+ * Ground on the map (2026-12): the site is level (the courtyard 4.5 m over
+ * the street, as the steps show), but Mapterhorn has only z12 here (about
+ * 38 m a pixel), which smears the hall's mass into a mound over the
+ * courtyard in front of it, 9-12 m over the lowest ground at its crest. The
+ * map fills the ground under a model's footprint but not under an open
+ * court, so with the courtyard left open the mound stood up to 5.6 m over
+ * the pishtaq's iwan floor and buried the hall's lower front, its arches and
+ * doors. Now the courtyard has a floor at the plinth's top, so the map fills
+ * under it too (from the ground just outside the walls: 4.3 m at most under
+ * the hall's front after the fill), and the whole mosque stands LIFT = 1.5 m
+ * up, every part at its real height above the plinth's top, on a plain
+ * sandstone plinth: the compound's outline, the gate and the steps, the
+ * minarets' feet, the hall's back towers and the gate's outer turrets run
+ * down to y = 0 in panels of 8 m or less, so the map reads their foot at
+ * y = 0 all round and keeps the model flat (and the fill on). 1.5 m leaves
+ * every door, arch and recess floor at least 1.37 m over the drawn ground
+ * (checked on `terrain.ts check --scene-out`'s scene); without it the
+ * iwan's floor sat 0.13 m under it. The plinth shows as a taller base where
+ * the street is low. `elevation` stays 0. If the map gets a finer DEM here,
+ * LIFT should go back to 0 (and the plinth with it).
  *
  * Night: the sandstone and domes are floodlit (night photos show the whole
  * mosque washed warm); the arches' openings glow as windows.
+ *
+ * Fix pass (flicker, floating, hollow, terrain): the onion domes' bulbs were
+ * open on top and the lotus collars open too, with the collars and finials
+ * standing loose; each collar now starts inside the bulb's skin and is
+ * closed, the finial standing in its lid. The chhatris' floors are closed in
+ * the low model (they showed down the open tower shafts). The pishtaq's
+ * turrets are turned so their corners lie on its faces. The minarets' marble
+ * bands stand 0.18 m proud (they were 2 cm off the shaft). Every face on the
+ * courtyard (the arcade, the hall's front and ends, the pishtaq, the gate's
+ * west face, the hall's and pishtaq's towers) runs down to the plinth's foot
+ * (they hung from 4.5 m over an open court, the walls' hollow insides showing
+ * under them; the courtyard's floor now closes it); the recesses' floors are drawn,
+ * the pishtaq's iwan's too (see "Ground on the map" for the lift). The
+ * steps are drawn as treads and risers (the stack of boxes drew a flat
+ * block). To keep the low model within 250,000 bytes with the plinth: its
+ * parapets lost their hidden end walls, the minarets' balconies have one
+ * top instead of a ring and a flat in the same plane, and the domes' lotus
+ * collars have 8 sides.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish } from './palette'
-import { bandTris, flat, lathe, ngon, prism, type XY } from './sf-de-young'
+import { bandTris, ccw, flat, lathe, ngon, prism, type XY } from './sf-de-young'
 
 type Mat = { part: Part; material: MaterialSpec }
 
@@ -86,6 +118,10 @@ const XB = CXc - HALF, XF = -41.3 // the hall's back and front
 const HL = 42 // the hall's half length
 const HP = C0 + 15.2, HPW = HP - 1.0 // the hall's parapet top and wall top
 const GX0 = 97.8, GX1 = 117.5, GHW = 11.2 // the gate
+/** How far the whole mosque stands above y = 0 on its plinth (see "Ground on the map"). */
+const LIFT = 1.5
+/** The plinth walls in panels of about this length, so the map reads their foot at y = 0 all round. */
+const PLINTH_STEP = 8
 
 // ---- 2D helpers in a face's (u along, v up) plane
 
@@ -113,12 +149,13 @@ function fill(p: Part, f: Face, rings: XY[][], d = 0) {
   for (const [A, B, C] of bandTris(rings)) p.tri(f.P(A[0], A[1], d), f.P(B[0], B[1], d), f.P(C[0], C[1], d), undefined, undefined, undefined, [f.n, f.n, f.n])
 }
 /** A recess behind `ring`: reveals `depth` deep on `walls`, its back on `back`. */
-function recess(walls: Part, back: Part, f: Face, ring: XY[], depth: number) {
+function recess(walls: Part, back: Part, f: Face, ring: XY[], depth: number, floor = true) {
   for (let i = 0; i < ring.length; i++) {
     const A = ring[i], B = ring[(i + 1) % ring.length], du = B[0] - A[0], dv = B[1] - A[1], l = Math.hypot(du, dv) || 1
     const iu = -dv / l, iv = du / l
     const n: V3 = [f.t[0] * iu, f.t[1] * iu, iv]
-    if (iv > 0.99 && A[1] <= C0 + 0.01) continue // a floor on the courtyard: the ground's
+    // a floor on the courtyard is drawn too: the map's z12 ground in the courtyard lies 0.5-3.5 m under it
+    if (!floor && iv > 0.99 && A[1] <= C0 + 0.01) continue
     walls.tri(f.P(A[0], A[1]), f.P(B[0], B[1]), f.P(B[0], B[1], depth), undefined, undefined, undefined, [n, n, n])
     walls.tri(f.P(A[0], A[1]), f.P(B[0], B[1], depth), f.P(A[0], A[1], depth), undefined, undefined, undefined, [n, n, n])
   }
@@ -147,6 +184,14 @@ function merlons(p: Part, f: Face, v: number, w: number, pitch: number, h: numbe
   }
 }
 
+/** The low model's parapet along a face: its outer and inner faces and its top (its ends stand in corner towers). */
+function lowParapet(p: Part, f: Face, z0: number, z1: number, th = 0.5) {
+  fill(p, f, [rect(0, f.L, z0, z1)])
+  const a = f.P(f.L, 0, th), b = f.P(0, 0, th)
+  fill(p, faceOf([a[0], a[1]], [b[0], b[1]]), [rect(0, f.L, z0, z1)])
+  flat(p, [f.P(0, 0, 0), f.P(f.L, 0, 0), a, b].map((q) => [q[0], q[1]] as XY), z1)
+}
+
 /** An onion dome on its drum at c: drum radius rd from z0 to z1, bulb widest rb, its top at zt, finial to zf. */
 function onion(m: Part, gold: Part, c: XY, rd: number, z0: number, z1: number, rb: number, zt: number, zf: number, seg: number) {
   lathe(m, seg > 16 ? [[rd, z0], [rd, z1 - 0.4], [rd + 0.3, z1 - 0.2], [rd + 0.3, z1], [rd * 0.92, z1]] : [[rd, z0], [rd, z1], [rd * 0.92, z1]], seg, c, 0, false)
@@ -156,16 +201,19 @@ function onion(m: Part, gold: Part, c: XY, rd: number, z0: number, z1: number, r
     [rb * 0.66, z1 + h * 0.74], [rb * 0.42, z1 + h * 0.87], [rb * 0.2, z1 + h * 0.95], [rb * 0.08, zt],
   ]
   lathe(m, prof, seg, c)
-  // the lotus cap: a flared collar of petals, then the finial's stacked bulbs
-  lathe(m, [[rb * 0.08, zt - 0.3], [rb * 0.3, zt - 0.1], [rb * 0.14, zt + 0.5], [rb * 0.06, zt + 0.8]], seg, c, 0, false)
+  // the lotus cap: a flared collar of petals, then the finial's stacked bulbs. The collar starts 0.1 m inside the
+  // bulb's skin and is closed on top (sealing the bulb's open top inside it), the finial's foot standing in that lid
+  // (the bulb and the collar were open on top and the collar and finial stood loose)
+  const rIn = rb * 0.08 + (rb * 0.12 * 0.3) / (0.05 * h) - 0.1
+  lathe(m, [[rIn, zt - 0.3], [rb * 0.3, zt - 0.1], [rb * 0.14, zt + 0.5], [rb * 0.06, zt + 0.8], [0, zt + 0.8]], seg > 16 ? seg : 8, c, 0, false) // 8 sides in the low model (size budget)
   const fh = zf - zt - 0.8, b = zt + 0.8
   lathe(gold, seg > 16 ? [[0.25, b - 0.1], [0.55, b + fh * 0.15], [0.2, b + fh * 0.3], [0.45, b + fh * 0.45], [0.15, b + fh * 0.6], [0.3, b + fh * 0.72], [0.08, b + fh * 0.82], [0, zf]] : [[0.25, b - 0.1], [0.6, b + fh * 0.2], [0.15, b + fh * 0.45], [0.4, b + fh * 0.6], [0, zf]], seg > 16 ? 8 : 6, c)
 }
 
 /** A chhatri (domed kiosk) at c on a platform at z: columns radius r, dome to zt, finial zf. */
-function chhatri(stone: Part, marble: Part, gold: Part, c: XY, z: number, r: number, zt: number, zf: number, detail: boolean) {
+function chhatri(stone: Part, marble: Part, gold: Part, c: XY, z: number, r: number, zt: number, zf: number, detail: boolean, floor = true) {
   const h = zt - z, colTop = z + h * 0.45
-  prism(stone, ngon(c[0], c[1], r * 1.1, 8, Math.PI / 8), z, z + h * 0.06, detail ? stone : null)
+  prism(stone, ngon(c[0], c[1], r * 1.1, 8, Math.PI / 8), z, z + h * 0.06, detail || floor ? stone : null) // its floor (it was open in the low model and showed down the tower; a minaret's balcony floor closes it there)
   const cols = ngon(c[0], c[1], r * 0.86, 8, Math.PI / 8).filter((_, i) => detail || i % 2 === 0)
   for (const q of cols) prism(stone, ngon(q[0], q[1], r * (detail ? 0.11 : 0.15), detail ? 6 : 4, Math.PI / 4), z + h * 0.06, colTop, null)
   // the eave (chhajja) and the dome's neck
@@ -173,8 +221,8 @@ function chhatri(stone: Part, marble: Part, gold: Part, c: XY, z: number, r: num
   flat(stone, ngon(c[0], c[1], r * 1.22, 8, Math.PI / 8), colTop - h * 0.04, false)
   const d0 = colTop + h * 0.05, dh = zt - d0
   const prof: [number, number][] = detail
-    ? [[r * 0.95, d0], [r * 1.05, d0 + dh * 0.3], [r * 0.85, d0 + dh * 0.62], [r * 0.45, d0 + dh * 0.88], [0.001, zt]]
-    : [[r * 0.95, d0], [r * 1.02, d0 + dh * 0.4], [r * 0.6, d0 + dh * 0.8], [0.001, zt]]
+    ? [[r * 0.95, d0], [r * 1.05, d0 + dh * 0.3], [r * 0.85, d0 + dh * 0.62], [r * 0.45, d0 + dh * 0.88], [0, zt]]
+    : [[r * 0.95, d0], [r * 1.02, d0 + dh * 0.4], [r * 0.6, d0 + dh * 0.8], [0, zt]] // apex at r 0: no sliver triangles
   lathe(marble, prof, detail ? 12 : 8, c)
   lathe(gold, [[r * 0.1, zt - 0.1], [r * 0.14, zt + (zf - zt) * 0.4], [0, zf]], 4, c)
 }
@@ -211,7 +259,7 @@ function build(detail: boolean): Mat[] {
       const u = (f.L - n * pitch) / 2 + pitch * (k + 0.5)
       holes.push({ ring: arch(u, detail ? 3.6 : 5.0, C0, C0 + 4.4, C0 + 6.4, AN), depth: 1.6 })
     }
-    wallWith(sand, sand, open, f, C0, WALL, holes, !detail)
+    wallWith(sand, sand, open, f, 0, WALL, holes, !detail) // down to y 0: a plinth over the courtyard's low z12 ground
     if (detail) merlons(sand, f, WALL, 0.9, 1.8, 0.9, 0.45)
   }
   // inner ring counter-clockwise from inside means the faces run clockwise as seen from above
@@ -232,7 +280,7 @@ function build(detail: boolean): Mat[] {
   for (let s = 0; s < 4; s++) {
     const f = faceOf(outer[s], outer[(s + 1) % 4])
     if (detail) merlons(sand, f, WALL, 0.9, 1.8, 1.0, 0.5)
-    else prism(sand, [f.P(0, 0, 0), f.P(f.L, 0, 0), f.P(f.L, 0, 0.5), f.P(0, 0, 0.5)].map((q) => [q[0], q[1]] as XY), WALL, WALL + 0.8, sand)
+    else lowParapet(sand, f, WALL, WALL + 0.8)
   }
 
   // ---- The prayer hall: XB..XF, Y0 +- HL, standing on the courtyard.
@@ -249,11 +297,11 @@ function build(detail: boolean): Mat[] {
   // the front wall, less the pishtaq's width (the pishtaq stands 1.2 m proud)
   if (detail) {
     for (const h of holes) recess(sand, h.depth > 1 ? open : shade, front, h.ring, h.depth)
-    fill(sand, front, [rect(0, mid - PW / 2, C0, HPW), ...holes.filter((h) => h.ring[0][0] < mid).map((h) => h.ring)])
-    fill(sand, front, [rect(mid + PW / 2, front.L, C0, HPW), ...holes.filter((h) => h.ring[0][0] > mid).map((h) => h.ring)])
+    fill(sand, front, [rect(0, mid - PW / 2, 0, HPW), ...holes.filter((h) => h.ring[0][0] < mid).map((h) => h.ring)])
+    fill(sand, front, [rect(mid + PW / 2, front.L, 0, HPW), ...holes.filter((h) => h.ring[0][0] > mid).map((h) => h.ring)])
   } else {
-    fill(sand, front, [rect(0, mid - PW / 2, C0, HPW)])
-    fill(sand, front, [rect(mid + PW / 2, front.L, C0, HPW)])
+    fill(sand, front, [rect(0, mid - PW / 2, 0, HPW)])
+    fill(sand, front, [rect(mid + PW / 2, front.L, 0, HPW)])
     for (const h of holes) fill(open, front, [h.ring], -0.05)
   }
   // the pishtaq: a block 1.2 m proud, its iwan recessed 4.5 m, with a door arch at the back
@@ -262,18 +310,19 @@ function build(detail: boolean): Mat[] {
     const pf = faceOf([P0[0], P0[1]], [P1[0], P1[1]])
     const iw = arch(PW / 2, 11.6, C0, C0 + 14.7, C0 + 17.4, AN + 1)
     recess(sand, shade, pf, iw, 4.5)
-    fill(sand, pf, [rect(0, PW, C0, C0 + 22.2), iw])
+    fill(sand, pf, [rect(0, PW, 0, C0 + 22.2), iw])
     fill(open, pf, [arch(PW / 2, 4.6, C0, C0 + 6.0, C0 + 8.2, AN)], 4.45)
     if (detail) fill(marble, pf, [rect(1.2, PW - 1.2, C0 + 1, C0 + 20.6), rect(2.0, PW - 2.0, C0 + 1, C0 + 19.8)], -0.04)
     // its sides and top
-    for (const [a, b] of [[P1, Q1], [Q0, P0]] as V3[][]) fill(sand, faceOf([a[0], a[1]], [b[0], b[1]]), [rect(0, 4.2, C0, C0 + 22.2)])
+    for (const [a, b] of [[P1, Q1], [Q0, P0]] as V3[][]) fill(sand, faceOf([a[0], a[1]], [b[0], b[1]]), [rect(0, 4.2, 0, C0 + 22.2)])
     flat(sand, [[P0[0], P0[1]], [P1[0], P1[1]], [Q1[0], Q1[1]], [Q0[0], Q0[1]]], C0 + 22.2)
     if (detail) merlons(sand, pf, C0 + 22.2, 0.9, 1.75, 1.0, 0.5)
     else prism(sand, [P0, P1, front.P(mid + PW / 2, 0, -0.7), front.P(mid - PW / 2, 0, -0.7)].map((q) => [q[0], q[1]] as XY), C0 + 22.2, C0 + 23.2, sand)
     // the slender turrets flanking it, with small domed tops
     for (const u of [0.0, PW]) {
       const q = pf.P(u, 0, 0)
-      lathe(sand, [[0.75, C0], [0.75, C0 + 24.6]], 8, [q[0], q[1]], Math.PI / 8, false)
+      // turned so its corners lie on the pishtaq's front and side faces (it was turned off them and stood loose)
+      lathe(sand, [[0.75, 0], [0.75, C0 + 24.6]], 8, [q[0], q[1]], 0, false)
       chhatri(sand, marble, gold, [q[0], q[1]], C0 + 24.6, 0.75, C0 + 27.0, C0 + 28.0, detail)
     }
   }
@@ -281,7 +330,7 @@ function build(detail: boolean): Mat[] {
   for (const [a, b] of [[[XB, hy0], [XF, hy0]], [[XF, hy1], [XB, hy1]]] as XY[][]) {
     const f = faceOf(a, b)
     const hs = [8.2, 16.4].map((u) => ({ ring: arch(u, 4.2, C0 + 1, C0 + 5.0, C0 + 7.7, AN), depth: 1.8 }))
-    wallWith(sand, sand, open, f, C0, HPW, hs, !detail)
+    wallWith(sand, sand, open, f, 0, HPW, hs, !detail)
   }
   fill(sand, faceOf([XB, hy1], [XB, hy0]), [rect(0, 2 * HL, WALL, HPW)])
   flat(sand, [[XB, hy0], [XF, hy0], [XF, hy1], [XB, hy1]], HPW)
@@ -290,11 +339,11 @@ function build(detail: boolean): Mat[] {
   for (let s = 0; s < 4; s++) {
     const f = faceOf(hallRing[s], hallRing[(s + 1) % 4])
     if (detail) merlons(sand, f, HPW, 0.9, 1.75, 1.0, 0.5)
-    else prism(sand, [f.P(0, 0, 0), f.P(f.L, 0, 0), f.P(f.L, 0, 0.5), f.P(0, 0, 0.5)].map((q) => [q[0], q[1]] as XY), HPW, HPW + 1.0, sand)
+    else lowParapet(sand, f, HPW, HPW + 1.0)
   }
   // the hall's corner towers: octagonal shafts, a balcony at the parapet, chhatris
   for (const q of hallRing) {
-    lathe(sand, [[2.9, C0], [2.9, HPW], [3.3, HPW + 0.4], [3.3, HP + 0.2], [2.6, HP + 0.2], [2.6, C0 + 21.2]], 8, q, Math.PI / 8, false)
+    lathe(sand, [[2.9, 0], [2.9, HPW], [3.3, HPW + 0.4], [3.3, HP + 0.2], [2.6, HP + 0.2], [2.6, C0 + 21.2]], 8, q, Math.PI / 8, false)
     chhatri(sand, marble, gold, q, C0 + 21.2, 2.4, C0 + 27.4, C0 + 29.0, detail)
   }
   // the domes
@@ -310,12 +359,14 @@ function build(detail: boolean): Mat[] {
     for (const [r0, r1, zb] of stages) {
       lathe(sand, [[r0, z], [r1, zb - 1.0]], 8, q, Math.PI / 8, false)
       // the balcony: corbels, slab, a low railing
-      lathe(sand, [[r1, zb - 1.0], [r1 + 1.0, zb], [r1 + 1.0, zb + 0.9], [r1 + 0.75, zb + 0.9]], 8, q, Math.PI / 8, false)
-      flat(sand, ngon(q[0], q[1], r1 + 0.75, 8, Math.PI / 8), zb + 0.9)
-      if (detail) lathe(marble, [[r1 + 0.02, zb - 1.6], [r1 + 0.02, zb - 1.1]], 8, q, Math.PI / 8, false)
+      // its top one flat (it was a ring and a flat in the same plane)
+      lathe(sand, [[r1, zb - 1.0], [r1 + 1.0, zb], [r1 + 1.0, zb + 0.9]], 8, q, Math.PI / 8, false)
+      flat(sand, ngon(q[0], q[1], r1 + 1.0, 8, Math.PI / 8), zb + 0.9)
+      // a marble band standing 0.18 m proud, its edges running into the shaft and the corbels (it was 2 cm off the shaft)
+      if (detail) lathe(marble, [[r1, zb - 1.75], [r1 + 0.18, zb - 1.6], [r1 + 0.18, zb - 1.1], [r1, zb - 0.95]], 8, q, Math.PI / 8, false)
       z = zb + 0.9
     }
-    chhatri(sand, marble, gold, q, C0 + 47.6, 2.7, C0 + 53.3, C0 + 55.0, detail)
+    chhatri(sand, marble, gold, q, C0 + 47.6, 2.7, C0 + 53.3, C0 + 55.0, detail, false)
   }
 
   // ---- The gate: a block with an iwan both ways, octagonal corner turrets, the steps up to it.
@@ -332,14 +383,14 @@ function build(detail: boolean): Mat[] {
         for (const u of [5, 10, f.L - 10, f.L - 5]) hs.push({ ring: arch(u, 3.0, C0 + 8.5, C0 + 12.5, C0 + 14.0, AN), depth: 0.8 })
       }
       const iw = hs.filter((h) => h.depth > 2), small = hs.filter((h) => h.depth <= 2)
-      if (detail) wallWith(sand, sand, shade, f, s === 3 ? C0 : 0, GP, hs)
+      if (detail) wallWith(sand, sand, shade, f, 0, GP, hs)
       else {
-        wallWith(sand, sand, shade, f, s === 3 ? C0 : 0, GP, iw)
+        wallWith(sand, sand, shade, f, 0, GP, iw)
         for (const h of small) fill(shade, f, [h.ring], -0.05)
       }
       if (s === 1 || s === 3) fill(open, f, [arch(f.L / 2, 3.6, C0, C0 + 4.6, C0 + 6.4, AN)], 3.95)
       if (detail) merlons(sand, f, GP, 0.9, 1.75, 1.0, 0.5)
-      else prism(sand, [f.P(0, 0, 0), f.P(f.L, 0, 0), f.P(f.L, 0, 0.5), f.P(0, 0, 0.5)].map((q) => [q[0], q[1]] as XY), GP, GP + 1.0, sand)
+      else lowParapet(sand, f, GP, GP + 1.0)
     }
     flat(sand, ring, GP)
     for (const q of ring) {
@@ -348,10 +399,57 @@ function build(detail: boolean): Mat[] {
     }
     // the steps: one flight down to the street, 22 steps (11 in the low model)
     const n = detail ? 22 : 5, run = 12, w = 9.5
-    for (let k = 0; k < n; k++) {
-      const x0 = GX1 + (run * k) / n, z1 = C0 * (1 - k / n)
-      prism(sand, [[x0, Y0 - w], [GX1 + run, Y0 - w], [GX1 + run, Y0 + w], [x0, Y0 + w]], 0, z1, sand)
+    // drawn as treads, risers and the two stepped sides (it was a stack of boxes, their hidden walls doubled)
+    const sx = (k: number) => GX1 + (run * k) / n, sz = (k: number) => C0 * (1 - k / n)
+    const prof: [number, number][] = [[GX1, 0], [GX1 + run, 0]]
+    for (let k = n - 1; k >= 0; k--) {
+      flat(sand, [[sx(k), Y0 - w], [sx(k + 1), Y0 - w], [sx(k + 1), Y0 + w], [sx(k), Y0 + w]], sz(k))
+      fill(sand, faceOf([sx(k + 1), Y0 - w], [sx(k + 1), Y0 + w]), [rect(0, 2 * w, k === n - 1 ? 0 : sz(k + 1), sz(k))])
+      prof.push([sx(k + 1), sz(k)], [sx(k), sz(k)])
     }
+    fill(sand, faceOf([GX1 + run, Y0 + w], [GX1, Y0 + w]), [prof.map(([x, z]) => [GX1 + run - x, z] as XY)])
+    fill(sand, faceOf([GX1, Y0 - w], [GX1 + run, Y0 - w]), [prof.map(([x, z]) => [x - GX1, z] as XY)])
+  }
+
+  // ---- The courtyard's floor at the plinth's top (see "Ground on the map"): the map fills the ground under it.
+  {
+    const hy0 = Y0 - HL, hy1 = Y0 + HL, PH = 9.5
+    flat(sand, [
+      [IX0, IY0], [IX1, IY0], [IX1, Y0 - GHW], [GX0, Y0 - GHW], [GX0, Y0 + GHW], [IX1, Y0 + GHW], [IX1, IY1], [IX0, IY1],
+      [IX0, hy1], [XF, hy1], [XF, Y0 + PH], [XF + 1.2, Y0 + PH], [XF + 1.2, Y0 - PH], [XF, Y0 - PH], [XF, hy0], [IX0, hy0],
+    ], C0)
+  }
+
+  // ---- The plinth: everything above stands LIFT up, and plain walls carry the compound's outline, the gate,
+  // the steps, the minarets' feet, the hall's back towers and the gate's outer turrets down to y = 0, in short
+  // panels. No top: the building and the courtyard's floor cover it.
+  for (const p of [sand, shade, marble, open, gold]) for (let i = 1; i < p.pos.length; i += 3) p.pos[i] += LIFT
+  {
+    const SW = 9.5
+    const main: XY[] = [[X0, Ylo], [X1, Ylo], [X1, Y0 - GHW], [GX1, Y0 - GHW], [GX1, Y0 - SW], [GX1 + 12, Y0 - SW], [GX1 + 12, Y0 + SW], [GX1, Y0 + SW], [GX1, Y0 + GHW], [X1, Y0 + GHW], [X1, Yhi], [X0, Yhi]]
+    // a point strictly inside the main outline (the towers' faces there are hidden)
+    const inMain = ([x, y]: XY) => {
+      let c = false
+      for (let i = 0, j = main.length - 1; i < main.length; j = i++) {
+        const [xi, yi] = main[i], [xj, yj] = main[j]
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c
+      }
+      return c
+    }
+    const wall = (ring: XY[], skipInside = false) => {
+      const r = ccw(ring)
+      for (let i = 0; i < r.length; i++) {
+        const a = r[i], b = r[(i + 1) % r.length]
+        if (skipInside && inMain([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])) continue
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / PLINTH_STEP))
+        const f = faceOf(a, b)
+        for (let k = 0; k < n; k++) fill(sand, f, [rect((L * k) / n, (L * (k + 1)) / n, 0, LIFT)])
+      }
+    }
+    wall(main)
+    for (const q of outer) wall(ngon(q[0], q[1], 4.6, 8, Math.PI / 8), true)
+    for (const y of [Y0 - HL, Y0 + HL]) wall(ngon(XB, y, 2.9, 8, Math.PI / 8), true)
+    for (const y of [Y0 - GHW, Y0 + GHW]) wall(ngon(GX1, y, 1.9, 8, Math.PI / 8), true)
   }
 
   const lit = (p: V3, n: V3) => (n[2] > 0.85 ? 0.4 : 0.9)
@@ -368,7 +466,7 @@ async function write(file: string, parts: Mat[], limit: number, bytes: number) {
   const triangles = parts.reduce((n, { part }) => n + part.triangles, 0)
   if (triangles > limit) throw new Error(`${file}: triangle budget exceeded: ${triangles}`)
   const glb = writeGlb('Badshahi Mosque', parts, {
-    license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at ground anchor', bearing: 348.8, elevation: 0, height: C0 + 55,
+    license: 'CC0-1.0', frame: 'Y up, -Z north, +X east, metres; origin at ground anchor', bearing: 348.8, elevation: 0, height: C0 + 55 + LIFT,
   })
   if (glb.length > bytes) throw new Error(`${file}: size budget exceeded: ${glb.length} bytes`)
   const out = new URL(`../models/${file}`, import.meta.url).pathname

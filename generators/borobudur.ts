@@ -41,11 +41,36 @@
  * Simplified: reliefs and Buddha figures are left out; the balustrade niches
  *   and pinnacles and the lattice openings are in the detail model only
  *   (the low model keeps pinnacles every 6.6 m and solid bells).
- * Terrain: only Mapterhorn z12 is available; it shows a 7 m hump under the
- *   monument (the monument and the hill blurred together), so the check
- *   finds the foot's top (3.6 m) up to 1.4 m under the drawn ground on the
- *   south side. The real foot stands on level ground; the model follows
- *   the photos.
+ * Ground on the map (2026-12): Mapterhorn has only z12 here (a global DEM,
+ *   tens of metres a pixel), which blurs the 35 m monument and its hill into
+ *   one hump, 27 m over the ground 90 m out (`terrain.ts grid`, --zoom 12).
+ *   The map fills the terrain under the footprint from the ground just
+ *   outside it, and that ring is still the hump's flank: tilted, about 5.4 m
+ *   above the map's lowest ground along the north wall (x -30..-10), 2 m on
+ *   the south and east, 0-3.4 m on the west. The real foot stands on a
+ *   level lawn (photos 1, 3, 4), so the tilt is the DEM's, not the site's.
+ *   As first built (base on y = 0) the foot sank on the north: 514 of
+ *   3049 m² of visible tops under the drawn ground, its top (3.6 m) up to
+ *   1.4 m down. Elevation stays 0 (nothing OSM leaves out under it). As for
+ *   the Havana Capitolio, the walls run down to the lowest ground instead:
+ *   the whole monument stands LIFT = 5.5 m up on a plain plinth (the foot's
+ *   plinth moulding carried down to y = 0), so the foot's moulding starts
+ *   above the drawn ground on every side (5.4 m at worst, north), and the
+ *   foot's four flights start at y = 0 and climb the plinth at the same
+ *   pitch (8.6 m out from the bastions, where they were 3.4 m). On the
+ *   south, east and west the plinth shows as a taller plain base, up to
+ *   5.5 m at the east and south corners. Heights below are above the
+ *   foot's base, so the spire tip is 35.5 m over the plinth, 41 m over
+ *   y = 0. If the map gets a finer DEM here, LIFT should go back to 0.
+ * Loose and stacked faces (2026-12): the balustrade niches stood 0.52 m
+ *   off the wall (176 floating panels in the detail model), now 0.06 m off.
+ *   The gateway openings were 0.02 m off their blocks, now 0.06 m. The
+ *   perforated stupas' openings stood 0.04 m off the bell, less across its
+ *   facets' creases, and flickered; each is now fitted to the faceted bell
+ *   and pushed out until no point is within 0.07 m radially (`shell`). The
+ *   top risers of the foot's and the top square level's flights shared the
+ *   cornice's face (0.04 m apart): in the detail model those flights now
+ *   land on the cornice's face, 0.25 m further out.
  * Look-only: none.
  * Doubts: individual level heights (the published total is followed);
  *   OSM's base outline (126 m) is wider than the published 123 m.
@@ -110,7 +135,23 @@ const SQUARE: [number, number][] = [[3.6, 57.0], [7.2, 50.0], [10.8, 46.0], [14.
 const CIRC: [number, number][] = [[22.0, 26.0], [23.4, 20.0], [24.8, 13.6]]
 const RINGS: [number, number, boolean][] = [[24.3, 32, false], [17.6, 24, false], [11.3, 16, true]] // radius, count, square openings
 const BAL = 2.3 // balustrade height above each gallery floor
+const LIFT = 5.5 // the plain plinth under the foot, for the map's coarse terrain (see the header)
 const TOP = 35.5 // spire tip; the published 35 m is to the restored stub's top, 42 m before the chattra was lost
+
+/**
+ * Radius of a lathe's faceted surface (n sides, first corner at angle a0) in
+ * direction th at height z, the profile read piecewise linear.
+ */
+function shell(prof: XY[], n: number, a0: number, th: number, z: number): number {
+  let r = prof[prof.length - 1][0]
+  for (let k = 0; k < prof.length - 1; k++) {
+    const [r0, z0] = prof[k], [r1, z1] = prof[k + 1]
+    if (z >= z0 && z <= z1) { r = r0 + ((r1 - r0) * (z - z0)) / (z1 - z0 || 1); break }
+  }
+  const seg = (Math.PI * 2) / n
+  const d = ((((th - a0) % seg) + seg) % seg) - seg / 2
+  return (r * Math.cos(seg / 2)) / Math.cos(d)
+}
 
 function build(detail: boolean): Mat[] {
   const stone = new Part() // andesite walls
@@ -143,7 +184,8 @@ function build(detail: boolean): Mat[] {
     // the wall: a plinth moulding at the foot, the riser, a cornice
     if (detail) {
       const lo = outer(z0), m1 = ring8(plan(i, -0.35), z0 + 0.7), m1b = ring8(plan(i, 0), z0 + 0.7)
-      stone.loft([ring8(plan(i, -0.35), z0), m1])
+      // the foot's plinth moulding runs on down as the plain LIFT plinth
+      stone.loft([ring8(plan(i, -0.35), i === 0 ? -LIFT : z0), m1])
       annulus(floor, m1, m1b)
       void lo
       stone.loft([m1b, outer(zTop - 0.45)])
@@ -155,7 +197,7 @@ function build(detail: boolean): Mat[] {
         stone.quad(a[k], a[l], c0[l], c0[k])
       }
       stone.loft([c0, ring8(plan(i, -0.25), zTop)])
-    } else stone.loft([outer(z0), outer(zTop)])
+    } else stone.loft([outer(i === 0 ? -LIFT : z0), outer(zTop)])
     // top: balustrade coping and the gallery floor up to the next level
     const edge = detail ? ring8(plan(i, -0.25), zTop) : outer(zTop)
     if (hasBal && !detail) {
@@ -179,10 +221,13 @@ function build(detail: boolean): Mat[] {
     const u: XY = [[1, 0], [0, 1], [-1, 0], [0, -1]][f] as XY
     const v: XY = [-u[1], u[0]]
     const at = (a: number, b: number, z: number): V3 => [u[0] * a + v[0] * b, u[1] * a + v[1] * b, z]
-    let zb = 0
+    let zb = -LIFT // the foot's flight climbs the plinth too, from the map's lowest ground
     for (let i = 0; i < SQUARE.length; i++) {
       const [zt, w] = SQUARE[i]
-      const face = w + (i === 0 ? 4.5 : 3.0)
+      // in the detail model, levels without a balustrade end in a cornice
+      // 0.25 m proud: the flight lands on its face, so the top risers don't
+      // share it
+      const face = w + (i === 0 ? 4.5 : 3.0) + (detail && (i === 0 || i === SQUARE.length - 1) ? 0.25 : 0)
       const run = (zt - zb) * 0.95
       const hw = 1.7
       const outN: V3 = [u[0], u[1], 0]
@@ -215,7 +260,7 @@ function build(detail: boolean): Mat[] {
         void T2
         const apex: V3 = [...at((g0 + g1) / 2, 0, zg + H + 1.6).slice(0, 2), zg + H + 1.6] as V3
         fan(stone, T, true, apex)
-        quadN(dark, at(g0 + 0.02, 1.0, zg), at(g0 + 0.02, -1.0, zg), at(g0 + 0.02, -1.0, zg + 2.4), at(g0 + 0.02, 1.0, zg + 2.4), outN)
+        quadN(dark, at(g0 + 0.06, 1.0, zg), at(g0 + 0.06, -1.0, zg), at(g0 + 0.06, -1.0, zg + 2.4), at(g0 + 0.06, 1.0, zg + 2.4), outN)
       }
       zb = zt
     }
@@ -239,7 +284,7 @@ function build(detail: boolean): Mat[] {
         }
         latheFlat(stone, x - n[0] * 0.5, y - n[1] * 0.5, [[0.55, zTop], [0.55, zTop + 0.4], [0.42, zTop + 0.9], [0.12, zTop + 1.4], [0, zTop + 1.9]], 4, Math.PI / 4)
         const t: XY = [-n[1], n[0]]
-        const P = (s: number, z: number): V3 => [x + n[0] * 0.27 + t[0] * s, y + n[1] * 0.27 + t[1] * s, z]
+        const P = (s: number, z: number): V3 => [x - n[0] * 0.19 + t[0] * s, y - n[1] * 0.19 + t[1] * s, z]
         quadN(dark, P(-0.5, z1 + 0.5), P(0.5, z1 + 0.5), P(0.5, z1 + 1.55), P(-0.5, z1 + 1.55), [n[0], n[1], 0])
       }
       // relief panels' frames on the main wall of the level above (the gallery's inner wall): shade bands
@@ -276,9 +321,10 @@ function build(detail: boolean): Mat[] {
       const x = R * Math.cos(a), y = R * Math.sin(a)
       const s = 1.0
       // double lotus cushion and bell
-      latheSmooth(bell, x, y, detail
+      const prof: XY[] = detail
         ? [[1.95, z0], [2.05, z0 + 0.3], [1.95, z0 + 0.55], [2.0, z0 + 0.85], [1.9, z0 + 1.0], [1.85, z0 + 1.6], [1.7, z0 + 2.3], [1.35, z0 + 2.9], [0.8, z0 + 3.3], [0.35, z0 + 3.45]]
-        : [[2.0, z0], [1.75, z0 + 2.2], [0.35, z0 + 3.5]], SEGB, a)
+        : [[2.0, z0], [1.75, z0 + 2.2], [0.35, z0 + 3.5]]
+      latheSmooth(bell, x, y, prof, SEGB, a)
       if (!detail) {
         latheFlat(bell, x, y, [[0.4, z0 + 3.45], [0, z0 + 4.9]], 3, a)
         continue
@@ -297,13 +343,31 @@ function build(detail: boolean): Mat[] {
           for (let j = 0; j < m; j++) {
             const t = a + ((j + (row ? 0.5 : 0)) / m) * Math.PI * 2
             const c = Math.cos(t), sn = Math.sin(t)
-            const tx = -sn, ty = c
-            const rad = rr + 0.04
             const zm = (za + zc) / 2, hw = square ? 0.22 : 0.27, hh = (zc - za) / 2
-            const P = (dt: number, z: number, dr = 0): V3 => [x + c * (rad + dr) + tx * dt, y + sn * (rad + dr) + ty * dt, z]
-            const nrm: V3 = [c, sn, 0.3]
-            if (square) quadN(dark, P(-hw, zm - hh), P(hw, zm - hh), P(hw, zm + hh, -0.12), P(-hw, zm + hh, -0.12), nrm)
-            else quadN(dark, P(0, zm - hh), P(hw, zm), P(0, zm + hh, -0.12), P(-hw, zm), nrm)
+            // Each corner stands out from the faceted bell at its own angle
+            // and height, then the whole shape is pushed out until no point
+            // of it is within 0.07 m (radially; about 0.06 m square to the
+            // sloping bell) of the facets and their creases. It stood 0.04 m
+            // off, less across the creases, and flickered.
+            const corners: XY[] = square ? [[-hw, zm - hh], [hw, zm - hh], [hw, zm + hh], [-hw, zm + hh]] : [[0, zm - hh], [hw, zm], [0, zm + hh], [-hw, zm]]
+            const P = ([dt, z]: XY, e: number): V3 => {
+              const th = t + dt / rr, rp = shell(prof, SEGB, a, th, z) + 0.07 + e
+              return [x + Math.cos(th) * rp, y + Math.sin(th) * rp, z]
+            }
+            let e = 0
+            for (let it = 0; it < 4; it++) {
+              const q = corners.map((k) => P(k, e))
+              let worst = Infinity
+              for (const [A, B, C] of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) for (let u = 0; u <= 6; u++) for (let v = 0; u + v <= 6; v++) {
+                const w0 = 1 - (u + v) / 6, w1 = u / 6, w2 = v / 6
+                const px = A[0] * w0 + B[0] * w1 + C[0] * w2 - x, py = A[1] * w0 + B[1] * w1 + C[1] * w2 - y, pz = A[2] * w0 + B[2] * w1 + C[2] * w2
+                worst = Math.min(worst, Math.hypot(px, py) - shell(prof, SEGB, a, Math.atan2(py, px), pz))
+              }
+              if (worst >= 0.0699) break
+              e += 0.07 - worst
+            }
+            const q = corners.map((k) => P(k, e))
+            quadN(dark, q[0], q[1], q[2], q[3], [c, sn, 0.3])
           }
         })
       }
@@ -326,6 +390,9 @@ function build(detail: boolean): Mat[] {
     latheFlat(bell, 0, 0, [[0.7, hz + 1.3], [0.55, hz + 2.0], [0.3, TOP - 0.3], [0, TOP]], 8, Math.PI / 8)
   }
   sec('main stupa')
+
+  // stand it all LIFT up: the plinth's foot (built at -LIFT) goes to y = 0
+  for (const p of [stone, dark, floor, bell]) for (let i = 1; i < p.pos.length; i += 3) p.pos[i] += LIFT
 
   return [
     { part: stone, material: finish('borobudur-andesite', 0x8c877f) },

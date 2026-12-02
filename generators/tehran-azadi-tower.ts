@@ -66,6 +66,10 @@
  *
  * Night: the marble is floodlit (night photos show it washed in colour);
  * the window band glows.
+ *
+ * Fix pass (flicker): the turquoise grooves were set 0.06 m out horizontally,
+ * which on the flared foot of the flanks left them 3 cm off the marble along
+ * its normal; they now stand 0.06 m off along the face's normal everywhere.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish } from './palette'
@@ -178,8 +182,10 @@ function build(detail: boolean): Mat[] {
       const at = (z: number, dw: number): V3 => {
         const h = half(z), p = Math.min(Math.max(pan(z), Math.min(arch(z), h)), h - 0.5)
         const w = side * (p + f * (h - p)) + dw
-        const q = facePt(main, s, w, z, -0.06)
-        return q
+        // 0.06 m off the face along its normal: the face is x = half(z) across w, so a horizontal offset shrinks by
+        // sqrt(1 + half'(z)^2) where the flank flares out; take the steeper side at a kink (the plinth's top)
+        const e = 0.01, sl = Math.max(Math.abs(half(z + e) - half(z)), Math.abs(half(z) - half(z - e))) / e
+        return facePt(main, s, w, z, -0.06 * Math.hypot(1, sl))
       }
       const zTop = H - 7
       const zz = Z.filter((z) => z <= zTop)

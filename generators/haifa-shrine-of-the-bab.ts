@@ -57,6 +57,13 @@
  *
  * Night: the whole building is floodlit, the dome brightest (night photos
  * from the terraces); the drum's windows glow.
+ *
+ * Fix pass (flicker): the drum is turned so a flat face sits under each of
+ * its eighteen windows, the panes 0.06 m off that face (they were on the
+ * true circle, 2 cm off the facets in the detail model); the drum's
+ * buttresses run into its face; the dome's ribs run 0.15 m into the tiles
+ * and stand 0.16 m proud (their inner face lay 1 cm under the tiles); the
+ * octagon's green panels clear its windows' heads.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { finish } from './palette'
@@ -204,7 +211,7 @@ function build(detail: boolean): Mat[] {
   for (let i = 0; i < 8; i++) {
     const f = faceOf(oct[i], oct[(i + 1) % 8])
     fill(win, f, [arch(f.L / 2, 1.5, F + CORN + 2.4, F + CORN + 4.0, F + CORN + 4.8, detail ? 4 : 2)], -0.05)
-    if (detail) fill(green, f, [rect(0.6, f.L - 0.6, F + OCT_TOP - 1.5, F + OCT_TOP - 0.7), rect(0.85, f.L - 0.85, F + OCT_TOP - 1.3, F + OCT_TOP - 0.9)], -0.05)
+    if (detail) fill(green, f, [rect(0.6, f.L - 0.6, F + OCT_TOP - 1.35, F + OCT_TOP - 0.65), rect(0.85, f.L - 0.85, F + OCT_TOP - 1.15, F + OCT_TOP - 0.85)], -0.05)
     const q = oct[i]
     lathe(white, [[0.5, F + OCT_TOP - 1.2], [0.45, F + OCT_TOP + 1.2], [0.001, F + OCT_TOP + 4.4]], detail ? 8 : 4, q, Math.PI / 4, false)
   }
@@ -212,18 +219,24 @@ function build(detail: boolean): Mat[] {
   lathe(white, [[OCT_R * 0.88, F + OCT_TOP], [OCT_R * 0.88, F + OCT_TOP + 1.0], [OCT_R * 0.84, F + OCT_TOP + 1.0], [OCT_R * 0.84, F + OCT_TOP]], 8, [0, 0], Math.PI / 8, false)
 
   // ---- The drum, its eighteen windows and the cornice.
-  lathe(white, [[DR, F + OCT_TOP], [DR, F + DRUM_TOP]], SEG, [0, 0], 0, true)
-  const NW = 18
+  // turned so a flat face sits under each window (the windows' centres are at 10 + 20k degrees)
+  const NW = 18, DA = Math.PI / NW - Math.PI / SEG
+  lathe(white, [[DR, F + OCT_TOP], [DR, F + DRUM_TOP]], SEG, [0, 0], DA, true)
   for (let k = 0; k < NW; k++) {
     const a = ((k + 0.5) / NW) * 2 * Math.PI, half = 0.36 * (Math.PI / NW)
-    const P = (aa: number, z: number): V3 => [(DR + 0.03) * Math.cos(aa), (DR + 0.03) * Math.sin(aa), z]
+    // the pane on the drum's flat face under it, 0.06 m out (it was on the true circle, a hair off the facets)
+    const dd = DR * Math.cos(Math.PI / SEG) + 0.06
+    const P = (aa: number, z: number): V3 => {
+      const tt = dd * Math.tan(aa - a)
+      return [dd * Math.cos(a) - tt * Math.sin(a), dd * Math.sin(a) + tt * Math.cos(a), z]
+    }
     const nn: V3 = [Math.cos(a), Math.sin(a), 0]
     const z0 = F + OCT_TOP + 2.2, z1 = F + DRUM_TOP - 3.0, zt = F + DRUM_TOP - 2.0
     const pts = [P(a - half, z0), P(a + half, z0), P(a + half, z1), P(a, zt), P(a - half, z1)]
     for (let i = 1; i < pts.length - 1; i++) win.tri(pts[0], pts[i], pts[i + 1], undefined, undefined, undefined, [nn, nn, nn])
     if (detail) {
       // the buttress between windows, its pinnacle above the balustrade line
-      const b = a + Math.PI / NW, c: XY = [(DR + 0.25) * Math.cos(b), (DR + 0.25) * Math.sin(b)]
+      const b = a + Math.PI / NW, c: XY = [(DR + 0.15) * Math.cos(b), (DR + 0.15) * Math.sin(b)] // run into the drum's face
       prism(white, ngon(c[0], c[1], 0.32, 4, b + Math.PI / 4), F + OCT_TOP, F + DRUM_TOP - 1.6, white)
       lathe(white, [[0.26, F + DRUM_TOP - 1.6], [0.001, F + DRUM_TOP - 0.2]], 4, c, b + Math.PI / 4, false)
     }
@@ -240,8 +253,9 @@ function build(detail: boolean): Mat[] {
     for (let k = 0; k < NW; k++) {
       const a = (k / NW) * 2 * Math.PI
       const sec: V3[][] = prof.slice(0, -1).map(([r, z]) => {
-        const rr = r + 0.04, w = 0.07
-        return [[rr - 0.05, -w], [rr + 0.08, -w], [rr + 0.08, w], [rr - 0.05, w]].map(([R, t]) => [R * Math.cos(a) - t * Math.sin(a), R * Math.sin(a) + t * Math.cos(a), z] as V3)
+        // run 0.15 m into the dome and stand 0.16 m proud (the inner face was 1 cm under the tiles)
+        const w = 0.07
+        return [[r - 0.15, -w], [r + 0.16, -w], [r + 0.16, w], [r - 0.15, w]].map(([R, t]) => [R * Math.cos(a) - t * Math.sin(a), R * Math.sin(a) + t * Math.cos(a), z] as V3)
       })
       white.sweep(sec)
     }

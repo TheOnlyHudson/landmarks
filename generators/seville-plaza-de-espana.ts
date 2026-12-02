@@ -92,6 +92,33 @@
  * `window`. The galleries' back walls are a shaded brick, `plaza-gallery-
  * shade`, so the open arches read without cast shadows.
  *
+ * Ground on the map (fix pass, 2026-12): Mapterhorn z15 here carries a copy
+ * of the building: a bump 2.2–3.6 m over the table's lowest point along the
+ * wings' ring and under the central block, against 1.3–1.6 m in the plaza
+ * and 1.0–1.6 m behind (`terrain.ts grid`, 5 m step). The site is level (the
+ * photos: the plaza, the gallery and the park meet at one height), so the
+ * bump is the DEM's. Against y = 0 the map's ground stood about 1.9–2.0 m up
+ * the gallery front, 2.4 m up the Puertas' arches and 2.5 m up the central
+ * door, burying the foot of every arch. Elevation stays 0; as for
+ * havana-capitolio.ts, the building is lifted LIFT = 1.9 m and every wall,
+ * pier and door that stood on y = 0 now runs down to it, so the facades
+ * start at the bump's height on the plaza side; behind, where the map's
+ * ground is 0.7–1.0 m, about 1 m of plain base shows. Heights in this file
+ * are above the plinth. If the map gets a cleaner DEM here, LIFT should go
+ * back to 0.
+ *
+ * Fix pass (flicker, floating, open faces): the central gallery's shaded
+ * back wall 0.06 m off the block (at 0.03 it flickered), cut round the
+ * ground-floor windows in detail (the low model leaves those to the shade);
+ * the wings' windows on the wall chords they stand on (on the bay chords
+ * they ran in and out of the walls); the towers' cornices, balcony, bands
+ * and the belfry cornice closed underneath, the lantern seated in the dome
+ * and its cap closed below, the corner turrets' shafts closed under their
+ * cupolas; the terrace railings' rails closed underneath with no post in a
+ * turret, the rear small towers 0.2 m in from the railing's face and the
+ * Puerta turrets 0.2 m east of its corner; the low model's wing cornice a
+ * cove from the wall (the band stood 0.35 m off it, open underneath).
+ *
  * Doubts: the back (outer) facades are seen only in the aerial; their
  * window rhythm is assumed to follow the front. The north half is the
  * south half mirrored. The rear of the central
@@ -101,7 +128,7 @@
 import { Part, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
 import { earcut } from './dc-national-cathedral'
-import { lathe, obox, prism, qf, railing, stoneLight, tf, writeModel, type XY } from './prague-st-vitus-cathedral'
+import { lathe, obox, prism, qf, stoneLight, tf, writeModel, type XY } from './prague-st-vitus-cathedral'
 import { cprism, insetRing, spike } from './seville-cathedral'
 
 const BRICK = { ...finish('plaza-brick', 0xc9957a), floodlight: stoneLight }
@@ -124,6 +151,8 @@ const WING_UP_BACK: XY[] = [[126.5, 117.1], [117.3, 126.5], [107.7, 134.9], [97.
 const GAL_UP: XY[] = [[106.3, 101.2], [100.6, 107.0], [94.4, 112.4], [84.9, 119.6], [76.5, 125.0], [67.2, 129.8], [57.1, 134.2], [47.9, 137.4], [39.4, 139.5]]
 
 const H_GAL = 7.5, H_PAR = 8.5, H_WING = 14, H_RIDGE = 19.5
+/** How far the building stands above y = 0 on its plinth (see "Ground on the map"). */
+const LIFT = 1.9
 
 const plen = (p: XY[]) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0)
 /** n+1 points at equal arc length along a polyline. */
@@ -145,6 +174,9 @@ function build(detail: boolean) {
   const P: Parts = { br: new Part(), tr: new Part(), tile: new Part(), win: new Part(), gl: new Part(), door: new Part(), detail }
   for (const s of [1, -1]) half(P, s)
   central(P)
+  // the plinth for the map's ground (see "Ground on the map"): everything is lifted by LIFT and
+  // whatever stood on y = 0 is drawn down to it, so the walls, piers and doors run into the ground
+  for (const p of [P.br, P.tr, P.tile, P.win, P.gl, P.door]) for (let i = 1; i < p.pos.length; i += 3) if (p.pos[i] > 1e-6) p.pos[i] += LIFT
   return [
     { part: P.br, material: BRICK }, { part: P.tr, material: TRIM }, { part: P.tile, material: TILE },
     { part: P.win, material: WIN }, { part: P.gl, material: GLAZE }, { part: P.door, material: SHADE },
@@ -163,9 +195,9 @@ function half(P: Parts, s: number) {
   // the Puerta pavilion: a 20 m block with a hipped roof, 14 m side bodies, two pyramidal turrets
   const pv = FR(s, [[109.8, 103.9], [121.4, 88.8], [133.4, 98.2], [121.8, 113.2]])
   block(P, pv, 0, 18, 23.5)
-  block(P, FR(s, [[105.0, 96.8], [113.3, 86.0], [117.8, 86.1], [121.4, 88.8], [109.8, 103.9], [105.6, 100.7]]), 0, 14, 0)
+  block(P, FR(s, [[105.0, 96.8], [113.3, 86.0], [117.8, 86.1], [121.4, 88.8], [109.8, 103.9], [105.6, 100.7]]), 0, 14, 0, [[f([115.6, 86.0]), 2.0], [f([105.3, 98.7]), 2.0]])
   block(P, FR(s, [[121.8, 113.2], [133.4, 98.2], [138.9, 102.5], [127.3, 117.5]]), 0, 14, 0)
-  for (const c of [[115.4, 86.0], [105.3, 98.7]] as XY[]) turretSq(P, f(c), 2.0, 14, 18.5, 22.5)
+  for (const c of [[115.6, 86.0], [105.3, 98.7]] as XY[]) turretSq(P, f(c), 2.0, 14, 18.5, 22.5) // (0.2 m east: its west face lay on the railing's corner)
   // its great arch towards the plaza, and windows
   const pc = f([115.6, 96.0]), pn = unit([pc[0] - f([127.6, 105.7])[0], pc[1] - f([127.6, 105.7])[1]])
   archDoor(P, [pc[0] + pn[0] * 0.05, pc[1] + pn[1] * 0.05], pn, 2.6, 9.5)
@@ -221,7 +253,27 @@ function archDoor(P: Parts, c: XY, n: XY, hw: number, zTop: number) {
 }
 
 /** A building block: brick walls, a trim cornice, and a hipped tile roof to zr (flat terrace if zr = 0). */
-function block(P: Parts, ring: XY[], z0: number, ze: number, zr: number) {
+/**
+ * The kit's pierced railing, with its rail closed underneath (it was open to
+ * the street) and no post where a turret stands (`avoid`: centres and
+ * half-widths; posts there flickered with the turrets' faces).
+ */
+function rail(p: Part, pts: XY[], z: number, h: number, t: number, gap: number, avoid: Array<[XY, number]>) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (L < 0.05) continue
+    const d: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
+    obox(p, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d, L / 2, t / 2, z + h - 0.28, z + h, true, true)
+    const n = Math.max(1, Math.round(L / gap))
+    for (let k = 0; k < n; k++) {
+      const q: XY = [a[0] + (b[0] - a[0]) * ((k + 0.5) / n), a[1] + (b[1] - a[1]) * ((k + 0.5) / n)]
+      if (avoid.some(([c, hw]) => Math.abs(q[0] - c[0]) < hw + 0.3 && Math.abs(q[1] - c[1]) < hw + 0.3)) continue
+      obox(p, q, d, 0.1, t * 0.4, z, z + h - 0.28, false)
+    }
+  }
+}
+
+function block(P: Parts, ring: XY[], z0: number, ze: number, zr: number, avoid: Array<[XY, number]> = []) {
   prism(P.br, ring, z0, ze - 0.6, false)
   prism(P.tr, ring, ze - 0.6, ze - 0.25, false)
   cprism(zr > ze ? P.tr : P.tile, ring, ze - 0.25, ze, 0.2)
@@ -229,7 +281,7 @@ function block(P: Parts, ring: XY[], z0: number, ze: number, zr: number) {
     const inner = insetRing(ring, 0.2)
     hipTile(P.tile, inner, ze, zr)
   } else if (P.detail) {
-    railing(P.tr, [...insetRing(ring, 0.25), insetRing(ring, 0.25)[0]], ze, 0.9, 0.3, true, 1.6)
+    rail(P.tr, [...insetRing(ring, 0.25), insetRing(ring, 0.25)[0]], ze, 0.9, 0.3, 1.6, avoid)
   }
 }
 
@@ -284,8 +336,13 @@ function wing(P: Parts, front: XY[], back: XY[], gal: XY[]) {
     const a = line[i], b = line[i + 1]
     const out = line === fr ? outward(a, b, bk[i]) : outward(a, b, fr[i])
     const A: V3 = [a[0] + out[0] * 0.35, a[1] + out[1] * 0.35, 0], B: V3 = [b[0] + out[0] * 0.35, b[1] + out[1] * 0.35, 0]
-    qf(tr, [A[0], A[1], H_WING - 0.7], [B[0], B[1], H_WING - 0.7], [B[0], B[1], H_WING], [A[0], A[1], H_WING], [out[0], out[1], 0])
-    if (detail) qf(tr, [a[0], a[1], H_WING - 0.7], [b[0], b[1], H_WING - 0.7], [B[0], B[1], H_WING - 0.7], [A[0], A[1], H_WING - 0.7], [0, 0, -1])
+    if (detail) {
+      qf(tr, [A[0], A[1], H_WING - 0.7], [B[0], B[1], H_WING - 0.7], [B[0], B[1], H_WING], [A[0], A[1], H_WING], [out[0], out[1], 0])
+      qf(tr, [a[0], a[1], H_WING - 0.7], [b[0], b[1], H_WING - 0.7], [B[0], B[1], H_WING - 0.7], [A[0], A[1], H_WING - 0.7], [0, 0, -1])
+    } else {
+      // the low model's cornice: one cove from the wall out to the eaves (the band alone stood 0.35 m off the wall, open underneath)
+      qf(tr, [a[0], a[1], H_WING - 0.7], [b[0], b[1], H_WING - 0.7], [B[0], B[1], H_WING], [A[0], A[1], H_WING], [out[0] * 0.7, out[1] * 0.7, -0.35])
+    }
   }
   // pitched roof: eaves at the cornice line, ridge midway
   const rid = fr.map((q, i) => [(q[0] + bk[i][0]) / 2, (q[1] + bk[i][1]) / 2] as XY)
@@ -312,22 +369,33 @@ function wing(P: Parts, front: XY[], back: XY[], gal: XY[]) {
   // the gallery
   gallery(P, front, gal)
   // windows: the upper storey over the gallery, one per bay; the back in detail
+  // (each on the wall face it stands on: on the bay chords they ran in and out of the walls' own chords)
   const nb = Math.round(plen(gal) / 4.6)
   const fw = resample(front, nb)
   if (detail) for (let i = 0; i < nb; i++) {
-    const a = fw[i], b = fw[i + 1], m: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-    const out = outward(a, b, resample(back, nb)[i])
-    flushArch(win, m, out, 0.75, 9.3, 11.6, detail ? 6 : 2)
+    const a = fw[i], b = fw[i + 1], w = onChord(fr, bk, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], 0.75)
+    flushArch(win, w.c, w.n, 0.75, 9.3, 11.6, 6, 0.06)
   }
   if (detail) {
     const bw = resample(back, nb)
     for (let i = 0; i < nb; i++) {
-      const a = bw[i], b = bw[i + 1], m: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-      const out = outward(a, b, fw[i])
-      flushRect(win, m, out, 0.8, 3.0, 5.6)
-      flushArch(win, m, out, 0.75, 8.6, 11.2, 6)
+      const a = bw[i], b = bw[i + 1], w = onChord(bk, fr, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], 0.8)
+      flushRect(win, w.c, w.n, 0.8, 3.0, 5.6, 0.06)
+      flushArch(win, w.c, w.n, 0.75, 8.6, 11.2, 6, 0.06)
     }
   }
+}
+
+/** The point of the wall polyline `line` nearest m, kept hw clear of its kinks, and that chord's outward normal (away from `other`). */
+function onChord(line: XY[], other: XY[], m: XY, hw: number): { c: XY; n: XY } {
+  let best = { d: Infinity, c: m, n: [0, 0] as XY }
+  for (let i = 0; i < line.length - 1; i++) {
+    const a = line[i], b = line[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
+    const t0 = (m[0] - a[0]) * u[0] + (m[1] - a[1]) * u[1], t = Math.max(Math.min(hw + 0.05, L / 2), Math.min(Math.max(L / 2, L - hw - 0.05), t0))
+    const c: XY = [a[0] + u[0] * t, a[1] + u[1] * t], d = Math.hypot(c[0] - m[0], c[1] - m[1])
+    if (d < best.d) best = { d, c, n: outward(a, b, other[i]) }
+  }
+  return { c: best.c, n: best.n }
 }
 
 /** The unit normal of segment a→b pointing away from point `inside`. */
@@ -388,7 +456,7 @@ function gallery(P: Parts, wall: XY[], gal: XY[]) {
       // ceramic pilaster on each pier face, and the pierced balustrade on the parapet
       qf(tr, at3(-0.2, 0.4, 0.06), at3(0.2, 0.4, 0.06), at3(0.2, zi + 0.6, 0.06), at3(-0.2, zi + 0.6, 0.06), [n[0], n[1], 0])
       for (let k = 1; k < 4; k++) obox(tr, [at3((L * k) / 4, 0, -T / 2)[0], at3((L * k) / 4, 0, -T / 2)[1]], u, 0.09, 0.09, H_PAR, H_PAR + 0.7, false)
-      obox(tr, [at3(L / 2, 0, -T / 2)[0], at3(L / 2, 0, -T / 2)[1]], u, L / 2, 0.2, H_PAR + 0.7, H_PAR + 0.9)
+      obox(tr, [at3(L / 2, 0, -T / 2)[0], at3(L / 2, 0, -T / 2)[1]], u, L / 2, 0.2, H_PAR + 0.7, H_PAR + 0.9, true, true)
     }
   }
 }
@@ -402,10 +470,11 @@ function tower(P: Parts, c: XY, s: number) {
   // the square brick shaft (7.5 m, OSM way/873304734) to 34, with its cornice and balconies
   const SH = 3.75
   cprismBox(P, br, cx, cy, SH, 12.5, 33.2)
-  obox(tr, c, [1, 0], SH + 0.45, SH + 0.45, 33.2, 34.0)
-  obox(tr, c, [1, 0], SH + 0.4, SH + 0.4, 20.6, 21.0) // the lower balcony
-  obox(tr, c, [1, 0], SH + 0.12, SH + 0.12, 27.6, 28.2, false) // ceramic band
-  if (detail) obox(tr, c, [1, 0], SH + 0.12, SH + 0.12, 14.0, 14.5, false)
+  // cornice, balcony and bands closed underneath (and the bands on top): their overhangs were open
+  obox(tr, c, [1, 0], SH + 0.45, SH + 0.45, 33.2, 34.0, true, true)
+  obox(tr, c, [1, 0], SH + 0.4, SH + 0.4, 20.6, 21.0, true, true) // the lower balcony
+  obox(tr, c, [1, 0], SH + 0.12, SH + 0.12, 27.6, 28.2, true, true) // ceramic band
+  if (detail) obox(tr, c, [1, 0], SH + 0.12, SH + 0.12, 14.0, 14.5, true, true)
   // windows up the shaft, one column a face
   for (const [nx, ny] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as XY[]) {
     const f: XY = [cx + nx * SH, cy + ny * SH]
@@ -416,7 +485,7 @@ function tower(P: Parts, c: XY, s: number) {
   // four corner turrets round the shaft (20 m domes)
   for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
     const q: XY = [cx + dx * 5.2, cy + dy * 5.2]
-    lathe(br, q[0], q[1], detail ? [[2.0, 12.5], [2.0, 17.6], [2.2, 17.6], [2.2, 18.0]] : [[2.0, 12.5], [2.0, 18.0]], detail ? 10 : 6, Math.PI / 6)
+    lathe(br, q[0], q[1], detail ? [[2.0, 12.5], [2.0, 17.6], [2.2, 17.6], [2.2, 18.0], [0, 18.0]] : [[2.0, 12.5], [2.0, 18.0]], detail ? 10 : 6, Math.PI / 6) // (closed: the cupola stood in its open top)
     lathe(gl, q[0], q[1], detail ? [[1.9, 18], [1.85, 19], [1.3, 20.2], [0.3, 20.8], [0.15, 22.4], [0, 23]] : [[2.0, 18], [0, 23]], detail ? 10 : 6, Math.PI / 6, detail)
   }
   // the open belfry (9 m square) 34–42, three arches a side on piers
@@ -447,7 +516,7 @@ function tower(P: Parts, c: XY, s: number) {
     }
   }
   // the bells' room behind (dark), set well back so the arches read open
-  obox(tr, c, [1, 0], B + 0.25, B + 0.25, zb1, zb1 + 0.8)
+  obox(tr, c, [1, 0], B + 0.25, B + 0.25, zb1, zb1 + 0.8, true, true) // on the belfry walls, closed underneath
   obox(br, c, [1, 0], B - 0.3, B - 0.3, zb1 + 0.8, 43.5)
   for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
     const q: XY = [cx + dx * (B - 0.2), cy + dy * (B - 0.2)]
@@ -467,8 +536,9 @@ function tower(P: Parts, c: XY, s: number) {
     flushArch(win, [cx + Math.cos(t) * 2.5, cy + Math.sin(t) * 2.5], [Math.cos(t), Math.sin(t)], 0.5, 51.5, 54.6, detail ? 6 : 2, 0.03)
   }
   lathe(gl, cx, cy, detail ? [[2.8, 58], [2.95, 59.3], [2.7, 61.0], [2.0, 62.8], [1.1, 63.8], [0.6, 64.0]] : [[2.8, 58], [2.8, 60.5], [1.7, 63.2], [0.6, 64]], n, 0, true)
-  lathe(br, cx, cy, [[1.2, 64], [1.2, 67.2]], detail ? 8 : 6)
-  lathe(gl, cx, cy, detail ? [[1.45, 67.2], [1.45, 67.6], [0.9, 68.0], [0.3, 68.6], [0.12, 68.8], [0.12, 71.4], [0, 72]] : [[1.4, 67.2], [0.5, 68.5], [0, 72]], detail ? 8 : 6, 0, detail)
+  // the lantern seated in the dome (it stood 0.3 m clear of it), its cap closed underneath
+  lathe(br, cx, cy, [[1.2, detail ? 63.6 : 63.5], [1.2, 67.2]], detail ? 8 : 6)
+  lathe(gl, cx, cy, detail ? [[1.2, 67.2], [1.45, 67.2], [1.45, 67.6], [0.9, 68.0], [0.3, 68.6], [0.12, 68.8], [0.12, 71.4], [0, 72]] : [[1.2, 67.2], [1.4, 67.2], [0.5, 68.5], [0, 72]], detail ? 8 : 6, 0, detail)
   void s
 }
 
@@ -507,7 +577,9 @@ function central(P: Parts) {
   const fy = y(144.3)
   for (const x of [-38, -33, -28, -23, -18, -13, 13, 18, 23, 28, 33, 38]) {
     flushArch(win, [x, fy], [0, -1], 1.0, 14.5, 17.8, detail ? 6 : 2)
-    if (Math.abs(x) > 12 && Math.abs(x) < 30) flushArch(win, [x, fy], [0, -1], 1.3, 2.2, 6.0, detail ? 6 : 3)
+    // the ground-floor windows inside the gallery: in the same plane as its shaded back wall, which is cut
+    // round them (they lay 2 cm in front of it and flickered); the low model leaves them to the shade
+    if (detail && Math.abs(x) > 12 && Math.abs(x) < 30) flushArch(win, [x, fy], [0, -1], 1.3, 2.2, 6.0, 6, 0.06)
   }
   // the ground-floor gallery across the central front: arches on piers in front of the block
   centralGallery(P, fy)
@@ -526,17 +598,29 @@ function central(P: Parts) {
   // the entrance landing in front (6 m)
   block(P, [[-8.2, y(113.7)], [8.8, y(113.7)], [8.8, y(137.6)], [-8.2, y(137.6)]], 0, 6, 0)
   // the rear block (20 m) with its pyramid-roofed tower (27) and small domed towers (26/29)
-  block(P, [[-20.2, y(192.2)], [13.6, y(192.2)], [13.6, y(225.8)], [-20.2, y(225.8)]], 0, 20, 0)
+  // (the small towers 0.2 m further in: their north faces lay in the railing's outer face)
+  block(P, [[-20.2, y(192.2)], [13.6, y(192.2)], [13.6, y(225.8)], [-20.2, y(225.8)]], 0, 20, 0, [[[-12.75, y(222.3)], 3.2], [[11.05, y(222.3)], 3.2]])
   block(P, [[-8.3, y(203)], [9.6, y(203)], [9.6, y(221.2)], [-8.3, y(221.2)]], 20, 21.5, 27.5)
-  for (const x of [-12.75, 11.05]) turretSq(P, [x, y(222.5)], 3.2, 20, 26, 29.5)
+  for (const x of [-12.75, 11.05]) turretSq(P, [x, y(222.3)], 3.2, 20, 26, 29.5)
   void gl
 }
 
 /** The central block's ground-floor gallery: five arches each side of the frontispiece. */
 function centralGallery(P: Parts, fy: number) {
+  // the shaded back wall 0.06 off the block's front (at 0.03 it flickered), round the windows in detail
+  const shade = (a0: number, a1: number, z0: number, z1: number) => qf(P.door, [a0, fy - 0.06, z0], [a1, fy - 0.06, z0], [a1, fy - 0.06, z1], [a0, fy - 0.06, z1], [0, -1, 0])
   for (const sgn of [-1, 1]) {
     const x0 = sgn * 9.6, x1 = sgn * 41
-    qf(P.door, [x0, fy - 0.03, 0], [x1, fy - 0.03, 0], [x1, fy - 0.03, H_GAL], [x0, fy - 0.03, H_GAL], [0, -1, 0])
+    if (!P.detail) shade(x0, x1, 0, H_GAL)
+    else {
+      let a = 9.6
+      for (const w of [13, 18, 23, 28]) {
+        shade(sgn * a, sgn * (w - 1.3), 0, H_GAL) // between the windows
+        shade(sgn * (w - 1.3), sgn * (w + 1.3), 0, 2.2) // under one
+        a = w + 1.3
+      }
+      shade(sgn * a, x1, 0, H_GAL)
+    }
     const pts: XY[] = [[sgn * 9.6, fy - 4.2], [sgn * 41, fy - 4.2]]
     gallery(P, [[sgn * 9.6, fy], [sgn * 41, fy]], pts)
   }

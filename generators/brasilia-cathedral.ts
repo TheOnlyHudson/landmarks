@@ -54,6 +54,29 @@
  * Doubts: the bell tower's position is from an OSM memorial node named
  *   "Sino" checked against the aerial (photo 5); its beam's direction and
  *   the statues' exact places are estimated.
+ *
+ * Fixes (2026-12 sweep):
+ *  - The map's ground: the nave floor was one fan (a centre and a rim), so
+ *    inside the drum the lowest vertex in each cell of the map's contact
+ *    grid was a column's or the glass's, at every height, and the map took
+ *    the model for one built over the terrain (`follows`): it stood it on
+ *    the bare z12 DEM (Mapterhorn has no z15 here), up to 0.8 m over it on
+ *    the east, the glass's foot up to 1.1 m under it on the west. The floor
+ *    is now eight rings, so the map reads a level floor and fills the
+ *    ground under it. The fill still leaves the west about 1 m above the
+ *    lowest ground (`terrain.ts grid -47.8755465 -15.7983445 60 5 --zoom
+ *    12`), so the columns, glass, roof ring and cross stand LIFT = 1.15 m
+ *    up on a plain round concrete plinth (r 29.2, to the columns' feet);
+ *    the nave floor stays at y = 0.05, sunk inside the glass behind the
+ *    plinth's inner wall, as the real nave is sunk below the plaza. The
+ *    evangelists' plinths are 0.75 m, not 0.3 m, so they clear the ground
+ *    on the approach. The tower is unchanged. Elevation stays 0.
+ *  - The roof ring (r 7.3) sat inside the columns without touching a face
+ *    and short of the glass (on the columns' centre-line, r 7.9), which
+ *    also stopped short of it, leaving a slot open to the sky between the
+ *    columns. The ring now reaches r 8.1 with a corner on each column's
+ *    side face, and the glass runs up into the ring's band.
+ *  - The bell tower's shaft had no top under the beam; now capped.
  */
 import { Part, type V3 } from './mesh'
 import { finish } from './palette'
@@ -67,6 +90,12 @@ const TK = [0.3, 1.3, 2.0, 2.5, 2.8, 2.9, 2.9, 2.8, 2.6, 2.3, 1.8, 1.1, 0.2]
 // tangential width (the face you see head-on), at the same points
 const WD = [1.0, 1.6, 1.9, 2.15, 2.35, 2.45, 2.45, 2.4, 2.3, 2.2, 1.9, 1.4, 0.45]
 const RING = 28.0 // the roof ring
+/** The nave floor's rings (see Fixes) and its edge, just inside the glass's foot; the plinth's outer edge. */
+const FLOOR_RINGS = 8, FLOOR_SEG = 32, FLOOR_R = 28.3, PLINTH_R = 29.2
+/** How far the cathedral (not the tower or the statues) stands up on its plinth (see Fixes). */
+const LIFT = 1.15
+/** The evangelists' plinths: 0.75 m, not 0.3, so they clear the map's ground (see Fixes). */
+const STATUE_PLINTH = 0.75
 
 /** Resample a polyline (and per-point values) to n points by arc length. */
 function resample(pts: XY[], vals: number[][], n: number) {
@@ -117,6 +146,13 @@ function build(detail: boolean): Mat[] {
   // glass between neighbouring columns, along their centre-lines, up to the ring
   {
     const g = edges.filter((e) => e.c[1] <= RING + 0.01)
+    // and one last edge inside the roof ring's band, so the glass runs into
+    // the ring instead of stopping short of it
+    {
+      const zg = RING - 0.4, k = edges.findIndex((e) => e.c[1] > zg)
+      const A = edges[k - 1], B = edges[k], t = (zg - A.c[1]) / (B.c[1] - A.c[1])
+      if (g[g.length - 1].c[1] < zg - 0.01) g.push({ ...A, c: [A.c[0] + (B.c[0] - A.c[0]) * t, zg], w: A.w + (B.w - A.w) * t })
+    }
     for (let c = 0; c < N; c++) {
       const t0 = Math.PI / 2 + (c / N) * Math.PI * 2, t1 = Math.PI / 2 + ((c + 1) / N) * Math.PI * 2
       const P = (r: number, z: number, t: number, off: number): V3 => {
@@ -133,7 +169,12 @@ function build(detail: boolean): Mat[] {
   }
 
   // roof ring and slab at the waist, the cross on top
-  latheFlat(concrete, 0, 0, [[0, RING - 0.9], [7.0, RING - 0.9], [7.3, RING - 0.4], [7.0, RING + 0.15], [0, RING + 0.15]], detail ? 32 : 16, 0, false)
+  // its rim reaches just past the columns' centre-line (r 7.9 there), so
+  // it closes over the glass, with a corner on each column's side face
+  {
+    const rr = 8.1, a0 = Math.PI / 2 + Math.asin(1.15 / rr)
+    latheFlat(concrete, 0, 0, [[0, RING - 0.9], [rr - 0.3, RING - 0.9], [rr, RING - 0.4], [rr - 0.3, RING + 0.15], [0, RING + 0.15]], detail ? 32 : 16, a0, false)
+  }
   {
     const z0 = RING + 0.15, zTop = 40
     box(metal, -0.18, 0.18, -0.18, 0.18, z0, zTop)
@@ -146,8 +187,37 @@ function build(detail: boolean): Mat[] {
   }
   // the nave floor, a little above y = 0 inside the glass (the real nave
   // is sunk below the plaza; this is what shows through the glass)
-  fan(floor, ngon(0, 0, 27.5, 0.05, detail ? 32 : 16), true)
+  // as rings, not one fan, so the map reads it as the level floor it is
+  // (see Fixes: with only its rim and centre the map took the model for
+  // one built over the terrain)
+  {
+    const nr = FLOOR_RINGS, ns = FLOOR_SEG
+    const rings = Array.from({ length: nr }, (_, i) => ngon(0, 0, (FLOOR_R * (i + 1)) / nr, 0.05, ns, i % 2 ? Math.PI / ns : 0))
+    fan(floor, rings[0], true)
+    for (let i = 0; i < nr - 1; i++) {
+      const a = rings[i], b = rings[i + 1]
+      for (let k = 0; k < ns; k++) {
+        const k1 = (k + 1) % ns
+        if (i % 2 === 0) { floor.tri(a[k], b[k], b[k1]); floor.tri(a[k], b[k1], a[k1]) }
+        else { floor.tri(a[k], b[k1], a[k1]); floor.tri(a[k], b[k], b[k1]) }
+      }
+    }
+  }
   box(floor, -2.2, 2.2, -1.0, 1.0, 0.05, 1.1) // altar
+
+  // ---- the round plinth (see Fixes): the columns, glass, ring and cross go
+  // up by LIFT onto a plain concrete ring; the nave floor stays down, sunk
+  // below the plinth's top inside the glass as the real nave is below the
+  // plaza
+  for (const p of [concrete, glass, metal]) for (let i = 1; i < p.pos.length; i += 3) p.pos[i] += LIFT
+  {
+    const a0 = FLOOR_RINGS % 2 ? 0 : Math.PI / FLOOR_SEG, zt = LIFT + 0.05
+    const inner = ngon(0, 0, FLOOR_R, 0.05, FLOOR_SEG, a0), outer = ngon(0, 0, PLINTH_R, 0, FLOOR_SEG, a0)
+    const up = (r: V3[], z: number) => r.map(([x, y]) => [x, y, z] as V3)
+    concrete.loft([outer, up(outer, zt)]) // the outer wall
+    concrete.loft([up(inner, zt), inner]) // the inner wall, facing the nave
+    for (let k = 0; k < FLOOR_SEG; k++) { const j = (k + 1) % FLOOR_SEG; concrete.quad(up(outer, zt)[k], up(outer, zt)[j], up(inner, zt)[j], up(inner, zt)[k]) }
+  }
 
   // ---- the bell tower (OSM node "Sino", 58 m NNW)
   {
@@ -160,6 +230,7 @@ function build(detail: boolean): Mat[] {
     const prof: [number, number, number][] = [[3.4, 1.1, 0], [1.6, 0.8, 6], [0.8, 0.65, 14], [0.6, 0.6, 24.2]]
     const rings = prof.map(([a, b, z]) => ring(a, b, z))
     concrete.loft(rings)
+    fan(concrete, rings[rings.length - 1], true) // the shaft's top, under the beam
     // the bell beam: a deck, five fins rising from it, a back plate
     const L = 5.8, Dp = 1.2, zb = 24.2
     concrete.loft([ring(L, Dp, zb), ring(L, Dp, zb + 0.9)])
@@ -189,10 +260,12 @@ function build(detail: boolean): Mat[] {
     for (let k = 0; k < 4; k++) {
       const d = 33 + k * 4.2, s = (k % 2 ? 1 : -1) * 1.6
       const cx = dir[0] * d + side[0] * s, cy = dir[1] * d + side[1] * s
-      box(concrete, cx - 0.6, cx + 0.6, cy - 0.6, cy + 0.6, 0, 0.3) // plinth
+      // plinth, STATUE_PLINTH tall (see Fixes), the figure on it
+      const h = STATUE_PLINTH, up = (prof: XY[]): XY[] => prof.map(([r, z]) => [r, z - 0.3 + h])
+      box(concrete, cx - 0.6, cx + 0.6, cy - 0.6, cy + 0.6, 0, h)
       const robe: XY[] = [[0.42, 0.3], [0.36, 1.4], [0.33, 2.4], [0.2, 2.62]]
-      latheFlat(bronze, cx, cy, robe, detail ? 10 : 6, 0, false)
-      latheFlat(bronze, cx, cy, [[0.2, 2.62], [0.17, 2.85], [0.14, 3.05], [0, 3.12]], detail ? 8 : 5)
+      latheFlat(bronze, cx, cy, up(robe), detail ? 10 : 6, 0, false)
+      latheFlat(bronze, cx, cy, up([[0.2, 2.62], [0.17, 2.85], [0.14, 3.05], [0, 3.12]]), detail ? 8 : 5)
     }
   }
 

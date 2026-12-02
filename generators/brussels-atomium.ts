@@ -84,6 +84,16 @@
  * Night: lamp beads (`lamp`), window bands and both pavilions' glazing
  * glow; the tubes carry a little _FLOODLIGHT, as the photos show them lit
  * from the spheres.
+ *
+ * Fix pass (2026-12): the window bands were quads on the true sphere,
+ * cutting through the flat facets (they flickered in the low model); each
+ * band is now a pane on every facet whose centre lies in it, shrunk to leave
+ * a steel frame and set 0.06 m off the facet. Tubes and collars end 0.15 m
+ * inside the spheres' surface (they ended 0.6-0.8 m in, so the low model's
+ * upper spheres and tubes did not touch); the collars' outer ends are
+ * closed down to the tube (an open 0.28 m ring). The reception pavilion has
+ * a plain base down to y = 0, in the slope's ground (it stood 1.7 m up on
+ * nothing in the model).
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -98,6 +108,9 @@ const RING = A * Math.sqrt(2 / 3)
 const GA = 2.4 // ground at the axis above y = 0
 const ZB = GA + 4.5 + R // bottom sphere centre
 const ROT = -0.65 // degrees, math sense (clockwise on the map)
+/** Where a tube or collar of radius r ends inside a sphere: its end ring 0.15 m inside the sphere's surface, so it meets the facets. */
+const trimAt = (r: number) => Math.sqrt((R - 0.15) ** 2 - r * r)
+const TRIM = trimAt(TR)
 
 const ringPt = (angDeg: number, z: number): V3 => [RING * Math.cos((angDeg + ROT) * D2R), RING * Math.sin((angDeg + ROT) * D2R), z]
 // vertices: 0 bottom, 1..3 lower ring, 4..6 upper ring, 7 top, 8 centre
@@ -161,8 +174,8 @@ function turn(p: V3, yaw: number, tilt: number): V3 {
   return [q[0] * c2 - q[1] * s2, q[0] * s2 + q[1] * c2, q[2]]
 }
 
-/** A cylinder between two points, n sides, open ends. */
-function tube(p: Part, a: V3, b: V3, r: number, n: number, smooth = true) {
+/** A cylinder between two points, n sides, open ends; with `capTo`, the end at b is closed by a ring down to that radius. */
+function tube(p: Part, a: V3, b: V3, r: number, n: number, smooth = true, capTo?: number) {
   const ax = nrm(subv(b, a))
   let u = crs(ax, [0, 0, 1])
   if (Math.hypot(...u) < 1e-6) u = [1, 0, 0]
@@ -183,6 +196,7 @@ function tube(p: Part, a: V3, b: V3, r: number, n: number, smooth = true) {
       const h = addv(r0[i].d, r0[j].d)
       qf(p, r0[i].p, r0[j].p, r1[j].p, r1[i].p, h)
     }
+    if (capTo !== undefined) qf(p, r1[i].p, r1[j].p, addv(b, r1[j].d, capTo), addv(b, r1[i].d, capTo), ax)
   }
 }
 
@@ -224,33 +238,33 @@ function build(D: boolean) {
       // one shared normal per bead, so its corners weld (a bead is a point of light)
       for (let i = 0; i < k; i++) lamp.tri(ring[i], ring[(i + 1) % k], tip, [0, 0], [0, 0], [0, 0], [u, u, u])
     }
-    // window bands: the top sphere and the three lower spheres
+    // window bands: the top sphere and the three lower spheres. A pane on each flat facet whose centre lies in
+    // the band, shrunk to leave a steel frame and set 0.06 m off the facet (quads on the true sphere cut through
+    // the facets and flickered)
     const band = si === 7 ? [8, 30] : si >= 1 && si <= 3 ? [0, 18] : null
     if (band) {
-      const n = D ? 36 : 18
-      const lat0 = band[0] * D2R, lat1 = band[1] * D2R
-      const rr = R + 0.1
-      for (let k = 0; k < n; k++) {
-        const t0 = (2 * Math.PI * (k + 0.12)) / n, t1 = (2 * Math.PI * (k + 0.88)) / n
-        const tm = (t0 + t1) / 2
-        const dirm: V3 = [Math.cos(tm) * Math.cos((lat0 + lat1) / 2), Math.sin(tm) * Math.cos((lat0 + lat1) / 2), Math.sin((lat0 + lat1) / 2)]
-        if (joints[si].some((j) => dt(j, dirm) > 0.9)) continue
-        const P = (t: number, l: number): V3 => addv(c, [Math.cos(t) * Math.cos(l), Math.sin(t) * Math.cos(l), Math.sin(l)], rr)
-        const lm = (lat0 + lat1) / 2
-        const rows = D ? [[lat0, lm], [lm, lat1]] : [[lat0, lat1]]
-        for (const [l0, l1] of rows) qf(win, P(t0, l0), P(t1, l0), P(t1, l1), P(t0, l1), dirm)
+      for (const [a, b, d] of geo.tris) {
+        const P3 = [a, b, d].map((q) => addv(c, turn(q, yaw, tilt), R))
+        const ce = P3.reduce((q, p) => addv(q, p, 1 / 3), [0, 0, 0] as V3)
+        const u = nrm(subv(ce, c)), lat = Math.asin(u[2]) / D2R
+        if (lat < band[0] || lat > band[1]) continue
+        if (joints[si].some((j) => dt(j, u) > 0.9)) continue
+        const fn = nrm(crs(subv(P3[1], P3[0]), subv(P3[2], P3[0])))
+        const n = dt(fn, u) > 0 ? fn : ([-fn[0], -fn[1], -fn[2]] as V3)
+        const q = P3.map((p) => addv(addv(ce, subv(p, ce), 0.86), n, 0.06))
+        tf(win, q[0], q[1], q[2], n)
       }
     }
     // collars where tubes meet the sphere (detail)
     if (D) for (const j of joints[si].slice(0, si <= 3 ? -1 : undefined)) {
-      tube(white, addv(c, j, R - 0.6), addv(c, j, R + 0.7), TR + 0.28, NT)
+      tube(white, addv(c, j, trimAt(TR + 0.28)), addv(c, j, R + 0.7), TR + 0.28, NT, true, TR)
     }
   })
 
   // tubes, trimmed inside the spheres
   for (const [a, b] of EDGES) {
     const d = nrm(subv(V[b], V[a]))
-    tube(white, addv(V[a], d, R - 0.8), addv(V[b], d, -(R - 0.8)), TR, NT)
+    tube(white, addv(V[a], d, TRIM), addv(V[b], d, -TRIM), TR, NT)
   }
 
   // the flagpole on the top sphere (OSM way/1390675661)
@@ -272,6 +286,8 @@ function build(D: boolean) {
   const RECEPTION: XY[] = ([[4.341435, 50.8951571], [4.341434, 50.8952157], [4.3414334, 50.8952522], [4.341493, 50.8952396], [4.3416151, 50.8952137], [4.3416909, 50.8951977], [4.3417286, 50.8951799], [4.3417738, 50.8951495], [4.3419654, 50.8950209], [4.3420207, 50.8949838], [4.3418935, 50.8949699], [4.3417108, 50.8950975], [4.3416723, 50.895109]] as XY[]).map(([lo, la]) => [(lo - lon0) * kx, (la - lat0) * ky] as XY)
   const GR = 2.1
   prism(glass, RECEPTION, GR - 0.4, GR + 3.9, false)
+  // a plain base under it down to y = 0, in the slope's ground (it stood 1.7 m up on nothing in the model)
+  prism(white, RECEPTION, 0, GR - 0.4, false)
   prism(white, RECEPTION, GR + 3.9, GR + 4.5, true)
 
   // the three stair supports under the lower spheres: two inclined plates,

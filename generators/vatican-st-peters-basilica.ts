@@ -94,6 +94,23 @@
  * 55.6; drum windows enlarged in the shaded wall; flank windows thinned to
  * one broad panel per bay; low lucarnes dropped.
  *
+ * Fix pass (flicker, floating, hollows): the facade's shaded bays are
+ *   drawn in the plane of the wall and the frontispiece, side by side with
+ *   the stone (they were panels 0.025 m over it, under the windows); the
+ *   drum podium's cornice follows the octagon round the lead (it was a
+ *   regular octagon lying under the lead); dome dormer windows 0.06 m off
+ *   their frames; the attic festoons on the attic (they floated 0.37 m off);
+ *   the clock dials a gilt ring round the face in one plane; balusters no
+ *   longer pass through the clock blocks; the parapet top behind the
+ *   balustrade, the pediments' and segmental caps' undersides closed; the
+ *   drum's window frames set into the many-sided wall; the side-door columns
+ *   moved off the doorways. Low model: everything on the roof starts on its
+ *   flat top at 45.55 (it started 1.55 m inside the body and floated); the
+ *   drum podium, dome, lantern and spire bases and the east cupolas' domes
+ *   and pier ring are closed by plain bevels or undersides (open rings); the
+ *   west saucers closed at the top; the facade columns stand on the ground;
+ *   hidden inner faces of the drum buttresses and ressauts dropped (budget).
+ *
  * Night: stone and trim floodlit (`_FLOODLIGHT`), the dome's lead half-lit
  * in the detail model only (file budget), windows and lantern glow.
  */
@@ -155,9 +172,10 @@ function offset(ring: XY[], d: number): XY[] {
     return [q[0] + (d * (n0[0] + n1[0])) / k, q[1] + (d * (n0[1] + n1[1])) / k]
   })
 }
-function walls(p: Part, ring: XY[], z0: number, z1: number, inward = false) {
+function walls(p: Part, ring: XY[], z0: number, z1: number, inward = false, skip?: (a: XY, b: XY) => boolean) {
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length], o = outN(a, b), s = inward ? -1 : 1
+    if (skip?.(a, b)) continue
     poly(p, [[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]], [s * o[0], s * o[1], 0])
   }
 }
@@ -239,9 +257,9 @@ function panel(p: Part, e: Edge, pts: XY[], d = 0.05) {
   for (const [a, b, c] of triangulate(ring)) poly(p, [at(e, ...ring[a], d), at(e, ...ring[b], d), at(e, ...ring[c], d)], nn)
 }
 /** A relief block on a face: s0..s1, z0..z1, standing d0..d1 out from it. */
-function relief(p: Part, e: Edge, s0: number, s1: number, z0: number, z1: number, d1: number, d0 = 0, top = true, bottom = false) {
+function relief(p: Part, e: Edge, s0: number, s1: number, z0: number, z1: number, d1: number, d0 = 0, top = true, bottom = false, front = true) {
   const nn: V3 = [e.n[0], e.n[1], 0], uu: V3 = [e.u[0], e.u[1], 0]
-  poly(p, [at(e, s0, z0, d1), at(e, s1, z0, d1), at(e, s1, z1, d1), at(e, s0, z1, d1)], nn)
+  if (front) poly(p, [at(e, s0, z0, d1), at(e, s1, z0, d1), at(e, s1, z1, d1), at(e, s0, z1, d1)], nn)
   poly(p, [at(e, s0, z0, d0), at(e, s0, z0, d1), at(e, s0, z1, d1), at(e, s0, z1, d0)], [-uu[0], -uu[1], 0])
   poly(p, [at(e, s1, z0, d1), at(e, s1, z0, d0), at(e, s1, z1, d0), at(e, s1, z1, d1)], uu)
   if (top) poly(p, [at(e, s0, z1, d0), at(e, s0, z1, d1), at(e, s1, z1, d1), at(e, s1, z1, d0)], UP)
@@ -257,9 +275,10 @@ function pediment(p: Part, roof: Part, e: Edge, s0: number, s1: number, z0: numb
   poly(roof, [at(e, s0, z0, d0), at(e, s0, z0, d1), at(e, sm, z0 + h, d1), at(e, sm, z0 + h, d0)], nl)
   poly(roof, [at(e, sm, z0 + h, d0), at(e, sm, z0 + h, d1), at(e, s1, z0, d1), at(e, s1, z0, d0)], nr)
   if (back) poly(p, [at(e, s0, z0, d0), at(e, s1, z0, d0), at(e, sm, z0 + h, d0)], [-nn[0], -nn[1], 0])
+  poly(p, [at(e, s0, z0, d0), at(e, s1, z0, d0), at(e, s1, z0, d1), at(e, s0, z0, d1)], DN) // its underside
 }
 /** A segmental (arched) pediment cap: a curved band over s0..s1. */
-function segCap(p: Part, e: Edge, s0: number, s1: number, z0: number, h: number, d1: number, seg = 6) {
+function segCap(p: Part, e: Edge, s0: number, s1: number, z0: number, h: number, d1: number, seg = 6, d0 = 0) {
   const sm = (s0 + s1) / 2, half = (s1 - s0) / 2
   const R = (half * half + h * h) / (2 * h), zc = z0 + h - R
   const pts: XY[] = []
@@ -272,8 +291,9 @@ function segCap(p: Part, e: Edge, s0: number, s1: number, z0: number, h: number,
     // front face (a strip down to z0) and the curved top
     poly(p, [at(e, pts[k][0], z0, d1), at(e, pts[k + 1][0], z0, d1), at(e, pts[k + 1][0], pts[k + 1][1], d1), at(e, pts[k][0], pts[k][1], d1)], nn)
     const t: V3 = norm([0, 0, 1])
-    poly(p, [at(e, pts[k][0], pts[k][1], 0), at(e, pts[k][0], pts[k][1], d1), at(e, pts[k + 1][0], pts[k + 1][1], d1), at(e, pts[k + 1][0], pts[k + 1][1], 0)], t)
+    poly(p, [at(e, pts[k][0], pts[k][1], d0), at(e, pts[k][0], pts[k][1], d1), at(e, pts[k + 1][0], pts[k + 1][1], d1), at(e, pts[k + 1][0], pts[k + 1][1], d0)], t)
   }
+  poly(p, [at(e, s0, z0, d0), at(e, s1, z0, d0), at(e, s1, z0, d1), at(e, s0, z0, d1)], DN) // its underside
 }
 /** Round-headed outline in (s, z): sill z0, springing zs, width w. */
 function archPts(sc: number, w: number, z0: number, zs: number, seg: number): XY[] {
@@ -324,12 +344,16 @@ function build(D: boolean) {
   // photos show in shadow (doorways and openings are `window`, glowing at night)
   const stone = new Part(), trim = new Part(), lead = new Part(), win = new Part(), shade = new Part(), gilt = new Part()
   const COLSEG = D ? 12 : 6
+  // what stands on the roof starts on the terraces at RF (detail) or on the
+  // low model's flat top at BAL, so nothing hangs in the body
+  const RF0 = D ? RF : BAL
   let last = 0
   const mark = (label: string) => { const t = [stone, trim, lead, win, shade, gilt].reduce((n, q) => n + q.triangles, 0); if (process.env.DEBUG) console.log(label.padEnd(12), t - last); last = t }
 
   // --- the body: the plan to the attic, its entablature and cornice --------
   const P = plan(D)
-  walls(stone, P, 0, D ? ATT : BAL)
+  // (the facade's front is drawn with the facade, below)
+  walls(stone, P, 0, D ? ATT : BAL, false, (a, b) => Math.abs(a[0] - FX0) < 0.01 && Math.abs(b[0] - FX0) < 0.01)
   const inner = offset(P, -1.0)
   // the travertine-paved roof terraces (the low model drops the parapet)
   if (D) { cap(stone, inner, RF, true); walls(stone, inner, RF, BAL, true) } else cap(stone, P, BAL, true)
@@ -349,11 +373,16 @@ function build(D: boolean) {
     walls(trim, b0, ATT, ATT + 0.25); walls(trim, b0, BAL - 0.2, BAL)
     annulus(trim, b0, b1, BAL, true); annulus(trim, b0, b1, BAL - 0.2, false); annulus(trim, b0, b1, ATT + 0.25, true)
     walls(trim, b1, ATT, BAL, true)
+    annulus(stone, b1, inner, BAL, true) // the parapet's top, closing the slot behind the balustrade
     const mid = offset(P, -0.47)
     for (let i = 0; i < mid.length; i++) {
       const a = mid[i], b = mid[(i + 1) % mid.length], l = Math.hypot(b[0] - a[0], b[1] - a[1])
       const n = Math.floor(l / 1.1)
-      for (let k = 1; k < n; k++) { const t = k / n; cyl(trim, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.17, ATT + 0.25, BAL - 0.2, 4, false, Math.PI / 4) }
+      for (let k = 1; k < n; k++) {
+        const t = k / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t
+        if (x > FX0 - 3.7 && Math.abs(Math.abs(y) - 46.6) < 5.1) continue // inside the clock blocks
+        cyl(trim, x, y, 0.17, ATT + 0.25, BAL - 0.2, 4, false, Math.PI / 4)
+      }
     }
   }
   mark('body')
@@ -408,14 +437,14 @@ function build(D: boolean) {
     const mid = alongX ? (y0 + y1) / 2 : (x0 + x1) / 2
     if (alongX) {
       const C: V3 = [x1, mid, RIDGE], Dd: V3 = [x0, mid, RIDGE]
-      quadOut(lead, [x0, y0, RF], [x1, y0, RF], C, Dd, [0, mid, 0]); quadOut(lead, [x0, y1, RF], [x1, y1, RF], C, Dd, [0, mid, 0])
-      poly(stone, [[x0, y0, RF], [x0, mid, RIDGE], [x0, y1, RF]], [-1, 0, 0])
-      poly(stone, [[x1, y0, RF], [x1, y1, RF], [x1, mid, RIDGE]], [1, 0, 0])
+      quadOut(lead, [x0, y0, RF0], [x1, y0, RF0], C, Dd, [0, mid, 0]); quadOut(lead, [x0, y1, RF0], [x1, y1, RF0], C, Dd, [0, mid, 0])
+      poly(stone, [[x0, y0, RF0], [x0, mid, RIDGE], [x0, y1, RF0]], [-1, 0, 0])
+      poly(stone, [[x1, y0, RF0], [x1, y1, RF0], [x1, mid, RIDGE]], [1, 0, 0])
     } else {
       const C: V3 = [mid, y1, RIDGE], Dd: V3 = [mid, y0, RIDGE]
-      quadOut(lead, [x0, y0, RF], [x0, y1, RF], C, Dd, [mid, 0, 0]); quadOut(lead, [x1, y0, RF], [x1, y1, RF], C, Dd, [mid, 0, 0])
-      poly(stone, [[x0, y0, RF], [x1, y0, RF], [mid, y0, RIDGE]], [0, -1, 0])
-      poly(stone, [[x0, y1, RF], [x1, y1, RF], [mid, y1, RIDGE]], [0, 1, 0])
+      quadOut(lead, [x0, y0, RF0], [x0, y1, RF0], C, Dd, [mid, 0, 0]); quadOut(lead, [x1, y0, RF0], [x1, y1, RF0], C, Dd, [mid, 0, 0])
+      poly(stone, [[x0, y0, RF0], [x1, y0, RF0], [mid, y0, RIDGE]], [0, -1, 0])
+      poly(stone, [[x0, y1, RF0], [x1, y1, RF0], [mid, y1, RIDGE]], [0, 1, 0])
     }
   }
   gable(DC[0] + 30, 89.1, -RH, RH, true) // nave
@@ -423,7 +452,7 @@ function build(D: boolean) {
   gable(DC[0] - RH, DC[0] + RH, 30, TA[1], false) // north transept
   gable(DC[0] - RH, DC[0] + RH, -TA[1], -30, false) // south transept
   // apse roofs: half-cones from the eaves to the ridge
-  const cone: [number, number][] = [[RH, RF], [0, RIDGE]]
+  const cone: [number, number][] = [[RH, RF0], [0, RIDGE]]
   lathe(lead, TA[0], TA[1], cone, D ? 12 : 6, 0, 0, Math.PI, true)
   lathe(lead, TA[0], -TA[1], cone, D ? 12 : 6, 0, Math.PI, 2 * Math.PI, true)
   lathe(lead, WA[0], 0, cone, D ? 12 : 6, 0, Math.PI / 2, 1.5 * Math.PI, true)
@@ -437,7 +466,7 @@ function build(D: boolean) {
   for (const s of [1, -1]) {
     const cx = 7.7, cy = s * 37.0
     const oct = circle(cx, cy, 10.0, 8, Math.PI / 8)
-    prism(stone, oct, RF, 47.0, false)
+    prism(stone, oct, RF0, 47.0, false)
     lathe(trim, cx, cy, D ? [[10.0, 46.4], [10.4, 46.8], [10.4, 47.2], [8.8, 47.2]] : [[10.4, 46.6], [10.4, 47.2], [8.8, 47.2]], 8, Math.PI / 8)
     const Z0 = 47.2, Z1 = 54.4, RP = 8.0 // pier fronts (photo: drum ~17 m across the columns)
     walls(win, circle(cx, cy, 6.0, D ? 16 : 8), Z0, Z1)
@@ -463,9 +492,11 @@ function build(D: boolean) {
         panel(stone, e, pts, 0)
       }
     }
-    lathe(trim, cx, cy, D ? [[6.0, Z1], [RP + 0.7, Z1], [RP + 0.7, Z1 + 1.2], [6.0, Z1 + 1.2]] : [[RP + 0.7, Z1], [RP + 0.7, Z1 + 1.2], [7.9, Z1 + 1.2]], 8)
+    // the ring over the piers, closed underneath (no gap over the openings)
+    lathe(trim, cx, cy, D ? [[6.0, Z1], [RP + 0.7, Z1], [RP + 0.7, Z1 + 1.2], [6.0, Z1 + 1.2]] : [[6.0, Z1], [RP + 0.7, Z1], [RP + 0.7, Z1 + 1.2], [7.9, Z1 + 1.2]], 8)
     lathe(stone, cx, cy, [[7.9, Z1 + 1.2], [7.9, Z1 + 2.5]], D ? 16 : 8)
-    if (D) lathe(trim, cx, cy, [[7.9, Z1 + 2.5], [8.3, Z1 + 2.8], [7.6, Z1 + 2.9]], 16)
+    // the dome sits on its cornice (low model: a plain bevel up to it)
+    lathe(trim, cx, cy, D ? [[7.9, Z1 + 2.5], [8.3, Z1 + 2.8], [7.6, Z1 + 2.9]] : [[7.9, Z1 + 2.5], [7.6, Z1 + 2.9]], D ? 16 : 8)
     // ribbed dome (photo: rise ~8 m)
     const dprof: [number, number][] = [[7.6, 57.3], [7.3, 59.4], [6.4, 61.6], [4.7, 63.6], [2.6, 64.9], [1.7, 65.2]]
     ribbedDome(lead, cx, cy, D ? dprof : [dprof[0], dprof[2], dprof[3], dprof[5]], 8, D ? 2 : 1, 0.3, 1.0, D ? 0 : -1, 0, trim)
@@ -484,9 +515,9 @@ function build(D: boolean) {
   // 54–60 m, no drum or lantern shows in photos from the north and west).
   for (const s of [1, -1]) {
     const cx = -66.4, cy = s * 37.0
-    cyl(stone, cx, cy, 9.0, RF, 47.5, D ? 24 : 8, false)
+    cyl(stone, cx, cy, 9.0, RF0, 47.5, D ? 24 : 8, false)
     lathe(trim, cx, cy, [[9.0, 47.5], [9.4, 47.9], [8.6, 48.0]], D ? 24 : 8)
-    lathe(lead, cx, cy, D ? [[8.6, 48.0], [7.6, 50.6], [5.0, 52.6], [1.6, 53.6]] : [[8.6, 48.0], [6.4, 51.8], [1.6, 53.6]], D ? 24 : 8, 0, 0, 2 * Math.PI, true)
+    lathe(lead, cx, cy, D ? [[8.6, 48.0], [7.6, 50.6], [5.0, 52.6], [1.6, 53.6]] : [[8.6, 48.0], [6.4, 51.8], [1.6, 53.6], [0, 53.8]], D ? 24 : 8, 0, 0, 2 * Math.PI, true) // (low: closed at the top)
     if (D) {
       cyl(stone, cx, cy, 1.6, 53.6, 55.6, 10)
       lathe(lead, cx, cy, [[1.8, 55.6], [0.9, 56.6], [0, 57.0]], 10, 0, 0, 2 * Math.PI, true)
@@ -505,7 +536,7 @@ function build(D: boolean) {
     // octagonal podium (OSM 149240100: 64 m across, chamfered at ±16 m)
     const H = 31.9, C = 16.2
     const oct: XY[] = [[cx + H, cy - C], [cx + H, cy + C], [cx + C, cy + H], [cx - C, cy + H], [cx - H, cy + C], [cx - H, cy - C], [cx - C, cy - H], [cx + C, cy - H]]
-    prism(stone, oct, RF, 50.6, false)
+    prism(stone, oct, RF0, 50.6, false)
     // its lead roof slopes up to the drum's foot
     const ring = circle(cx, cy, 29.8, oct.length * (D ? 4 : 2), Math.PI / 8)
     const o2 = oct.length * (D ? 4 : 2)
@@ -529,12 +560,15 @@ function build(D: boolean) {
       }
     }
     void ring
-    lathe(trim, cx, cy, [[31.9, 50.0], [32.4, 50.4], [32.4, 50.6], [31.9, 50.6]], 8, Math.PI / 8)
+    // its cornice follows the octagon (round the lead, not under it)
+    const o1 = offset(oct, 0.5)
+    if (D) { band(trim, oct, 50.0, o1, 50.4); walls(trim, o1, 50.4, 50.6) } else band(trim, oct, 50.0, o1, 50.6)
+    annulus(trim, o1, oct, 50.6, true)
   }
   const RING = D ? 64 : 24
   // drum podium (plain), its cornice
   cyl(stone, cx, cy, 29.6, 53.6, 60.4, RING)
-  lathe(trim, cx, cy, D ? [[29.6, 60.0], [30.2, 60.5], [30.2, 61.0], [24.6, 61.0]] : [[30.2, 60.2], [30.2, 61.0], [24.6, 61.0]], RING)
+  lathe(trim, cx, cy, D ? [[29.6, 60.0], [30.2, 60.5], [30.2, 61.0], [24.6, 61.0]] : [[29.6, 60.2], [30.2, 61.0], [24.6, 61.0]], RING)
   // drum wall with its 16 windows, buttresses with paired columns
   const DW = 24.6, DZ0 = 61.0, DZ1 = 74.0
   {
@@ -549,18 +583,21 @@ function build(D: boolean) {
       const e = edgeOf([c[0] + 1 * Math.cos(a - t), c[1] + 1 * Math.sin(a - t)], [c[0] + 1 * Math.cos(a + t), c[1] + 1 * Math.sin(a + t)])
       panel(win, e, rectPts(1, D ? 3.6 : 4.4, D ? 63.2 : 62.4, D ? 70.6 : 71.6), 0.06)
       if (D) {
-        relief(trim, e, 1 - 2.1, 1 + 2.1, 63.2, 63.6, 0.35, 0, true, true)
-        relief(trim, e, 1 - 2.0, 1 - 1.6, 63.6, 70.8, 0.3, 0, false)
-        relief(trim, e, 1 + 1.6, 1 + 2.0, 63.6, 70.8, 0.3, 0, false)
-        if (k % 2 === 0) pediment(trim, trim, e, 1 - 2.3, 1 + 2.3, 70.8, 1.3, 0.45)
-        else segCap(trim, e, 1 - 2.3, 1 + 2.3, 70.8, 1.1, 0.45)
+        // (set 0.15 m into the many-sided wall, so no slit opens behind them)
+        relief(trim, e, 1 - 2.1, 1 + 2.1, 63.2, 63.6, 0.35, -0.15, true, true)
+        relief(trim, e, 1 - 2.0, 1 - 1.6, 63.6, 70.8, 0.3, -0.15, false)
+        relief(trim, e, 1 + 1.6, 1 + 2.0, 63.6, 70.8, 0.3, -0.15, false)
+        if (k % 2 === 0) pediment(trim, trim, e, 1 - 2.3, 1 + 2.3, 70.8, 1.3, 0.45, -0.15)
+        else segCap(trim, e, 1 - 2.3, 1 + 2.3, 70.8, 1.1, 0.45, 6, -0.15)
       }
     }
     for (let k = 0; k < 16; k++) {
       const a = ((11.25 + 22.5 * k) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a)
       const pt = (r: number, t: number): XY => [cx + r * ca - t * sa, cy + r * sa + t * ca]
       const hw = 1.9
-      prism(stone, [pt(DW - 0.3, -hw), pt(28.2, -hw), pt(28.2, hw), pt(DW - 0.3, hw)], DZ0, DZ1, false)
+      // (no inner face: it lies inside the drum wall)
+      const bu = [pt(DW - 0.3, -hw), pt(28.2, -hw), pt(28.2, hw), pt(DW - 0.3, hw)]
+      walls(stone, bu, DZ0, DZ1, false, (a) => a === bu[3])
       for (const t of [-1.45, 1.45]) {
         const [x, y] = pt(28.75, t)
         cyl(trim, x, y, 0.78, DZ0 + (D ? 0.5 : 0), DZ1 - (D ? 1.3 : 0), COLSEG, false, a)
@@ -570,18 +607,20 @@ function build(D: boolean) {
         }
       }
       // entablature ressaut over the pair
-      prism(trim, [pt(DW, -2.6), pt(29.7, -2.6), pt(29.7, 2.6), pt(DW, 2.6)], DZ1, 75.5, true, D)
+      // (no inner face: it lies inside the entablature ring)
+      const rs = [pt(DW, -2.6), pt(29.7, -2.6), pt(29.7, 2.6), pt(DW, 2.6)]
+      walls(trim, rs, DZ1, 75.5, false, (a) => a === rs[3]); cap(trim, rs, 75.5, true); if (D) cap(trim, rs, DZ1, false)
       // attic pedestal strip above it
       if (D) {
         prism(stone, [pt(25.4, -1.6), pt(26.4, -1.6), pt(26.4, 1.6), pt(25.4, 1.6)], 75.5, 81.0, false)
         // garland panel between the strips (a festoon relief, bold and flat)
         const a2 = a + (11.25 * Math.PI) / 180
-        const c: XY = [cx + 25.85 * Math.cos(a2), cy + 25.85 * Math.sin(a2)]
+        const c: XY = [cx + 25.6 * Math.cos(a2), cy + 25.6 * Math.sin(a2)] // on the attic
         const e = edgeOf([c[0] + Math.sin(a2), c[1] - Math.cos(a2)], [c[0] - Math.sin(a2), c[1] + Math.cos(a2)])
         const g: XY[] = []
         for (let q = 0; q <= 8; q++) { const t = (Math.PI * q) / 8; g.push([1 - 2.6 * Math.cos(t), 78.6 - 1.3 * Math.sin(t)]) }
         g.push([1 + 2.6, 79.4], [1 - 2.6, 79.4])
-        panel(trim, e, g, 0.12)
+        panel(trim, e, g, 0.06)
       }
     }
   }
@@ -589,7 +628,7 @@ function build(D: boolean) {
   lathe(trim, cx, cy, D ? [[DW, DZ1], [25.6, DZ1 + 0.3], [25.6, 75.5]] : [[25.6, DZ1], [25.6, 75.5]], RING)
   annulus(trim, circle(cx, cy, 25.6, RING), circle(cx, cy, DW, RING), 75.5, true)
   cyl(stone, cx, cy, 25.6, 75.5, 81.0, RING)
-  lathe(trim, cx, cy, D ? [[25.6, 81.0], [26.7, 81.5], [26.7, 82.0], [25.9, 82.1]] : [[26.7, 81.2], [26.7, 82.0], [25.9, 82.1]], RING)
+  lathe(trim, cx, cy, D ? [[25.6, 81.0], [26.7, 81.5], [26.7, 82.0], [25.9, 82.1]] : [[25.6, 81.0], [26.7, 82.0], [25.9, 82.1]], RING)
   mark('drum')
 
   // --- the dome: 16 double ribs, three tiers of lucarnes ---------------------
@@ -616,7 +655,7 @@ function build(D: boolean) {
           const rf = r0 + 0.5
           const e = edgeOf([cx + rf * ca + (w / 2 + 0.3) * sa, cy + rf * sa - (w / 2 + 0.3) * ca], [cx + rf * ca - (w / 2 + 0.3) * sa, cy + rf * sa + (w / 2 + 0.3) * ca])
           relief(trim, e, 0, e.len, z0 - 0.3, z0 + h, 0, r1 - rf - 0.3, true, true)
-          panel(win, e, rectPts(e.len / 2, w * 0.7, z0, z0 + h * 0.85), 0.03)
+          panel(win, e, rectPts(e.len / 2, w * 0.7, z0, z0 + h * 0.85), 0.06)
           pediment(trim, trim, e, -0.15, e.len + 0.15, z0 + h, 0.7, 0.15, r1 - rf - 0.8)
         } else {
           // a flat dark window lying on the lead (low model, and the oculi)
@@ -633,7 +672,7 @@ function build(D: boolean) {
   // --- the lantern -------------------------------------------------------------
   {
     const G0 = 109.8, G1 = 111.4
-    lathe(trim, cx, cy, D ? [[8.0, G0], [8.6, G0 + 0.4], [8.6, G1], [4.6, G1]] : [[8.6, G0], [8.6, G1], [4.6, G1]], D ? 32 : 8, D ? 0 : Math.PI / 8)
+    lathe(trim, cx, cy, D ? [[8.0, G0], [8.6, G0 + 0.4], [8.6, G1], [4.6, G1]] : [[8.0, G0], [8.6, G1], [4.6, G1]], D ? 32 : 8, D ? 0 : Math.PI / 8)
     if (D) {
       for (let k = 0; k < 64; k++) { const a = (2 * Math.PI * k) / 64; cyl(trim, cx + 8.3 * Math.cos(a), cy + 8.3 * Math.sin(a), 0.1, G1, G1 + 1.0, 4) }
       lathe(trim, cx, cy, [[8.15, G1 + 1.0], [8.45, G1 + 1.0], [8.45, G1 + 1.25], [8.15, G1 + 1.25], [8.15, G1 + 1.0]], 32)
@@ -669,7 +708,8 @@ function build(D: boolean) {
     // attic and the ribbed spire
     const A1 = L1 + 4.6 // a tall attic with the candelabra (photo)
     lathe(stone, cx, cy, [[4.9, L1 + 1.4], [4.6, A1]], D ? 16 : 8, Math.PI / 8)
-    if (D) lathe(trim, cx, cy, [[4.6, A1], [5.0, A1 + 0.3], [4.0, A1 + 0.4]], 16, Math.PI / 8)
+    // the spire sits on the attic's cornice (low model: a plain bevel)
+    lathe(trim, cx, cy, D ? [[4.6, A1], [5.0, A1 + 0.3], [4.0, A1 + 0.4]] : [[4.6, A1], [4.0, A1 + 0.4]], D ? 16 : 8, Math.PI / 8)
     ribbedDome(lead, cx, cy, [[4.0, A1 + 0.4], [3.0, 123.6], [1.95, 125.6], [1.05, 127.9], [0.55, 129.9]], 8, D ? 2 : 0, 0.25, 0.6, D ? 0 : -1, Math.PI / 8, trim)
     // the gilt ball and cross (published 136.57 m to the top of the cross)
     lathe(gilt, cx, cy, [[0.65, 129.9], [0.4, 130.5], [0, 130.6]], D ? 10 : 6)
@@ -693,7 +733,8 @@ function build(D: boolean) {
     const S = (y: number) => y + 57.35
     // the central frontispiece stands 0.8 m proud
     const FP = 18.0, FPD = 1.6
-    relief(stone, front, S(-FP), S(FP), 0, ATT, FPD, 0, false)
+    // its sides; its front is drawn below with the shaded bays
+    relief(stone, front, S(-FP), S(FP), 0, ATT, FPD, 0, false, false, false)
     // its entablature and attic cornice break forward with it
     relief(trim, front, S(-FP) - 0.5, S(FP) + 0.5, ORD, ENT, FPD + 0.55, 0, true, true)
     relief(trim, front, S(-FP) - 0.4, S(FP) + 0.4, ATT - 0.9, ATT, FPD + 0.45, 0, true, true)
@@ -702,7 +743,7 @@ function build(D: boolean) {
     for (const y0 of [4.9, 12.2, 16.2, 26.6]) for (const s of [1, -1]) {
       const y = s * y0, proud = y0 < FP ? FPD : 0
       const x = FX0 + proud + 1.5
-      cyl(trim, x, y, 1.35, PL, ORD - (D ? 1.6 : 0), D ? 12 : 8, false, Math.PI / 8)
+      cyl(trim, x, y, 1.35, D ? PL : 0, ORD - (D ? 1.6 : 0), D ? 12 : 8, false, Math.PI / 8) // (the low model has no bases: from the ground)
       if (D) {
         box(trim, x - 1.7, x + 1.7, y - 1.7, y + 1.7, 0, PL)
         lathe(trim, x, y, [[1.3, ORD - 1.6], [1.75, ORD - 0.3], [1.8, ORD - 0.3], [1.8, ORD], [0, ORD]], 8)
@@ -718,13 +759,41 @@ function build(D: boolean) {
       if (s0 < 0.05) { s0 = 0.05; s1 = s0 + w }
       relief(trim, front, s0, s1, PL, ORD, 0.6, 0, false)
     }
-    // the recessed bays between the columns and pilasters, in shadow
-    for (const s of [1, -1]) {
-      const bays: [number, number, number][] = [[0, 4.9 - 1.35, FPD], [4.9 + 1.35, 12.2 - 1.35, FPD], [16.2 + 1.35, FP, FPD], [FP, 26.6 - 1.35, 0], [26.6 + 1.35, 39.2 - 1.8, 0], [39.2 + 1.8, 55.3 - 1.8, 0]]
-      for (const [a0, a1, d] of bays) {
-        const y0 = s * a0, y1 = s * a1
-        panel(shade, front, rectPts((S(y0) + S(y1)) / 2, Math.abs(y1 - y0), PL, ORD), d + 0.025)
+    // the front faces of the wall and the frontispiece: the recessed bays
+    // between the columns and pilasters, in shadow, lie in the same plane as
+    // the stone round them (no panel over the wall)
+    {
+      const TOP = D ? ATT : BAL
+      const fr = (p: Part, y0: number, y1: number, z0: number, z1: number, d: number) => panel(p, front, [[S(y0), z0], [S(y1), z0], [S(y1), z1], [S(y0), z1]], d)
+      // frontispiece (y −18…18, standing FPD proud): plinth band, bays, upper wall
+      fr(stone, -FP, FP, 0, PL, FPD)
+      fr(stone, -FP, FP, ORD, ATT, FPD)
+      for (const s of [1, -1]) {
+        const bays: [number, number][] = [[4.9 + 1.35, 12.2 - 1.35], [16.2 + 1.35, FP]]
+        let y = 4.9 - 1.35
+        fr(shade, s > 0 ? 0 : -y, s > 0 ? y : 0, PL, ORD, FPD)
+        for (const [b0, b1] of bays) {
+          fr(stone, s > 0 ? y : -b0, s > 0 ? b0 : -y, PL, ORD, FPD)
+          fr(shade, s > 0 ? b0 : -b1, s > 0 ? b1 : -b0, PL, ORD, FPD)
+          y = b1
+        }
       }
+      // the wall on either side (y ±18…±57.35), and over the frontispiece in the low model
+      for (const s of [1, -1]) {
+        const y0 = FP, y1 = 57.35
+        fr(stone, s > 0 ? y0 : -y1, s > 0 ? y1 : -y0, 0, PL, 0)
+        fr(stone, s > 0 ? y0 : -y1, s > 0 ? y1 : -y0, ORD, TOP, 0)
+        const bays: [number, number][] = [[FP, 26.6 - 1.35], [26.6 + 1.35, 39.2 - 1.8], [39.2 + 1.8, 55.3 - 1.8]]
+        let y = y0
+        for (const [b0, b1] of bays) {
+          if (b0 > y) fr(stone, s > 0 ? y : -b0, s > 0 ? b0 : -y, PL, ORD, 0)
+          fr(shade, s > 0 ? b0 : -b1, s > 0 ? b1 : -b0, PL, ORD, 0)
+          y = b1
+        }
+        fr(stone, s > 0 ? y : -y1, s > 0 ? y1 : -y, PL, ORD, 0)
+      }
+      // the wall behind the frontispiece (hidden; what the bays' trim reaches back to)
+      fr(stone, -FP, FP, 0, TOP, 0)
     }
     // openings: bays at 0 (centre), ±8.6, ±21.1, ±32.5, ±46.6
     const dOff = (y: number) => (Math.abs(y) < FP ? FPD : 0) + 0.05
@@ -755,15 +824,15 @@ function build(D: boolean) {
           const w = y0 === 8.6 ? 2.2 : y0 === 21.1 ? 3.4 : 3.0
           if (y0 === 21.1 || y0 === 32.5) pediment(trim, trim, front, yb(y0) - w / 2 - 0.7, yb(y0) + w / 2 + 0.7, 23.4 + w / 2, 1.2, dOff(y0) + 0.4)
           else segCap(trim, front, yb(y0) - w / 2 - 0.6, yb(y0) + w / 2 + 0.6, 22.6 + w / 2, 0.9, dOff(y0) + 0.4)
-          relief(trim, front, yb(y0) - w / 2 - 0.45, yb(y0) - w / 2 - 0.05, 17.6, 22.4 + w / 2, dOff(y0) + 0.25, 0, false)
-          relief(trim, front, yb(y0) + w / 2 + 0.05, yb(y0) + w / 2 + 0.45, 17.6, 22.4 + w / 2, dOff(y0) + 0.25, 0, false)
+          relief(trim, front, yb(y0) - w / 2 - 0.45, yb(y0) - w / 2 - 0.05, 17.6, 22.4 + w / 2, dOff(y0) + 0.25, 0, true)
+          relief(trim, front, yb(y0) + w / 2 + 0.05, yb(y0) + w / 2 + 0.45, 17.6, 22.4 + w / 2, dOff(y0) + 0.25, 0, true)
         }
         // attic window pediments over the portal bays, frames elsewhere
         segCap(trim, front, yb(21.1) - 2.4, yb(21.1) + 2.4, 40.2, 0.9, dOff(21.1) + 0.3)
         // the arched passage's surround and the columns of the side doors
         relief(trim, front, yb(46.6) - 3.6, yb(46.6) - 3.2, 0, 11.1, 0.4, 0, true)
         relief(trim, front, yb(46.6) + 3.2, yb(46.6) + 3.6, 0, 11.1, 0.4, 0, true)
-        for (const o of [-2.4, 2.4]) cyl(stone, FX0 + dOff(21.1) + 0.45, s * 21.1 + o, 0.35, PL, 10.4, 8)
+        for (const o of [-2.6, 2.6]) cyl(stone, FX0 + dOff(21.1) + 0.45, s * 21.1 + o, 0.35, PL, 10.4, 8) // beside the doorway, not on it
       }
     }
     // central portal, the Loggia of Blessings above it, mezzanine
@@ -773,7 +842,7 @@ function build(D: boolean) {
     if (D) {
       relief(trim, front, S(0) - 2.6, S(0) + 2.6, 15.8, 16.6, FPD + 1.0, 0, true, true)
       pediment(trim, trim, front, S(0) - 2.6, S(0) + 2.6, 25.0, 1.3, FPD + 0.4)
-      for (const o of [-2.4, 2.4]) cyl(stone, FX0 + FPD + 0.45, o, 0.35, PL, 10.4, 8)
+      for (const o of [-2.6, 2.6]) cyl(stone, FX0 + FPD + 0.45, o, 0.35, PL, 10.4, 8)
       // the inscription frieze: a flat slightly darker band
     }
     // the central pediment (photo: ±15.3 m, apex 41.8 m), set on the frontispiece
@@ -799,9 +868,10 @@ function build(D: boolean) {
       // a bold block standing well over the attic (photo: crest to ~52–54 m)
       box(stone, X0, X1, y - 4.8, y + 4.8, ATT, 50.8)
       const e = edgeOf([X1, y - 4.8], [X1, y + 4.8])
-      // dial: a gilt ring round a pale face with a dark centre boss
-      panel(gilt, e, circle(4.8, 48.0, 2.4, D ? 20 : 12), 0.06)
-      panel(trim, e, circle(4.8, 48.0, 2.0, D ? 20 : 12), 0.1)
+      // dial: a gilt ring round a pale face, in one plane
+      const dn = D ? 20 : 8, dO = circle(4.8, 48.0, 2.4, dn), dI = circle(4.8, 48.0, 2.0, dn)
+      for (let k = 0; k < dn; k++) panel(gilt, e, [dO[k], dO[(k + 1) % dn], dI[(k + 1) % dn], dI[k]], 0.06)
+      panel(trim, e, dI, 0.06)
       if (D) {
         // hands
         panel(gilt, e, [[4.7, 48.0], [4.9, 48.0], [4.9, 49.5], [4.7, 49.5]], 0.14)

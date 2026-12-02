@@ -50,6 +50,43 @@
  * Look-only: none.
  * Doubts: the stair runs past the OSM outline (OSM leaves it out); the
  *   west front is drawn with windows only.
+ *
+ * Ground on the map (2026-12, fix for "El Capitolio is sunken"): Mapterhorn
+ *   has only z12 here (about 18 m a pixel, a global DEM), and it draws a
+ *   bowl centred on the building: about 1.5 m at the middle of the plan,
+ *   rising to 7-9.5 m at the foot of the stair, 3-4 m under the front
+ *   colonnades nearest the centre, 2-3 m at the back of the central block
+ *   and 9-10 m at the rounded ends (`terrain.ts grid`, model frame). The real
+ *   site is level (photos 1, 3, 4: the Prado, Dragones and Industria all
+ *   meet the base at one height), so the bowl is the DEM's, not the site's.
+ *   The map puts y = 0 at the bottom of the bowl, so as first built (base on
+ *   y = 0) the stair, the podium and the rusticated base sank up to 8.1 m:
+ *   977 of 1659 m² of visible tops under the ground. Elevation stays 0 (an
+ *   ordinary building, nothing OSM leaves out under it). Instead, as for a
+ *   building on a slope, the walls run down to the lowest ground: the whole
+ *   building stands LIFT = 8.5 m up on a plain stone plinth that carries
+ *   each solid's outline down to y = 0, so the stair's foot meets the map's
+ *   ground at the front (8.7 m there) and the facade detail starts above
+ *   it. Where the bowl is lower (the west front, the colonnades near the
+ *   centre) the plain plinth shows as a taller base; at the rounded ends up
+ *   to about 1.5 m of it is in the ground. Heights above are above the
+ *   street, so the dome's top is 92 m over the plinth top, 100.5 m over
+ *   y = 0. If the map gets a finer DEM here, LIFT should go back to 0.
+ *
+ * Loose parts (2026-12): the drum stood on nothing (the ring under the
+ *   peristyle stopped at r 16, the drum is r 14.4), so that ring now runs in
+ *   to the drum. The ground-floor arches stood 0.32 m off their walls (on
+ *   the east front, off the loggia floor's face; on the west, 0.02 m off the
+ *   rusticated base, where they flickered), now 0.05 m off each. Panels on
+ *   the rounded ends sat on the true circle, up to 0.31 m off the many-sided
+ *   wall; they are now centred on its flat faces, 0.06 m off.
+ *
+ * Sweep (2026-12): the rounded ends' roofs ran in under the wing roofs (to
+ *   x 78.5) and lay in one plane with them for 0.8 m, flickering; they now
+ *   start at the wing roof's edge (x 79.3). The tall attic under the dome
+ *   only started at 34.6 m, so in front of the portico's attic it hovered
+ *   4.6 m over the roofs, open underneath (sky showed through under it from
+ *   the side); its walls there now run down to the roofs at 30 m.
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -61,6 +98,8 @@ const XW = 79 // wing ends (rounded beyond)
 const APSE: [number, number, number] = [82.5, -2, 20.5] // |x| of centre, y, radius
 const ZB = 4.5, ZE = 23, ZT = 30 // base, entablature, top of attic
 const DOME: XY = [0, 16.9]
+/** How far the building stands above y = 0 on its plinth (see "Ground on the map"). */
+const LIFT = 8.5
 
 function build(detail: boolean): Mat[] {
   const stone = new Part()
@@ -69,6 +108,7 @@ function build(detail: boolean): Mat[] {
   const roof = new Part()
   const gold = new Part() // the gilded dome panels and the lantern's cupola
   const bronze = new Part()
+  const apses: XY[][] = []
 
   const ring = (x0: number, x1: number, y0: number, y1: number, z: number, d = 0) => crect((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 + d, (y1 - y0) / 2 + d, z)
   /** A block: rusticated base step, wall, a projecting cornice, attic, flat roof. */
@@ -108,11 +148,11 @@ function build(detail: boolean): Mat[] {
     const m = detail ? 14 : 8
     for (let k = 0; k < m; k++) {
       const x = s * (XC + 3 + ((XW - XC - 6) * (k + 0.5)) / m)
-      archPanel(win, x, Y0, [0, -1], 1.6, 1.0, 2.9, 0.32, detail ? 8 : 4)
+      archPanel(win, x, Y0 - 0.3, [0, -1], 1.6, 1.0, 2.9, 0.05, detail ? 8 : 4) // on the rusticated base's face
       wallPanel(win, x, Y0, [0, -1], 1.8, ZB + 2.0, ZB + 6.6, 0.04)
       wallPanel(win, x, Y0, [0, -1], 1.8, ZB + 9.0, ZE - 2.0, 0.04)
       // ground floor arches on the east front too
-      archPanel(win, x, Y1 + 0.3, [0, 1], 1.6, 1.0, 2.9, 0.32, detail ? 8 : 4)
+      archPanel(win, x, Y1 + 0.3, [0, 1], 1.6, 1.0, 2.9, 0.05, detail ? 8 : 4) // on the loggia floor's face
     }
     // the rounded end: a half drum
     const [ax, ay, ar] = APSE
@@ -125,16 +165,22 @@ function build(detail: boolean): Mat[] {
     const poly: XY[] = s > 0 ? [[XW - 0.5, ay - ar], ...half, [XW - 0.5, ay + ar]] : [[-XW + 0.5, ay + ar], ...half.map(([x, y]) => [x, y] as XY).reverse().map(([x, y]) => [x, y] as XY), [-XW + 0.5, ay - ar]]
     const ccw = (p: XY[]) => { let a = 0; for (let i = 0; i < p.length; i++) { const j = (i + 1) % p.length; a += p[i][0] * p[j][1] - p[j][0] * p[i][1] } return a > 0 ? p : [...p].reverse() }
     const P = ccw(poly)
+    apses.push(P)
     extrude(stone, P, 0, ZE, false, false)
     const grow = (d: number): XY[] => P.map(([x, y]) => { const dx = x - s * ax, dy = y - ay, l = Math.hypot(dx, dy) || 1; return [x + (dx / l) * d * (Math.abs(x) > XW ? 1 : 0), y + (dy / l) * d * (Math.abs(x) > XW ? 1 : 0)] as XY })
     extrude(trim, grow(0.6), ZE, ZE + 1.4, false, false)
-    extrude(stone, P, ZE + 1.4, ZT, true, false)
+    extrude(stone, P, ZE + 1.4, ZT, false, false)
+    // its roof starts at the wing roof's edge (x XW + 0.3), not under it,
+    // where the two had lain in one plane
+    fan(stone, P.filter(([x]) => Math.abs(x) > XW).concat([[s * (XW + 0.3), ay + ar], [s * (XW + 0.3), ay - ar]] as XY[]).map(([x, y]) => [x, y, ZT] as V3).sort((a, b) => Math.atan2(a[1] - ay, a[0] - s * ax) - Math.atan2(b[1] - ay, b[0] - s * ax)), true)
     // windows round the end: three tiers
     for (let k = 1; k < seg; k++) {
       const t = -Math.PI / 2 + ((k + 0.5) / seg) * Math.PI
       if (k === seg - 1) continue
       const nx = Math.cos(t) * s, ny = Math.sin(t)
-      const px = s * ax + nx * ar, py = ay + ny * ar
+      // centred on the facet of the many-sided wall, not on the true circle
+      const rf = ar * Math.cos(Math.PI / (2 * seg))
+      const px = s * ax + nx * rf, py = ay + ny * rf
       archPanel(win, px, py, [nx, ny], 1.5, 1.0, 2.8, 0.06, detail ? 8 : 4)
       wallPanel(win, px, py, [nx, ny], 1.7, ZB + 2.0, ZB + 6.6, 0.06)
       wallPanel(win, px, py, [nx, ny], 1.7, ZB + 9.0, ZE - 2.0, 0.06)
@@ -159,7 +205,10 @@ function build(detail: boolean): Mat[] {
   fan(trim, ring(-18.9, 18.9, PY0 - 6, PY1 + 0.4, ZP + 15.2), false)
   stone.loft([ring(-18.5, 18.5, PY0 - 6, PY1, ZP + 18.6), ring(-18.5, 18.5, PY0 - 6, PY1, 33.5)])
   trim.loft([ring(-18.5, 18.5, PY0 - 6, PY1, 33.5), ring(-18.5, 18.5, PY0 - 6, PY1, 33.5, 0.9), ring(-18.5, 18.5, PY0 - 6, PY1, 34.6, 0.9), ring(-18.5, 18.5, PY0 - 6, PY1, 34.6)])
-  // the tall attic block that carries the dome
+  // the tall attic block that carries the dome; in front of the portico's
+  // attic its walls run down to the roofs (they had stopped at 34.6, leaving
+  // it hovering 4.6 m over the roof, open underneath)
+  stone.loft([ring(-18.5, 18.5, -3, PY0 - 6, ZT), ring(-18.5, 18.5, -3, PY0 - 6, 34.6)])
   stone.loft([ring(-18.5, 18.5, -3, PY1, 34.6), ring(-18.5, 18.5, -3, PY1, 38.4)])
   trim.loft([ring(-18.5, 18.5, -3, PY1, 38.4), ring(-18.5, 18.5, -3, PY1, 38.4, 0.4), ring(-18.5, 18.5, -3, PY1, 39.2, 0.4)])
   fan(roof, ring(-18.5, 18.5, -3, PY1, 39.2, 0.4), true)
@@ -203,7 +252,7 @@ function build(detail: boolean): Mat[] {
   {
     const [cx, cy] = DOME
     const seg = detail ? 48 : 24
-    latheFlat(stone, cx, cy, [[17.0, 39.2], [17.0, 41.0], [16.0, 41.0]], seg, 0, false)
+    latheFlat(stone, cx, cy, [[17.0, 39.2], [17.0, 41.0], [14.4, 41.0]], seg, 0, false) // the drum stands on this ring
     // the drum inside the peristyle with windows
     latheFlat(stone, cx, cy, [[14.4, 41.0], [14.4, 57.0]], seg, 0, false)
     const nc = detail ? 28 : 16
@@ -256,6 +305,24 @@ function build(detail: boolean): Mat[] {
     latheSmooth(gold, cx, cy, [[3.6, 86.2], [3.0, 87.6], [1.6, 88.8], [0.4, 89.2]], detail ? 16 : 10)
     latheFlat(bronze, cx, cy, [[0.35, 89.0], [0.05, 92.0]], 6)
   }
+
+  // ---- the plinth for the map's ground (see "Ground on the map" above):
+  // everything above is lifted by LIFT, and plain stone walls carry each
+  // solid's outline down to y = 0. No tops: the building covers them, except
+  // the strip in front of the stair's foot, between the cheeks.
+  const parts = [stone, trim, win, roof, gold, bronze]
+  for (const p of parts) for (let i = 1; i < p.pos.length; i += 3) p.pos[i] += LIFT
+  const ccw = (p: XY[]) => { let a = 0; for (let i = 0; i < p.length; i++) { const j = (i + 1) % p.length; a += p[i][0] * p[j][1] - p[j][0] * p[i][1] } return a > 0 ? p : [...p].reverse() }
+  const rect = (x0: number, x1: number, y0: number, y1: number): XY[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+  const yB = 39.3 + 18
+  const outlines: XY[][] = [
+    rect(-XW - 0.3, -XC + 0.3, Y0 - 0.3, Y1 - 3.1), rect(XC - 0.3, XW + 0.3, Y0 - 0.3, Y1 - 3.1),
+    rect(-XW, -XC, Y1 - 3.6, Y1 + 0.3), rect(XC, XW, Y1 - 3.6, Y1 + 0.3),
+    rect(-XC - 0.3, XC + 0.3, -39.0, 31.3), rect(-18.5, 18.5, 30.5, 39.3),
+    [[-17.2, 39.3], [17.2, 39.3], [17.2, yB + 1], [14, yB + 1], [14, yB], [-14, yB], [-14, yB + 1], [-17.2, yB + 1]],
+    ...apses,
+  ]
+  for (const o of outlines) extrude(stone, ccw(o), 0, LIFT, false, false)
 
   return [
     { part: stone, material: { ...finish('capitolio-stone', 0xe6e1d6), floodlight: (_p: V3, n: V3) => (n[2] > 0.8 ? 0.2 : 0.8) } },
