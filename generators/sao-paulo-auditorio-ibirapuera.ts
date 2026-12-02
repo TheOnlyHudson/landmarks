@@ -31,10 +31,19 @@
  *   18 × 7 m (height estimated).
  * - Entrance cut and Labareda: p2, p3, p6 — a cut about 16 m wide at the
  *   foot of the slope, narrowing to 10 m and running about 26 m up it, with
- *   dark glazing at its back; the red ribbon, about 10 m wide, leaves the cut
- *   at about 4 m, ripples once, and rises at about 45° to a squared tip
- *   about 14 m up, over the mouth of the cut (scaled in p3 against the
- *   tall end) (all estimated from the photos).
+ *   dark glazing at its back. The Labareda, from p2, p3 and the close
+ *   views p7, p8: it starts on the roof just behind the cut and runs
+ *   forward over it in rolling folds (waves about 3.6 m long), three
+ *   layers deep, the lower lips reaching further out to the sides, about
+ *   16 m across in all; then it turns up into a straight, flat blade
+ *   11–12.5 m wide, its length about 1.6 times its width, rising at about
+ *   45° to a squared tip about 20 m up over the mouth of the cut (scaled
+ *   against the 26 m tall end; all estimated). The first model's single
+ *   ribbon with one ripple and a 14 m tip was too plain and too short.
+ * - Sign wall: p3 — a long, low white slab leaning back on the lawn before
+ *   the entrance, the red flame logo toward its left (lettering left out).
+ * - Service door: p4 — a red door low in the north-east wall near the
+ *   tall end, about 3 × 4.5 m (estimated).
  *
  * Photos (Wikimedia Commons, all evidence):
  *   p1 "Brazil-Ibirapuera-Auditorium-1030452.jpg" — ermell, CC BY-SA 4.0 (the Labareda inside)
@@ -43,9 +52,11 @@
  *   p4 "Auditório Ibirapuera Parque do Ibirapuera São Paulo 2019-6199.jpg" — Paul R. Burley, CC BY-SA 4.0 (from N)
  *   p5 "Auditório do Ibirapuera em Julho de 2025.jpg" — Boaventuravinicius, CC BY 4.0 (far)
  *   p6 "Ibirapuera Auditorium.jpg" — Flickr user ligs, CC BY 2.0 (night)
+ *   p7 "Brazil-Ibirapuera-Auditorium-1030455PS.jpg" — ermell, CC BY-SA 4.0 (the Labareda, close)
+ *   p8 "Brazil-Ibirapuera-Auditorium-1030458PS.jpg" — ermell, CC BY-SA 4.0 (its folds, side-on)
  *
  * Estimated: the height, the entrance cut, the Labareda's path; the stage
- * door's height. Left out: the low sign wall in front, the service block
+ * door's height, the sign wall's size. Left out: the service block
  * to the north-east (way/521410565, a separate building).
  * Night: the walls are floodlit and the Labareda glows red from below (p6).
  */
@@ -95,30 +106,94 @@ wall.tri(P(nR(YS), YS, 0), P(nR(YB), YB, zR(YB)), P(nR(YB), YB, 0))
   red.quad(P(nL(YB), YB, zg), P(nR(YB), YB, zg), P(nR(YB), YB, zb), P(nL(YB), YB, zb))
 }
 
-// The Labareda: a red ribbon swept along its path in the axis plane, from
-// the back of the cut out and up past the foot of the slope.
-{
-  const path: [number, number][] = [
-    [YB, 4.2], [YB - 3, 4.3], [YB - 5.5, 5.4], [YB - 7, 6.1], [YB - 8.3, 5.6], [YB - 9.5, 5.4],
-    [YB - 10.5, 6.2], [YB - 13, 8.6], [YB - 16, 11.8], [YB - 18.5, 14.2], [YB - 19.2, 14.8],
-  ]
-  const W = 5, T = 0.8
-  const xs = (y: number) => xC(y)
-  const secs: V3[][] = path.map(([y, z], i) => {
-    // the ribbon's normal in the y–z plane, from the path's direction
+/** A triangle wound to face `dir`, flat-shaded. */
+function triOut(part: Part, a: V3, b: V3, c: V3, dir: V3) {
+  const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+  const g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+  if (g[0] * dir[0] + g[1] * dir[1] + g[2] * dir[2] < 0) part.tri(a, c, b)
+  else part.tri(a, b, c)
+}
+const quadOut = (part: Part, a: V3, b: V3, c: V3, d: V3, dir: V3) => {
+  triOut(part, a, b, c, dir)
+  triOut(part, a, c, d, dir)
+}
+
+/**
+ * A flat sheet swept along a path in the axis plane (y, z), centred on the
+ * building's axis: at each station a width and a thickness; M strips across.
+ */
+function sheet(part: Part, path: [number, number, number, number][], M: number) {
+  const st = path.map(([y, z, w, th], i) => {
     const [y0, z0] = path[Math.max(0, i - 1)], [y1, z1] = path[Math.min(path.length - 1, i + 1)]
-    const dy = y1 - y0, dz = z1 - z0, l = Math.hypot(dy, dz)
-    const ny = -dz / l, nz = dy / l // perpendicular
-    const ny2 = ny * Math.sign(nz || 1), nz2 = Math.abs(nz) // keep it pointing up
-    const x = xs(y)
-    return [
-      [x - W, y, z],
-      [x + W, y, z],
-      [x + W, y + ny2 * T, z + nz2 * T],
-      [x - W, y + ny2 * T, z + nz2 * T],
-    ]
+    const l = Math.hypot(y1 - y0, z1 - z0)
+    const T: V3 = [0, (y1 - y0) / l, (z1 - z0) / l]
+    let N: V3 = [0, -T[2], T[1]]
+    if (N[2] < 0) N = [0, -N[1], -N[2]]
+    const top: V3[] = [], bot: V3[] = []
+    for (let k = 0; k <= M; k++) {
+      const c: V3 = [xC(y) - w / 2 + (w * k) / M, y, z]
+      top.push(c)
+      bot.push([c[0], c[1] - N[1] * th, c[2] - N[2] * th])
+    }
+    return { T, N, top, bot }
   })
-  red.sweep(secs)
+  const X: V3 = [1, 0, 0], mX: V3 = [-1, 0, 0]
+  for (let i = 0; i < st.length - 1; i++) {
+    const a = st[i], b = st[i + 1]
+    const N: V3 = [0, (a.N[1] + b.N[1]) / 2, (a.N[2] + b.N[2]) / 2], mN: V3 = [0, -N[1], -N[2]]
+    for (let k = 0; k < M; k++) {
+      quadOut(part, a.top[k], a.top[k + 1], b.top[k + 1], b.top[k], N)
+      quadOut(part, a.bot[k], a.bot[k + 1], b.bot[k + 1], b.bot[k], mN)
+    }
+    quadOut(part, a.top[0], b.top[0], b.bot[0], a.bot[0], mX)
+    quadOut(part, a.top[M], b.top[M], b.bot[M], a.bot[M], X)
+  }
+  for (const [s0, sgn] of [[st[0], -1], [st[st.length - 1], 1]] as const) {
+    const d: V3 = [0, s0.T[1] * sgn, s0.T[2] * sgn]
+    for (let k = 0; k < M; k++) quadOut(part, s0.top[k], s0.top[k + 1], s0.bot[k + 1], s0.bot[k], d)
+  }
+}
+
+// The Labareda (p2, p3, p7, p8): the red sheet starts on the roof just behind the
+// cut, runs forward over it in rolling folds, three layers deep, each
+// lower lip reaching a little further out to the sides (p3, p8), then
+// turns up and shoots out as a straight, flat blade, 11–12.5 m wide, at
+// about 45° to a squared tip about 20 m up over the mouth of the cut
+// (its length about 1.6 times its width, p2, p3).
+{
+  type St = [number, number, number, number] // y, z, width, thickness
+  const folds = (dz: number, dw: number, y0: number): St[] => {
+    const out: St[] = []
+    for (let d = y0; d >= -11; d -= 0.4) {
+      const y = YB + d
+      // a gentle rise forward, rolling in waves about 3.6 m long
+      const z = 8.7 + 0.12 * -d + 0.55 * Math.sin((2 * Math.PI * d) / 3.6) - dz
+      out.push([y, z, 15.5 + dw, 0.6])
+    }
+    return out
+  }
+  const main: St[] = [...folds(0, 0, 3), [YB - 12.3, 10.9, 13.5, 0.75], [YB - 13.6, 12.0, 11.5, 0.8], [YB - 17.5, 16.0, 11.7, 0.8], [YB - 21.5, 20.0, 12.5, 0.8]]
+  sheet(red, main, 2)
+  for (const k of [1, 2]) sheet(red, folds(0.65 * k, 1.4 * k, 3 - 0.8 * k), 1)
+}
+
+// The sign wall on the lawn before the entrance (p3): a long, low white
+// slab leaning back, the red flame logo at its left. Lettering left out.
+{
+  const y0 = YS - 7, x0 = xC(YS) - 9, x1 = xC(YS) + 13, h = 1.9, lean = 0.9, d = 0.5
+  const base: V3[] = [P(x0, y0 - d, 0), P(x1, y0 - d, 0), P(x1, y0 + d, 0), P(x0, y0 + d, 0)]
+  const top: V3[] = [P(x0, y0 - d + lean, h), P(x1, y0 - d + lean, h), P(x1, y0 + d + lean, h), P(x0, y0 + d + lean, h)]
+  wall.loft([base, top])
+  wall.cap(top, true)
+  // the logo, flush on the face toward the path (-y)
+  const f = (x: number, z: number): V3 => P(x, y0 - d + (lean * z) / h - 0.04, z)
+  quadOut(red, f(x0 + 6.0, 0.55), f(x0 + 8.0, 0.55), f(x0 + 8.0, 1.45), f(x0 + 6.0, 1.45), [0, -1, 0.4])
+}
+
+// a red service door low in the north-east side wall, near the tall end (p4)
+{
+  const x = NE[0] + 0.06
+  quadOut(door, P(x, YN - 6.5, 0), P(x, YN - 3.5, 0), P(x, YN - 3.5, 4.5), P(x, YN - 6.5, 4.5), [1, 0, 0])
 }
 
 const white = finish('auditorio-white', 0xf0eee9)
