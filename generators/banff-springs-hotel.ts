@@ -95,6 +95,19 @@
  * running back to meet the slope; dormers and stepped gables are left out
  * where their faces would stand inside a neighbouring block. Chimneys stay
  * off (the kit's chimney cap lies on its stack's top).
+ *
+ * Ground (review): Mapterhorn here is the same at z12-z15, about 25-30 m
+ * data (no lidar in Canada). It shows two things. The broad slope is real:
+ * Sulphur Mountain rises to the west and south, and the ground falls to the
+ * Spray and Bow on the east. But a ridge about 8 m high runs along the
+ * main range, falling away on both sides; that is the hotel itself, blurred
+ * into the elevation model. Each block's storeys used to start at the ground
+ * under its centre, so the blurred ridge rose a metre or three up its walls
+ * and the hotel looked sunk in it. Now each block stands on its terrace:
+ * the highest drawn ground along its walls (terrace(); the drum's round its
+ * free half). Its walls run on down to y = 0 as its stone base, with its
+ * lower storeys' windows on the downhill sides wherever a pane stands
+ * 0.9 m clear of the ground. The uphill slope is left as the map draws it.
  */
 import { Part, type MaterialSpec, type V3 } from './mesh'
 import { finish } from './palette'
@@ -186,6 +199,28 @@ const B0 = Math.min(...SPECS.flatMap((s) => {
 }))
 
 const OUT: XY[] = simplify(OUTLINE, 1.2)
+
+/**
+ * A block's terrace: the highest drawn ground along its walls (over the
+ * model's y = 0). Its storeys start there, so the drawn hillside never
+ * rises up its walls; below it, on the downhill sides, its walls run on
+ * down to y = 0 as the stone base, with their own lower storeys.
+ */
+function terrace(k: Blk): number {
+  const { c, u, hl, hw } = k
+  let m = -Infinity
+  for (let t = 0; t <= 40; t++) for (let side = 0; side < 4; side++) {
+    const f = (t / 40) * 2 - 1, [a, b] = side === 0 ? [f, -1] : side === 1 ? [1, f] : side === 2 ? [-f, 1] : [-1, -f]
+    m = Math.max(m, ground(c[0] + u[0] * a * hl - u[1] * b * hw, c[1] + u[1] * a * hl + u[0] * b * hw) - B0)
+  }
+  return m
+}
+/** The drum's terrace: the highest drawn ground round its free (west) half. */
+function drumTerrace(): number {
+  let m = -Infinity
+  for (let i = 0; i <= 24; i++) { const a = Math.PI / 2 + (i / 24) * Math.PI; m = Math.max(m, ground(DRUM.cx + DRUM.R * Math.cos(a), DRUM.cy + DRUM.R * Math.sin(a)) - B0) }
+  return m
+}
 const OUT_TRIS = triangulate(OUT)
 const OUT_TOP = OUT.map(([x, y]) => ground(x, y) - B0 + 13)
 
@@ -209,7 +244,7 @@ const DRUM = { cx: -46, cy: 10, R: 9 }
 function solids(D: boolean): Solid[] {
   const out: Solid[] = []
   for (const s of SPECS) {
-    const g = ground(...s.k.c) - B0, { c, u, hl, hw } = s.k
+    const g = terrace(s.k), { c, u, hl, hw } = s.k
     const eave = g + s.h, slope = Math.max(1.25, s.roof / (hw - 0.1))
     const d = Math.min(hw - 0.05, s.roof / slope), zr = eave + d * slope
     const bands = [g + 3.2, g + s.h - 3.4]
@@ -234,7 +269,7 @@ function solids(D: boolean): Solid[] {
     }
   }
   out.push((x, y, z) => { const t = massTop(x, y); return t > 0 && z >= 0 && z < t })
-  const gd = ground(DRUM.cx, DRUM.cy) - B0
+  const gd = drumTerrace()
   const dn = D ? 24 : 12
   out.push((x, y, z) => {
     // the drum is a many-sided wall: measure along the normal of the face the point is over
@@ -292,7 +327,7 @@ function dormer(K: Ch, f: ReturnType<typeof sideFrame>, s: number, sc: number, e
 function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   const K = newCh(D), S = solids(D)
   for (const s of SPECS) {
-    const g = ground(...s.k.c) - B0
+    const g = terrace(s.k)
     const slope = Math.max(1.25, s.roof / (s.k.hw - 0.1)) // pointed hips and full ridges, as in the photos
     const r = block(K, s.k, g + s.h, { bands: [g + 3.2, g + s.h - 3.4], rows: [], ridge: g + s.h + s.roof, slope })
     // Storeys of 3.6 m from 1 m over the block's own ground, up to the upper
@@ -375,7 +410,7 @@ function build(D: boolean): Array<{ part: Part; material: MaterialSpec }> {
   // with a terrace on top, between the tower and the south wing); its
   // windows on the flat faces of the many-sided wall
   {
-    const { cx, cy, R } = DRUM, g = ground(cx, cy) - B0, n = D ? 24 : 12
+    const { cx, cy, R } = DRUM, g = drumTerrace(), n = D ? 24 : 12
     const ring = (r: number, z: number): V3[] => Array.from({ length: n }, (_, i) => { const a = (i / n) * 2 * Math.PI; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z] as V3 })
     K.wall.loft([ring(R, 0), ring(R, g + 9)])
     K.trim.loft([ring(R + 0.3, g + 9), ring(R + 0.3, g + 10)])
