@@ -37,10 +37,12 @@
  *    cross to 92 m (OSM's roof:height 40 puts the spire's foot at 52 m;
  *    the photo shows the gables standing in front of it, so 56 m). The
  *    rose window's centre 23 m, the portal's apex 15 m, the nave's gable
- *    apex 40 m (OSM).
+ *    apex 40 m (OSM); the front's gable stands above it as a screen, its
+ *    apex at 44.5 m, level with the belfries' lower lancets (s2).
  *  - Dome measured on s4 (from the south-east) and s6: a drum of lancet
- *    windows under a balustrade, a dome about as tall as its radius,
- *    ribbed, and an open lantern; OSM's 70 m to the lantern's cross.
+ *    windows, each under a gablet rising through the balustrade, a dome about as tall as its radius,
+ *    ribbed, and an open lantern under a small ribbed onion cap; OSM's 70 m to the
+ *    lantern's cross.
  *    Read as: the drum from the nave roof to 46 m, the dome from 47 m to
  *    63 m, the lantern to 68 m and the cross to 70 m. The aisles' and
  *    ambulatory's balustrade at 17 m (s4).
@@ -64,20 +66,29 @@
  *
  * Simplified or invented: the plan is made symmetric about the axis (OSM's
  * is within 0.7 m of it); the aisles' lean-to roofs are a flat deck behind
- * their balustrade; the flying buttresses, the crockets, the statues and
- * most pinnacles are left out (each tower keeps its four corner pinnacles,
- * the drum its eight); the dome's ribs are eight bold strips; the side
- * windows follow a regular bay; the apse's chapels are one polygonal
- * ambulatory as OSM draws it. Doubts: the dome's and the drum's heights
- * (no photo square on to them), the back (s4 only), and the absolute
- * heights on the coarse, rising ground.
+ * their parapet, which is solid in the low model and piers and balusters
+ * in the detail one; the flying buttresses are drawn round the choir and
+ * the apse only (s4 shows them there; no photo shows the nave's sides at
+ * that angle), each a pier with a pinnacle and one flyer; the apse's
+ * chapels are one polygonal ambulatory as OSM draws it, its corners marked
+ * by the buttress piers; the spires carry no crockets (s2 shows plain
+ * copper faces); the statues, the portal's gable and its sculpture, and
+ * the tower shafts' tracery are left out; the side windows follow a
+ * regular bay. Doubts: the dome's and the drum's heights (no photo square
+ * on to them), the back (s4 only), and the absolute heights on the coarse,
+ * rising ground.
+ *
+ * Writes two levels of detail: models/sao-paulo-catedral-da-se.glb (low)
+ * and models/sao-paulo-catedral-da-se.detail.glb (the parapets as
+ * balusters, twice the dome's ribs, mullions and surrounds in the drum's
+ * lancets, finials on the pinnacles and gablets, the lantern cap's ribs).
  */
 import { Part, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
-import { type XY, capPoly, ccw, circle, cornice, offset, save, wall } from './atl-flatiron-building'
+import { type XY, capPoly, ccw, circle, cornice, offset, wall } from './atl-flatiron-building'
 import { discOn, face, rectOn } from './phl-independence-hall'
 import { lathe } from './chi-aon-center'
-import { block, extrude, gable, gridGround, lowest, parapet, rect } from './sao-paulo-theatro-municipal'
+import { type Parts, balustradeRing, block, domeRibs, extrude, finial, gable, gridGround, lowest, obox, parapet, rect, saveLods } from './sao-paulo-theatro-municipal'
 
 const ID = 'sao-paulo-catedral-da-se'
 const NAME = 'Catedral da Sé'
@@ -145,8 +156,9 @@ const YN = -36.8 // where the nave's straight walls end and the apse begins
 const TS = 6 // half a tower's side
 const TX = 15 // the towers' centres, |x - C|
 
-function build() {
+function build(fine: boolean): Parts {
   const granite = new Part(), copper = new Part(), win = new Part(), trim = new Part(), door = new Part()
+  const bal = { pier: 2.4, step: 0.4, t: 0.35 }
 
   const RAW = gridGround(TERRAIN, 60, 10)
   const X = (x: number) => C + x
@@ -162,7 +174,9 @@ function build() {
   // ── The outer aisles and the ambulatory, under a balustrade (s4). ──
   wall(granite, outer, 0, z(16.2))
   cornice(trim, outer, z(16.2), 0.6, 0.35, null)
-  parapet(trim, outer, z(16.8), z(17.8), 0.3)
+  // The aisles' openwork parapet: drawn solid in the low model, as piers and balusters in the detail one.
+  if (fine) balustradeRing(trim, outer, z(16.8), z(17.8), bal)
+  else parapet(trim, outer, z(16.8), z(17.8), 0.3)
   capPoly(copper, offset(outer, -0.3), z(17.2), true)
   // Lancets in the aisle walls, a bay every 6.5 m (s4).
   outer.forEach((a, i) => {
@@ -212,19 +226,45 @@ function build() {
     lancetOn(door, a, b, 5.5, 1.8, Math.max(F, ground(a) + 0.2), z(6.0), 0.09)
   })
 
+  // ── Flying buttresses round the choir and the apse (s4): a pier at the aisle wall crowned by a
+  // pinnacle, and a flyer from it up to the clerestory. Only where s4 shows them; the nave's sides
+  // have no photo at that angle. ──
+  const flyer = (p0: XY, p1: XY) => {
+    const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), u: XY = [(p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L]
+    obox(granite, p0, u, 0.9, 0.7, 0, z(21), true)
+    spire(trim, p0, 1.0, z(21), z(25.5), 4, Math.atan2(u[1], u[0]) + Math.PI / 4)
+    if (fine) finial(trim, p0, z(25.3), 0.9, 0.2, 6)
+    extrude(granite, p0, u, [[0.6, z(18.6)], [L, z(25.4)], [L, z(27.0)], [0.6, z(21.0)]], -0.3, 0.3)
+  }
+  mirror((s) => {
+    for (const y of [-11.6, -18.0, -24.4, -30.8]) flyer([X(s * (W + 0.6)), y], [X(s * NW), y])
+    const pairs: [XY, XY][] = [[[W, -38.85], [NW, YN]], [[17.8, -50.1], [10.3, -43.7]], [[12.3, -53.65], [7.15, -45.7]], [[6.8, -57.2], [4.0, -47.7]]]
+    for (const [o, n] of pairs) {
+      const d = Math.hypot(o[0] - n[0], o[1] - n[1]), ox = o[0] + ((o[0] - n[0]) / d) * 0.6, oy = o[1] + ((o[1] - n[1]) / d) * 0.6
+      flyer([X(s * ox), oy], [X(s * n[0]), n[1]])
+    }
+  })
+
   // ── The drum, dome and lantern over the crossing (s4, s6; OSM 70 m). ──
-  const D: XY = [X(0.5), 0], DR = 14.0
-  const drum = circle(D, DR, 16, Math.PI / 16)
+  const DC: XY = [X(0.5), 0], DR = 14.0
+  const drum = circle(DC, DR, 16, Math.PI / 16)
   wall(granite, drum, z(28), z(43))
   cornice(trim, drum, z(42.4), 0.6, 0.35, null)
-  parapet(trim, offset(drum, 0.35), z(43), z(44), 0.4)
+  if (fine) balustradeRing(trim, offset(drum, 0.35), z(43), z(44), { ...bal, pier: 2.75 })
+  else parapet(trim, offset(drum, 0.35), z(43), z(44), 0.4)
   drum.forEach((a, i) => {
     const b = drum[(i + 1) % drum.length], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (fine) lancetOn(trim, a, b, L / 2, 1.5, z(34.2), z(39.5), 0.04)
     lancetOn(win, a, b, L / 2, 1.25, z(34.5), z(39.5), 0.06)
+    if (fine) obox(trim, [(a[0] + b[0]) / 2 + ((b[1] - a[1]) / L) * 0.1, (a[1] + b[1]) / 2 - ((b[0] - a[0]) / L) * 0.1], [(b[0] - a[0]) / L, (b[1] - a[1]) / L], 0.08, 0.08, z(34.5), z(41.2)) // the mullion
+    // the gablet over each window, rising through the parapet (s4)
+    const u: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
+    extrude(granite, [a[0] + u[1] * 0.45, a[1] - u[0] * 0.45], u, [[L * 0.12, z(41.0)], [L * 0.88, z(41.0)], [L / 2, z(45.6)]], 0, 0.6)
+    if (fine) finial(trim, [a[0] + u[0] * L / 2 + u[1] * 0.15, a[1] + u[1] * L / 2 - u[0] * 0.15], z(45.5), 1.0, 0.18, 6)
   })
   // Eight pinnacles round the drum's foot, at its buttresses.
   for (let k = 0; k < 8; k++) {
-    const t = (k / 8) * Math.PI * 2 + Math.PI / 8, c: XY = [D[0] + (DR + 0.6) * Math.cos(t), D[1] + (DR + 0.6) * Math.sin(t)]
+    const t = (k / 8) * Math.PI * 2 + Math.PI / 8, c: XY = [DC[0] + (DR + 0.6) * Math.cos(t), DC[1] + (DR + 0.6) * Math.sin(t)]
     wall(granite, circle(c, 0.9, 6), z(30), z(42))
     spire(trim, c, 0.95, z(42), z(46.5), 6, 0)
   }
@@ -241,32 +281,27 @@ function build() {
     prof.push([(DR - 0.8) * Math.cos(t), z(44) + 19 * Math.sin(t)])
   }
   prof.push([2.3, z(62.9)])
-  lathe(copper, D[0], D[1], prof, 16)
-  // The dome's ribs: eight bold strips riding on it.
-  for (let k = 0; k < 8; k++) {
-    const t = (k / 8) * Math.PI * 2
-    const cs = Math.cos(t), sn = Math.sin(t), w = 0.35
-    for (let j = 0; j < prof.length - 1; j++) {
-      const [r0, h0] = prof[j], [r1, h1] = prof[j + 1], o = 0.18
-      const P = (r: number, h: number, side: number): V3 => [D[0] + (r + o) * cs - side * w * sn, D[1] + (r + o) * sn + side * w * cs, h + o * 0.3]
-      face(trim, [P(r0, h0, -1), P(r0, h0, 1), P(r1, h1, 1), P(r1, h1, -1)], [cs * (h1 - h0), sn * (h1 - h0), r0 - r1])
-    }
-  }
-  const lan = circle(D, 2.6, 8, Math.PI / 8)
+  lathe(copper, DC[0], DC[1], prof, 16)
+  // The dome's ribs (s4): raised copper ribs over every face of the drum.
+  domeRibs(copper, DC, fine ? prof.slice(0, -1) : prof.filter((_, i) => i % 2 === 1 || i === 0), fine ? 32 : 16, fine ? 0.25 : 0.32, fine ? 0.2 : 0.25, Math.PI / 16)
+  const lan = circle(DC, 2.6, 8, Math.PI / 8)
   wall(granite, lan, z(62.6), z(66.5))
   lan.forEach((a, i) => {
     const b = lan[(i + 1) % lan.length], L = Math.hypot(b[0] - a[0], b[1] - a[1])
     lancetOn(win, a, b, L / 2, 0.45, z(63.4), z(65.2), 0.05, 2)
   })
-  lathe(copper, D[0], D[1], [[3.0, z(66.5)], [2.2, z(67.3)], [0.6, z(68.2)], [0, z(68.4)]], 8)
-  cross(trim, D, z(68.2), 2.0, 0.3)
+  // its little ribbed onion cap and the cross (s4)
+  const onion: XY[] = [[3.0, z(66.5)], [3.1, z(66.9)], [2.6, z(67.6)], [1.4, z(68.3)], [0.4, z(68.8)], [0, z(69.0)]]
+  lathe(copper, DC[0], DC[1], onion, 8, Math.PI / 8)
+  if (fine) domeRibs(copper, DC, onion.slice(1, -1), 8, 0.08, 0.08, Math.PI / 8)
+  cross(trim, DC, z(68.8), 1.5, 0.28)
 
   // ── The front between the towers: portal, rose window, gallery, gable (s2). ──
   const fa: XY = [X(TX - TS), YCF], fb: XY = [X(-TX + TS), YCF], FW = 2 * (TX - TS) // the front faces +y, so it runs east to west
   wall(granite, rect(X(-TX + TS), YCF - 1.5, X(TX - TS), YCF), 0, z(31))
   cornice(trim, rect(X(-TX + TS), YCF - 1.5, X(TX - TS), YCF), z(15.6), 0.5, 0.3, null)
   block(trim, trim, X(-TX + TS), YCF - 1.0, X(TX - TS), YCF + 0.9, z(31), z(32.4), 0.2) // the gallery
-  extrude(granite, [X(-TX + TS) + 0.3, YCF - 1.5], [1, 0], [[0, z(32.4)], [FW - 0.6, z(32.4)], [FW / 2 - 0.3, RIDGE + 0.6]], 0, 1.5)
+  extrude(granite, [X(-TX + TS) + 0.3, YCF - 1.5], [1, 0], [[0, z(32.4)], [FW - 0.6, z(32.4)], [FW / 2 - 0.3, z(44.5)]], 0, 1.5) // the gable screens the nave roof (s2)
   lancetOn(trim, fa, fb, FW / 2, 4.1, F, z(9.0), 0.05, 5)
   lancetOn(win, fa, fb, FW / 2, 3.2, z(6.2), z(9.0), 0.1, 5) // the tympanum
   rectOn(door, fa, fb, FW / 2, 2.6, F, z(6.2), 0.1)
@@ -294,6 +329,9 @@ function build() {
     for (const [bx, by] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as XY[]) {
       block(granite, trim, bx - 0.9, by - 0.9, bx + 0.9, by + 0.9, 0, z(16.2), 0.3)
       block(granite, trim, bx - 0.6, by - 0.6, bx + 0.6, by + 0.6, z(16.2), z(31.4), 0.3)
+      // the pinnacle on each buttress, round the belfry's gallery (s2)
+      spire(trim, [bx, by], 0.75, z(31.4), z(37.0), 4, Math.PI / 4)
+      if (fine) finial(trim, [bx, by], z(36.9), 0.8, 0.16, 6)
     }
     parapet(trim, rect(x0 - 0.2, y0 - 0.2, x1 + 0.2, y1 + 0.2), z(31.3), z(32.5), 0.4)
     capPoly(granite, rect(x0, y0, x1, y1), z(31.3), true) // the gallery's floor round the belfry
@@ -344,4 +382,4 @@ function build() {
   ]
 }
 
-if (import.meta.main) await save(ID, NAME, build(), { anchor: ANCHOR, bearing: BEARING }, 6500)
+if (import.meta.main) await saveLods(ID, NAME, build(false), build(true), { anchor: ANCHOR, bearing: BEARING }, 6500)
