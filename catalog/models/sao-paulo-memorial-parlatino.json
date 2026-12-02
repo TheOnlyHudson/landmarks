@@ -48,8 +48,28 @@
       "url": "https://commons.wikimedia.org/wiki/File:Buergerplatz,NiemeyerS.P..jpg",
       "author": "JanManu",
       "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Parlamento Latino-Americano, Memorial 3.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Parlamento_Latino-Americano,_Memorial_3.jpg",
+      "author": "Priscila Darre",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Antiga sede do Parlamento Latino Americano.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Antiga_sede_do_Parlamento_Latino_Americano.jpg",
+      "author": "Cfortsilva",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Memorial da América Latina em São Paulo Brasil.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Memorial_da_Am%C3%A9rica_Latina_em_S%C3%A3o_Paulo_Brasil.jpg",
+      "author": "Ana Paula Hirama",
+      "license": "CC BY-SA 2.0"
     }
   ],
   "file": "models/sao-paulo-memorial-parlatino.glb",
+  "detail": "models/sao-paulo-memorial-parlatino.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-memorial-parlatino.ts"
 }

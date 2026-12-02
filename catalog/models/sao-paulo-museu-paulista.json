@@ -55,8 +55,34 @@
       "url": "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga_-_17-09-22.jpg",
       "author": "Lia Ximenes",
       "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Museu do Ipiranga - Fachada.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga_-_Fachada.jpg",
+      "author": "José Marcos Oliva",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Museu do Ipiranga (4267840826).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga_(4267840826).jpg",
+      "author": "Rodrigo Soldon",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Museu do Ipiranga (4267830292).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga_(4267830292).jpg",
+      "author": "Rodrigo Soldon",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Museu do Ipiranga, noturna 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga,_noturna_1.jpg",
+      "author": "Victor Sounds",
+      "license": "CC BY-SA 2.0"
     }
   ],
   "file": "models/sao-paulo-museu-paulista.glb",
+  "detail": "models/sao-paulo-museu-paulista.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-museu-paulista.ts"
 }

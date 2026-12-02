@@ -43,8 +43,16 @@
       "url": "https://commons.wikimedia.org/wiki/File:Memorial_da_Am%C3%A9rica_Latina_em_S%C3%A3o_Paulo_Brasil.jpg",
       "author": "Ana Paula Hirama",
       "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Auditório Simon Bolívar (Memorial da América Latina) (5613976861).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Audit%C3%B3rio_Simon_Bol%C3%ADvar_(Memorial_da_Am%C3%A9rica_Latina)_(5613976861).jpg",
+      "author": "paulisson miura",
+      "license": "CC BY 2.0"
     }
   ],
   "file": "models/sao-paulo-memorial-auditorio.glb",
+  "detail": "models/sao-paulo-memorial-auditorio.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-memorial-auditorio.ts"
 }

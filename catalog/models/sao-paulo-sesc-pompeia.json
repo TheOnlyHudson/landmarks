@@ -67,8 +67,22 @@
       "url": "https://commons.wikimedia.org/wiki/File:Sesc_Pomp%C3%A9ia_-_panoramio.jpg",
       "author": "CORRETOR-CARVALHO",
       "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Sesc Pompeia, Lina Bo Bardi (5877888447).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sesc_Pompeia,_Lina_Bo_Bardi_(5877888447).jpg",
+      "author": "Arte Fora do Museu",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Sesc Pompeia, Lina Bo Bardi (5877890951).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sesc_Pompeia,_Lina_Bo_Bardi_(5877890951).jpg",
+      "author": "Arte Fora do Museu",
+      "license": "CC BY 2.0"
     }
   ],
   "file": "models/sao-paulo-sesc-pompeia.glb",
+  "detail": "models/sao-paulo-sesc-pompeia.detail.glb",
+  "detailZoom": 16,
   "source": "generators/sao-paulo-sesc-pompeia.ts"
 }
