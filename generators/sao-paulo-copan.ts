@@ -30,16 +30,33 @@
  *    ground (the west end); the roof is drawn 124 m above it: OSM's 118.4
  *    above the ground at the centroid, which the terrain puts 5.4 m above
  *    the west end (estimated). The east end sinks into the slope.
- *  - The brise-soleil: c2 and c8 show one louvre per floor. Drawn as proud
- *    concrete ribs 3.1 m tall on a 4.6 m period (about one band to three
- *    storeys, so the wall reads light, as in the photos), standing 0.8 m
- *    off a dark window wall.
+ *  - The brise-soleil: c2, c8, c11 and c43 show one concrete blade a
+ *    storey, tied by vertical fins about 3.6 m apart (o6, from the
+ *    Edifício Itália, shows the egg-crate square on). Drawn as a blade a
+ *    storey (2.95 m: 115 m over 38 storeys less the galeria), 1.2 m deep,
+ *    with the fins at 3.6 m in the detail model; the low model keeps the
+ *    blade a storey, thicker (0.8 m, so the wall reads light at map
+ *    distance), and a fin in three. The window wall behind is a warm grey
+ *    window variant: in every photo it reads in the blades' shade, not
+ *    as glass.
  *  - The service bands: c2 and c8 show two breaks in the louvres, about
  *    a sixth and two fifths of the way down from the roof (measured from
  *    the photos, perspective allowed for: about 102 m and 72 m here).
- *  - The base: c3 and c24 show the shop floors of the galeria, glazed,
- *    two storeys under the louvres. Drawn as window panels following the
- *    map's ground along every wall, the louvres starting 7 m above it.
+ *  - The base: c3, c11, c12 and c24 show the shop floors of the galeria,
+ *    glazed, two storeys under the louvres, and the thick curving canopy
+ *    over them with a parapet on its edge (c11, c12). Drawn as window
+ *    panels following the map's ground along every wall, the canopy as a
+ *    slab 1.5 m thick projecting 4 m along the north front, stepping with
+ *    the street, the louvres starting over it.
+ *  - The round lobes on the back are the open spiral escape stairs (c9:
+ *    a cage of slender posts round a spiral stair, a landing each storey).
+ *    Drawn as dark drums banded by proud concrete landings (every storey
+ *    in the detail model, every second in the low one), standing 2.4 m
+ *    over the roof as stair heads.
+ *  - The roof: c43 (from the Edifício Itália) shows a parapet round the
+ *    edge and plant rooms and water tanks along the slab's middle. Drawn
+ *    as a 1.2 m parapet and five rooms, sizes and spacing estimated from
+ *    c43.
  *  - Colour: the louvres' grey-beige concrete (c1, c2, c3), pulled to the
  *    palette's lightness, #dcd4c4.
  *  - Photos (EVIDENCE):
@@ -51,20 +68,35 @@
  *      https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Copan_-_frente.jpg
  *    - c8 Mark Hillary, "Copan 2.jpg", CC BY 2.0.
  *      https://commons.wikimedia.org/wiki/File:Copan_2.jpg
+ *    - c9 Odair Faléco, "Edifício Copan, São Paulo, Brazil (Unsplash).jpg",
+ *      CC0. https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Copan,_S%C3%A3o_Paulo,_Brazil_(Unsplash).jpg
+ *    - c11 Rodrigo Soldon, "Edifício Copan (3407213185).jpg", CC BY 2.0.
+ *      https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Copan_(3407213185).jpg
+ *    - c12 Rodrigo Soldon, "Edifício Copan (3408006176).jpg", CC BY 2.0.
+ *      https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Copan_(3408006176).jpg
+ *    - c43 Francisco Anzola, "COPAN Building (2480986863).jpg", CC BY 2.0.
+ *      https://commons.wikimedia.org/wiki/File:COPAN_Building_(2480986863).jpg
+ *    - o6 Andre Deak, "São Paulo - Terraço Itália", CC0 (Flickr).
+ *      https://www.flickr.com/photos/30578078@N00/1815935883
  *    - c24 CORRETOR-CARVALHO, "Edifício Copan - panoramio.jpg", CC BY-SA 3.0.
  *      https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Copan_-_panoramio.jpg
  *  No look-only sources. No commercial imagery. No lidar here.
  *
+ * Levels of detail: the low model (under 5,000 triangles) and a detail
+ * model (models/sao-paulo-copan.detail.glb, from zoom 16) with the curve
+ * finer, every fin, the blades' undersides, a landing a storey on the
+ * stair drums, a window band a storey on the back and louvred plant rooms.
+ *
  * Invented or simplified: the back (south) front, unphotographed, is
- * plain concrete with window panels grouped two storeys a band; the stair
- * lobes stop at the roof; the galeria's curved marquee and pilotis, the
- * roof plant and antennas are left out; one louvre per two storeys.
- * Doubts: the back and the stair lobes; the roof height over the sloping
- * site (the terrain is coarse); the service bands' exact floors.
+ * plain concrete with window bands (a storey each in the detail model,
+ * three in the low one); the galeria's pilotis, the roof antennas and the
+ * stair cages' posts are left out. Doubts: the back; the plant rooms'
+ * sizes; the roof height over the sloping site (the terrain is coarse);
+ * the service bands' exact floors.
  */
-import { Part } from './mesh'
-import { PALETTE, finish } from './palette'
-import { type XY, ccw, capPoly, save } from './atl-flatiron-building'
+import { Part, type MaterialSpec, writeGlb } from './mesh'
+import { PALETTE, finish, windowVariant } from './palette'
+import { type XY, ccw, capPoly, circle, ledge, offset, prism, wall } from './atl-flatiron-building'
 
 const ID = 'sao-paulo-copan'
 const NAME = 'Edifício Copan'
@@ -190,12 +222,39 @@ const unit = (v: XY): XY => {
   return [v[0] / l, v[1] / l]
 }
 
+/** Points every `step` metres along an open polyline (its ends kept). */
+export function resampleLine(pts: XY[], step: number): XY[] {
+  const out: XY[] = [pts[0]]
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / step))
+    for (let k = 1; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n])
+  }
+  return out
+}
+
+/** Points `s` metres apart along an open polyline, with the tangent there. */
+function stations(line: XY[], every: number, start: number) {
+  const out: { p: XY; t: XY }[] = []
+  let acc = 0, next = start
+  for (let i = 0; i < line.length - 1; i++) {
+    const a = line[i], b = line[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    while (next <= acc + L) {
+      const f = (next - acc) / L
+      out.push({ p: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], t: unit([b[0] - a[0], b[1] - a[1]]) })
+      next += every
+    }
+    acc += L
+  }
+  return out
+}
+
 /**
- * A proud horizontal band along an open polyline (outside to its right):
- * the outer face, the top, and the two end faces. Where the ground comes
- * within `clear` of the band's foot, that stretch is left out.
+ * A proud horizontal blade along an open polyline (outside to its right):
+ * the outer face, the top, the underside (`under`) and the two end faces.
+ * Where the ground comes within `clear` of the blade's foot, that stretch
+ * is left out.
  */
-function rib(p: Part, line: XY[], z0: number, z1: number, d: number, clear: number) {
+function rib(p: Part, line: XY[], z0: number, z1: number, d: number, clear: number, under = false) {
   const o = offsetLine(line, d)
   let start = -1
   const flush = (i0: number, i1: number) => {
@@ -203,6 +262,7 @@ function rib(p: Part, line: XY[], z0: number, z1: number, d: number, clear: numb
     for (let i = i0; i < i1; i++) {
       p.quad([o[i][0], o[i][1], z0], [o[i + 1][0], o[i + 1][1], z0], [o[i + 1][0], o[i + 1][1], z1], [o[i][0], o[i][1], z1])
       p.quad([line[i][0], line[i][1], z1], [o[i][0], o[i][1], z1], [o[i + 1][0], o[i + 1][1], z1], [line[i + 1][0], line[i + 1][1], z1])
+      if (under) p.quad([line[i][0], line[i][1], z0], [line[i + 1][0], line[i + 1][1], z0], [o[i + 1][0], o[i + 1][1], z0], [o[i][0], o[i][1], z0])
     }
     const ends: [XY, XY][] = [[line[i0], o[i0]], [o[i1], line[i1]]]
     for (const [a, b] of ends) p.quad([a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1])
@@ -217,62 +277,203 @@ function rib(p: Part, line: XY[], z0: number, z1: number, d: number, clear: numb
   }
 }
 
-function build() {
-  const concrete = new Part(), win = new Part(), roof = new Part()
+/** A vertical fin standing out of the wall at p (wall tangent t, outside to its right), `d` deep and `w` thick. */
+function fin(p: Part, at: XY, t: XY, d: number, w: number, z0: number, z1: number) {
+  const n: XY = [t[1], -t[0]], h = w / 2
+  const A: XY = [at[0] - t[0] * h, at[1] - t[1] * h], B: XY = [at[0] + t[0] * h, at[1] + t[1] * h]
+  const C: XY = [B[0] + n[0] * d, B[1] + n[1] * d], D: XY = [A[0] + n[0] * d, A[1] + n[1] * d]
+  wallQuad(p, B, C, z0, z0, z1, z1) // the side faces and the edge
+  wallQuad(p, C, D, z0, z0, z1, z1)
+  wallQuad(p, D, A, z0, z0, z1, z1)
+}
 
-  const north = simplify(OSM.slice(0, NORTH_END + 1), 0.35).reverse() // east to west: outside on the right
-  const rest = simplify([...OSM.slice(NORTH_END), OSM[0]], 0.35).reverse() // the east end, the back, the west end
-  // The whole ring, counter-clockwise: the north front east→west, then the rest west→east.
+/** The round stair and lift lobes on the back, read off the OSM ring: centre and radius. */
+const LOBES: { c: XY; r: number }[] = [
+  { c: [64.0, 19.95], r: 1.95 },
+  { c: [20.6, -12.95], r: 2.7 },
+  { c: [6.1, -10.35], r: 1.9 },
+  { c: [-21.8, -12.0], r: 1.95 },
+  { c: [-30.2, -34.6], r: 1.9 },
+]
+
+type Sizes = { detail: boolean; tol: number; finEvery: number; drumEvery: number; backGroup: number }
+const LOW: Sizes = { detail: false, tol: 0.8, finEvery: 10.8, drumEvery: 2, backGroup: 3 }
+const DETAIL: Sizes = { detail: true, tol: 0.12, finEvery: 3.6, drumEvery: 1, backGroup: 1 }
+
+export const FLOOR = 2.95 // storey height, roof to galeria (115 m over 38 storeys less the galeria, pt.wikipedia)
+
+function build(s: Sizes) {
+  const concrete = new Part(), win = new Part(), shade = new Part(), roof = new Part(), glass = new Part()
+
+  const northRaw = simplify(OSM.slice(0, NORTH_END + 1), s.tol).reverse() // east to west: outside on the right
+  const north = s.detail ? resampleLine(northRaw, 2.5) : northRaw
+  const rest = simplify([...OSM.slice(NORTH_END), OSM[0]], s.detail ? 0.12 : 0.35).reverse() // the east end, the back, the west end
   const ring = ccw([...north, ...rest.slice(1, -1)])
 
   // --- Walls. The north front is the dark window wall behind the louvres
-  // above the shop floors; everything else is concrete.
-  const BASE = 7 // shop floors' height over the ground
+  // above the galeria; the round stair lobes are open cages (dark, banded
+  // by their landings); everything else is concrete.
+  const BASE = 7 // the galeria's two shop floors, to the canopy
   const isNorth = (a: XY, b: XY) => north.some((q, i) => i < north.length - 1 && q === a && north[i + 1] === b)
+  const lobeOf = (a: XY, b: XY) => {
+    const m: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    return LOBES.findIndex((l) => Math.hypot(m[0] - l.c[0], m[1] - l.c[1]) < l.r + 0.45)
+  }
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length]
     const ga = ground(a), gb = ground(b)
     if (isNorth(a, b)) {
       wallQuad(concrete, a, b, 0, 0, ga + BASE, gb + BASE)
-      wallQuad(win, a, b, ga + BASE, gb + BASE, H, H)
+      wallQuad(shade, a, b, ga + BASE, gb + BASE, H, H)
+    } else if (lobeOf(a, b) >= 0) {
+      wallQuad(concrete, a, b, 0, 0, ga + 3, gb + 3)
+      wallQuad(win, a, b, ga + 3, gb + 3, H + 2.4, H + 2.4)
     } else {
       wallQuad(concrete, a, b, 0, 0, H, H)
     }
-    // the glazed shop floors, round the whole building except the blank ends
+    // the galeria's glazed shop floors, round the whole building except the blank ends
     const L = Math.hypot(b[0] - a[0], b[1] - a[1])
-    if (L > 2.5) wallQuad(win, a, b, ga + 0.6, gb + 0.6, ga + BASE - 1.4, gb + BASE - 1.4, 0.06)
+    const mid: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    if (L > 1.2 && lobeOf(a, b) < 0 && !ENDS.some((e) => Math.hypot(mid[0] - e[0], mid[1] - e[1]) < 9))
+      wallQuad(win, a, b, ga + 0.6, gb + 0.6, ga + BASE - 1.4, gb + BASE - 1.4, 0.06)
   }
   capPoly(roof, ring, H, true)
 
-  // --- The louvres: proud concrete ribs along the north front, in three
-  // runs split by the two service bands (darker gaps).
-  const RH = 3.1, OUT = 0.8
-  const runs: [number, number][] = [[10, 71], [74.5, 101], [104.5, H]]
-  for (const [a, b] of runs) {
-    const n = Math.max(1, Math.round((b - a) / 4.6)), per = (b - a) / n
-    for (let k = 0; k < n; k++) {
-      const top = a + (k + 1) * per
-      rib(concrete, north, top - RH, top, OUT, BASE)
+  // --- The stair lobes: their landings as proud concrete rings, and a cap over the top.
+  for (const l of LOBES) {
+    const n = s.detail ? 16 : 8
+    const g = ground(l.c)
+    const c0 = circle(l.c, l.r, n), c1 = circle(l.c, l.r + 0.25, n)
+    for (let z = H + 2.4; z > g + 4; z -= FLOOR * s.drumEvery) {
+      const t = z, b = z - 0.45
+      for (let k = 0; k < n; k++) {
+        const j = (k + 1) % n
+        concrete.quad([c1[k][0], c1[k][1], b], [c1[j][0], c1[j][1], b], [c1[j][0], c1[j][1], t], [c1[k][0], c1[k][1], t])
+        if (s.detail) concrete.quad([c0[k][0], c0[k][1], t], [c1[k][0], c1[k][1], t], [c1[j][0], c1[j][1], t], [c0[j][0], c0[j][1], t])
+      }
+    }
+    capPoly(roof, ccw(c1), H + 2.4, true)
+  }
+
+  // --- The louvres: one proud concrete blade a storey along the north
+  // front, broken by the two service floors (darker bands), with the
+  // vertical fins that tie them, every 3.6 m (one in two in the low model).
+  const RH = s.detail ? 0.35 : 0.8, OUT = 1.2
+  const bands: [number, number][] = [[71, 74.5], [101, 104.5]]
+  const inBand = (z: number) => bands.some(([a, b]) => z > a - 0.2 && z < b + 0.2)
+  for (let z = H - 0.2; z > BASE + 1; z -= FLOOR) {
+    if (inBand(z)) continue
+    rib(concrete, north, z - RH, z, OUT, BASE + 0.5, s.detail)
+  }
+  for (const [a, b] of bands) rib(concrete, north, b, b + 0.6, 0.3, BASE, s.detail) // the service floors' sills
+  const runs: [number, number][] = [[BASE, 71], [74.5, 101], [104.5, H - 0.2]]
+  for (const { p, t } of stations(north, s.finEvery, s.finEvery / 2)) {
+    for (const [a, b] of runs) {
+      const z0 = Math.max(a, ground(p) + BASE + 0.5)
+      if (b - z0 > 2) fin(concrete, p, t, OUT, s.detail ? 0.18 : 0.3, z0, b)
     }
   }
 
-  // --- The back: window panels two storeys a band, between the lobes.
+  // --- The galeria's canopy: a thick, curving slab over the shop floors
+  // along the north front, stepping with the street, a parapet on its edge.
+  {
+    const cl = resampleLine(northRaw, 3)
+    const o = offsetLine(cl, 4.0)
+    for (let i = 0; i < cl.length - 1; i++) {
+      const g = Math.max(ground(cl[i]), ground(cl[i + 1])) + BASE
+      const z0 = g - 1.5, z1 = g
+      const A = cl[i], B = cl[i + 1], C = o[i + 1], D = o[i]
+      concrete.quad([D[0], D[1], z0], [C[0], C[1], z0], [C[0], C[1], z1 + 1.0], [D[0], D[1], z1 + 1.0]) // the edge and its parapet
+      roof.quad([A[0], A[1], z1], [D[0], D[1], z1], [C[0], C[1], z1], [B[0], B[1], z1])
+      concrete.quad([A[0], A[1], z0], [B[0], B[1], z0], [C[0], C[1], z0], [D[0], D[1], z0])
+      if (s.detail) {
+        // the parapet's inner face
+        concrete.quad([C[0], C[1], z1], [D[0], D[1], z1], [D[0], D[1], z1 + 1.0], [C[0], C[1], z1 + 1.0])
+      }
+      // where the street steps, a riser between this slab and the next
+      if (i < cl.length - 2) {
+        const gn = Math.max(ground(cl[i + 1]), ground(cl[i + 2])) + BASE
+        if (Math.abs(gn - g) > 0.05) {
+          const lo = Math.min(g, gn) - 1.5, hi = Math.max(g, gn) + 1.0
+          const [P, Q] = gn > g ? [C, B] : [B, C]
+          wallQuad(concrete, P, Q, lo, lo, hi, hi)
+        }
+      }
+    }
+    const e0 = [cl[0], o[0]] as [XY, XY], e1 = [o[cl.length - 1], cl[cl.length - 1]] as [XY, XY]
+    for (const [P, Q] of [e0, e1]) {
+      const g = ground(P) + BASE
+      wallQuad(concrete, P, Q, g - 1.5, g - 1.5, g + 1.0, g + 1.0)
+    }
+  }
+
+  // --- The back: window bands between the lobes, a storey each in the
+  // detail model, three storeys a band in the low one.
   const back = rest.slice(1, -1)
   for (let i = 0; i < back.length - 1; i++) {
     const a = back[i], b = back[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1])
     const mid: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-    if (L < 4 || ENDS.some((e) => Math.hypot(mid[0] - e[0], mid[1] - e[1]) < 11)) continue // the blank end walls
+    if (L < 3 || lobeOf(a, b) >= 0 || ENDS.some((e) => Math.hypot(mid[0] - e[0], mid[1] - e[1]) < 11)) continue // the blank end walls
     const t = unit([b[0] - a[0], b[1] - a[1]]), m = Math.min(1.2, L * 0.15)
     const A: XY = [a[0] + t[0] * m, a[1] + t[1] * m], B: XY = [b[0] - t[0] * m, b[1] - t[1] * m]
     const g = Math.max(ground(a), ground(b)) + BASE + 2
-    for (let z = Math.ceil(g / 6) * 6; z + 6 <= H - 2; z += 6) wallQuad(win, A, B, z + 1.4, z + 1.4, z + 5, z + 5, 0.06)
+    const step = FLOOR * s.backGroup
+    for (let z = H - 1.5; z - step >= g; z -= step) wallQuad(win, A, B, z - step + 1.0, z - step + 1.0, z - 0.9, z - 0.9, 0.06)
+  }
+
+  // --- The roof: a parapet round the edge and the plant rooms and water
+  // tanks along the slab's middle (p43, from the Edifício Itália).
+  {
+    const pr = offset(ring, -0.35)
+    wall(concrete, ring, H, H + 1.2)
+    wall(concrete, [...pr].reverse(), H, H + 1.2)
+    ledge(concrete, ring, pr, H + 1.2)
+    const spine = offsetLine(resampleLine(northRaw, 4), -8.5)
+    const rooms: [number, number, number, number][] = [[0.12, 14, 6, 4.5], [0.3, 10, 6, 3.2], [0.5, 16, 7, 4.5], [0.7, 10, 6, 3.2], [0.88, 14, 6, 4.5]]
+    const total = spine.reduce((acc, q, i) => acc + (i ? Math.hypot(q[0] - spine[i - 1][0], q[1] - spine[i - 1][1]) : 0), 0)
+    for (const [f, len, wid, hgt] of rooms) {
+      const st = stations(spine, 1e9, f * total)[0]
+      if (!st) continue
+      const { p, t } = st, n: XY = [t[1], -t[0]]
+      const P = (u: number, v: number): XY => [p[0] + t[0] * u + n[0] * v, p[1] + t[1] * u + n[1] * v]
+      const r = ccw([P(-len / 2, -wid / 2), P(len / 2, -wid / 2), P(len / 2, wid / 2), P(-len / 2, wid / 2)])
+      prism(concrete, r, H, H + hgt, roof, 0.3)
+      if (s.detail) {
+        // louvred openings on the long sides
+        for (const sd of [-1, 1]) {
+          const a = P(-len / 2 + 1.2, sd * wid / 2), b = P(len / 2 - 1.2, sd * wid / 2)
+          const [A, B] = sd > 0 ? [b, a] : [a, b]
+          wallQuad(glass, A, B, H + 1.0, H + 1.0, H + hgt - 1.0, H + hgt - 1.0, 0.05)
+        }
+      }
+    }
   }
 
   return [
     { part: concrete, material: finish('copan-concrete', 0xdcd4c4) },
     { part: win, material: PALETTE.window },
+    { part: shade, material: windowVariant(2, 0x968f84) },
     { part: roof, material: PALETTE.roof },
+    { part: glass, material: PALETTE.glass },
   ]
 }
 
-if (import.meta.main) await save(ID, NAME, build(), { anchor: ANCHOR, bearing: 0 }, 6500)
+/** Write one level of detail with its budget. */
+export async function writeLod(file: string, name: string, parts: Array<{ part: Part; material: MaterialSpec }>, extras: Record<string, unknown>, maxTris: number, maxBytes: number) {
+  const used = parts.filter((p) => p.part.triangles > 0)
+  const triangles = used.reduce((t, p) => t + p.part.triangles, 0)
+  console.log(used.map((p) => `${p.material.name}: ${p.part.triangles}`).join(', '))
+  if (used.length > 6) throw new Error(`${file}: ${used.length} materials`)
+  if (triangles > maxTris) throw new Error(`${file}: ${triangles} triangles`)
+  const glb = writeGlb(name, used, { license: 'CC0-1.0', frame: 'Y up, -Z north, +X east; metres; origin at the ground anchor', ...extras })
+  if (glb.length > maxBytes) throw new Error(`${file}: ${glb.length} bytes`)
+  const out = new URL(`../models/${file}`, import.meta.url).pathname
+  await Bun.write(out, glb)
+  console.log(`${out}: ${triangles} triangles, ${glb.length} bytes`)
+}
+
+if (import.meta.main) {
+  const extras = { anchor: ANCHOR, bearing: 0 }
+  await writeLod(`${ID}.glb`, NAME, build(LOW), extras, 5000, 250_000)
+  await writeLod(`${ID}.detail.glb`, NAME, build(DETAIL), extras, 40_000, 1536 * 1024)
+}
