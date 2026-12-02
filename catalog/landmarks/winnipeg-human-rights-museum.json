@@ -1,0 +1,33 @@
+{
+  "id": "winnipeg-human-rights-museum",
+  "name": "Canadian Museum for Human Rights",
+  "model": "winnipeg-human-rights-museum",
+  "place": "winnipeg",
+  "wikidata": "Q630212",
+  "lng": -97.1309654,
+  "lat": 49.890743,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/131229325",
+    "way/131229326",
+    "way/306556703",
+    "way/1383041213",
+    "way/308812811",
+    "way/308812812",
+    "way/308812813",
+    "way/308812814",
+    "way/308812815",
+    "way/1381564357",
+    "way/1381564362",
+    "way/295122849",
+    "way/1381564358",
+    "way/1381564359",
+    "way/1381564360",
+    "way/1381564361",
+    "way/1382370277",
+    "way/250706846",
+    "way/1383041214"
+  ]
+}

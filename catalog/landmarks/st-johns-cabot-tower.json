@@ -1,0 +1,15 @@
+{
+  "id": "st-johns-cabot-tower",
+  "name": "Cabot Tower",
+  "model": "st-johns-cabot-tower",
+  "place": "st-johns",
+  "lng": -52.6820931,
+  "lat": 47.570143,
+  "bearing": 12,
+  "elevation": 0,
+  "minzoom": 15,
+  "wikidata": "Q218501",
+  "replaces": [
+    "relation/7531386"
+  ]
+}

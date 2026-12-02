@@ -1,0 +1,16 @@
+{
+  "id": "montreal-jacques-cartier-bridge",
+  "name": "Jacques Cartier Bridge",
+  "model": "montreal-jacques-cartier-bridge",
+  "place": "montreal",
+  "lng": -73.5376099,
+  "lat": 45.5221063,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 13,
+  "wikidata": "Q1094877",
+  "replaces": [
+    "way/1208000499",
+    "way/433285527"
+  ]
+}

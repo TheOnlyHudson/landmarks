@@ -1,0 +1,45 @@
+{
+  "id": "st-johns-cabot-tower",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "tower",
+  "tags": [
+    "tower",
+    "gothic-revival",
+    "historic",
+    "signal-station"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Cabot Tower 2.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Cabot_Tower_2.JPG",
+      "author": "Robthepiper",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Cabot Tower, north face, Signal Hill, St. John's, Newfoundland.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cabot_Tower,_north_face,_Signal_Hill,_St._John%27s,_Newfoundland.jpg",
+      "author": "Shhewitt",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "wikidata": "Q218501",
+  "file": "models/st-johns-cabot-tower.glb",
+  "source": "generators/st-johns-cabot-tower.ts"
+}

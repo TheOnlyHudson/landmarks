@@ -1,0 +1,63 @@
+{
+  "id": "tor-td-centre",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "skyscraper",
+    "office",
+    "modernist",
+    "mies-van-der-rohe",
+    "skyline"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Toronto Dominion Centre, January 26 2026 (cropped).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Toronto_Dominion_Centre,_January_26_2026_(cropped).jpg",
+      "author": "Dillan Payne",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Toronto-Dominion Centre, August 6 2026.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Toronto-Dominion_Centre,_August_6_2026.jpg",
+      "author": "Dillan Payne",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Toronto-Dominion Centre in Toronto 1973.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Toronto-Dominion_Centre_in_Toronto_1973.jpg",
+      "author": "Balthazar Korab",
+      "license": "Public domain"
+    },
+    {
+      "title": "Toronto-Dominion Centre - Paul Bica.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Toronto-Dominion_Centre_-_Paul_Bica.jpg",
+      "author": "paul (dex) bica",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Toronto Dominion Centre.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Toronto_Dominion_Centre.jpg",
+      "author": "Tim Brown",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "file": "models/tor-td-centre.glb",
+  "source": "generators/tor-td-centre.ts"
+}

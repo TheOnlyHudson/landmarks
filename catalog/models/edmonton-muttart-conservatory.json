@@ -1,0 +1,64 @@
+{
+  "id": "edmonton-muttart-conservatory",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "conservatory",
+    "pyramid",
+    "glass",
+    "botanical-garden"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Muttart Conservatory (40143p).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Muttart_Conservatory_(40143p).jpg",
+      "author": "Rhododendrites",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Muttart Conservatory pyramids.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Muttart_Conservatory_pyramids.jpg",
+      "author": "Sdkb",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Muttart Conservatories Edmonton Alberta Canada 01A.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Muttart_Conservatories_Edmonton_Alberta_Canada_01A.jpg",
+      "author": "WinterE229",
+      "license": "Public domain"
+    },
+    {
+      "title": "Muttart Conservatory (4510060842).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Muttart_Conservatory_(4510060842).jpg",
+      "author": "Mack Male",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Muttart Conservatory in a Storm.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Muttart_Conservatory_in_a_Storm.jpg",
+      "author": "Kurayba",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "detail": "models/edmonton-muttart-conservatory.detail.glb",
+  "detailZoom": 16,
+  "file": "models/edmonton-muttart-conservatory.glb",
+  "source": "generators/edmonton-muttart-conservatory.ts"
+}

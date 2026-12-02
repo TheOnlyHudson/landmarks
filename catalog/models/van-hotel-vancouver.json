@@ -1,0 +1,82 @@
+{
+  "id": "van-hotel-vancouver",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "chateauesque",
+    "historic",
+    "copper-roof"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Vancouver (BC, Canada), Hotel Vancouver -- 2022 -- 1924.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Hotel_Vancouver_--_2022_--_1924.jpg",
+      "author": "Dietmar Rabich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vancouver (BC, Canada), Art Gallery -- 2022 -- 1923.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Art_Gallery_--_2022_--_1923.jpg",
+      "author": "Dietmar Rabich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hotel Vancouver 01.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Hotel_Vancouver_01.JPG",
+      "author": "Xicotencatl",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hotel vanc 2007.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hotel_vanc_2007.jpg",
+      "author": "Ken Walker",
+      "license": "CC BY 2.5"
+    },
+    {
+      "title": "The Fairmont Hotel Vancouver (42914562450).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Fairmont_Hotel_Vancouver_(42914562450).jpg",
+      "author": "dronepicr",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "The Fairmont Hotel Vancouver, Canada (29787411187).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Fairmont_Hotel_Vancouver,_Canada_(29787411187).jpg",
+      "author": "dronepicr",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "The Fairmont Vancouver from Robson Square.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Fairmont_Vancouver_from_Robson_Square.jpg",
+      "author": "Jc1599",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Fairmont Hotel Vancouver light up with heart (49780148117).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Fairmont_Hotel_Vancouver_light_up_with_heart_(49780148117).jpg",
+      "author": "GoToVan",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "detail": "models/van-hotel-vancouver.detail.glb",
+  "detailZoom": 16,
+  "file": "models/van-hotel-vancouver.glb",
+  "source": "generators/van-hotel-vancouver.ts"
+}

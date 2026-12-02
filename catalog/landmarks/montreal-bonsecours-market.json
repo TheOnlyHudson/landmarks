@@ -1,0 +1,16 @@
+{
+  "id": "montreal-bonsecours-market",
+  "name": "Bonsecours Market",
+  "model": "montreal-bonsecours-market",
+  "place": "montreal",
+  "lng": -73.551509,
+  "lat": 45.508941,
+  "bearing": 108.4,
+  "elevation": 0,
+  "minzoom": 15,
+  "replaces": [
+    "way/87389029",
+    "way/207977352"
+  ],
+  "wikidata": "Q1629577"
+}

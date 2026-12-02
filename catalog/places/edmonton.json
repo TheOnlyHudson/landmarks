@@ -1,0 +1,7 @@
+{
+  "id": "edmonton",
+  "name": "Edmonton",
+  "kind": "city",
+  "parent": "canada",
+  "wikidata": "Q2096"
+}

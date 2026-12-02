@@ -6,13 +6,9 @@
   "tags": [
     "historic",
     "hotel",
-    "chateauesque",
-    "unesco"
+    "chateauesque"
   ],
   "reviewStatus": "unreviewed",
-  "detail": "models/quebec-chateau-frontenac.detail.glb",
-  "detailZoom": 16,
-  "wikidata": "Q745964",
   "credits": [
     {
       "name": "OnlyHudson",
@@ -28,56 +24,54 @@
       "url": "https://claude.ai/"
     }
   ],
+  "description": "Châteauesque railway hotel (1893–1924) on the cliff above Dufferin Terrace: orange-brick wings under steep green copper roofs and conical turrets round a central tower with a dark copper hipped roof.",
   "references": [
+    {
+      "title": "Quebec City skyline 10.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Quebec_City_skyline_10.jpg",
+      "author": "Hayden Soloviev",
+      "license": "CC-BY-4.0"
+    },
     {
       "title": "Château Frontenac01.jpg",
       "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac01.jpg",
       "author": "Bernard Gagnon",
-      "license": "CC BY-SA 3.0"
-    },
-    {
-      "title": "Château Frontenac 02.jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_02.jpg",
-      "author": "Bernard Gagnon",
-      "license": "CC BY-SA 4.0"
+      "license": "CC-BY-SA-3.0"
     },
     {
       "title": "Château Frontenac vu en avion.JPG",
       "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_vu_en_avion.JPG",
       "author": "Emilemv",
-      "license": "CC BY-SA 3.0"
+      "license": "CC-BY-SA-3.0"
     },
     {
-      "title": "Chateau Frontenac 2012.JPG",
-      "url": "https://commons.wikimedia.org/wiki/File:Chateau_Frontenac_2012.JPG",
-      "author": "Letartean",
-      "license": "CC BY 3.0"
+      "title": "Château Frontenac et Citadelle de Québec.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_et_Citadelle_de_Qu%C3%A9bec.JPG",
+      "author": "Emilemv",
+      "license": "CC-BY-SA-3.0"
     },
     {
-      "title": "Fairmont Le Château Frontenac - May 2019.jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Fairmont_Le_Ch%C3%A2teau_Frontenac_-_May_2019.jpg",
-      "author": "Maksim Sokolov",
-      "license": "CC BY-SA 4.0"
+      "title": "Château Frontenac, Québec, South view from Terasse Dufferin 20170414 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac,_Qu%C3%A9bec,_South_view_from_Terasse_Dufferin_20170414_1.jpg",
+      "author": "DXR",
+      "license": "CC-BY-SA-4.0"
     },
     {
-      "title": "Exterior of the Château Frontenac and Terrasse Dufferin.jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_Ch%C3%A2teau_Frontenac_and_Terrasse_Dufferin.jpg",
+      "title": "Château Frontenac, Quebec city, Canada.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac,_Quebec_city,_Canada.jpg",
       "author": "Wilfredor",
-      "license": "CC BY-SA 4.0"
+      "license": "CC0-1.0"
     },
     {
-      "title": "Château Frontenac seen from the lower town, Vieux-Québec.jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_seen_from_the_lower_town,_Vieux-Qu%C3%A9bec.jpg",
-      "author": "Wilfredor",
-      "license": "CC BY-SA 4.0"
-    },
-    {
-      "title": "Fairmont Le Chateau Frontenac (48281184251).jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Fairmont_Le_Chateau_Frontenac_(48281184251).jpg",
-      "author": "David Zhang",
-      "license": "CC BY-SA 2.0"
+      "title": "Fairmont Le Château Frontenac, Quebec 5.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Fairmont_Le_Ch%C3%A2teau_Frontenac,_Quebec_5.jpg",
+      "author": "Fabian Roudra Baroi",
+      "license": "CC-BY-SA-4.0"
     }
   ],
+  "wikidata": "Q745964",
+  "detail": "models/quebec-chateau-frontenac.detail.glb",
+  "detailZoom": 16,
   "file": "models/quebec-chateau-frontenac.glb",
   "source": "generators/quebec-chateau-frontenac.ts"
 }

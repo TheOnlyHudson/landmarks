@@ -1,0 +1,70 @@
+{
+  "id": "tor-fairmont-royal-york",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "chateauesque",
+    "historic",
+    "copper-roof"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Fairmont Royal York, Toronto, Southwest view 20170417 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Fairmont_Royal_York,_Toronto,_Southwest_view_20170417_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "The massive Fairmont Royal York seen from atop the CN tower (27798542122).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_massive_Fairmont_Royal_York_seen_from_atop_the_CN_tower_(27798542122).jpg",
+      "author": "shankar s.",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Fairmont Royal York from CIBC Square Park, May 13 2026 (01).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Fairmont_Royal_York_from_CIBC_Square_Park,_May_13_2026_(01).jpg",
+      "author": "Dillan Payne",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Fairmont Royal York Hotel, Toronto (27823283571).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Fairmont_Royal_York_Hotel,_Toronto_(27823283571).jpg",
+      "author": "shankar s.",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Fairmont-Royal-York.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Fairmont-Royal-York.JPG",
+      "author": "Gura",
+      "license": "CC BY-SA 1.0"
+    },
+    {
+      "title": "Fairmont Royal York Hotel.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Fairmont_Royal_York_Hotel.JPG",
+      "author": "Ibagli",
+      "license": "Public domain"
+    }
+  ],
+  "detail": "models/tor-fairmont-royal-york.detail.glb",
+  "detailZoom": 16,
+  "file": "models/tor-fairmont-royal-york.glb",
+  "source": "generators/tor-fairmont-royal-york.ts"
+}

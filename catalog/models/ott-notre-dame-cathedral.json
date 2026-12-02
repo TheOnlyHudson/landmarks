@@ -1,0 +1,64 @@
+{
+  "id": "ott-notre-dame-cathedral",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "church",
+    "cathedral",
+    "basilica",
+    "gothic-revival",
+    "historic"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Notre-Dame Cathedral Basilica - Ottawa 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Notre-Dame_Cathedral_Basilica_-_Ottawa_01.jpg",
+      "author": "Avramescu Marius",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Notre Dame Cathedral, Ottawa.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Notre_Dame_Cathedral,_Ottawa.JPG",
+      "author": "Tullia",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Notre Dame Cathedral, Sussex Dr, Ottawa (491715) (9447472019).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Notre_Dame_Cathedral,_Sussex_Dr,_Ottawa_(491715)_(9447472019).jpg",
+      "author": "Robert Linsdell",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Notre-Dame Ottawa, rear view.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Notre-Dame_Ottawa,_rear_view.jpg",
+      "author": "ΙΣΧΣΝΙΚΑ-888",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Notre-Dame Catherdral Basilica Ottawa by Louie Luo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Notre-Dame_Catherdral_Basilica_Ottawa_by_Louie_Luo.jpg",
+      "author": "Louie Luo",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "wikidata": "Q1051168",
+  "file": "models/ott-notre-dame-cathedral.glb",
+  "source": "generators/ott-notre-dame-cathedral.ts"
+}
