@@ -352,6 +352,10 @@ off draws through the model. List every way the model draws, including
 covered and tunnel stretches, and leave off spurs and sidings it doesn't
 draw (`service=siding`).
 
+Never list trees, benches or other point objects standing on a landmark's
+lawns. The map stands them on the model's `grass` and `path` surfaces
+instead; see "Map-painted materials" in [`STYLE.md`](../STYLE.md).
+
 ## Batch pull requests
 
 New models arrive in batches: one branch and one pull request per city or

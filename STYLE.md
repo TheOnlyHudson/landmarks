@@ -246,6 +246,45 @@ the parts that are really lit. It costs no material, and readers that don't
 know it ignore it. (Parchment also glows painted `window*` textures
 by their alpha, for older models; new models have no textures.)
 
+## Map-painted materials
+
+A landmark's planting and walkways should be the map's planting and
+walkways, so they match the park and the path beside them and follow the
+map's style, theme and season. Name them by role and the map paints them in
+its own colours; the model's colour is only what other readers draw, so give
+it a plausible one. Any name starting with the role and a hyphen counts
+(`foliage-hedge`), as for `window`.
+
+- **`foliage`**: leaves and planted masses: shrub beds, hedges, the crowns
+  of trees a model has to draw. Painted in the map's tree greens, with
+  patchy variation, and turned with the seasons.
+- **`bark`**: trunks and branches, in the map's bark.
+- **`grass`**: lawns and planted ground, in the map's grass. Objects stand
+  on it: see below.
+- **`path`**: walking surfaces that carry on from the map's own footways:
+  a footbridge's or a gangway's deck, a promenade over a structure. Painted
+  in the map's footway colour and drawn flat from above, so it meets the
+  path at its end without a seam. Objects stand on it too.
+- **`path-casing`**: the edges of such a walkway, its kerbs and deck sides,
+  in the colour the map draws a footbridge's casing.
+
+Only the faces that look up stay flat; sides and slopes are lit like the
+rest of the model.
+
+**Don't bake trees the map can draw.** Where OSM maps trees (`natural=tree`,
+`natural=tree_row`) or woods on a landmark's lawns, leave them out of the
+model: the map stands its own trees on the model's highest `grass` or `path`
+surface over each one, which is the only ground they have on a park built
+over water or a roof garden. Baked crowns would draw every tree twice and
+couldn't follow the map's style. The same goes for shrubs where OSM maps
+scrub, hedges or planting beds: model the ground they grow on (Little
+Island's planted mounds are hills in its `grass`) and let the map plant it.
+Draw `foliage` only for planting OSM doesn't map, never as a dome or blob
+standing in for it. Never list
+the trees in `replaces`. Objects never stand on `foliage`, `path-casing`
+or any other material, so a tree in a courtyard stays on the ground rather
+than climbing onto a roof over it.
+
 ## Animation (experimental)
 
 A few landmarks really move, and the Wonder Wheel turns. This is opt-in

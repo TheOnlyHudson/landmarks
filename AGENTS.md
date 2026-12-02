@@ -61,6 +61,19 @@ Anywhere else, read the file and follow it step by step. Ignore the
 - **Credit the author.** Ask who to credit as a model's creator and their
   GitHub username (or GitLab, Codeberg or Bitbucket username, or profile
   URL) unless the user has said. Never guess one.
+- **Screenshots in Parchment.** To see a model in the real map app
+  (`tools/app-shot.mjs`), use a Parchment dev or preview server, not
+  production: production's API refuses other origins. Sign in without the
+  email or passkey flow by running `bun run dev:sign-in` in Parchment's
+  `server/` on the machine that runs that server's local database (for a
+  preview, `bun --env-file=../.env.preview scripts/dev-sign-in.ts`). It
+  prints a session token. Pass it to `app-shot.mjs` as `SESSION_FILE`, or
+  set it as the `auth_session` cookie on the API host. Run it again with
+  `--revoke` when done. Never ask the user to copy a cookie from their
+  browser. To show a model before it is released, point the web app's
+  `VITE_LANDMARK_PREVIEW` at a JSON file
+  `{ "supersede": [ids], "files": {name: url}, "features": [GeoJSON points] }`
+  that carries the placement and the new GLBs.
 - Bun runs everything: `bun install` once, then `bun run validate` and
   `bun test` before handing back. Locally both check only the models your
   branch adds or changes (plus everything when `src/` or `test/` changed);
