@@ -11,9 +11,9 @@
  *
  * What makes it the Bienal: a very long, flat white box, 250 × 50 m; a dark
  * glazed ground floor set back behind a row of round columns, so the upper
- * floors float over it; the upper floors' long faces covered in white
- * brise-soleil (vertical louvres) in a frame, under a solid white top band;
- * solid white ends.
+ * floors float over it; the upper floors' long faces covered in grey
+ * brise-soleil of vertical fins in three storey bands, between solid
+ * white bands; plain white ends; an entrance slab on raking struts.
  *
  * Sources:
  * - Plan: OSM way/27030314 (height 22.409, source pmsp): a rectangle
@@ -22,14 +22,22 @@
  *   (p4, the struts and slab at the right).
  * - Height: OSM 22.4 m (pmsp), published.
  * - Section: p3 and p4: the ground floor is glazed about 3 m behind the
- *   column line, its glass about 6.5 m tall; the upper block's louvres run
- *   in two storey bands between a white bottom band and a white top band
- *   about 2.4 m deep (heights read from the photos, estimated).
+ *   column line, its glass about 6.5 m tall with mullions about 2.5 m
+ *   apart and a transom (p1, p6); the upper block's louvres run in three
+ *   storey bands (p1, p3) parted by thin white floor lines, between a white
+ *   bottom band about 1.5 m deep and a thin white top band (heights read
+ *   from the photos, estimated). The first model drew two bands.
  * - Columns: 10 m apart along both long faces (the bay rhythm in p3 and p4;
- *   estimated), drawn as plain round columns.
- * - Louvres: drawn as a broad slate band per 5 m bay and storey, with pale
- *   frame lines between, which is how the louvred face reads from far off
- *   (p2); the slats themselves are too fine to draw.
+ *   estimated), round, about 1.1 m across, painted grey today (p1).
+ * - Louvres: vertical fins (p1, p4) set in 5 m panels: drawn as a grey
+ *   metal panel per bay and band with white fin strips every 1.25 m
+ *   running through the three bands; the fins themselves are thinner and
+ *   denser. The 1950s fins (p4) were set at varying angles in a
+ *   patchwork; today's (p1, p3) read evenly grey, as drawn.
+ * - End walls: p1 shows an end plain white; the first model's window band
+ *   on the ends had no evidence and is gone.
+ * - Entrance canopy: p4 — a long slab lower than the soffit, carried near
+ *   its tip on V-shaped pairs of raking struts.
  *
  * Photos (Wikimedia Commons, all evidence):
  *   p1 "Detalhe do Pavilhão Ciccillo Matarazzo.JPG" — Ana Carolina Terzian, CC BY-SA 4.0
@@ -38,16 +46,17 @@
  *   p4 "Werner Haberkorn - Vista pontual do Palácio das Indústrias. no Parque do Ibirapuera. São Paulo-SP.jpg"
  *      — Werner Haberkorn / Fotolabor / Museu Paulista, public domain (1950s)
  *   p5 "Pavilhão da Bienal (Parque Ibirapuera), São Paulo, SP, Brasil. (32837397201).jpg" — paulisson miura, CC BY 2.0
+ *   p6 "Hall do Pavilhão da Bienal de São Paulo.jpg" — Luisa Panza, CC BY-SA 4.0 (the glazing and columns from inside)
  *
  * Estimated: storey heights, the column spacing and size, the entrance
  * canopy's height and struts. Left out: the Marquise (relation/2738162),
  * which meets the building's south-west corner; the ramps and the curved
- * mezzanines inside; the windows on the end walls, drawn as one band.
+ * mezzanines inside, which no outside photo shows through the glass.
  */
 import { Part, writeGlb, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
 
-const white = new Part(), glass = new Part(), louvre = new Part(), trim = new Part(), roof = new Part()
+const column = new Part(), white = new Part(), glass = new Part(), louvre = new Part(), trim = new Part(), roof = new Part()
 
 const X0 = -26.0, X1 = 23.9, Y0 = -124.9, Y1 = 127.0 // the upper block (OSM)
 const H = 22.4
@@ -73,16 +82,17 @@ box(X0, X1, Y0, Y1, H - 0.6, H, trim, roof)
 // a lower roof inset, so the parapet reads
 roof.quad(P(X0 + 1.2, Y0 + 1.2, H + 0.02), P(X1 - 1.2, Y0 + 1.2, H + 0.02), P(X1 - 1.2, Y1 - 1.2, H + 0.02), P(X0 + 1.2, Y1 - 1.2, H + 0.02))
 
-// columns along both long faces, 10 m apart
+// columns along both long faces, 10 m apart (p3, p4): round, 1.1 m across,
+// painted grey today (p1)
 {
-  const r = 0.5, n = 8
+  const r = 0.55, n = 12
   const col = (cx: number, cy: number) => {
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * 2 * Math.PI, a1 = ((i + 1) / n) * 2 * Math.PI
       const p = (a: number, z: number): V3 => [cx + r * Math.cos(a), cy + r * Math.sin(a), z]
       const nn = (a: number): V3 => [Math.cos(a), Math.sin(a), 0]
-      white.tri(p(a0, 0), p(a1, 0), p(a1, Z_UP), undefined, undefined, undefined, [nn(a0), nn(a1), nn(a1)])
-      white.tri(p(a0, 0), p(a1, Z_UP), p(a0, Z_UP), undefined, undefined, undefined, [nn(a0), nn(a1), nn(a0)])
+      column.tri(p(a0, 0), p(a1, 0), p(a1, Z_UP), undefined, undefined, undefined, [nn(a0), nn(a1), nn(a1)])
+      column.tri(p(a0, 0), p(a1, Z_UP), p(a0, Z_UP), undefined, undefined, undefined, [nn(a0), nn(a1), nn(a0)])
     }
   }
   for (let y = Y0 + 6; y < Y1 - 4; y += 10) {
@@ -91,51 +101,78 @@ roof.quad(P(X0 + 1.2, Y0 + 1.2, H + 0.02), P(X1 - 1.2, Y0 + 1.2, H + 0.02), P(X1
   }
 }
 
-// louvre bands on the long faces: two storey bands, a panel per 5 m bay,
-// pale frame lines between, wider piers every 10 m
+// the ground floor's glazing: pale mullions every 2.5 m and a transom (p3)
 {
-  const bands: [number, number][] = [[8.2, 13.6], [14.4, 19.6]]
-  const off = 0.05
-  for (const [face, x] of [[-1, X0 - off], [1, X1 + off]] as [number, number][]) {
-    for (const [z0, z1] of bands) {
-      for (let y = Y0 + 1.5; y < Y1 - 1.5 - 0.1; y += 5) {
-        const ya = y + 0.25, yb = Math.min(y + 5, Y1 - 1.5) - 0.25
-        if (face < 0) louvre.quad(P(x, yb, z0), P(x, ya, z0), P(x, ya, z1), P(x, yb, z1))
-        else louvre.quad(P(x, ya, z0), P(x, yb, z0), P(x, yb, z1), P(x, ya, z1))
-      }
-    }
-  }
-  // the end walls: one ribbon of windows high up, as in p2
-  for (const [face, y] of [[-1, Y0 - off], [1, Y1 + off]] as [number, number][]) {
-    const xa = X0 + 4, xb = X1 - 4, z0 = 15.2, z1 = 18.2
-    if (face < 0) glass.quad(P(xa, y, z0), P(xb, y, z0), P(xb, y, z1), P(xa, y, z1))
-    else glass.quad(P(xb, y, z0), P(xa, y, z0), P(xa, y, z1), P(xb, y, z1))
+  for (const [face, x] of [[-1, X0 + SET - 0.04], [1, X1 - SET + 0.04]] as [number, number][]) {
+    const bar = (ya: number, yb: number, z0: number, z1: number) =>
+      face < 0 ? trim.quad(P(x, yb, z0), P(x, ya, z0), P(x, ya, z1), P(x, yb, z1)) : trim.quad(P(x, ya, z0), P(x, yb, z0), P(x, yb, z1), P(x, ya, z1))
+    for (let y = Y0 + SET + 2.5; y < Y1 - SET - 1; y += 2.5) bar(y - 0.09, y + 0.09, 0, Z_UP)
+    bar(Y0 + SET, Y1 - SET, 2.9, 3.1)
   }
 }
 
-// the entrance canopy out of the south-east face, on two raking struts
+// The upper floors' long faces (p1, p3, p4): three storey bands of
+// brise-soleil between a white bottom band (6.5–8.0 m) and a white top
+// band, the bands parted by white floor lines. Each band is a run of 5 m
+// panels of vertical fins: drawn as a slate panel per bay and band, the
+// fins over them as white strips every 1.25 m through the three bands, which is how the face reads
+// from across the park, grey with a fine vertical grain.
+{
+  const bands: [number, number][] = [[8.0, 12.2], [12.5, 16.7], [17.0, 21.2]]
+  const off = 0.05, fin = 0.15
+  for (const [face, x] of [[-1, X0], [1, X1]] as [number, number][]) {
+    const q = (ya: number, yb: number, z0: number, z1: number, d: number, part: Part) => {
+      const xx = x + face * d
+      if (face < 0) part.quad(P(xx, yb, z0), P(xx, ya, z0), P(xx, ya, z1), P(xx, yb, z1))
+      else part.quad(P(xx, ya, z0), P(xx, yb, z0), P(xx, yb, z1), P(xx, ya, z1))
+    }
+    for (let y = Y0 + 1.0; y < Y1 - 1.0 - 0.1; y += 5) {
+      const ya = y + 0.12, yb = Math.min(y + 5, Y1 - 1.0) - 0.12
+      for (const [z0, z1] of bands) q(ya, yb, z0, z1, off, louvre)
+      {
+        const z0 = bands[0][0], z1 = bands[2][1]
+        // the fins: thin white strips through all three bands, their edges turned back to the panels
+        for (let f = 1; f < 4; f++) {
+          const yf = ya + ((yb - ya) * f) / 4
+          q(yf - 0.08, yf + 0.08, z0, z1, off + fin, white)
+          // the fin's two sides, facing along the building
+          const xa = x + face * off, xb = x + face * (off + fin)
+          for (const [yy, dir] of [[yf - 0.08, -1], [yf + 0.08, 1]] as [number, number][]) {
+            const a = P(xa, yy, z0), b = P(xb, yy, z0), c = P(xb, yy, z1), d = P(xa, yy, z1)
+            if (dir * face < 0) white.quad(a, b, c, d)
+            else white.quad(b, a, d, c)
+          }
+        }
+      }
+    }
+  }
+  // the end walls are plain white (p1)
+}
+
+// The entrance canopy out of the south-east face (p4): a long slab about
+// 5 m up, lower than the upper block's soffit, carried near its tip on a
+// V of two raking struts each side, which meet at the ground.
 {
   const xa = X1, xb = 53.2, ya = -44.9, yb = -33.5, z0 = 5.0, z1 = 5.8
   box(xa, xb, ya, yb, z0, z1, white, roof)
-  for (const y of [ya + 2, yb - 2]) {
-    // a strut from the ground near the canopy's tip up to its underside
-    const s0: V3[] = [P(xb - 9, y - 0.35, 0), P(xb - 8.2, y - 0.35, 0), P(xb - 8.2, y + 0.35, 0), P(xb - 9, y + 0.35, 0)]
-    const s1: V3[] = [P(xb - 2.2, y - 0.35, z0), P(xb - 1.4, y - 0.35, z0), P(xb - 1.4, y + 0.35, z0), P(xb - 2.2, y + 0.35, z0)]
-    white.sweep([s0, s1])
+  for (const y of [ya + 1.2, yb - 1.2]) {
+    const foot = xb - 8
+    for (const top of [xb - 15, xb - 1.5]) {
+      const s0: V3[] = [P(foot - 0.4, y - 0.35, 0), P(foot + 0.4, y - 0.35, 0), P(foot + 0.4, y + 0.35, 0), P(foot - 0.4, y + 0.35, 0)]
+      const s1: V3[] = [P(top - 0.4, y - 0.35, z0), P(top + 0.4, y - 0.35, z0), P(top + 0.4, y + 0.35, z0), P(top - 0.4, y + 0.35, z0)]
+      white.sweep([s0, s1])
+    }
   }
 }
 
 const parts = [
   { part: white, material: finish('bienal-white', 0xeeece6) },
   { part: glass, material: PALETTE.window },
-  { part: louvre, material: windowLouvre() },
+  { part: louvre, material: finish('bienal-louvre', 0xb4bac0, 0.6) }, // grey metal fins, unlit at night (p1, p3)
+  { part: column, material: finish('bienal-column', 0x7f8a94) },
   { part: trim, material: PALETTE.trim },
   { part: roof, material: finish('bienal-roof', 0xd3d2cd) }, // the roof is pale concrete in p2
 ]
-function windowLouvre() {
-  // the louvred face reads as a grey band with light slats: a light slate
-  return { name: 'window-2', color: 0x8c9aa5, roughness: 0.6 }
-}
 const triangles = parts.reduce((n, { part }) => n + part.triangles, 0)
 if (triangles > 5000) throw new Error(`Triangle budget exceeded: ${triangles}`)
 const glb = writeGlb('Pavilhão da Bienal', parts, {
