@@ -1,0 +1,68 @@
+{
+  "id": "montreal-1000-de-la-gauchetiere",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "skyscraper",
+    "office",
+    "postmodern"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Montréal's tallest roof, 205 m (1992): a granite and blue-green glass shaft with notched corners and half-round bays under a copper-edged glass crown that reads as a steep gable end-on.",
+  "references": [
+    {
+      "title": "1000 de la Gauchetière Vue Aérienne.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:1000_de_la_Gauchetière_Vue_Aérienne.jpg",
+      "author": "CanadianPhotographer",
+      "license": "CC0-1.0"
+    },
+    {
+      "title": "1000 de La Gauchetière.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:1000_de_La_Gauchetière.jpg",
+      "author": "Hayden Soloviev",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "title": "1000 de la Gauchetière, Montreal, Quebec (29773573330).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:1000_de_la_Gauchetière,_Montreal,_Quebec_(29773573330).jpg",
+      "author": "Ken Lund",
+      "license": "CC-BY-SA-2.0"
+    },
+    {
+      "title": "Edifice 1000 de La Gauchetiere Montreal 05.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edifice_1000_de_La_Gauchetiere_Montreal_05.jpg",
+      "author": "Jeangagnon",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "1000 de la Gauchetière and Château Champlain.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:1000_de_la_Gauchetière_and_Château_Champlain.jpg",
+      "author": "Daniel Case",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "1000, rue de La Gauchetière (2017) photo 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:1000,_rue_de_La_Gauchetière_(2017)_photo_01.jpg",
+      "author": "Pierre5018",
+      "license": "CC-BY-SA-4.0"
+    }
+  ],
+  "file": "models/montreal-1000-de-la-gauchetiere.glb",
+  "source": "generators/montreal-1000-de-la-gauchetiere.ts"
+}

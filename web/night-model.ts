@@ -1,3 +1,4 @@
+import type { ModelViewerElement } from '@google/model-viewer'
 import { parseGlb, writeGlb } from '../src/glb'
 
 const linear = (hex: string) => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2)
@@ -13,6 +14,11 @@ export function nightColor(base: number[], name: string, flood: number, light = 
     const lit = v * floodColor[i] * light
     return Math.min(1, Math.max(0, glow?.[i] ?? dim + (lit - dim) * f) + (emissive[i] ?? 0))
   })
+}
+/** Light a preview for a day model, or for one `nightGlb` has already lit. */
+export function lightPreview(viewer: ModelViewerElement, night: boolean) {
+  viewer.exposure = night ? 1 : 1.1
+  viewer.shadowIntensity = night ? 0 : 1
 }
 /** A transient unlit, vertex-lit GLB for both renderers. Original geometry,
  * animation, UVs and textures stay intact; original downloads never change. */

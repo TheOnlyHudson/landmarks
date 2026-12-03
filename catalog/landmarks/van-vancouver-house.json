@@ -1,0 +1,16 @@
+{
+  "id": "van-vancouver-house",
+  "name": "Vancouver House",
+  "model": "van-vancouver-house",
+  "place": "vancouver",
+  "wikidata": "Q55636956",
+  "lng": -123.1308775,
+  "lat": 49.2748951,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 13,
+  "replaces": [
+    "way/742009401",
+    "way/1092241825"
+  ]
+}

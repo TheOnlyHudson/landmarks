@@ -1,0 +1,72 @@
+{
+  "id": "vienna-schonbrunn-palace",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "palace",
+    "baroque",
+    "museum",
+    "unesco-world-heritage"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/vienna-schonbrunn-palace.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q131330",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Schloss Schönbrunn Wien 2014.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Schloss_Sch%C3%B6nbrunn_Wien_2014.jpg",
+      "author": "Thomas Wolf, www.foto-tw.de",
+      "license": "CC BY-SA 3.0 de"
+    },
+    {
+      "title": "Partie centrale façade château Schönbrunn côté Jardins lumière soir hiver.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Partie_centrale_fa%C3%A7ade_ch%C3%A2teau_Sch%C3%B6nbrunn_c%C3%B4t%C3%A9_Jardins_lumi%C3%A8re_soir_hiver.jpg",
+      "author": "Jebulon",
+      "license": "CC0"
+    },
+    {
+      "title": "Wien, Schloss Schönbrunn, Gartenseite (1).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Wien%2C_Schloss_Sch%C3%B6nbrunn%2C_Gartenseite_%281%29.jpg",
+      "author": "Dguendel",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Schönbrunn von der Gartenseite.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Sch%C3%B6nbrunn_von_der_Gartenseite.JPG",
+      "author": "Klarethe",
+      "license": "CC BY-SA 3.0 at"
+    },
+    {
+      "title": "Façade nord château Schönbrunn Vienna.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_nord_ch%C3%A2teau_Sch%C3%B6nbrunn_Vienna.jpg",
+      "author": "Jebulon",
+      "license": "CC0"
+    },
+    {
+      "title": "L03 032 Schloss Schönbrunn, Ehrenhof.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:L03_032_Schloss_Sch%C3%B6nbrunn%2C_Ehrenhof.jpg",
+      "author": "Falk2",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/vienna-schonbrunn-palace.glb",
+  "source": "generators/vienna-schonbrunn-palace.ts"
+}

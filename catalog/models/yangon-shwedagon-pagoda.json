@@ -1,0 +1,72 @@
+{
+  "id": "yangon-shwedagon-pagoda",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "stupa",
+    "buddhist",
+    "pagoda"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/yangon-shwedagon-pagoda.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q464535",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "20160813 Shwedagon Pagoda 9949 DxO.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20160813_Shwedagon_Pagoda_9949_DxO.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Shwedugan Paya from Kandawgyi lake (8437657900).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shwedugan_Paya_from_Kandawgyi_lake_(8437657900).jpg",
+      "author": "Francisco Anzola",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "2016 Rangun, Pagoda Szwedagon (023).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:2016_Rangun,_Pagoda_Szwedagon_(023).jpg",
+      "author": "Marcin Konsek",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "2016 Rangun, Pagoda Szwedagon (042).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:2016_Rangun,_Pagoda_Szwedagon_(042).jpg",
+      "author": "Marcin Konsek",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "2016 Rangun, Pagoda Szwedagon (071).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:2016_Rangun,_Pagoda_Szwedagon_(071).jpg",
+      "author": "Marcin Konsek",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Shwedagon Pagoda, Golden stupa 2, Yangon, Myanmar.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shwedagon_Pagoda,_Golden_stupa_2,_Yangon,_Myanmar.jpg",
+      "author": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "file": "models/yangon-shwedagon-pagoda.glb",
+  "source": "generators/yangon-shwedagon-pagoda.ts"
+}

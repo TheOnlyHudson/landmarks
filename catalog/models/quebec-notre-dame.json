@@ -1,0 +1,52 @@
+{
+  "id": "quebec-notre-dame",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "church",
+    "cathedral",
+    "neoclassical"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "The cathedral of Quebec, rebuilt after 1759: a neoclassical front of 1843 between a squat north tower and the south tower with its belfry, bell dome and open lanterns.",
+  "references": [
+    {
+      "title": "Basilique-cathédrale Notre-Dame de Québec, sept. 2016.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique-cath%C3%A9drale_Notre-Dame_de_Qu%C3%A9bec,_sept._2016.jpg",
+      "author": "Judicieux",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Notre-Dame de Quebec Basilica-Cathedral at sunset.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Quebec_Basilica-Cathedral_at_sunset.jpg",
+      "author": "Wilfredor",
+      "license": "CC0-1.0"
+    },
+    {
+      "title": "Basilique-cathédrale de Notre-Dame-de-Québec, Québec - façade, vue d'ensemble 11-d.na.rel-71-3328.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique-cath%C3%A9drale_de_Notre-Dame-de-Qu%C3%A9bec,_Qu%C3%A9bec_-_fa%C3%A7ade,_vue_d%27ensemble_11-d.na.rel-71-3328.jpg",
+      "author": "Porter, John R.",
+      "license": "CC-BY-SA-4.0"
+    }
+  ],
+  "wikidata": "Q2002465",
+  "file": "models/quebec-notre-dame.glb",
+  "source": "generators/quebec-notre-dame.ts"
+}

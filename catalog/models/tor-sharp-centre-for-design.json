@@ -1,0 +1,67 @@
+{
+  "id": "tor-sharp-centre-for-design",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "university",
+    "contemporary",
+    "deconstructivism"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Sharp Centre for Design August 2017 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sharp_Centre_for_Design_August_2017_01.jpg",
+      "author": "Arild Vågen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "OCAD University - Toronto (26470705138).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:OCAD_University_-_Toronto_(26470705138).jpg",
+      "author": "Mark",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Sharp Centre for Design, Toronto (4826996718).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sharp_Centre_for_Design,_Toronto_(4826996718).jpg",
+      "author": "John Mason",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Sharp Center for Design with CN Tower (9162211250).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sharp_Center_for_Design_with_CN_Tower_(9162211250).jpg",
+      "author": "Richie Diesterheft",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Sharp Centre for Design.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sharp_Centre_for_Design.jpg",
+      "author": "Shawn M. Kent",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Toronto - ON - Ontario College of Art & Design V1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Toronto_-_ON_-_Ontario_College_of_Art_&_Design_V1.jpg",
+      "author": "Taxiarchos228",
+      "license": "CC BY 3.0"
+    }
+  ],
+  "file": "models/tor-sharp-centre-for-design.glb",
+  "source": "generators/tor-sharp-centre-for-design.ts"
+}

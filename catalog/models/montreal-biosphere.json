@@ -1,0 +1,70 @@
+{
+  "id": "montreal-biosphere",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "museum",
+    "geodesic-dome",
+    "expo-67"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Buckminster Fuller's 76 m geodesic sphere, the United States pavilion of Expo 67: an open double-layer steel lattice, triangles outside and hexagons inside, round the museum's decks and towers.",
+  "references": [
+    {
+      "title": "Montréal Biosphere 2025.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Montréal_Biosphere_2025.jpg",
+      "author": "JustYou80",
+      "license": "CC0-1.0"
+    },
+    {
+      "title": "201708 Biosphere Montreal 24.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:201708_Biosphere_Montreal_24.jpg",
+      "author": "Ziko",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Biosphère @ Montréal (29906137013).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Biosphère_@_Montréal_(29906137013).jpg",
+      "author": "Guilhem Vellut",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Montreal Biosphere, Le Moyne Channel, St Lawrence River.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Montreal_Biosphere,_Le_Moyne_Channel,_St_Lawrence_River.jpg",
+      "author": "Maela Ohana",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Biosphère de Montréal en juillet 2011.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Biosphère_de_Montréal_en_juillet_2011.jpg",
+      "author": "Idej Elixe",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "The Biosphere and Montreal 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Biosphere_and_Montreal_2.jpg",
+      "author": "Hayden Soloviev",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "detail": "models/montreal-biosphere.detail.glb",
+  "detailZoom": 16,
+  "file": "models/montreal-biosphere.glb",
+  "source": "generators/montreal-biosphere.ts"
+}

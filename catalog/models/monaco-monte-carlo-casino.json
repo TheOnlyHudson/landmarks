@@ -1,0 +1,96 @@
+{
+  "id": "monaco-monte-carlo-casino",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "casino",
+    "opera-house",
+    "beaux-arts",
+    "tourist-attraction"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/monaco-monte-carlo-casino.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q1779905",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Monte Carlo Casino Monaco.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Monte_Carlo_Casino_Monaco.jpg",
+      "author": "Amin",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "2024-09-22 Casino de Monte Carlo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:2024-09-22_Casino_de_Monte_Carlo.jpg",
+      "author": "Alexkom000",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "MONACO, CASINO OF MONTE-CARLO, JULY 2013. - panoramio (1).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:MONACO,_CASINO_OF_MONTE-CARLO,_JULY_2013._-_panoramio_(1).jpg",
+      "author": "otterboris",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Casino de Montecarlo, Mónaco, 2016-06-23, DD 04.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Casino_de_Montecarlo,_Mónaco,_2016-06-23,_DD_04.jpg",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Casino de Montecarlo, Mónaco, 2016-06-23, DD 06.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Casino_de_Montecarlo,_Mónaco,_2016-06-23,_DD_06.jpg",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Le casino de Monte-Carlo.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Le_casino_de_Monte-Carlo.JPG",
+      "author": "Fruitpunchline",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Monte Carlo Casino, 2015.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Monte_Carlo_Casino,_2015.jpg",
+      "author": "Preslitsky",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "2016 Casino de Monte Carlo 10.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:2016_Casino_de_Monte_Carlo_10.jpg",
+      "author": "Jordiferrer",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Monte-Carlo, Opera (back or sea side of Casino) at night - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Monte-Carlo,_Opera_(back_or_sea_side_of_Casino)_at_night_-_panoramio.jpg",
+      "author": "Santiago Puig Vilado",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Casino Monte-Carlo back.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Casino_Monte-Carlo_back.jpg",
+      "author": "Tangopaso",
+      "license": "Public domain"
+    }
+  ],
+  "file": "models/monaco-monte-carlo-casino.glb",
+  "source": "generators/monaco-monte-carlo-casino.ts"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "bangkok-wat-arun",
+  "name": "Wat Arun",
+  "model": "bangkok-wat-arun",
+  "place": "bangkok",
+  "lng": 100.4889051,
+  "lat": 13.743698,
+  "bearing": 342,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q724970",
+  "replaces": [
+    "way/23482275",
+    "way/1020893594",
+    "way/1148151950",
+    "way/1148151951",
+    "way/1148151952",
+    "way/1148151953",
+    "way/1148151954",
+    "way/1148151955",
+    "way/1148151956",
+    "way/1148151957"
+  ]
+}

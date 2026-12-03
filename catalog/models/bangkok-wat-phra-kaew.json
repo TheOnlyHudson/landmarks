@@ -1,0 +1,59 @@
+{
+  "id": "bangkok-wat-phra-kaew",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "temple",
+    "buddhist"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/bangkok-wat-phra-kaew.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q1045876",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "The Three Chedis, Wat Phra Kaew.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Three_Chedis,_Wat_Phra_Kaew.jpg",
+      "author": "Supanut Arunoprayote",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Temple of the Emerald Buddha.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_the_Emerald_Buddha.jpg",
+      "author": "Nawit science",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Pano view of Wat Phra Kaew (II).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Pano_view_of_Wat_Phra_Kaew_(II).jpg",
+      "author": "Supanut Arunoprayote",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Wat Phra Kaew (Bangkok).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Kaew_(Bangkok).jpg",
+      "author": "AramilFeraxa",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/bangkok-wat-phra-kaew.glb",
+  "source": "generators/bangkok-wat-phra-kaew.ts"
+}

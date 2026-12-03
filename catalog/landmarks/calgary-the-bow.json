@@ -1,0 +1,17 @@
+{
+  "id": "calgary-the-bow",
+  "name": "The Bow",
+  "model": "calgary-the-bow",
+  "place": "calgary",
+  "wikidata": "Q1229086",
+  "lng": -114.0618744,
+  "lat": 51.0479112,
+  "bearing": 27.5,
+  "elevation": 0,
+  "minzoom": 13,
+  "replaces": [
+    "way/127741499",
+    "way/1518771027",
+    "way/1518771028"
+  ]
+}

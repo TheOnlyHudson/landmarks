@@ -1,0 +1,78 @@
+{
+  "id": "haifa-shrine-of-the-bab",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "religious",
+    "shrine",
+    "bahai",
+    "dome",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/haifa-shrine-of-the-bab.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q1462314",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Shrine of the Bab (highres).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shrine_of_the_Bab_(highres).jpg",
+      "author": "JalalV",
+      "license": "Public domain"
+    },
+    {
+      "title": "Shrine of the Báb, Haifa 2012.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shrine_of_the_B%C3%A1b,_Haifa_2012.jpg",
+      "author": "Lamor100",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Shrine of the Báb, Haifa.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shrine_of_the_B%C3%A1b,_Haifa.jpg",
+      "author": "Danny Lyulyev",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Shrine of The Bab.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shrine_of_The_Bab.jpg",
+      "author": "Ray in Manila",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Shrine of the Báb and Bahá'í Gardens 23.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Shrine_of_the_B%C3%A1b_and_Bah%C3%A1%27%C3%AD_Gardens_23.JPG",
+      "author": "Eviatar Bach",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Haifa Schrein des Báb Kuppel 2.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Haifa_Schrein_des_B%C3%A1b_Kuppel_2.JPG",
+      "author": "Zairon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bahai Garden in Haifa Israel.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bahai_Garden_in_Haifa_Israel.jpg",
+      "author": "Dani Lavi 0007",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/haifa-shrine-of-the-bab.glb",
+  "source": "generators/haifa-shrine-of-the-bab.ts"
+}

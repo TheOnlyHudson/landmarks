@@ -1,0 +1,15 @@
+{
+  "id": "dubai-atlantis-the-palm",
+  "name": "Atlantis The Palm",
+  "model": "dubai-atlantis-the-palm",
+  "place": "dubai",
+  "wikidata": "Q756690",
+  "lng": 55.1170827,
+  "lat": 25.1304576,
+  "bearing": 310,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/89790675"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "brasilia-national-congress",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "government",
+    "modernist",
+    "niemeyer",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/brasilia-national-congress.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q949699",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Brazilian National Congress.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brazilian_National_Congress.jpg",
+      "author": "Eurico Zimbres",
+      "license": "CC BY-SA 2.5"
+    },
+    {
+      "title": "Brasilia Eixo Monumental Nat Congress Ministries from TV Tower.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brasilia_Eixo_Monumental_Nat_Congress_Ministries_from_TV_Tower.jpg",
+      "author": "Cayambe",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Congresso Nacional, Brasília-DF, Brasil.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Congresso_Nacional,_Bras%C3%ADlia-DF,_Brasil.jpg",
+      "author": "Dária Baísa",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Congresso do Brasil.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Congresso_do_Brasil.jpg",
+      "author": "P - A - S",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Congreso Nacional, Brasília DF, 05 2006.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Congreso_Nacional,_Bras%C3%ADlia_DF,_05_2006.JPG",
+      "author": "Mario Roberto Durán Ortiz",
+      "license": "Public domain"
+    },
+    {
+      "title": "Brasilia Congresso Nacional 05 2007 221.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brasilia_Congresso_Nacional_05_2007_221.jpg",
+      "author": "Mario Roberto Durán Ortiz",
+      "license": "Public domain"
+    },
+    {
+      "title": "Palácio do Congresso Nacional visto do Anexo IV.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Pal%C3%A1cio_do_Congresso_Nacional_visto_do_Anexo_IV.jpg",
+      "author": "Juliana Werneck",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Congresso Nacional Brasil.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Congresso_Nacional_Brasil.jpg",
+      "author": "Leandro Ciuffo",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "file": "models/brasilia-national-congress.glb",
+  "source": "generators/brasilia-national-congress.ts"
+}

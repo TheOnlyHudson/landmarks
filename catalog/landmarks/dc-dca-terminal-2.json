@@ -1,0 +1,19 @@
+{
+  "id": "dc-dca-terminal-2",
+  "name": "Ronald Reagan Washington National Airport Terminal 2",
+  "model": "dc-dca-terminal-2",
+  "lng": -77.0430176,
+  "lat": 38.85426,
+  "bearing": 342,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q676576",
+  "replaces": [
+    "way/55970519",
+    "way/55970523",
+    "way/472272250",
+    "way/1112289868",
+    "way/1112289869"
+  ],
+  "place": "washington-area"
+}

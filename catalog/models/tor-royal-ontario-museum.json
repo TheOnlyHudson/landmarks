@@ -1,0 +1,70 @@
+{
+  "id": "tor-royal-ontario-museum",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "museum",
+    "deconstructivism",
+    "historic",
+    "romanesque-revival"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Royal Ontario Museum in Fall 2021.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Ontario_Museum_in_Fall_2021.jpg",
+      "author": "Maksim Sokolov (Maxergon)",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Royal Ontario Museum (August 2017).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Ontario_Museum_(August_2017).jpg",
+      "author": "Stark566",
+      "license": "CC0"
+    },
+    {
+      "title": "Exterior of the Michael Lee-Chin Crystal, September 2008.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_Michael_Lee-Chin_Crystal,_September_2008.jpg",
+      "author": "Wladyslaw (Disk.)",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Weston (east) entrance ROM 2023 jeh.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Weston_(east)_entrance_ROM_2023_jeh.jpg",
+      "author": "Jim.henderson",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "ROMCrystal3.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:ROMCrystal3.jpg",
+      "author": "Raysonho @ Open Grid Scheduler / Grid Engine",
+      "license": "CC0"
+    },
+    {
+      "title": "Royal Ontario Museum from bloor st.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Ontario_Museum_from_bloor_st.jpg",
+      "author": "Shanmeichen",
+      "license": "CC0"
+    }
+  ],
+  "detail": "models/tor-royal-ontario-museum.detail.glb",
+  "detailZoom": 16,
+  "file": "models/tor-royal-ontario-museum.glb",
+  "source": "generators/tor-royal-ontario-museum.ts"
+}

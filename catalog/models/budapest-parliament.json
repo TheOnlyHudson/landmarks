@@ -1,0 +1,71 @@
+{
+  "id": "budapest-parliament",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "government",
+    "parliament",
+    "gothic-revival"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/budapest-parliament.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q11819",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Budapest-Parliament-0001.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Budapest-Parliament-0001.jpg",
+      "author": "Godot13 (derivative by M)",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hungarian Parliament Building 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hungarian_Parliament_Building_1.jpg",
+      "author": "kallerna",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Az Országház a Duna felől, fentről fényképezve.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Az_Orsz%C3%A1gh%C3%A1z_a_Duna_fel%C5%91l%2C_fentr%C5%91l_f%C3%A9nyk%C3%A9pezve.jpg",
+      "author": "Civertan",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Az Országház kupolája a magasból.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Az_Orsz%C3%A1gh%C3%A1z_kupol%C3%A1ja_a_magasb%C3%B3l.jpg",
+      "author": "Civertan",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "East façade of the Hungarian Parliament Building (Országház) during the changing of the guards.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:East_fa%C3%A7ade_of_the_Hungarian_Parliament_Building_%28Orsz%C3%A1gh%C3%A1z%29_during_the_changing_of_the_guards.jpg",
+      "author": "Jules Verne Times Two",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Budapest Parlament 2015.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Budapest_Parlament_2015.JPG",
+      "author": "Julian Nyča",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/budapest-parliament.glb",
+  "source": "generators/budapest-parliament.ts"
+}

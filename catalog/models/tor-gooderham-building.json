@@ -1,0 +1,73 @@
+{
+  "id": "tor-gooderham-building",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "flatiron",
+    "gothic-revival"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Gooderham Building, Toronto, East view 20170417 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Gooderham_Building,_Toronto,_East_view_20170417_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Gooderham Building August 2017 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Gooderham_Building_August_2017_01.jpg",
+      "author": "Arild Vågen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Gooderham Building August 2017 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Gooderham_Building_August_2017_02.jpg",
+      "author": "Arild Vågen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Gooderham Building 2011.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Gooderham_Building_2011.jpg",
+      "author": "Sebastian Kasten",
+      "license": "CC BY-SA 2.5"
+    },
+    {
+      "title": "Gooderham Building backside 2023.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Gooderham_Building_backside_2023.jpg",
+      "author": "Canmenwalker",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Gooderham Building Mural - Toronto (40148977182).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Gooderham_Building_Mural_-_Toronto_(40148977182).jpg",
+      "author": "Mark",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "GooderhamNight.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:GooderhamNight.jpg",
+      "author": "Kim Kaye Rocamora",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/tor-gooderham-building.glb",
+  "source": "generators/tor-gooderham-building.ts"
+}

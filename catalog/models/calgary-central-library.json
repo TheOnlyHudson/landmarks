@@ -1,0 +1,58 @@
+{
+  "id": "calgary-central-library",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "library",
+    "snohetta",
+    "contemporary",
+    "public-building"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "detail": "models/calgary-central-library.detail.glb",
+  "detailZoom": 16,
+  "references": [
+    {
+      "title": "Central Library - Calgary Public Library.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Central_Library_-_Calgary_Public_Library.jpg",
+      "author": "Calgary Public Library",
+      "license": "CC0"
+    },
+    {
+      "title": "Calgary Central Library, Canada; October 2019.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Calgary_Central_Library,_Canada;_October_2019.jpg",
+      "author": "Bernard Spragg. NZ",
+      "license": "CC0"
+    },
+    {
+      "title": "Central Library, Calgary Alberta.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Central_Library,_Calgary_Alberta.jpg",
+      "author": "Swampeater9",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "20181109 Calgary Central Library with Ctrain.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20181109_Calgary_Central_Library_with_Ctrain.jpg",
+      "author": "Kelapstick",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/calgary-central-library.glb",
+  "source": "generators/calgary-central-library.ts"
+}

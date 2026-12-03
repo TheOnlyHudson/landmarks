@@ -1,0 +1,96 @@
+{
+  "id": "bran-castle",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "castle",
+    "medieval",
+    "museum",
+    "tourist-attraction"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/bran-castle.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q390275",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Bran Castle TB1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bran_Castle_TB1.jpg",
+      "author": "Todor Bozhinov",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bran Castle cloudy.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bran_Castle_cloudy.jpg",
+      "author": "Ryanjoejohnmccleary",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bran Castle (Toerzburg or Castelul Bran)-01ASD.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bran_Castle_(Toerzburg_or_Castelul_Bran)-01ASD.jpg",
+      "author": "Asurnipal",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bran Castle (Toerzburg or Castelul Bran)-04ASD.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bran_Castle_(Toerzburg_or_Castelul_Bran)-04ASD.jpg",
+      "author": "Asurnipal",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bran Castle (Toerzburg or Castelul Bran)-05ASD.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bran_Castle_(Toerzburg_or_Castelul_Bran)-05ASD.jpg",
+      "author": "Asurnipal",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bran Castle (28535731471).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bran_Castle_(28535731471).jpg",
+      "author": "Gary Todd",
+      "license": "CC0"
+    },
+    {
+      "title": "Exterior of Bran Castle-3.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Bran_Castle-3.jpg",
+      "author": "Yair-haklai",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bran Roumanie.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bran_Roumanie.jpg",
+      "author": "Myrabella",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Castelul Bran, sat Bran; comuna Bran.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Castelul_Bran,_sat_Bran;_comuna_Bran.jpg",
+      "author": "Prymasal",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bran castle courtyard round tower.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bran_castle_courtyard_round_tower.jpg",
+      "author": "Myrabella",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/bran-castle.glb",
+  "source": "generators/bran-castle.ts"
+}

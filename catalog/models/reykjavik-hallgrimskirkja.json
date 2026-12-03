@@ -1,0 +1,89 @@
+{
+  "id": "reykjavik-hallgrimskirkja",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "religious",
+    "church",
+    "modern",
+    "expressionist"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/reykjavik-hallgrimskirkja.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q271466",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Reykjavik Hallgrimskirkja.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Reykjavik_Hallgrimskirkja.jpg",
+      "author": "MartinPutz",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Hallgrimskirkja mai 2026.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hallgrimskirkja_mai_2026.jpg",
+      "author": "Steinninn",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Hallgrímskirkja Side.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hallgr%C3%ADmskirkja_Side.jpg",
+      "author": "Prosthetic Head",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Hallgrímskirkja 2018 HDR.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hallgr%C3%ADmskirkja_2018_HDR.jpg",
+      "author": "DimaXmarxist",
+      "license": "CC0"
+    },
+    {
+      "title": "Hallgrímskirkja, Reykjavík, Iceland, 20230506 1701 5375.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hallgr%C3%ADmskirkja,_Reykjav%C3%ADk,_Iceland,_20230506_1701_5375.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hallgrímskirkja in 2019.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hallgr%C3%ADmskirkja_in_2019.jpg",
+      "author": "Steve Jurvetson",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Hallgrimskirkja East Elevation HDR 01",
+      "url": "https://www.flickr.com/photos/20819258@N00/7077074915",
+      "author": "Jack Torcello",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Hallgrimskirkja",
+      "url": "https://www.flickr.com/photos/89056504@N00/450481383",
+      "author": "tristanf",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Hallgrímskirkja at night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hallgr%C3%ADmskirkja_at_night.jpg",
+      "author": "DomStapleton",
+      "license": "Public domain"
+    }
+  ],
+  "file": "models/reykjavik-hallgrimskirkja.glb",
+  "source": "generators/reykjavik-hallgrimskirkja.ts"
+}

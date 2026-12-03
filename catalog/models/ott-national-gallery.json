@@ -1,0 +1,71 @@
+{
+  "id": "ott-national-gallery",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "museum",
+    "art-gallery",
+    "postmodern",
+    "glass"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Musee des beaux-arts du Canada - 001.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Musee_des_beaux-arts_du_Canada_-_001.jpg",
+      "author": "Jeangagnon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Musee des beaux-arts du Canada - 003.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Musee_des_beaux-arts_du_Canada_-_003.jpg",
+      "author": "Jeangagnon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "National Gallery of Canada glass tower 2005.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:National_Gallery_of_Canada_glass_tower_2005.jpg",
+      "author": "GarrettRock",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Ottawa - ON - National Gallery of Canada.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_National_Gallery_of_Canada.jpg",
+      "author": "Wladyslaw",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "National Gallery of Canada, Ottawa.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:National_Gallery_of_Canada,_Ottawa.JPG",
+      "author": "Tullia",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "National gallery of canada night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:National_gallery_of_canada_night.jpg",
+      "author": "Dennis G. Jarvis",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "detail": "models/ott-national-gallery.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q1068063",
+  "file": "models/ott-national-gallery.glb",
+  "source": "generators/ott-national-gallery.ts"
+}

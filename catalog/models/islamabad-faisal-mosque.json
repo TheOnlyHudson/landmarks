@@ -1,0 +1,106 @@
+{
+  "id": "islamabad-faisal-mosque",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "religious",
+    "mosque",
+    "modern"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/islamabad-faisal-mosque.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q500983",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Faisal Mosque 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Faisal_Mosque_1.jpg",
+      "author": "Guilhem Vellut",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Ali Mujtaba WLM2015 FAISAL MOSQUE m 10.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ali_Mujtaba_WLM2015_FAISAL_MOSQUE_m_10.jpg",
+      "author": "Ali Mujtaba",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Faisal Maseet.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Faisal_Maseet.JPG",
+      "author": "Khalid Mahmood",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Faisal Mosque Front Sunset.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Faisal_Mosque_Front_Sunset.jpg",
+      "author": "Rao Umair Khan",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Faisal mashid, Islamabad.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Faisal_mashid,_Islamabad.jpg",
+      "author": "Moazam Azeem",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "National Faisal Mosque Islamabad.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:National_Faisal_Mosque_Islamabad.jpg",
+      "author": "Marsmux",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Faisal Mosque View.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Faisal_Mosque_View.jpg",
+      "author": "Gaffar777",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Top Aerial view of Faisal Mosque.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Top_Aerial_view_of_Faisal_Mosque.jpg",
+      "author": "Mhtoori",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aerial View of Faisal Mosque.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_Faisal_Mosque.jpg",
+      "author": "Mhtoori",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aerial view of Faisal Mosque complex.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Faisal_Mosque_complex.jpg",
+      "author": "M Umer Tahir",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Faisal Mosque - Bird's Eye View.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Faisal_Mosque_-_Bird%27s_Eye_View.jpg",
+      "author": "Ahmed Iftikhar Sarmad",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Faisal Mosque snuggled in the hills of Margalla.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Faisal_Mosque_snuggled_in_the_hills_of_Margalla.jpg",
+      "author": "Shoaib Zafar",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/islamabad-faisal-mosque.glb",
+  "source": "generators/islamabad-faisal-mosque.ts"
+}

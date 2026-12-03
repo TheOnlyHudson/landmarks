@@ -3,11 +3,8 @@ import type { GeoJSONSource } from 'maplibre-gl'
 import '@google/model-viewer'
 import type { ModelViewerElement } from '@google/model-viewer'
 import type { Asset } from '../src/release'
-import { nightGlb } from './night-model'
-import { applyMapTheme } from './theme'
-import { addTerrain, isTerrainSource, themeTerrain } from './terrain-style'
-import { LandmarkModels, replacementIds } from './map-models'
-import { BridgeDecks } from './bridge-decks'
+import { lightPreview, nightGlb } from './night-model'
+import { addLandmarkLayers, MAP_OPTIONS, setMapNight, setMapWorker, watchMap } from './landmark-map'
 import { matchesAsset, mapAssets } from './collection'
 import { renderCredit } from './credits'
 import type { Credit } from '../src/catalog'
@@ -33,7 +30,7 @@ const mobile = matchMedia('(max-width: 820px)')
 const base = new URL('./', window.location.href)
 // Release paths are rooted at the dataset, which may be hosted in a subdirectory.
 const assetUrl = (path: string) => new URL(path.replace(/^\//, ''), base).href
-maplibregl.setWorkerUrl(assetUrl(`maplibre-gl-worker.mjs?v=${maplibregl.getVersion()}`))
+setMapWorker(assetUrl)
 const stored = (key: string) => { try { return localStorage.getItem(key) } catch { return null } }
 const saveSetting = (key: string, value: string) => { try { localStorage.setItem(key, value) } catch {} }
 let dark = (stored('landmarks-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
@@ -46,8 +43,7 @@ let filtered: Asset[] = []
 let selected: Asset | undefined
 let ready = false
 let map: maplibregl.Map | undefined
-let modelLayer: LandmarkModels | undefined
-let deckLayer: BridgeDecks | undefined
+let layers: ReturnType<typeof addLandmarkLayers> | undefined
 let displayed: Asset | undefined
 let versions: AssetHistory['versions'] = []
 let selectionRequest = 0
@@ -187,7 +183,7 @@ function renderResults() {
   $('results').replaceChildren(fragment)
   if (ready) {
     (map!.getSource('landmarks') as GeoJSONSource).setData(features())
-    modelLayer?.setAssets(mapCollection(), selected?.id)
+    layers?.models.setAssets(mapCollection(), selected?.id)
   }
 }
 function renderFileInfo(a: Asset, lod: Asset['lods']['low'], info?: ModelInfo) {
@@ -239,9 +235,7 @@ function updateAppearance() {
   $('theme-label').textContent = dark ? 'Night' : 'Day'
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#110f0c' : '#f9f8f6')
   if (ready) styleMarkers()
-  if (map && ready) { applyMapTheme(map, dark); themeTerrain(map, dark) }
-  modelLayer?.setNight(dark)
-  deckLayer?.setNight(dark)
+  if (map && layers && ready) setMapNight(map, layers, dark)
   if (displayed) showModel()
 }
 $('theme-toggle').addEventListener('click', () => { dark = !dark; saveSetting('landmarks-theme', dark ? 'dark' : 'light'); updateAppearance() })
@@ -251,9 +245,8 @@ async function setPreview(url: string) {
   const controller = new AbortController()
   previewController = controller
   if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = undefined }
-  if (!dark) { viewer.exposure = 1.1; viewer.shadowIntensity = 1; viewer.src = url; return }
-  viewer.exposure = 1
-  viewer.shadowIntensity = 0
+  lightPreview(viewer, dark)
+  if (!dark) { viewer.src = url; return }
   try {
     const response = await fetch(url, { signal: controller.signal })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -396,8 +389,8 @@ function selectAsset(a: Asset, fly = false, revision?: string) {
   document.querySelectorAll<HTMLButtonElement>('.result').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === a.id)))
   if (map) {
     if (ready) (map.getSource('landmarks') as GeoJSONSource).setData(features())
-    modelLayer?.setAssets(mapCollection(), a.id)
-    if (fly) modelLayer?.focus(a)
+    layers?.models.setAssets(mapCollection(), a.id)
+    if (fly) layers?.models.focus(a)
   }
 }
 versionSelect.addEventListener('change', () => {
@@ -639,47 +632,22 @@ async function init() {
     map.addControl(creditControl)
   }
   try {
-    map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/positron',
-      center: selected!.anchor, zoom: 16.5, pitch: 60, bearing: -25, maxZoom: 20,
-      // Tilting past 70° brings the horizon, and the sky, into view (Parchment allows 85°).
-      maxPitch: 80, canvasContextAttributes: { antialias: true }, attributionControl: false, renderWorldCopies: false })
+    map = new maplibregl.Map({ ...MAP_OPTIONS, container: 'map', center: selected!.anchor })
     map.addControl(creditControl)
     // For tools/demo-shot.mjs, which drives the camera of a local build.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) (window as { __landmarksMap?: maplibregl.Map }).__landmarksMap = map
     updateMapPadding()
     map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right')
-    // A failed terrain tile counts as loaded, so its message would clear at the next idle: it stays until terrain arrives again.
-    let terrainFailed = false
-    // Set while some bridges couldn't be raised; kept over the idle that clears tile messages.
-    let deckMessage = ''
-    const terrainMessage = 'Terrain tiles could not load, so the map is drawn flat here. Refresh to retry.'
-    // Some ad blockers block everything under tiles.openfreemap.org/planet,
-    // which leaves a blank map with no streets, water or labels.
-    let basemapFailed = false
-    const basemapMessage = 'Streets and labels could not load. If you use an ad blocker, allow tiles.openfreemap.org (this site has no ads) and refresh.'
-    const status = () => basemapFailed ? basemapMessage : terrainFailed ? terrainMessage : ''
-    map.on('error', event => {
-      console.error(event.error)
-      $('map-status').title = event.error.message
-      const sourceId = (event as { sourceId?: string }).sourceId
-      terrainFailed ||= isTerrainSource(sourceId)
-      basemapFailed ||= sourceId === 'openmaptiles' || /tiles\.openfreemap\.org\/planet/.test((event.error as { url?: string }).url ?? '')
-      $('map-status').textContent = status() || 'Some map tiles could not load. You can still browse the collection and preview models.'
+    const watch = watchMap(map, (text, error) => {
+      if (error) $('map-status').title = error.message
+      $('map-status').textContent = text
     })
-    map.on('data', event => { if (terrainFailed && event.dataType === 'source' && 'tile' in event && isTerrainSource((event as { sourceId?: string }).sourceId)) terrainFailed = false })
-    map.on('idle', () => { if (map!.areTilesLoaded()) $('map-status').textContent = status() || deckMessage })
     map.on('load', () => {
-      addTerrain(map!)
-      // Bridge decks from OpenFreeMap's bridge ways and the terrain; a shown landmark's own deck stands in for the ways it replaces.
-      deckLayer = new BridgeDecks(message => { deckMessage = message; if (message) $('map-status').textContent = message })
-      // Under the labels, so road names stay readable over the decks.
-      map!.addLayer(deckLayer, map!.getStyle().layers.find(layer => layer.type === 'symbol')?.id)
-      modelLayer = new LandmarkModels(assetUrl, a => selectAsset(a), message => { $('map-status').textContent = message }, visible => {
-        updateMapCredits(visible)
-        deckLayer?.setReplaced(visible.flatMap(replacementIds), modelLayer?.plans() ?? [])
+      layers = addLandmarkLayers(map!, {
+        assetUrl, onSelect: a => selectAsset(a), onError: message => { $('map-status').textContent = message },
+        onDecks: watch.onDecks, onVisible: updateMapCredits,
       })
-      map!.addLayer(modelLayer)
-      modelLayer.setAssets(mapCollection(), selected!.id)
+      layers.models.setAssets(mapCollection(), selected!.id)
       map!.addSource('landmarks', { type: 'geojson', data: features(), cluster: true, clusterMaxZoom: 13, clusterRadius: 48 })
       map!.addLayer({ id: 'clusters-halo', maxzoom: 14, type: 'circle', source: 'landmarks', filter: ['has', 'point_count'], paint: {
         'circle-opacity': 0.22, 'circle-radius': ['step', ['get', 'point_count'], 25, 20, 31, 70, 38],
@@ -712,14 +680,11 @@ async function init() {
         map!.on('mouseenter', layer, () => { map!.getCanvas().style.cursor = 'pointer' })
         map!.on('mouseleave', layer, () => { map!.getCanvas().style.cursor = '' })
       }
-      modelLayer.focus(selected!)
+      layers.models.focus(selected!)
       ready = true
       styleMarkers()
-      applyMapTheme(map!, dark)
-      themeTerrain(map!, dark)
-      modelLayer.setNight(dark)
-      deckLayer.setNight(dark)
-      $('map-status').textContent = status()
+      setMapNight(map!, layers, dark)
+      $('map-status').textContent = watch.status()
     })
   } catch {
     $('map-status').textContent = 'The map needs WebGL support. You can still search the collection and download models.'

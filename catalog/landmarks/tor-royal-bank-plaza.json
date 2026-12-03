@@ -1,0 +1,17 @@
+{
+  "id": "tor-royal-bank-plaza",
+  "name": "Royal Bank Plaza",
+  "model": "tor-royal-bank-plaza",
+  "place": "toronto",
+  "wikidata": "Q1848303",
+  "lng": -79.3800272,
+  "lat": 43.6465152,
+  "bearing": 343.7,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/27767624",
+    "way/27767625",
+    "way/151519194"
+  ]
+}

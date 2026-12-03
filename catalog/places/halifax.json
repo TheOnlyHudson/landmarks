@@ -1,0 +1,7 @@
+{
+  "id": "halifax",
+  "name": "Halifax",
+  "kind": "city",
+  "parent": "canada",
+  "wikidata": "Q2141"
+}

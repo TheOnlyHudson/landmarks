@@ -1,5 +1,5 @@
 import type { Map as LibreMap, SkySpecification, HillshadeLayerSpecification } from 'maplibre-gl'
-import { recolor } from './theme'
+import { recolor, setThemeColor } from './theme'
 
 /**
  * Mapterhorn: open terrarium tiles from USGS 3DEP lidar in the US, the DEM
@@ -82,6 +82,6 @@ export function addTerrain(map: LibreMap) {
 /** The relief and sky for Day or Night. */
 export function themeTerrain(map: LibreMap, dark: boolean) {
   if (map.getLayer(HILLSHADE_LAYER)) for (const [key, value] of Object.entries(SHADE[dark ? 'night' : 'day']!))
-    map.setPaintProperty(HILLSHADE_LAYER, key as Parameters<LibreMap['setPaintProperty']>[1], value as Parameters<LibreMap['setPaintProperty']>[2])
+    setThemeColor(map, HILLSHADE_LAYER, key, value)
   map.setSky(sky(dark ? recolor(ground, 'background-color') as string : ground, dark))
 }

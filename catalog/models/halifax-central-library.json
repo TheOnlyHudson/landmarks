@@ -1,0 +1,52 @@
+{
+  "id": "halifax-central-library",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "library",
+    "contemporary",
+    "glass"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Halifax central library Oct2014 front.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Halifax_central_library_Oct2014_front.jpg",
+      "author": "Citobun",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Halifax central library Oct2014 side.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Halifax_central_library_Oct2014_side.jpg",
+      "author": "Citobun",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "CA-halifax-library-aussen.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:CA-halifax-library-aussen.jpg",
+      "author": "Balou46",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "wikidata": "Q16983129",
+  "detail": "models/halifax-central-library.detail.glb",
+  "detailZoom": 16,
+  "file": "models/halifax-central-library.glb",
+  "source": "generators/halifax-central-library.ts"
+}
