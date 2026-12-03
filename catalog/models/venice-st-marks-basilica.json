@@ -1,0 +1,104 @@
+{
+  "id": "venice-st-marks-basilica",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "church",
+    "basilica",
+    "byzantine",
+    "dome",
+    "unesco-world-heritage"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/venice-st-marks-basilica.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q172988",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Venice St Marks Basilica frontview.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venice_St_Marks_Basilica_frontview.jpg",
+      "author": "Matthias Kabel",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Facade of St. Mark's Basilica-Venice.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Facade_of_St._Mark%27s_Basilica-Venice.jpg",
+      "author": "Yair Haklai",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "West facade of St. Mark's Basilica-Venice.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:West_facade_of_St._Mark%27s_Basilica-Venice.jpg",
+      "author": "Yair Haklai",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Venezia Blick vom Campanile der Basilica di San Marco auf die Basilica di San Marco 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venezia_Blick_vom_Campanile_der_Basilica_di_San_Marco_auf_die_Basilica_di_San_Marco_1.jpg",
+      "author": "Zairon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Venezia Blick vom Campanile der Basilica di San Marco auf die Basilica di San Marco 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venezia_Blick_vom_Campanile_der_Basilica_di_San_Marco_auf_die_Basilica_di_San_Marco_2.jpg",
+      "author": "Zairon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Basilica San Marco south-west corner.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_San_Marco_south-west_corner.jpg",
+      "author": "Gary Ullah (crop)",
+      "license": "Public domain"
+    },
+    {
+      "title": "Basilica San Marco facciata sud Venezia.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_San_Marco_facciata_sud_Venezia.jpg",
+      "author": "Wolfgang Moroder",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Venezia Basilica di San Marco Nordfassade 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venezia_Basilica_di_San_Marco_Nordfassade_2.jpg",
+      "author": "Zairon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Venice, Piazza San Marco (from Museo Correr).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venice,_Piazza_San_Marco_(from_Museo_Correr).jpg",
+      "author": "Armin Kleiner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Venice, San Marco Basilica, sw corner 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venice,_San_Marco_Basilica,_sw_corner_1.jpg",
+      "author": "Armin Kleiner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Basilica di San Marco dal cortile del Palazzo Ducale Venezia.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Marco_dal_cortile_del_Palazzo_Ducale_Venezia.jpg",
+      "author": "Wolfgang Moroder",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/venice-st-marks-basilica.glb",
+  "source": "generators/venice-st-marks-basilica.ts"
+}

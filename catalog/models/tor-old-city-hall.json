@@ -1,0 +1,64 @@
+{
+  "id": "tor-old-city-hall",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "romanesque-revival",
+    "clock-tower",
+    "courthouse"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Frontal view of Old City Hall in Toronto.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Frontal_view_of_Old_City_Hall_in_Toronto.jpg",
+      "author": "DenSchub",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Old Toronto City Hall (view from the new City Hall).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Toronto_City_Hall_(view_from_the_new_City_Hall).jpg",
+      "author": "Maksim Sokolov",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Old Toronto City Hall August 2017 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Toronto_City_Hall_August_2017_02.jpg",
+      "author": "Arild Vågen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Old Toronto City Hall and York County Court House on Albert St..jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Toronto_City_Hall_and_York_County_Court_House_on_Albert_St..jpg",
+      "author": "Suwannee.payne",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Old Toronto City Hall and York County Court House at night 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Toronto_City_Hall_and_York_County_Court_House_at_night_2.jpg",
+      "author": "Suwannee.payne",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "detail": "models/tor-old-city-hall.detail.glb",
+  "detailZoom": 16,
+  "file": "models/tor-old-city-hall.glb",
+  "source": "generators/tor-old-city-hall.ts"
+}

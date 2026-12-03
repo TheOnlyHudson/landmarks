@@ -1,0 +1,59 @@
+{
+  "id": "calgary-saddledome",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "stadium",
+  "tags": [
+    "arena",
+    "ice-hockey",
+    "hyperbolic-paraboloid",
+    "olympic-venue",
+    "1980s"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "detail": "models/calgary-saddledome.detail.glb",
+  "detailZoom": 16,
+  "references": [
+    {
+      "title": "Scotiabank Saddledome, southeast view 20240819 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Scotiabank_Saddledome,_southeast_view_20240819_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Scotiabank Saddledome, southwest view 20240819 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Scotiabank_Saddledome,_southwest_view_20240819_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Scotiabank Saddledome from Calgary Tower, Calgary, Alberta, 2025-07-14.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Scotiabank_Saddledome_from_Calgary_Tower,_Calgary,_Alberta,_2025-07-14.jpg",
+      "author": "Chris Woodrich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "2020 Calgary Saddledome night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:2020_Calgary_Saddledome_night.jpg",
+      "author": "AceYYC",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/calgary-saddledome.glb",
+  "source": "generators/calgary-saddledome.ts"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "edmonton-art-gallery-of-alberta",
+  "name": "Art Gallery of Alberta",
+  "model": "edmonton-art-gallery-of-alberta",
+  "place": "edmonton",
+  "wikidata": "Q705545",
+  "lng": -113.4886,
+  "lat": 53.545,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 15,
+  "replaces": [
+    "way/221525672"
+  ]
+}

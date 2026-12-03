@@ -1,0 +1,15 @@
+{
+  "id": "monaco-monte-carlo-casino",
+  "name": "Monte Carlo Casino",
+  "model": "monaco-monte-carlo-casino",
+  "place": "monaco",
+  "lng": 7.428563,
+  "lat": 43.73933,
+  "bearing": 133,
+  "elevation": 0,
+  "minzoom": 15,
+  "wikidata": "Q1779905",
+  "replaces": [
+    "way/161769674"
+  ]
+}

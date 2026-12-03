@@ -1,0 +1,67 @@
+{
+  "id": "montreal-mary-queen-of-the-world",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "church",
+    "cathedral",
+    "basilica",
+    "dome"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Cathedral (1875–1894) modelled on St. Peter's in Rome at one-third scale: a green copper dome with lantern over the crossing, two small corner domes, and a grey limestone front with a giant Corinthian order and 13 copper statues of patron saints.",
+  "references": [
+    {
+      "title": "Cathédrale Marie-Reine-du-Monde.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Marie-Reine-du-Monde.jpg",
+      "author": "Wilfredor",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Marie-Reine-du-Monde de Montréal.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Marie-Reine-du-Monde_de_Montréal.JPG",
+      "author": "Atilin",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "Cathédrale Marie-Reine-du-Monde 2017 06.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Marie-Reine-du-Monde_2017_06.jpg",
+      "author": "Arild Vågen",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Cathédrale Marie-Reine-du-Monde 2017 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Marie-Reine-du-Monde_2017_02.jpg",
+      "author": "Arild Vågen",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Mary, Queen of the World, and 1000 de la Gauchetière.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Mary,_Queen_of_the_World,_and_1000_de_la_Gauchetière.jpg",
+      "author": "Daniel Case",
+      "license": "CC-BY-SA-3.0"
+    }
+  ],
+  "wikidata": "Q1151330",
+  "detail": "models/montreal-mary-queen-of-the-world.detail.glb",
+  "detailZoom": 16,
+  "file": "models/montreal-mary-queen-of-the-world.glb",
+  "source": "generators/montreal-mary-queen-of-the-world.ts"
+}

@@ -1,0 +1,85 @@
+{
+  "id": "strasbourg-cathedral",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "cathedral",
+    "church",
+    "gothic",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/strasbourg-cathedral.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q745460",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Strasbourg Cathedral Exterior - Diliff.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Strasbourg_Cathedral_Exterior_-_Diliff.jpg",
+      "author": "Diliff",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Cathédrale Notre-Dame de Strasbourg (2014).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Notre-Dame_de_Strasbourg_(2014).jpg",
+      "author": "JoachimKohler-HB",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Cathédrale Notre-Dame de Strasbourg, SSW-Teilansicht (2014).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Notre-Dame_de_Strasbourg,_SSW-Teilansicht_(2014).jpg",
+      "author": "JoachimKohler-HB",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Cathedrale Notre Dame Strasboug France.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathedrale_Notre_Dame_Strasboug_France.jpg",
+      "author": "Wolfgang Moroder",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Cathédrale Notre-Dame de Strasbourg from Barrage Vauban.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Notre-Dame_de_Strasbourg_from_Barrage_Vauban.JPG",
+      "author": "GoginkLobabi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Cathédrale Notre-Dame de Strasbourg Steeples.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Notre-Dame_de_Strasbourg_Steeples.jpg",
+      "author": "Andrea Griffini",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Cathédrale Notre-Dame de Strasbourg - France.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Notre-Dame_de_Strasbourg_-_France.jpg",
+      "author": "Tom à la rue",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Cathédrale Notre-Dame de Strasbourg by Night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Notre-Dame_de_Strasbourg_by_Night.jpg",
+      "author": "Andrea Griffini",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/strasbourg-cathedral.glb",
+  "source": "generators/strasbourg-cathedral.ts"
+}

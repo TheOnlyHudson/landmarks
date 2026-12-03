@@ -1,0 +1,29 @@
+{
+  "id": "venice-doges-palace",
+  "name": "Doge's Palace",
+  "model": "venice-doges-palace",
+  "place": "venice",
+  "lng": 12.3403793,
+  "lat": 45.4340571,
+  "bearing": 344.6,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q189883",
+  "replaces": [
+    "way/138803915",
+    "way/430896949",
+    "way/431003726",
+    "way/431003719",
+    "way/810476268",
+    "way/452881848",
+    "way/810476266",
+    "way/810476267",
+    "way/452881858",
+    "way/810476260",
+    "way/810476261",
+    "way/810476262",
+    "way/810476263",
+    "way/810476264",
+    "way/810476265"
+  ]
+}

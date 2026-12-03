@@ -1,0 +1,108 @@
+{
+  "id": "isfahan-shah-mosque",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "mosque",
+    "safavid",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/isfahan-shah-mosque.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q643098",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Iran 2007 175 Ali Qapu Palace View of the square (1731805961).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Iran_2007_175_Ali_Qapu_Palace_View_of_the_square_(1731805961).jpg",
+      "author": "DAVID HOLT from London, England",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Ali Qapu and Shah Mosque inside Naghshe Jahan Square.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ali_Qapu_and_Shah_Mosque_inside_Naghshe_Jahan_Square.jpg",
+      "author": "Seyed Mostafa Razavi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Back masjed-e shah.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Back_masjed-e_shah.jpg",
+      "author": "Fabienkhan",
+      "license": "CC BY-SA 2.5"
+    },
+    {
+      "title": "Isfahan, Masjed-e Shah 30.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Isfahan,_Masjed-e_Shah_30.jpg",
+      "author": "Antoine Taveneaux",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Isfahan, Masjed-e Shah 13.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Isfahan,_Masjed-e_Shah_13.jpg",
+      "author": "Antoine Taveneaux",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Courtyard iwan Shah Mosque Isfahan 2014 (1).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard_iwan_Shah_Mosque_Isfahan_2014_(1).jpg",
+      "author": "Radosław Botev",
+      "license": "CC BY 3.0 pl"
+    },
+    {
+      "title": "Courtyard iwan Shah Mosque Isfahan 2014 (4).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard_iwan_Shah_Mosque_Isfahan_2014_(4).jpg",
+      "author": "Radosław Botev",
+      "license": "CC BY 3.0 pl"
+    },
+    {
+      "title": "Courtyard iwans Shah Mosque Isfahan 2014 (2).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard_iwans_Shah_Mosque_Isfahan_2014_(2).jpg",
+      "author": "Radosław Botev",
+      "license": "CC BY 3.0 pl"
+    },
+    {
+      "title": "Shah Mosque, Isfahan 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shah_Mosque,_Isfahan_01.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Isfahan Royal Mosque dome.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Isfahan_Royal_Mosque_dome.JPG",
+      "author": "Patrickringgenberg",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Naghshe-jahan Square.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Naghshe-jahan_Square.jpg",
+      "author": "Hamid jamshidian",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Imam Mosque, Esfahan (459681906).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Imam_Mosque,_Esfahan_(459681906).jpg",
+      "author": "Ivar Husevåg Døskeland from Oslo, Norway",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "file": "models/isfahan-shah-mosque.glb",
+  "source": "generators/isfahan-shah-mosque.ts"
+}

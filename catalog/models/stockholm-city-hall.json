@@ -1,0 +1,96 @@
+{
+  "id": "stockholm-city-hall",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "government",
+    "town-hall",
+    "national-romantic",
+    "tower"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/stockholm-city-hall.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q648483",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Stockholms stadshus September 2014.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_September_2014.jpg",
+      "author": "Arild Vågen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Stockholms stadshus February 2026 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_February_2026_02.jpg",
+      "author": "ArildV",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Stockholm town hall.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Stockholm_town_hall.jpg",
+      "author": "ThibautRe",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Stockholms Stadshuset City Hall Stockholm 2016 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Stockholms_Stadshuset_City_Hall_Stockholm_2016_01.jpg",
+      "author": "Julian Herzog",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Stockholms stadshus Mars 2014.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_Mars_2014.jpg",
+      "author": "ArildV",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Borgargården Stockholms stadshus 2022-09-20 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Borgarg%C3%A5rden_Stockholms_stadshus_2022-09-20_01.jpg",
+      "author": "Leonhard Lenz",
+      "license": "CC0"
+    },
+    {
+      "title": "Stockholms stadshus borgargården 2012.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_borgarg%C3%A5rden_2012.jpg",
+      "author": "Holger.Ellgaard",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Stockholms stadshus 2019 08 16 tornet 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_2019_08_16_tornet_01.jpg",
+      "author": "Manfred Werner (Tsui)",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Stockholms stadshus flygfoto 1920.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_flygfoto_1920.jpg",
+      "author": "unknown",
+      "license": "Public domain"
+    },
+    {
+      "title": "Stockholms innerstad - KMB - 16000300023353.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Stockholms_innerstad_-_KMB_-_16000300023353.jpg",
+      "author": "Jan Norrman",
+      "license": "CC BY 2.5"
+    }
+  ],
+  "file": "models/stockholm-city-hall.glb",
+  "source": "generators/stockholm-city-hall.ts"
+}

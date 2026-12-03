@@ -1,0 +1,89 @@
+{
+  "id": "hiroshima-atomic-bomb-dome",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "monument",
+  "tags": [
+    "historic",
+    "memorial",
+    "ruins",
+    "world-heritage"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/hiroshima-atomic-bomb-dome.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q231140",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Atomic Bomb Dome, Hiroshima, South view 20190417 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atomic_Bomb_Dome,_Hiroshima,_South_view_20190417_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Atomic Bomb Dome, Hiroshima, West view 20190417 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atomic_Bomb_Dome,_Hiroshima,_West_view_20190417_2.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Atomic Bomb Dome and Motoyaso River, Hiroshima, Northwest view 20190417 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atomic_Bomb_Dome_and_Motoyaso_River,_Hiroshima,_Northwest_view_20190417_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hiroshima Peace Memorial (Genbaku Dome), 20240817 0823 4200.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hiroshima_Peace_Memorial_(Genbaku_Dome),_20240817_0823_4200.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Hiroshima Peace Memorial (Genbaku Dome), 20240817 1036 4219.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hiroshima_Peace_Memorial_(Genbaku_Dome),_20240817_1036_4219.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Hiroshima Peace Memorial (Genbaku Dome), 20240817 1050 4229.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hiroshima_Peace_Memorial_(Genbaku_Dome),_20240817_1050_4229.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Hiroshima Peace Memorial (Genbaku Dome), 20240817 1050 4231.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hiroshima_Peace_Memorial_(Genbaku_Dome),_20240817_1050_4231.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Genbaku Dome04-r.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Genbaku_Dome04-r.JPG",
+      "author": "Oilstreet",
+      "license": "CC BY 2.5"
+    },
+    {
+      "title": "20181111 Atomic Bomb Dome-5.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20181111_Atomic_Bomb_Dome-5.jpg",
+      "author": "Balon Greyjoy",
+      "license": "CC0"
+    }
+  ],
+  "file": "models/hiroshima-atomic-bomb-dome.glb",
+  "source": "generators/hiroshima-atomic-bomb-dome.ts"
+}

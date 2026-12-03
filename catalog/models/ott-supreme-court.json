@@ -1,0 +1,72 @@
+{
+  "id": "ott-supreme-court",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "courthouse",
+    "government",
+    "art-deco",
+    "chateauesque"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Art Deco granite courthouse (1938–41, Ernest Cormier) under steep grey-green copper château roofs.",
+  "references": [
+    {
+      "title": "Supreme court of Canada in summer.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Supreme_court_of_Canada_in_summer.jpg",
+      "author": "Dig deeper",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Ottawa - ON - Oberster Gerichtshof von Kanada.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Oberster_Gerichtshof_von_Kanada.jpg",
+      "author": "Wladyslaw",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Supreme Court of Canada rear view October 2018.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Canada_rear_view_October_2018.jpg",
+      "author": "Jon Kolbert",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Supreme Court Of Canada Ottawa (27033686858).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Supreme_Court_Of_Canada_Ottawa_(27033686858).jpg",
+      "author": "Michel Rathwell",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Supreme Court of Canada Facade.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Canada_Facade.jpg",
+      "author": "Dwong33",
+      "license": "CC0"
+    },
+    {
+      "title": "DSC02755 - Supreme Court of Canada (43079299850).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:DSC02755_-_Supreme_Court_of_Canada_(43079299850).jpg",
+      "author": "Dennis G. Jarvis",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "wikidata": "Q196615",
+  "detail": "models/ott-supreme-court.detail.glb",
+  "detailZoom": 16,
+  "file": "models/ott-supreme-court.glb",
+  "source": "generators/ott-supreme-court.ts"
+}

@@ -1,0 +1,64 @@
+{
+  "id": "van-vancouver-house",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "skyscraper",
+    "residential",
+    "contemporary",
+    "bjarke-ingels"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Vancouver House, Vancouver, British Columbia 01 - Nov 30, 2019.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_House,_Vancouver,_British_Columbia_01_-_Nov_30,_2019.jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Vancouver House, Vancouver, British Columbia 05 - Nov 30, 2019.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_House,_Vancouver,_British_Columbia_05_-_Nov_30,_2019.jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Vancouver House, southwest view 20240831 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_House,_southwest_view_20240831_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "The Tower Rises, Vancouver House, Vancouver.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Tower_Rises,_Vancouver_House,_Vancouver.jpg",
+      "author": "W & J",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Vancouver House - 22.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_House_-_22.jpg",
+      "author": "Haatu",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "detail": "models/van-vancouver-house.detail.glb",
+  "detailZoom": 16,
+  "file": "models/van-vancouver-house.glb",
+  "source": "generators/van-vancouver-house.ts"
+}

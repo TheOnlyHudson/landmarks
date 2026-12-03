@@ -1,0 +1,21 @@
+{
+  "id": "quebec-notre-dame",
+  "name": "Notre-Dame de Québec Basilica-Cathedral",
+  "model": "quebec-notre-dame",
+  "place": "quebec-city",
+  "lng": -71.206023,
+  "lat": 46.81378,
+  "bearing": 91.2,
+  "elevation": 0,
+  "minzoom": 15,
+  "replaces": [
+    "way/103862161",
+    "way/396802386",
+    "way/396802387",
+    "way/396802487",
+    "way/396940757",
+    "way/396940758",
+    "way/396940760"
+  ],
+  "wikidata": "Q2002465"
+}

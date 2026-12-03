@@ -1,0 +1,90 @@
+{
+  "id": "nara-todai-ji",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "religious",
+    "temple",
+    "buddhist",
+    "historic",
+    "world-heritage"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/nara-todai-ji.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q3012032",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Daibutsu-den in Todaiji Nara01bs3200.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Daibutsu-den_in_Todaiji_Nara01bs3200.jpg",
+      "author": "663highland",
+      "license": "CC BY 2.5"
+    },
+    {
+      "title": "Todai-ji Daibutsuden front view in 2011.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Todai-ji_Daibutsuden_front_view_in_2011.jpg",
+      "author": "ONO Masanobu",
+      "license": "CC0"
+    },
+    {
+      "title": "Tōdai-ji Daibutsuden, June 2019.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:T%C5%8Ddai-ji_Daibutsuden,_June_2019.jpg",
+      "author": "Cun Cun",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "20190121 Tōdai-ji Great Buddha Hall-1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20190121_T%C5%8Ddai-ji_Great_Buddha_Hall-1.jpg",
+      "author": "Balon Greyjoy",
+      "license": "CC0"
+    },
+    {
+      "title": "20190121 Tōdai-ji Great Buddha Hall-2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20190121_T%C5%8Ddai-ji_Great_Buddha_Hall-2.jpg",
+      "author": "Balon Greyjoy",
+      "license": "CC0"
+    },
+    {
+      "title": "Nara Todai-ji Daibutsuden Exterior South Side 12.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Nara_Todai-ji_Daibutsuden_Exterior_South_Side_12.jpg",
+      "author": "Zairon",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Nara Todai-ji Daibutsuden Exterior South Side 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Nara_Todai-ji_Daibutsuden_Exterior_South_Side_01.jpg",
+      "author": "Zairon",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Daibutsuden of Todaiji.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Daibutsuden_of_Todaiji.JPG",
+      "author": "そらみみ",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "TodaijiDaibutsuden.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:TodaijiDaibutsuden.jpg",
+      "author": "PlusMinus",
+      "license": "CC BY 2.5"
+    }
+  ],
+  "file": "models/nara-todai-ji.glb",
+  "source": "generators/nara-todai-ji.ts"
+}

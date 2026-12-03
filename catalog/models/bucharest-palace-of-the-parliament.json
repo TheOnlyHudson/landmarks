@@ -1,0 +1,108 @@
+{
+  "id": "bucharest-palace-of-the-parliament",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "government",
+    "parliament",
+    "neoclassical",
+    "modern",
+    "tourist-attraction"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/bucharest-palace-of-the-parliament.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q164150",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Palace of Parliament",
+      "url": "https://www.flickr.com/photos/34667436@N00/941153857",
+      "author": "Aleksander Dragnes",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Palace of the Parliament, Casa Poporului",
+      "url": "https://www.flickr.com/photos/22083482@N00/3804071520",
+      "author": "George M. Groutas",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Romania-1170 - Palace of the Parliament",
+      "url": "https://www.flickr.com/photos/22490717@N02/7557749966",
+      "author": "archer10 (Dennis)",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Romania-1181 - Palace of the Parliament",
+      "url": "https://www.flickr.com/photos/22490717@N02/7557753382",
+      "author": "archer10 (Dennis)",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Bucharest - Parliament Palace",
+      "url": "https://www.flickr.com/photos/84275777@N08/28969806565",
+      "author": "stefanjurca",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Parliament Building Bucharest",
+      "url": "https://www.flickr.com/photos/46018453@N06/27412888421",
+      "author": "Leshaines123",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Palace of the Parliament Bucharest, Romania",
+      "url": "https://www.flickr.com/photos/26781577@N07/16438450396",
+      "author": "Clay Gilliland",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Palace of the Parliament in Bucharest (51878975552).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_of_the_Parliament_in_Bucharest_(51878975552).jpg",
+      "author": "William John Gauthier",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Palatul Parlamentului 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Palatul_Parlamentului_1.jpg",
+      "author": "Mihai Petre",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Palace of the Parliament.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_of_the_Parliament.jpg",
+      "author": "Nicolae Sfetcu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bucharest-palace-of-parliament-may-2016-001.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bucharest-palace-of-parliament-may-2016-001.jpg",
+      "author": "anisoboy",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Bucarest, Palazzo del Parlamento di notte 02.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Bucarest,_Palazzo_del_Parlamento_di_notte_02.JPG",
+      "author": "sailko",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/bucharest-palace-of-the-parliament.glb",
+  "source": "generators/bucharest-palace-of-the-parliament.ts"
+}

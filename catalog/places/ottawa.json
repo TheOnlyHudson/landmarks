@@ -2,5 +2,6 @@
   "id": "ottawa",
   "name": "Ottawa",
   "kind": "city",
+  "parent": "canada",
   "wikidata": "Q1930"
 }
