@@ -1,0 +1,76 @@
+{
+  "id": "dubai-atlantis-the-royal",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "residential",
+    "kpf",
+    "contemporary",
+    "sky-bridge"
+  ],
+  "reviewStatus": "unreviewed",
+  "description": "Kohn Pedersen Fox's resort on the Palm Jumeirah crescent (2023): long blocks stacked like Jenga pieces between six cores along an S-curve, two tall stacks joined by a bridge carrying the Sky Pool.",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Dubai, Royal Atlantis Resort & Residences, 01",
+      "url": "https://commons.wikimedia.org/wiki/File:Dubai,_Royal_Atlantis_Resort_%26_Residences,_01.jpg",
+      "author": "Francesco Bini",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Atlantis The Royal, Dubai 1",
+      "url": "https://commons.wikimedia.org/wiki/File:Atlantis_The_Royal,_Dubai_1.jpg",
+      "author": "EditQ",
+      "license": "CC0"
+    },
+    {
+      "title": "Atlantis The Royal, Dubai 2",
+      "url": "https://commons.wikimedia.org/wiki/File:Atlantis_The_Royal,_Dubai_2.jpg",
+      "author": "EditQ",
+      "license": "CC0"
+    },
+    {
+      "title": "Atlantis The Royal, Dubai 4",
+      "url": "https://commons.wikimedia.org/wiki/File:Atlantis_The_Royal,_Dubai_4.jpg",
+      "author": "EditQ",
+      "license": "CC0"
+    },
+    {
+      "title": "Royal Atlantis Resort hotel under construction, Palm Jumeirah, Dubai",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Atlantis_Resort_hotel_under_construction,_Palm_Jumeirah,_Dubai.jpg",
+      "author": "Jpbowen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Atlantis Palm Jumeirah",
+      "url": "https://commons.wikimedia.org/wiki/File:Atlantis_Palm_Jumeirah.jpg",
+      "author": "Malghussain",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Royal Atlantis Dubai",
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Atlantis_Dubai.jpg",
+      "author": "KostjaF1",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/dubai-atlantis-the-royal.glb",
+  "source": "generators/dubai-atlantis-the-royal.ts"
+}
