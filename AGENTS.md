@@ -45,6 +45,12 @@ Anywhere else, read the file and follow it step by step. Ignore the
   meet above ground stay in one model. Several models may share one
   generator. Never put two separate buildings in one model to save work or
   placements.
+- **Same detail for every model.** Follow "The detail bar" in `STYLE.md`
+  whether you build one landmark or fifty: list each landmark's features,
+  use the budget, and add a detail GLB where the bar asks for one, one step
+  finer and never too fine. When splitting work across agents, give each
+  one or two landmarks at a time, and land a city batch as one pull
+  request.
 - **Compare renders with photos.** Render with `bun run preview` and put
   each view beside a photo from the same direction. Don't call a model done
   until you have named what still differs.

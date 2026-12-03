@@ -248,8 +248,10 @@ bearing and a scale alone:
 The website labels the base file **Low LOD** and `detail` **High LOD**.
 
 A model is one GLB, its low level of detail, held to the budget in
-`STYLE.md`. A model whose identity is in parts too thin or too many for that
-budget, such as a bridge's suspenders, may add a finer GLB in the same frame:
+`STYLE.md`. A model with features too fine or too many for that budget
+(a bridge's suspenders, a facade's bays and storeys, a colonnade's real
+columns, a sculpture group's figures) adds a finer GLB in the same frame, as
+"The detail bar" in `STYLE.md` describes:
 
     "detail": "models/<id>.detail.glb", "detailZoom": 16
 
