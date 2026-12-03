@@ -66,16 +66,15 @@
  *   base ring, the glass pavilions); "Transbay Transit Center, July
  *   2019-7517.jpg" (Frank Schulenburg; the amphitheatre block's banded
  *   terracotta walls and grey top band, with its curved steps; drawn in
- *   grey here, see Doubts).
+ *   the skin's white here, see Doubts).
  *
  * Writes two levels of detail in the same frame and materials:
  * - models/sf-salesforce-transit-center.glb (low, under 6,500 triangles and
- *   250 KB): the skin as a lofted wave on a 5 m column spacing, one grey
- *   diagonal per lobe, V pairs of square raking columns, every crown
+ *   250 KB): the skin as a lofted wave on a 5 m column spacing,
+ *   V pairs of square raking columns, every crown
  *   standing on the deck: five-sided cones on the rim, low mounds inside.
  * - models/sf-salesforce-transit-center.detail.glb (under 40,000): the same
- *   skin at 1.8 m spacing and 14 rows, a broad V and a thinner stroke per
- *   lobe, round raking columns and a round vertical column under each lobe,
+ *   skin at 1.8 m spacing and 14 rows, round raking columns and a round vertical column under each lobe,
  *   white mullions and a second-floor transom on the ground-floor glass,
  *   palms in the central groves, stacked-cone conifers on the rim, rounder
  *   broadleaf crowns on trunks, ribbed domes (the Grand Hall's on a glazed
@@ -85,7 +84,7 @@
  * 8.0 m over this model's base (7.4 m over the Mission/Fremont plaza, 7.4 m
  * clear over Fremont, 6.6 m over First; scaled from people and doors in the
  * entrance photos, no lidar under the deck), drawn as a deep shadowed
- * ceiling in grey that closes the space behind the skin. The
+ * ceiling in the skin's white that closes the space behind the skin. The
  * skin's wave: each lobe runs between two seams (OSM's scallop troughs);
  * its bottom edge rises from about 8.9 m at a seam, where a V pair of
  * raking columns lands, by 2.5-3.5 m mid-lobe (each lobe its own height
@@ -101,21 +100,21 @@
  * width, the crown sizes, which trees are palms (the central groves, from
  * the photos from Salesforce Tower, through the hall skylight and on
  * Openverse), the Beale-end terrace's treads (from the 2017 TJPA-office
- * photo). The skin's Penrose perforation is not drawn as holes: its broad
- * diagonal sweeps are drawn as grey-white bands laid on the skin.
+ * photo). The skin's Penrose perforation is not drawn: at map distance it
+ * reads as plain white.
  *
  * Doubts: no open night photo was found. At night the skin is drawn
  * floodlit from below (_FLOODLIGHT, strongest at its foot), the ground-floor
- * glazing, the glass pavilions and the three domes (the tops of the light
- * wells over the halls) glow as windows; the domes share the hall glazing's
- * `window` material, a shade darker than the real pale glass, so the
- * park's walkways can be `path`. The ground floor east of Fremont is really an
+ * glazing and the glass pavilions glow as windows, and the three domes, the
+ * tops of the light wells over the halls, glow as `neon-stc-skylight` in
+ * their day glass colour. The ground floor east of Fremont is really an
  * open bus plaza; it is drawn glazed like the rest. The gondola, the bus
  * ramp's cable-stayed bridge over Howard Street and the Beale Street bus
  * ramp are outside the outline and not drawn. The amphitheatre block's walls
- * are banded terracotta in the photos; with six materials they share the
- * soffit's grey-beige here (a known difference), as do the tree trunks,
- * which would otherwise be `bark`.
+ * are banded terracotta in the photos; with six materials (the park's
+ * walkways take one as `path`) they share the skin's white here, as do the
+ * soffit and the tree trunks, which would otherwise be `bark` (known
+ * differences).
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -364,10 +363,10 @@ const TUCK = 0.5 // how far the skin pulls in at a seam, mid-height: each lobe b
 /** A fixed pseudo-random 0-1 per lobe, so the wave isn't metronomic. */
 const hash = (k: number) => { const x = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x) }
 
-type Mats = { skin: Part; glass: Part; lawn: Part; green: Part; path: Part; grey: Part }
+type Mats = { skin: Part; glass: Part; lawn: Part; green: Part; path: Part; sky: Part }
 
 function build(detail: boolean): Mats {
-  const M: Mats = { skin: new Part(), glass: new Part(), lawn: new Part(), green: new Part(), path: new Part(), grey: new Part() }
+  const M: Mats = { skin: new Part(), glass: new Part(), lawn: new Part(), green: new Part(), path: new Part(), sky: new Part() }
   const STEP = detail ? 1.8 : 5.0
   const RING: P2[] = resample(ccw(OUTLINE), STEP)
   const N = RING.length
@@ -440,71 +439,6 @@ function build(detail: boolean): Mats {
   const kb = curlRows.length, kt = kb + SKIN_V.length - 1
   gridLoft(M.skin, G, TROUGH.map(() => false), G.map((_, k) => k === kb || k >= kt)) // smooth across the seams
 
-  /**
-   * A point on the skin as drawn (linear between the loft's rows and
-   * columns) at a fractional column c and height v (0-1), and its normal.
-   */
-  const rowAt = (i: number, v: number): V3 => {
-    let k = 0
-    while (k < SKIN_V.length - 2 && v > SKIN_V[k + 1]) k++
-    const t = (v - SKIN_V[k]) / (SKIN_V[k + 1] - SKIN_V[k]), a = skinAt(i, SKIN_V[k]), b = skinAt(i, SKIN_V[k + 1])
-    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
-  }
-  const P = (c: number, v: number): V3 => {
-    const i0 = Math.floor(c), t = c - i0, a = rowAt(w(i0), v), b = rowAt(w(i0 + 1), v)
-    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
-  }
-  const PN = (c: number, v: number): V3 => {
-    const ci = Math.round(c), vv = Math.min(0.97, Math.max(0.03, v))
-    const dc = sub3(P(ci + 1, vv), P(ci - 1, vv)), dv = sub3(P(c, vv + 0.03), P(c, vv - 0.03))
-    return norm3(cross3(dc, dv))
-  }
-  /**
-   * A tone band laid on the skin from (c0, v0) to (c1, v1), `width` wide,
-   * `off` proud of it, broken wherever it crosses a column or row of the
-   * loft so it never cuts into the bulge.
-   */
-  const band = (part: Part, c0: number, v0: number, c1: number, v1: number, width: number, off: number) => {
-    const ts = new Set<number>([0, 1])
-    for (let c = Math.ceil(Math.min(c0, c1)); c <= Math.floor(Math.max(c0, c1)); c++) ts.add((c - c0) / (c1 - c0))
-    for (const v of SKIN_V) if (v > Math.min(v0, v1) && v < Math.max(v0, v1)) ts.add((v - v0) / (v1 - v0))
-    const T = [...ts].sort((a, b) => a - b).filter((t, k, A) => k === 0 || t - A[k - 1] > 0.01)
-    const steps = T.length - 1
-    const pts = T.map((t) => {
-      const c = c0 + (c1 - c0) * t, v = v0 + (v1 - v0) * t, n = PN(c, v), p = P(c, v)
-      return { p: [p[0] + n[0] * off, p[1] + n[1] * off, p[2] + n[2] * off] as V3, n }
-    })
-    const L: V3[] = [], R: V3[] = []
-    pts.forEach(({ p, n }, s) => {
-      const a = pts[Math.max(0, s - 1)].p, b = pts[Math.min(steps, s + 1)].p
-      const side = norm3(cross3(n, sub3(b, a)))
-      L.push([p[0] + side[0] * width / 2, p[1] + side[1] * width / 2, p[2] + side[2] * width / 2])
-      R.push([p[0] - side[0] * width / 2, p[1] - side[1] * width / 2, p[2] - side[2] * width / 2])
-    })
-    for (let s = 0; s < steps; s++) {
-      const n0 = pts[s].n, n1 = pts[s + 1].n
-      part.tri(L[s], R[s], R[s + 1], undefined, undefined, undefined, [n0, n0, n1])
-      part.tri(L[s], R[s + 1], L[s + 1], undefined, undefined, undefined, [n0, n1, n1])
-    }
-  }
-  // The skin's pattern: its perforation runs in broad diagonal sweeps across
-  // each lobe. Drawn as bold grey-white diagonals (no dot grid).
-  for (let s = 0; s < seamIdx.length; s++) {
-    const a = seamIdx[s], b = s + 1 < seamIdx.length ? seamIdx[s + 1] : seamIdx[0] + N, L = b - a
-    if (L * STEP > 45) continue // the long end lobes: no diagonal
-    // a V across each lobe, from its upper corners down to its middle (as in the 2023 photos)
-    const lo = a + 0.5 * L
-    if (detail) {
-      band(M.grey, a + 0.1 * L, 0.94, lo, 0.1, 1.5, 0.12)
-      band(M.grey, lo, 0.1, a + 0.9 * L, 0.94, 1.5, 0.12)
-      band(M.grey, a + 0.3 * L, 0.96, a + 0.62 * L, 0.5, 0.6, 0.18) // a fainter inner stroke
-    } else {
-      // the low model: one diagonal per lobe, alternating, so they join into a zigzag along the side
-      if (s % 2) band(M.grey, a + 0.08 * L, 0.94, a + 0.92 * L, 0.1, 1.9, 0.2)
-      else band(M.grey, a + 0.08 * L, 0.1, a + 0.92 * L, 0.94, 1.9, 0.2)
-    }
-  }
-
   // ---------------------------------------------------------------- ground floor, soffit, street bridges
   // The glass line: the skin's plan pulled in to GLASS_X off the spine (round at the ends).
   const INNER: P2[] = RING.map((p) => {
@@ -519,9 +453,9 @@ function build(detail: boolean): Mats {
   }
   for (let i = 0; i < N; i++) {
     const j = w(i + 1)
-    // the deep, shadowed soffit (the slatted ceiling), in grey; double-sided, so the gap
+    // the deep, shadowed soffit (the slatted ceiling), in the skin's white; double-sided, so the gap
     // between the skin's edge and the glass never shows through to the sky
-    M.grey.quad(soffit(i, 0), soffit(i, 1), soffit(j, 1), soffit(j, 0))
+    M.skin.quad(soffit(i, 0), soffit(i, 1), soffit(j, 1), soffit(j, 0))
   }
   // Glass walls, broken where the streets run through.
   for (let i = 0; i < N; i++) {
@@ -655,24 +589,24 @@ function build(detail: boolean): Mats {
   pavilion(-6.5, 7.4, 102.6, 112.1, 4.2, glass, skin) // 616385861, cafe and toilets
   pavilion(-4.4, 5.2, 168.8, 181.8, 2.9, glass, skin, 0.4, 0.6) // 616385891
   pavilion(10.6, 16.9, 48.1, 55.4, 2.9, glass, skin, 0.4, 0.6) // 1375817012, the bar
-  // The amphitheatre block (773887796): grey walls and roof, a white rim; roof ~10 m over the lawn.
+  // The amphitheatre block (773887796): walls and roof in the skin's white (really terracotta and grey); roof ~10 m over the lawn.
   {
     const A = ccw(AMPHI)
     const ztop = PARK + 9.8, zband = PARK + 9.0
     const ring = (z: number) => A.map((p) => [p[0], p[1], z] as V3)
-    M.grey.loft([ring(PARK), ring(zband)])
+    M.skin.loft([ring(PARK), ring(zband)])
     M.skin.loft([ring(zband), ring(ztop)])
-    flat(M.grey, A, ztop)
+    flat(M.skin, A, ztop)
     // the stage's curved steps in front of its west wall, three low treads
     const cx = 0, cy = -170.2, S = detail ? 16 : 6
     for (let s = 0; s < 3; s++) {
       const rx = 10.5 - s * 1.5, ry = 6.2 - s * 1.2, z = PARK + 0.3 * (s + 1)
       const poly: P2[] = ccw(Array.from({ length: S + 1 }, (_, k) => { const t = (Math.PI * k) / S; return [cx + rx * Math.cos(t), cy - ry * Math.sin(t)] as P2 }))
-      flat(M.grey, poly, z)
+      flat(M.path, poly, z)
       for (let k = 0; k < poly.length - 1; k++) {
         const a = poly[k], b = poly[k + 1]
         if (Math.abs(a[1] - cy) < 0.01 && Math.abs(b[1] - cy) < 0.01) continue
-        M.grey.quad([a[0], a[1], z - 0.3], [b[0], b[1], z - 0.3], [b[0], b[1], z], [a[0], a[1], z])
+        M.path.quad([a[0], a[1], z - 0.3], [b[0], b[1], z - 0.3], [b[0], b[1], z], [a[0], a[1], z])
       }
     }
   }
@@ -751,7 +685,7 @@ function dome(M: Mats, poly: P2[], base: number, rise: number, detail: boolean, 
   // steel base ring (the Grand Hall's: a steel ring under a glazed drum)
   const zr = detail && hall ? z0 + 0.9 : z1
   for (let k = 0; k < S; k++) M.skin.quad(at(tk(k), 1, z0), at(tk(k + 1), 1, z0), at(tk(k + 1), 1, zr), at(tk(k), 1, zr))
-  if (zr < z1) for (let k = 0; k < S; k++) M.glass.quad(at(tk(k), 1, zr), at(tk(k + 1), 1, zr), at(tk(k + 1), 1, z1), at(tk(k), 1, z1))
+  if (zr < z1) for (let k = 0; k < S; k++) M.sky.quad(at(tk(k), 1, zr), at(tk(k + 1), 1, zr), at(tk(k + 1), 1, z1), at(tk(k), 1, z1))
   const levels = detail ? [0, 0.2, 0.38, 0.54, 0.68, 0.8, 0.9, 0.97] : [0, 0.42, 0.75, 0.94]
   const ringAt = (q: number) => ({ s: Math.cos((q * Math.PI) / 2), z: z1 + rise * Math.sin((q * Math.PI) / 2) })
   const nrm = (t: number, q: number): V3 => norm3([(Math.cos((q * Math.PI) / 2) * Math.cos(t) / ax) * rise, (Math.cos((q * Math.PI) / 2) * Math.sin(t) / ay) * rise, Math.sin((q * Math.PI) / 2) + 0.15])
@@ -760,13 +694,13 @@ function dome(M: Mats, poly: P2[], base: number, rise: number, detail: boolean, 
     for (let k = 0; k < S; k++) {
       const p = [at(tk(k), A.s, A.z), at(tk(k + 1), A.s, A.z), at(tk(k + 1), B.s, B.z), at(tk(k), B.s, B.z)]
       const n = [nrm(tk(k), levels[l]), nrm(tk(k + 1), levels[l]), nrm(tk(k + 1), levels[l + 1]), nrm(tk(k), levels[l + 1])]
-      M.glass.tri(p[0], p[1], p[2], undefined, undefined, undefined, [n[0], n[1], n[2]])
-      M.glass.tri(p[0], p[2], p[3], undefined, undefined, undefined, [n[0], n[2], n[3]])
+      M.sky.tri(p[0], p[1], p[2], undefined, undefined, undefined, [n[0], n[1], n[2]])
+      M.sky.tri(p[0], p[2], p[3], undefined, undefined, undefined, [n[0], n[2], n[3]])
     }
   }
   const top = ringAt(levels[levels.length - 1]), apex: V3 = [cx, cy, z1 + rise]
   const qt = levels[levels.length - 1]
-  for (let k = 0; k < S; k++) M.glass.tri(at(tk(k), top.s, top.z), at(tk(k + 1), top.s, top.z), apex, undefined, undefined, undefined, [nrm(tk(k), qt), nrm(tk(k + 1), qt), [0, 0, 1]])
+  for (let k = 0; k < S; k++) M.sky.tri(at(tk(k), top.s, top.z), at(tk(k + 1), top.s, top.z), apex, undefined, undefined, undefined, [nrm(tk(k), qt), nrm(tk(k + 1), qt), [0, 0, 1]])
   if (!detail) return
   // steel ribs: meridians every other segment and two rings, a hand's width proud of the glass
   const ribs = hall ? 16 : 8, wR = hall ? 0.22 : 0.15, off = 0.05
@@ -836,7 +770,7 @@ function crown(M: Mats, x: number, y: number, h: number, detail: boolean) {
         M.green.tri(at(k + 1), at(k), B)
       }
     }
-    strut(M.grey, [x, y, PARK], [x, y, PARK + 1.6], 0.3, 0.25, 5)
+    strut(M.skin, [x, y, PARK], [x, y, PARK + 1.6], 0.3, 0.25, 5)
     return
   }
   const S = 8, crownBase = PARK + Math.max(1.6, h * 0.3)
@@ -855,14 +789,14 @@ function crown(M: Mats, x: number, y: number, h: number, detail: boolean) {
     const [s3, z3, u3] = rings[rings.length - 1]
     M.green.tri(at(k, s3, z3), at(k + 1, s3, z3), T, undefined, undefined, undefined, [nOut(k, u3), nOut(k + 1, u3), [0, 0, 1]])
   }
-  strut(M.grey, [x, y, PARK], [x, y, crownBase + 0.3], 0.28, 0.2, 5)
+  strut(M.skin, [x, y, PARK], [x, y, crownBase + 0.3], 0.28, 0.2, 5)
 }
 
 /** A palm: a slim leaning trunk and a head of nine arching fronds. */
 function palmTree(M: Mats, x: number, y: number, h: number) {
   const lean = (x * 3.1 + y) % (Math.PI * 2), lx = 0.5 * Math.cos(lean), ly = 0.5 * Math.sin(lean)
   const top: V3 = [x + lx, y + ly, PARK + h - 0.6]
-  strut(M.grey, [x, y, PARK], top, 0.32, 0.22, 6)
+  strut(M.skin, [x, y, PARK], top, 0.32, 0.22, 6)
   const F = 9, up: V3 = [0, 0, 1]
   for (let f = 0; f < F; f++) {
     const t = (f / F) * Math.PI * 2 + lean, d: V3 = [Math.cos(t), Math.sin(t), 0], side: V3 = [-Math.sin(t), Math.cos(t), 0]
@@ -886,16 +820,16 @@ const SKIN_WHITE = 0xe9ebe9
 const wash = (p: V3, n: V3) => (p[2] > 7 && p[2] < ZT_BASE + ZT_RISE + 0.6 && n[2] < 0.6 ? Math.max(0, Math.min(1, 1.1 - (p[2] - 10) / 16)) : 0)
 function materials(M: Mats, detail: boolean): Array<{ part: Part; material: MaterialSpec }> {
   return [
-    { part: M.skin, material: { ...finish('stc-skin', SKIN_WHITE), floodlight: wash } },
+    // the skin, the soffit, the amphitheatre block and the tree trunks
+    { part: M.skin, material: { ...finish('stc-skin', SKIN_WHITE), doubleSided: true, floodlight: wash } },
     // the hall's glass, lighter than the palette slate: it reads pale grey-blue under the white soffit
     { part: M.glass, material: { ...PALETTE.window, color: 0x7d91a1 } },
     { part: M.lawn, material: finish('grass', 0x93b072) },
     // the crowns OSM doesn't map; the map paints them in its own tree greens
     { part: M.green, material: { ...finish('foliage', 0x6f9a5a), doubleSided: detail || undefined } },
-    // the promenade, plazas and terrace: painted as the map's footways, and trees and benches stand on them
+    { part: M.sky, material: finish('neon-stc-skylight', 0xb7d3dc, 0.3) },
+    // the promenade, plazas, terrace and stage steps: painted as the map's footways, and trees and benches stand on them
     { part: M.path, material: { ...finish('path', 0xd2cec6), doubleSided: true } },
-    // the amphitheatre, the soffit, tree trunks and the skin's pattern sweeps
-    { part: M.grey, material: { ...finish('stc-grey', 0xd2cec6), doubleSided: true, floodlight: wash } },
   ]
 }
 
