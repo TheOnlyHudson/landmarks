@@ -1,0 +1,84 @@
+{
+  "id": "ott-chateau-laurier",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "historic",
+    "chateauesque",
+    "railway-hotel"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Châteauesque railway hotel (1912, east wing 1929) in Indiana limestone under steep copper roofs with dormers, bartizans and conical round towers, above the Rideau Canal locks.",
+  "references": [
+    {
+      "title": "Château Laurier, Ottawa, South view 20170422 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Château_Laurier,_Ottawa,_South_view_20170422_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Château Laurier-19836.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Château_Laurier-19836.jpg",
+      "author": "Gilles Y. Hamel",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Château Laurier - 05.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Château_Laurier_-_05.jpg",
+      "author": "Jeangagnon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Château Laurier - 20.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Château_Laurier_-_20.jpg",
+      "author": "Jeangagnon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Fairmont Château Laurier, Ottawa, Ontario (29955605432).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Fairmont_Château_Laurier,_Ottawa,_Ontario_(29955605432).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Chateau Laurier from the War Memorial.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chateau_Laurier_from_the_War_Memorial.jpg",
+      "author": "Cbuske46",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Ottawa Château Laurier seen from Major's Hill Park.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ottawa_Château_Laurier_seen_from_Major's_Hill_Park.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Château Laurier at Night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Château_Laurier_at_Night.jpg",
+      "author": "KristaKals",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "wikidata": "Q2089212",
+  "detail": "models/ott-chateau-laurier.detail.glb",
+  "detailZoom": 16,
+  "file": "models/ott-chateau-laurier.glb",
+  "source": "generators/ott-chateau-laurier.ts"
+}

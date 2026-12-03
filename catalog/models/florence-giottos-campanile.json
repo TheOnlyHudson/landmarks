@@ -1,0 +1,60 @@
+{
+  "id": "florence-giottos-campanile",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "tower",
+  "tags": [
+    "historic",
+    "religious",
+    "bell-tower",
+    "gothic",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/florence-giottos-campanile.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q1140023",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Florence - Campanile.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Florence_-_Campanile.jpg",
+      "author": "Ingo Mehling",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Cathédrale Santa Maria del Fiore - tour (Florence).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathédrale_Santa_Maria_del_Fiore_-_tour_(Florence).jpg",
+      "author": "Gzen92",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "CampanileGiotto-01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:CampanileGiotto-01.jpg",
+      "author": "Thermos",
+      "license": "CC BY-SA 2.5"
+    },
+    {
+      "title": "Florence Duomo from Michelangelo hill.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Florence_Duomo_from_Michelangelo_hill.jpg",
+      "author": "Petar Milošević",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/florence-giottos-campanile.glb",
+  "source": "generators/florence-giottos-campanile.ts"
+}

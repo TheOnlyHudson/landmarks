@@ -1,0 +1,26 @@
+{
+  "id": "quebec-chateau-frontenac",
+  "name": "Château Frontenac",
+  "model": "quebec-chateau-frontenac",
+  "place": "quebec-city",
+  "lng": -71.2053994,
+  "lat": 46.811822,
+  "bearing": 333.9,
+  "elevation": 0,
+  "minzoom": 13,
+  "replaces": [
+    "relation/32580",
+    "way/396293665",
+    "way/396293672",
+    "way/396294279",
+    "way/396940763",
+    "way/396948396",
+    "way/396948398",
+    "way/397610021",
+    "way/397610024",
+    "way/1365627870",
+    "way/396294280",
+    "way/1365627869"
+  ],
+  "wikidata": "Q745964"
+}

@@ -1,0 +1,114 @@
+{
+  "id": "versailles-palace",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "palace",
+    "baroque",
+    "museum",
+    "unesco-world-heritage"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/versailles-palace.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q2946",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Palace of Versailles - garden façade.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_of_Versailles_-_garden_fa%C3%A7ade.jpg",
+      "author": "APK",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Garden facade of the Palace of Versailles 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Garden_facade_of_the_Palace_of_Versailles_1.jpg",
+      "author": "sybarite48",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Garden facade of the Palace of Versailles, April 2011.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Garden_facade_of_the_Palace_of_Versailles,_April_2011.jpg",
+      "author": "Cristian Bortes from Cluj-Napoca, Romania",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Versailles-Chateau-Jardins.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Versailles-Chateau-Jardins.jpg",
+      "author": "Jean-Christophe BENOIST",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Cour de Marbre panoramic.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cour_de_Marbre_panoramic.jpg",
+      "author": "APK",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Cour de marbre de Versailles.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cour_de_marbre_de_Versailles.jpg",
+      "author": "Mariejo71",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Vue aérienne du domaine de Versailles par ToucanWings - Creative Commons By Sa 3.0 - 073 cropped.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_du_domaine_de_Versailles_par_ToucanWings_-_Creative_Commons_By_Sa_3.0_-_073_cropped.jpg",
+      "author": "ToucanWings",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Vue aérienne du domaine de Versailles par ToucanWings - Creative Commons By Sa 3.0 - 083.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_du_domaine_de_Versailles_par_ToucanWings_-_Creative_Commons_By_Sa_3.0_-_083.jpg",
+      "author": "ToucanWings",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Vue aérienne du domaine de Versailles par ToucanWings - Creative Commons By Sa 3.0 - 105.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_du_domaine_de_Versailles_par_ToucanWings_-_Creative_Commons_By_Sa_3.0_-_105.jpg",
+      "author": "ToucanWings",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Vue aérienne du domaine de Versailles par ToucanWings - Creative Commons By Sa 3.0 - 151.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_du_domaine_de_Versailles_par_ToucanWings_-_Creative_Commons_By_Sa_3.0_-_151.jpg",
+      "author": "ToucanWings",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Main Façade, Palace of Versailles, Cour Royale.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Main_Fa%C3%A7ade,_Palace_of_Versailles,_Cour_Royale.jpg",
+      "author": "Julian Lupyan",
+      "license": "Public domain"
+    },
+    {
+      "title": "Palace of Versailles, North Detail.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_of_Versailles,_North_Detail.jpg",
+      "author": "Julian Lupyan",
+      "license": "Public domain"
+    },
+    {
+      "title": "Château de Versailles, aile nord 0147.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Versailles,_aile_nord_0147.JPG",
+      "author": "Photographer : Bertrand MAGNIER",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/versailles-palace.glb",
+  "source": "generators/versailles-palace.ts"
+}

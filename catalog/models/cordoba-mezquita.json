@@ -1,0 +1,85 @@
+{
+  "id": "cordoba-mezquita",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "mosque",
+    "cathedral",
+    "moorish",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/cordoba-mezquita.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q33200",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Mezquita de Córdoba desde el aire (Córdoba, España).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Mezquita_de_Córdoba_desde_el_aire_(Córdoba,_España).jpg",
+      "author": "Toni Castillo Quero",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vista desde la torre de la mezquita-catedral de Córdoba 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_desde_la_torre_de_la_mezquita-catedral_de_Córdoba_01.jpg",
+      "author": "Rodelar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vista desde la torre de la mezquita-catedral de Córdoba 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_desde_la_torre_de_la_mezquita-catedral_de_Córdoba_02.jpg",
+      "author": "Rodelar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Mezquita de Córdoba, exterior del muro de la quibla..jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Mezquita_de_Córdoba,_exterior_del_muro_de_la_quibla..jpg",
+      "author": "Alonso de Mendoza",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Torre Campanario. Mezquita-Catedral de Córdoba, Córdoba..JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_Campanario._Mezquita-Catedral_de_Córdoba,_Córdoba..JPG",
+      "author": "Roberto Chamoso G",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Córdoba (Spain), Puente Romano and Mezquita.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Córdoba_(Spain),_Puente_Romano_and_Mezquita.jpg",
+      "author": "Karl432",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Córdoba, exterior de la catedral-mezquita.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Córdoba,_exterior_de_la_catedral-mezquita.jpg",
+      "author": "Macarrones",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Córdoba Spain - Mezquita de Córdoba - Cathedral of Our Lady of the Assumption - Exterior.1 (18374885030).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Córdoba_Spain_-_Mezquita_de_Córdoba_-_Cathedral_of_Our_Lady_of_the_Assumption_-_Exterior.1_(18374885030).jpg",
+      "author": "Julia Kostecka",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "file": "models/cordoba-mezquita.glb",
+  "source": "generators/cordoba-mezquita.ts"
+}

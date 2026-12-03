@@ -1,0 +1,70 @@
+{
+  "id": "montreal-bonsecours-market",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "market",
+    "neoclassical",
+    "dome"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Neoclassical public market (1844–1847) in Old Montreal: a 163 m greystone hall with a silver tin dome over a six-column Doric portico on rue Saint-Paul and pedimented end pavilions.",
+  "references": [
+    {
+      "title": "Bonsecours Market - Montreal, Canada - DSC07369.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bonsecours_Market_-_Montreal,_Canada_-_DSC07369.jpg",
+      "author": "Daderot",
+      "license": "CC0-1.0"
+    },
+    {
+      "title": "Marché Bonsecours.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Marché_Bonsecours.jpg",
+      "author": "Gribeco",
+      "license": "CC-BY-2.5"
+    },
+    {
+      "title": "Bonsecours Market 324.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bonsecours_Market_324.jpg",
+      "author": "Wilfredor",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Marche' Bonsecours Bonsecours Market (8391000865).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Marche'_Bonsecours_Bonsecours_Market_(8391000865).jpg",
+      "author": "shankar s.",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Marche Bonsecours - 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Marche_Bonsecours_-_01.jpg",
+      "author": "Jeangagnon",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Le marché Bonsecours1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Le_marché_Bonsecours1.jpg",
+      "author": "The Cosmonaut",
+      "license": "CC-BY-SA-2.5-CA"
+    }
+  ],
+  "wikidata": "Q1629577",
+  "file": "models/montreal-bonsecours-market.glb",
+  "source": "generators/montreal-bonsecours-market.ts"
+}

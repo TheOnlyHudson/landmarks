@@ -1,0 +1,90 @@
+{
+  "id": "helsinki-cathedral",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "religious",
+    "church",
+    "cathedral",
+    "historic",
+    "neoclassical"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/helsinki-cathedral.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q738015",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Catedral Luterana de Helsinki, Finlandia, 2012-08-14, DD 14.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_Luterana_de_Helsinki,_Finlandia,_2012-08-14,_DD_14.JPG",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Helsinki July 2013-27a.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Helsinki_July_2013-27a.jpg",
+      "author": "Alvesgaspar",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Lutheran Cathedral Helsinki.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lutheran_Cathedral_Helsinki.jpg",
+      "author": "Hans Hillewaert",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Helsinki cathedral 2019.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Helsinki_cathedral_2019.jpg",
+      "author": "Zache",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Helsinki Cathedral 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Helsinki_Cathedral_2.jpg",
+      "author": "Slyronit",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Lutheran Cathedral in Helsinki - dome.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Lutheran_Cathedral_in_Helsinki_-_dome.JPG",
+      "author": "Pudelek (Marcin Szala)",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Sky-foto Möller - Aerial photograph of Helsinki Cathedral from above it in 1976.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sky-foto_M%C3%B6ller_-_Aerial_photograph_of_Helsinki_Cathedral_from_above_it_in_1976.jpg",
+      "author": "Sky-foto Möller",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Helsinki ilmakuva tuomiokirkko.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Helsinki_ilmakuva_tuomiokirkko.JPG",
+      "author": "Paasikivi",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Näkymä Säätytalon rappusilta kohti Tuomiokirkkoa, Snellmaninaukiota ja Suomen Pankkia - N213512 - hkm.HKMS000005-000012jz.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:N%C3%A4kym%C3%A4_S%C3%A4%C3%A4tytalon_rappusilta_kohti_Tuomiokirkkoa,_Snellmaninaukiota_ja_Suomen_Pankkia_-_N213512_-_hkm.HKMS000005-000012jz.jpg",
+      "author": "Volker von Bonin",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "file": "models/helsinki-cathedral.glb",
+  "source": "generators/helsinki-cathedral.ts"
+}

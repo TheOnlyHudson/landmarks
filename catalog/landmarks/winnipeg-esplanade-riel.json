@@ -1,0 +1,31 @@
+{
+  "id": "winnipeg-esplanade-riel",
+  "name": "Esplanade Riel",
+  "model": "winnipeg-esplanade-riel",
+  "place": "winnipeg",
+  "wikidata": "Q3058447",
+  "lng": -97.1275,
+  "lat": 49.8906,
+  "bearing": 69.95,
+  "elevation": 0,
+  "minzoom": 15,
+  "replaces": [
+    "way/306150488",
+    "way/59986837",
+    "way/449101280",
+    "way/449101281",
+    "way/449101282",
+    "way/1386360700",
+    "way/1386360701",
+    "way/1386360702",
+    "way/1386363447",
+    "way/1387356734",
+    "way/1387356735",
+    "way/1387356736",
+    "way/1387356737",
+    "way/1387356738",
+    "way/1387356739",
+    "way/1387356740",
+    "way/1387356741"
+  ]
+}

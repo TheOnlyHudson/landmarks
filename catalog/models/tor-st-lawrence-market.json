@@ -1,0 +1,78 @@
+{
+  "id": "tor-st-lawrence-market",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "market",
+    "historic"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "St. Lawrence Market South Building, February 28 2026.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:St._Lawrence_Market_South_Building,_February_28_2026.jpg",
+      "author": "Dillan Payne",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "St. Lawrence Market Toronto.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:St._Lawrence_Market_Toronto.jpg",
+      "author": "Roman Tokman",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "South facade of the St Lawrence Market, 2014 10 25 (15443280408).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:South_facade_of_the_St_Lawrence_Market,_2014_10_25_(15443280408).jpg",
+      "author": "booledozer",
+      "license": "Public domain"
+    },
+    {
+      "title": "St Lawerence South Market Exterior 202112.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:St_Lawerence_South_Market_Exterior_202112.jpg",
+      "author": "Canmenwalker",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "StLawrenceMarketFrontViewCropped.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:StLawrenceMarketFrontViewCropped.jpg",
+      "author": "Alaney2k",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "The St Lawrence Market, 2014 05 20 -a.JPG - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_St_Lawrence_Market,_2014_05_20_-a.JPG_-_panoramio.jpg",
+      "author": "OldYorkGuy",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "St Lawrence Market from west.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:St_Lawrence_Market_from_west.jpg",
+      "author": "SimonP",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "St Lawrence Market -f.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:St_Lawrence_Market_-f.jpg",
+      "author": "Geo Swan",
+      "license": "Public domain"
+    }
+  ],
+  "file": "models/tor-st-lawrence-market.glb",
+  "source": "generators/tor-st-lawrence-market.ts"
+}

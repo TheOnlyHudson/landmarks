@@ -1,0 +1,84 @@
+{
+  "id": "schwangau-neuschwanstein",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "castle",
+    "palace",
+    "romanesque-revival",
+    "tourist-attraction"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/schwangau-neuschwanstein.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q4152",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Neuschwanstein Castle from Marienbrücke, 2011 May.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Neuschwanstein_Castle_from_Marienbrücke,_2011_May.jpg",
+      "author": "Ximonic, Simo Räsänen",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Schloss Neuschwanstein 2013.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_2013.jpg",
+      "author": "Thomas Wolf, www.foto-tw.de",
+      "license": "CC BY-SA 3.0 de"
+    },
+    {
+      "title": "Castle Neuschwanstein.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Castle_Neuschwanstein.jpg",
+      "author": "Softeis",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Schwangau - Schloss Neuschwanstein (a).JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Schwangau_-_Schloss_Neuschwanstein_(a).JPG",
+      "author": "C.Stadler/Bwag",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Schwangau - Schloss Neuschwanstein (b).JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Schwangau_-_Schloss_Neuschwanstein_(b).JPG",
+      "author": "C.Stadler/Bwag",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Neuschwanstein Castle 06.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Neuschwanstein_Castle_06.jpg",
+      "author": "Llez",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Neuschwanstein Castle 14.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Neuschwanstein_Castle_14.jpg",
+      "author": "Llez",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Neuschwanstein Castle, Germany, 20250501 1642 8441.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Neuschwanstein_Castle,_Germany,_20250501_1642_8441.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "file": "models/schwangau-neuschwanstein.glb",
+  "source": "generators/schwangau-neuschwanstein.ts"
+}

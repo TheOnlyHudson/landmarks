@@ -1,0 +1,70 @@
+{
+  "id": "montreal-habitat-67",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "residential",
+    "brutalist",
+    "expo-67"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Moshe Safdie's Expo 67 housing: 354 precast concrete boxes stacked up to twelve high in three stepped clusters along the Cité du Havre pier, each turned square to the ones below and cantilevered off them.",
+  "references": [
+    {
+      "title": "Habitat 67 2019 dllu 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Habitat_67_2019_dllu_01.jpg",
+      "author": "Dllu",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Habitat 67 2019 dllu 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Habitat_67_2019_dllu_02.jpg",
+      "author": "Dllu",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Habitat 67 seen across the harbour, Montreal.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Habitat_67_seen_across_the_harbour,_Montreal.jpg",
+      "author": "Wilfredor",
+      "license": "CC0-1.0"
+    },
+    {
+      "title": "Habitat 67 vue du Vieux-Port.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Habitat_67_vue_du_Vieux-Port.jpg",
+      "author": "Cossette.phil",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "Habitat 67 Montreal 01.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Habitat_67_Montreal_01.JPG",
+      "author": "Jeangagnon",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "Habitat 67 in winter.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Habitat_67_in_winter.jpg",
+      "author": "AlainV",
+      "license": "Public domain"
+    }
+  ],
+  "detail": "models/montreal-habitat-67.detail.glb",
+  "detailZoom": 16,
+  "file": "models/montreal-habitat-67.glb",
+  "source": "generators/montreal-habitat-67.ts"
+}

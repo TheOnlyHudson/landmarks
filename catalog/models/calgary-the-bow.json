@@ -1,0 +1,59 @@
+{
+  "id": "calgary-the-bow",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "skyscraper",
+    "office",
+    "diagrid",
+    "foster-and-partners",
+    "skyline"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "detail": "models/calgary-the-bow.detail.glb",
+  "detailZoom": 16,
+  "references": [
+    {
+      "title": "The Bow, Calgary, east view 20240819 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Bow,_Calgary,_east_view_20240819_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Calgary AB Downtown Skyscraper The-Bow 6-Avenue-S Centre-Street-S 2022-09-26.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Calgary_AB_Downtown_Skyscraper_The-Bow_6-Avenue-S_Centre-Street-S_2022-09-26.jpg",
+      "author": "Milan Suvajac",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "South view of Brookfield Place, Telus Sky and The Bow, from Calgary Tower 20240819 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:South_view_of_Brookfield_Place,_Telus_Sky_and_The_Bow,_from_Calgary_Tower_20240819_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "The Bow in Calgary.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Bow_in_Calgary.jpg",
+      "author": "Florian Fuchs",
+      "license": "CC BY 3.0"
+    }
+  ],
+  "file": "models/calgary-the-bow.glb",
+  "source": "generators/calgary-the-bow.ts"
+}

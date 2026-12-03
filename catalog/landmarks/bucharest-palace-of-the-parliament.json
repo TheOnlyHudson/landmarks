@@ -1,0 +1,17 @@
+{
+  "id": "bucharest-palace-of-the-parliament",
+  "name": "Palace of the Parliament",
+  "model": "bucharest-palace-of-the-parliament",
+  "place": "bucharest",
+  "lng": 26.087358,
+  "lat": 44.42747,
+  "bearing": 3.3,
+  "elevation": 0,
+  "minzoom": 13,
+  "wikidata": "Q164150",
+  "replaces": [
+    "relation/2230391",
+    "way/283976783",
+    "way/232360843"
+  ]
+}
