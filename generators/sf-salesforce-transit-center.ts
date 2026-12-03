@@ -26,8 +26,10 @@
  *   Fremont Street (619378856/863/862, 742702369) run under it as
  *   tunnel=building_passage; Beale Street passes just beyond the east end, so
  *   no bridge is drawn over Beale (the OSM outline stops 7 m short of it).
- *   OSM natural=tree nodes on the park (12, around y -150 and y -50) are
- *   left to the map. way/1053143802 (a 5-level part tagged inside Salesforce
+ *   OSM natural=tree nodes on the park (12, around y -150 and y -50) and
+ *   its two tree_rows by the amphitheatre are left to the map: it stands
+ *   them on this model's `grass` and `path`, and no crown is baked within
+ *   8 m of one (OSM_TREES). way/1053143802 (a 5-level part tagged inside Salesforce
  *   Tower's outline, its connection to the park) is drawn here as a short
  *   connector that stops at the tower model's face, and replaced.
  * - USGS 3DEP lidar CA_SanFrancisco_1_B23 (2023), 1 m grid, read in this
@@ -40,7 +42,8 @@
  *   pavilions and cores 2.9-6.8 m over the lawn (per part, below); tree
  *   canopy up to 12 m over the lawn, 61% of the roof under canopy over
  *   2.5 m. The tree crowns are placed at the lidar canopy's local maxima
- *   (thinned to 7.5 m spacing), each at its measured height.
+ *   (thinned to 7.5 m spacing), each at its measured height; OSM maps only
+ *   a few of them, so the rest are drawn in `foliage` for the map to paint.
  * - Published (Wikipedia, "Salesforce Transit Center"): about 440 m long,
  *   50 m wide; levels: ground hall, second floor, bus deck, roof park;
  *   5.4-acre park; white perforated aluminium skin in a Penrose pattern;
@@ -62,8 +65,8 @@
  *   "-7131.jpg", "-7123.jpg" (Frank Schulenburg; the glass domes on a steel
  *   base ring, the glass pavilions); "Transbay Transit Center, July
  *   2019-7517.jpg" (Frank Schulenburg; the amphitheatre block's banded
- *   terracotta walls and grey top band, with its curved steps; drawn in the
- *   grey paving colour here, see Doubts).
+ *   terracotta walls and grey top band, with its curved steps; drawn in
+ *   grey here, see Doubts).
  *
  * Writes two levels of detail in the same frame and materials:
  * - models/sf-salesforce-transit-center.glb (low, under 6,500 triangles and
@@ -82,7 +85,7 @@
  * 8.0 m over this model's base (7.4 m over the Mission/Fremont plaza, 7.4 m
  * clear over Fremont, 6.6 m over First; scaled from people and doors in the
  * entrance photos, no lidar under the deck), drawn as a deep shadowed
- * ceiling in the paving tone that closes the space behind the skin. The
+ * ceiling in grey that closes the space behind the skin. The
  * skin's wave: each lobe runs between two seams (OSM's scallop troughs);
  * its bottom edge rises from about 8.9 m at a seam, where a V pair of
  * raking columns lands, by 2.5-3.5 m mid-lobe (each lobe its own height
@@ -103,14 +106,16 @@
  *
  * Doubts: no open night photo was found. At night the skin is drawn
  * floodlit from below (_FLOODLIGHT, strongest at its foot), the ground-floor
- * glazing and the glass pavilions glow as windows, and the three domes, the
- * tops of the light wells over the halls, glow as `neon-stc-skylight` in
- * their day glass colour. The ground floor east of Fremont is really an
+ * glazing, the glass pavilions and the three domes (the tops of the light
+ * wells over the halls) glow as windows; the domes share the hall glazing's
+ * `window` material, a shade darker than the real pale glass, so the
+ * park's walkways can be `path`. The ground floor east of Fremont is really an
  * open bus plaza; it is drawn glazed like the rest. The gondola, the bus
  * ramp's cable-stayed bridge over Howard Street and the Beale Street bus
  * ramp are outside the outline and not drawn. The amphitheatre block's walls
  * are banded terracotta in the photos; with six materials they share the
- * paving's grey-beige here (a known difference).
+ * soffit's grey-beige here (a known difference), as do the tree trunks,
+ * which would otherwise be `bark`.
  */
 import { Part, writeGlb, type MaterialSpec, type V3 } from './mesh'
 import { PALETTE, finish } from './palette'
@@ -217,6 +222,16 @@ const TREES: [number, number, number][] = [
   [8, 172, 7.5], [-12, 173, 8.3], [21, 173, 6.8], [-21, 184, 10.4], [0, 186, 5.3], [20, 188, 8.9],
   [10, 191, 8.9], [-12, 199, 8.5], [9, 201, 8.7], [0, 202, 7.0], [16, 211, 10.7], [-14, 212, 10.5],
 ]
+
+// The park's trees OSM maps (natural=tree 9093316356-65, 11828614883-84; the
+// tree_rows 983490882-83 by their ends), in this frame. The map stands its own
+// trees on the lawn and paths there, so no crown is baked within 8 m of one.
+const OSM_TREES: P2[] = [
+  [13.0, -131.6], [17.0, -158.5], [4.8, -142.6], [5.5, -144.6], [0.6, -142.5], [10.8, -143.9],
+  [-1.4, -143.3], [-10.9, -140.3], [-9.0, -142.5], [-11.5, -143.8], [-7.8, -47.5], [-8.9, -51.7],
+  [6.2, -172.4], [9.1, -172.9], [12.0, -173.3], [-13.7, -173.5], [-11.0, -173.3], [-8.2, -173.0],
+]
+const mappedNear = (x: number, y: number) => OSM_TREES.some(([a, b]) => Math.hypot(x - a, y - b) < 8)
 
 // ---------------------------------------------------------------- helpers
 type P2 = [number, number]
@@ -349,10 +364,10 @@ const TUCK = 0.5 // how far the skin pulls in at a seam, mid-height: each lobe b
 /** A fixed pseudo-random 0-1 per lobe, so the wave isn't metronomic. */
 const hash = (k: number) => { const x = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x) }
 
-type Mats = { skin: Part; glass: Part; lawn: Part; green: Part; sky: Part; grey: Part }
+type Mats = { skin: Part; glass: Part; lawn: Part; green: Part; path: Part; grey: Part }
 
 function build(detail: boolean): Mats {
-  const M: Mats = { skin: new Part(), glass: new Part(), lawn: new Part(), green: new Part(), sky: new Part(), grey: new Part() }
+  const M: Mats = { skin: new Part(), glass: new Part(), lawn: new Part(), green: new Part(), path: new Part(), grey: new Part() }
   const STEP = detail ? 1.8 : 5.0
   const RING: P2[] = resample(ccw(OUTLINE), STEP)
   const N = RING.length
@@ -504,7 +519,7 @@ function build(detail: boolean): Mats {
   }
   for (let i = 0; i < N; i++) {
     const j = w(i + 1)
-    // the deep, shadowed soffit (the slatted ceiling), in the paving tone; double-sided, so the gap
+    // the deep, shadowed soffit (the slatted ceiling), in grey; double-sided, so the gap
     // between the skin's edge and the glass never shows through to the sky
     M.grey.quad(soffit(i, 0), soffit(i, 1), soffit(j, 1), soffit(j, 0))
   }
@@ -602,12 +617,12 @@ function build(detail: boolean): Mats {
     for (let i = 0; i < m; i++) {
       const j = (i + 1) % m
       if (Math.abs(PR[i][1]) > 186 && Math.abs(PR[j][1]) > 186) continue // the ends are plazas, drawn below
-      M.grey.quad(inner[i], outer[i], outer[j], inner[j])
+      M.path.quad(inner[i], outer[i], outer[j], inner[j])
     }
   }
   // Paved plazas: around the Grand Hall dome and the playground, and at both ends.
   const box = (x0: number, x1: number, y0: number, y1: number): P2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
-  for (const b of [box(-7, 7, 22, 64), box(-11, 11, 94, 128), box(-14, 14, 186, 205), box(-14, 14, -207, -186), box(-9, 9, -144, -120)]) flat(M.grey, b, PARK + 0.1)
+  for (const b of [box(-7, 7, 22, 64), box(-11, 11, 94, 128), box(-14, 14, 186, 205), box(-14, 14, -207, -186), box(-9, 9, -144, -120)]) flat(M.path, b, PARK + 0.1)
   // The stepped terrace at the Beale end (2017 photo from the TJPA office):
   // curved treads fanning round the east lobe, rising towards the lift core.
   {
@@ -616,10 +631,10 @@ function build(detail: boolean): Mats {
       const r0 = 15.5 - (s * 7) / treads, z = PARK + 0.12 + 0.38 * (s + 1)
       const arc: P2[] = Array.from({ length: S + 1 }, (_, k) => { const t = Math.PI * (0.08 + (0.84 * k) / S); return [cx + r0 * Math.cos(t), cy + r0 * 0.72 * Math.sin(t)] as P2 })
       const poly = ccw([...arc, [cx, cy] as P2])
-      flat(M.grey, poly, z)
+      flat(M.path, poly, z)
       for (let k = 0; k < S; k++) {
         const a = arc[k], b = arc[k + 1]
-        M.grey.quad([a[0], a[1], z - 0.38], [a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], z - 0.38])
+        M.path.quad([a[0], a[1], z - 0.38], [a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], z - 0.38])
       }
     }
   }
@@ -686,6 +701,7 @@ function build(detail: boolean): Mats {
   // from Salesforce Tower and through the hall's skylight); the detail model
   // draws them as palms, the low one as crowns.
   for (const [x, y, h] of TREES) {
+    if (mappedNear(x, y)) continue
     const palm = Math.abs(x) <= 13 && y >= -112 && y <= 100
     if (detail && palm) {
       // a grove of four around each canopy maximum, the tallest at the measured height
@@ -735,7 +751,7 @@ function dome(M: Mats, poly: P2[], base: number, rise: number, detail: boolean, 
   // steel base ring (the Grand Hall's: a steel ring under a glazed drum)
   const zr = detail && hall ? z0 + 0.9 : z1
   for (let k = 0; k < S; k++) M.skin.quad(at(tk(k), 1, z0), at(tk(k + 1), 1, z0), at(tk(k + 1), 1, zr), at(tk(k), 1, zr))
-  if (zr < z1) for (let k = 0; k < S; k++) M.sky.quad(at(tk(k), 1, zr), at(tk(k + 1), 1, zr), at(tk(k + 1), 1, z1), at(tk(k), 1, z1))
+  if (zr < z1) for (let k = 0; k < S; k++) M.glass.quad(at(tk(k), 1, zr), at(tk(k + 1), 1, zr), at(tk(k + 1), 1, z1), at(tk(k), 1, z1))
   const levels = detail ? [0, 0.2, 0.38, 0.54, 0.68, 0.8, 0.9, 0.97] : [0, 0.42, 0.75, 0.94]
   const ringAt = (q: number) => ({ s: Math.cos((q * Math.PI) / 2), z: z1 + rise * Math.sin((q * Math.PI) / 2) })
   const nrm = (t: number, q: number): V3 => norm3([(Math.cos((q * Math.PI) / 2) * Math.cos(t) / ax) * rise, (Math.cos((q * Math.PI) / 2) * Math.sin(t) / ay) * rise, Math.sin((q * Math.PI) / 2) + 0.15])
@@ -744,13 +760,13 @@ function dome(M: Mats, poly: P2[], base: number, rise: number, detail: boolean, 
     for (let k = 0; k < S; k++) {
       const p = [at(tk(k), A.s, A.z), at(tk(k + 1), A.s, A.z), at(tk(k + 1), B.s, B.z), at(tk(k), B.s, B.z)]
       const n = [nrm(tk(k), levels[l]), nrm(tk(k + 1), levels[l]), nrm(tk(k + 1), levels[l + 1]), nrm(tk(k), levels[l + 1])]
-      M.sky.tri(p[0], p[1], p[2], undefined, undefined, undefined, [n[0], n[1], n[2]])
-      M.sky.tri(p[0], p[2], p[3], undefined, undefined, undefined, [n[0], n[2], n[3]])
+      M.glass.tri(p[0], p[1], p[2], undefined, undefined, undefined, [n[0], n[1], n[2]])
+      M.glass.tri(p[0], p[2], p[3], undefined, undefined, undefined, [n[0], n[2], n[3]])
     }
   }
   const top = ringAt(levels[levels.length - 1]), apex: V3 = [cx, cy, z1 + rise]
   const qt = levels[levels.length - 1]
-  for (let k = 0; k < S; k++) M.sky.tri(at(tk(k), top.s, top.z), at(tk(k + 1), top.s, top.z), apex, undefined, undefined, undefined, [nrm(tk(k), qt), nrm(tk(k + 1), qt), [0, 0, 1]])
+  for (let k = 0; k < S; k++) M.glass.tri(at(tk(k), top.s, top.z), at(tk(k + 1), top.s, top.z), apex, undefined, undefined, undefined, [nrm(tk(k), qt), nrm(tk(k + 1), qt), [0, 0, 1]])
   if (!detail) return
   // steel ribs: meridians every other segment and two rings, a hand's width proud of the glass
   const ribs = hall ? 16 : 8, wR = hall ? 0.22 : 0.15, off = 0.05
@@ -874,10 +890,12 @@ function materials(M: Mats, detail: boolean): Array<{ part: Part; material: Mate
     // the hall's glass, lighter than the palette slate: it reads pale grey-blue under the white soffit
     { part: M.glass, material: { ...PALETTE.window, color: 0x7d91a1 } },
     { part: M.lawn, material: finish('grass', 0x93b072) },
+    // the crowns OSM doesn't map; the map paints them in its own tree greens
     { part: M.green, material: { ...finish('foliage', 0x6f9a5a), doubleSided: detail || undefined } },
-    { part: M.sky, material: finish('neon-stc-skylight', 0xb7d3dc, 0.3) },
-    // paving, the amphitheatre, palm trunks and the skin's pattern sweeps
-    { part: M.grey, material: { ...finish('stc-paving', 0xd2cec6), doubleSided: true, floodlight: wash } },
+    // the promenade, plazas and terrace: painted as the map's footways, and trees and benches stand on them
+    { part: M.path, material: { ...finish('path', 0xd2cec6), doubleSided: true } },
+    // the amphitheatre, the soffit, tree trunks and the skin's pattern sweeps
+    { part: M.grey, material: { ...finish('stc-grey', 0xd2cec6), doubleSided: true, floodlight: wash } },
   ]
 }
 
