@@ -44,6 +44,9 @@
  * courses between the window bands, deep timber eaves (1.4 m, soffit and
  * fascia) and cap stones on the chimneys (all from the south and east
  * photos; sizes estimated).
+ * The granite piers are built of rough courses (askew, uneven, battered,
+ * in three greys; sizes estimated from the south and east photos), and
+ * the Great Lounge's chamfered corners each get a pier too.
  * Each wing is closed (a floor, and a deck over its roof's whole plan
  * facing up and down), so the seams where neighbouring roofs meet and the
  * notches under the eaves can't be seen through.
@@ -65,6 +68,36 @@ import { finish, PALETTE } from './palette'
 import { earcut, offset, type XY } from './sf-de-young'
 
 const OUTLINE: XY[] = [[20.1,28.9],[24.5,28.8],[27.2,28.8],[27.2,25.8],[29.3,25.8],[29.3,12.1],[29.5,11.9],[44.4,20.5],[47.1,15.8],[47.2,15.8],[48.8,16.6],[53.1,13.5],[53.2,7.5],[52.3,7.0],[53.8,4.5],[38.8,-4.2],[26.7,-11.3],[24.3,-7.2],[20.6,-9.3],[20.7,-36.3],[24.6,-36.3],[24.6,-48.9],[20.1,-48.9],[20.1,-48.2],[15.9,-48.2],[15.9,-48.9],[10.9,-48.9],[10.9,-50.7],[8.4,-54.7],[1.9,-54.7],[-0.5,-50.8],[-0.5,-48.7],[-4.8,-48.7],[-4.8,-48.4],[-9.0,-48.4],[-9.0,-48.9],[-13.9,-48.8],[-13.9,-44.2],[-13.3,-44.2],[-13.2,-40.9],[-14.0,-40.9],[-14.0,-36.0],[-9.9,-36.0],[-9.8,-13.4],[-9.5,-13.1],[-15.3,-9.9],[-15.8,-10.8],[-43.0,4.2],[-41.1,7.4],[-46.7,10.5],[-40.6,21.4],[-35.2,18.5],[-33.8,21.1],[-34.9,47.3],[-4.4,48.6],[-3.8,34.1],[-4.8,34.1],[-3.6,2.5],[-2.0,1.5],[-2.0,3.6],[8.6,3.6],[8.6,2.2],[12.8,2.2],[16.9,4.5],[17.2,23.1],[16.5,23.1],[16.6,29.0]] as XY[]
+/**
+ * A granite pier of rough boulders: stacked courses 1.5 to 3.5 m high, each
+ * a little askew and of uneven width, the shaft battered (about a fifth
+ * wider at the foot), the courses in three greys of granite, so the pier
+ * reads lumpy and mottled like the real piled boulders. No texture: the
+ * roughness is all in the shape.
+ */
+let seed = 1927
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+function roughPier(q: XY[], h: number) {
+  const c: XY = [q.reduce((t, p) => t + p[0], 0) / 4, q.reduce((t, p) => t + p[1], 0) / 4]
+  const n = Math.max(3, Math.round(h / 3))
+  let z0 = 0, prev = -1
+  for (let k = 0; k < n; k++) {
+    const z1 = k === n - 1 ? h : z0 + ((h - z0) / (n - k)) * (0.75 + rnd() * 0.5)
+    const batter = 1 + 0.22 * (1 - (z0 + z1) / 2 / h)
+    const sx = (rnd() - 0.5) * 0.5, sy = (rnd() - 0.5) * 0.5
+    const ring = q.map((p) => {
+      const j = batter * (0.94 + rnd() * 0.2)
+      return [c[0] + (p[0] - c[0]) * j + sx, c[1] + (p[1] - c[1]) * j + sy] as XY
+    })
+    let tone = Math.floor(rnd() * 3)
+    if (tone === prev) tone = (tone + 1) % 3
+    prev = tone
+    const part = [stone, stoneDark, stonePale][tone]
+    for (let t = 0; t < 4; t++) part.quad([...ring[t], z0], [...ring[(t + 1) % 4], z0], [...ring[(t + 1) % 4], z1], [...ring[t], z1])
+    z0 = z1
+  }
+  chimneyCap(q, h)
+}
 /** A cap stone on a chimney: a slab a little wider than the shaft. */
 function chimneyCap(q: XY[], h: number) {
   const c: XY = [q.reduce((t, p) => t + p[0], 0) / 4, q.reduce((t, p) => t + p[1], 0) / 4]
@@ -79,7 +112,7 @@ const area = (r: XY[]) => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length
 const ccw = (r: XY[]) => (area(r) > 0 ? r : [...r].reverse())
 const open = (r: XY[]) => (r.length > 1 && r[0][0] === r.at(-1)![0] && r[0][1] === r.at(-1)![1] ? r.slice(0, -1) : r)
 
-const walls = new Part(), stone = new Part(), roof = new Part(), win = new Part(), timber = new Part(), awning = new Part()
+const walls = new Part(), stone = new Part(), stoneDark = new Part(), stonePale = new Part(), roof = new Part(), win = new Part(), timber = new Part(), awning = new Part()
 
 type Zone = { name: string; ring: XY[]; eave: number; gable?: boolean }
 const R = (x0: number, y0: number, x1: number, y1: number): XY[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
@@ -283,8 +316,7 @@ for (const { z, poly } of pieces) {
         const m = (L * j) / (k + 1), w = 1.6, h = z.eave + 3.2
         const P = (d: number, o: number): XY => [a[0] + u[0] * (m + d) + n[0] * o, a[1] + u[1] * (m + d) + n[1] * o]
         const q = ccw([P(-w, -1.2), P(w, -1.2), P(w, 1.0), P(-w, 1.0)])
-        for (let t = 0; t < 4; t++) stone.quad([...q[t], 0], [...q[(t + 1) % 4], 0], [...q[(t + 1) % 4], h], [...q[t], h])
-        chimneyCap(q, h)
+        roughPier(q, h)
       }
     }
   }
@@ -294,7 +326,8 @@ for (const { z, poly } of pieces) {
       const a = ring[(i + ring.length - 1) % ring.length], b = ring[i], c = ring[(i + 1) % ring.length]
       const turn = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
       const la = Math.hypot(b[0] - a[0], b[1] - a[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1])
-      if (turn <= 0 || la < 5 || lc < 5) continue // convex corners on real walls only
+      const minLeg = z.name === 'lounge' ? 2 : 5 // the lounge's corners are chamfered, each a granite tower
+      if (turn <= 0 || la < minLeg || lc < minLeg) continue // convex corners on real walls only
       const s = 1.6, h = z.eave + (z.name === 'dining' ? 0.5 : 1.5)
       const ua: XY = [(b[0] - a[0]) / la, (b[1] - a[1]) / la], uc: XY = [(c[0] - b[0]) / lc, (c[1] - b[1]) / lc]
       const sq: XY[] = [
@@ -304,8 +337,7 @@ for (const { z, poly } of pieces) {
         [b[0] - ua[0] * s * 1.6 + uc[0] * s * 1.6, b[1] - ua[1] * s * 1.6 + uc[1] * s * 1.6],
       ]
       const q = ccw(sq)
-      for (let j = 0; j < 4; j++) stone.quad([...q[j], 0], [...q[(j + 1) % 4], 0], [...q[(j + 1) % 4], h], [...q[j], h])
-      chimneyCap(q, h)
+      roughPier(q, h)
     }
   }
 }
@@ -317,6 +349,8 @@ const lit = (_p: V3, n: V3) => (n[2] > 0.8 ? 0.2 : 0.6)
 const parts: Array<{ part: Part; material: MaterialSpec }> = [
   { part: walls, material: { ...finish('ahwahnee-redwood', 0xb48463), floodlight: lit } },
   { part: stone, material: { ...finish('ahwahnee-granite', 0xcfc8bb), floodlight: lit } },
+  { part: stoneDark, material: { ...finish('ahwahnee-granite-dark', 0xa8a297), floodlight: lit } },
+  { part: stonePale, material: { ...finish('ahwahnee-granite-pale', 0xe0dbd0), floodlight: lit } },
   { part: roof, material: { ...PALETTE.roof, color: 0x8c9196 } },
   { part: win, material: PALETTE.window },
   // Stained timber eaves, fascias and floor lines; the teal canvas awnings.
