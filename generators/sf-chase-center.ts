@@ -149,6 +149,8 @@ const TOP = 37.4
 
 type Prof = { pts: [number, number][]; mats: Part[] } // (offset from R, z) bottom to top; a material per segment
 
+/** The detail roof's rings: (fraction of the way out to the gutter, height). */
+const DETAIL_ROOF_RINGS: [number, number][] = [[1, 38.1], [0.8, 39.6], [0.58, 40.6], [0.33, 41.3], [0, 41.6]]
 const P = (t: number, o: number, z: number): V3 => { const r = R(t) + o; return [r * Math.cos(t), r * Math.sin(t), z] }
 function nOut(t: number): [number, number] {
   const e = 0.004, a = P(t - e, 0, 0), b = P(t + e, 0, 0)
@@ -206,7 +208,7 @@ export function build(detail: boolean): Mat[] {
   /** The roof, from the rim inward to the middle. */
   function roofProf(t: number): Prof {
     const e = PROW(t), r = R(t) - 15
-    const rings: [number, number][] = detail ? [[1, 38.1], [0.8, 39.6], [0.58, 40.6], [0.33, 41.3], [0, 41.6]] : [[1, 38.1], [0.62, 40.3], [0.3, 41.3], [0, 41.6]]
+    const rings: [number, number][] = detail ? DETAIL_ROOF_RINGS : [[1, 38.1], [0.62, 40.3], [0.3, 41.3], [0, 41.6]]
     const pts: [number, number][] = [[e, TOP], [-2, TOP], [-2, 36.1], [-13, 36.1], [-13, 34.1], [-15, 34.1], [-15, 38.1], ...rings.slice(1).map(([k, z]) => [r * k - R(t), z] as [number, number])]
     const mats = [white, white, roof, grey, roof, white, ...rings.slice(1).map(() => roof)]
     return { pts, mats }
@@ -559,8 +561,16 @@ export function build(detail: boolean): Mat[] {
     // read from the south-south-east, as the aerial shows them
     const cap = 9, rot = 12 * D2R, cs = Math.cos(rot), sn = Math.sin(rot)
     const dome = (x: number, y: number) => {
+      // the roof as built: straight between the detail model's rings (a
+      // smooth curve sank the logo where the rings stand above it)
       const t = Math.atan2(y, x), rr = Math.hypot(x, y) / (R(t) - 15)
-      return rr >= 1 ? 38.1 : 41.6 - 3.5 * rr * rr
+      const rings = DETAIL_ROOF_RINGS
+      if (rr >= 1) return 38.1
+      for (let i = 0; i < rings.length - 1; i++) {
+        const [k0, z0] = rings[i], [k1, z1] = rings[i + 1]
+        if (rr <= k0 && rr >= k1) return z0 + ((k0 - rr) / (k0 - k1)) * (z1 - z0)
+      }
+      return 41.6
     }
     const on = (x0: number, y0: number, w: number): V3 => { const x = x0 * cs - y0 * sn, y = x0 * sn + y0 * cs; return [x, y, dome(x, y) + 0.12 + w] }
     for (const [text, vy] of [['CHASE', 2], ['CENTER', -12.5]] as [string, number][]) {
