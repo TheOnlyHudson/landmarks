@@ -462,7 +462,7 @@ export function build(detail: boolean): Mat[] {
     for (let z = 4.2; z < 21; z += 4.2) arcBand(roof, W0, W1, wo, z - 0.12, z + 0.12, 32)
     for (let a = 124; a < 186; a += 2.5) vLine(roof, a * D2R, wo, 0, 21, 0.12)
     // the signs: CHASE (octagon) CENTER, on the bay-side glass and on the west band
-    sign(3 * D2R, 19.6, 3.4, (z) => eo(z, 3 * D2R) + 0.05)
+    sign(3 * D2R, 19.6, 3.4, (z, t) => eo(z, t) + 0.05)
     sign(160 * D2R, 25.2, 3.3, () => 1.45)
     // the roof lettering, read from the south
     roofWords(grey)
@@ -536,16 +536,20 @@ export function build(detail: boolean): Mat[] {
     facing(part, a, b, c, want); facing(part, a, c, d, want)
   }
   /** CHASE (octagon) CENTER: charcoal letters, the octagon in Chase blue (lit at night). */
-  function sign(tc: number, zc: number, cap: number, o: (z: number) => number) {
+  function sign(tc: number, zc: number, cap: number, o: (z: number, t: number) => number) {
     const pen = new Pen(), logo = new Pen()
     const w1 = word(pen, 'CHASE', 0)
     const oc = w1 + 0.42 + 0.5
     logo.circle([oc, 0.5], 0.36, 0.36, 8)
     const total = word(pen, 'CENTER', oc + 0.42 + 0.5)
     const r = R(tc)
+    // Each letter follows the face at its own angle: the bay-side glass is
+    // flatter than the rim, so it stands further out toward the sign's ends,
+    // and an offset taken only at the centre buried the last letters.
     const place = (u: number, v: number, w: number): V3 => {
-      const z = zc + (v - 0.5) * cap, oo = o(z) + w
-      const t = tc + ((u - total / 2) * cap) / (r + oo)
+      const z = zc + (v - 0.5) * cap
+      let oo = o(z, tc) + w, t = tc
+      for (let k = 0; k < 3; k++) { t = tc + ((u - total / 2) * cap) / (r + oo); oo = o(z, t) + w }
       return P(t, oo, z)
     }
     strokes(grey, pen.paths, { width: 0.2, depth: 0.12, place })
