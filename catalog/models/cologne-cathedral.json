@@ -1,0 +1,79 @@
+{
+  "id": "cologne-cathedral",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "cathedral",
+    "church",
+    "gothic",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/cologne-cathedral.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q4176",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Kölner Dom Westfassade 2011 (2573-75).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Kölner_Dom_Westfassade_2011_(2573-75).jpg",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kölner Dom Südfassade 2011 (2600-02).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Kölner_Dom_Südfassade_2011_(2600-02).jpg",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kölner Dom von Osten.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Kölner_Dom_von_Osten.jpg",
+      "author": "Thomas Wolf, www.foto-tw.de",
+      "license": "CC BY-SA 3.0 de"
+    },
+    {
+      "title": "Kölner Dom vom KölnTriangle.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Kölner_Dom_vom_KölnTriangle.jpg",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Nordfassade Kölner Dom mit Treppe vom Bahnhofsvorplatz (3956-58).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Nordfassade_Kölner_Dom_mit_Treppe_vom_Bahnhofsvorplatz_(3956-58).jpg",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Dom (Deutzer Brücke).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Dom_(Deutzer_Brücke).jpg",
+      "author": "Jörg Braukmann",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kölner Dom nachts 2013.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Kölner_Dom_nachts_2013.jpg",
+      "author": "Thomas Wolf, www.foto-tw.de",
+      "license": "CC BY-SA 3.0 de"
+    }
+  ],
+  "file": "models/cologne-cathedral.glb",
+  "source": "generators/cologne-cathedral.ts"
+}

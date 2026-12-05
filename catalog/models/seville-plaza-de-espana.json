@@ -1,0 +1,84 @@
+{
+  "id": "seville-plaza-de-espana",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "civic",
+    "regionalism",
+    "neo-mudejar",
+    "plaza"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/seville-plaza-de-espana.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q956018",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Sevilla - Plaza de España - 3.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sevilla_-_Plaza_de_España_-_3.jpg",
+      "author": "Benjamin Smith",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Plaza de España (Sevilla) - Central pavilion and lamp posts.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Plaza_de_España_(Sevilla)_-_Central_pavilion_and_lamp_posts.jpg",
+      "author": "Ludovic Delot",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Sevilla - Plaza de España - front facade.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sevilla_-_Plaza_de_España_-_front_facade.jpg",
+      "author": "o_andras",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Torre Sur, Plaza de España. Sevilla..JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_Sur,_Plaza_de_España._Sevilla..JPG",
+      "author": "Roberto Chamoso G",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Sevilla-Plaza de España-Torre (Calle del Gran Capitán) PA-20110914.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sevilla-Plaza_de_España-Torre_(Calle_del_Gran_Capitán)_PA-20110914.jpg",
+      "author": "Daniel Villafruela",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Spain Andalusia Seville BW 2015-10-23 15-37-42.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Spain_Andalusia_Seville_BW_2015-10-23_15-37-42.jpg",
+      "author": "Berthold Werner",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Plaza de España (Sevilla) - Canal, fountain and tower from above.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Plaza_de_España_(Sevilla)_-_Canal,_fountain_and_tower_from_above.jpg",
+      "author": "Ludovic Delot",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "PlazaEspanaDesdeAire2.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:PlazaEspanaDesdeAire2.JPG",
+      "author": "MaNuSa",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/seville-plaza-de-espana.glb",
+  "source": "generators/seville-plaza-de-espana.ts"
+}

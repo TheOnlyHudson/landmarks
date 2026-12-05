@@ -1,0 +1,91 @@
+{
+  "id": "venice-doges-palace",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "palace",
+    "gothic",
+    "venetian-gothic",
+    "museum",
+    "unesco-world-heritage"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/venice-doges-palace.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q189883",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "(Venice) Doge's Palace facing the sea.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:(Venice)_Doge%27s_Palace_facing_the_sea.jpg",
+      "author": "Didier Descouens",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "(Venice) Doge's Palace and campanile of St. Mark's Basilica facing the sea.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:(Venice)_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg",
+      "author": "Didier Descouens",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Piazzetta San Marco, Venice - Doge's Palace",
+      "url": "https://www.flickr.com/photos/39415781@N06/4838109991",
+      "author": "ell brown",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Piazzetta San Marco, Venice",
+      "url": "https://www.flickr.com/photos/39415781@N06/4838093927",
+      "author": "ell brown",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Venice, Molo di Palazzo Ducale, west view.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venice,_Molo_di_Palazzo_Ducale,_west_view.jpg",
+      "author": "Armin Kleiner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Piazzetta San Marco Marciana Campanile Palazzo Ducale Venezia.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazzetta_San_Marco_Marciana_Campanile_Palazzo_Ducale_Venezia.jpg",
+      "author": "Wolfgang Moroder",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Basilica di San Marco dal cortile del Palazzo Ducale Venezia.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Marco_dal_cortile_del_Palazzo_Ducale_Venezia.jpg",
+      "author": "Wolfgang Moroder",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Aerial photographs of Venice 2013, Anton Nossik, 053.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_photographs_of_Venice_2013,_Anton_Nossik,_053.jpg",
+      "author": "Anton Nosik",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Venice St Marks Basilica frontview.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Venice_St_Marks_Basilica_frontview.jpg",
+      "author": "Matthias Kabel",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/venice-doges-palace.glb",
+  "source": "generators/venice-doges-palace.ts"
+}

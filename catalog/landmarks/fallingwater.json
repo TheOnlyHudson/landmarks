@@ -1,0 +1,17 @@
+{
+  "id": "fallingwater",
+  "name": "Fallingwater",
+  "model": "fallingwater",
+  "place": "mill-run",
+  "lng": -79.4679394,
+  "lat": 39.9062293,
+  "bearing": 313.2,
+  "elevation": 0,
+  "minzoom": 15,
+  "wikidata": "Q463179",
+  "replaces": [
+    "way/354728127",
+    "way/354728128",
+    "way/354728129"
+  ]
+}

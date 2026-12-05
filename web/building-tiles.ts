@@ -71,15 +71,24 @@ export class BuildingTiles {
   setAssets(assets: Asset[]) {
     this.active = assets
     clearTimeout(this.timer)
-    this.timer = setTimeout(() => {
-      if (this.disposed) return
-      this.revision++
-      this.loadedTiles.clear()
-      this.map.getCanvas().dataset.buildingTiles = '0'
-      this.snapshots.set(this.revision, this.active.map(a => ({ geometry: a.replacementFootprint ? (a.replacementFootprint.type === 'Polygon' ? [a.replacementFootprint.coordinates] : a.replacementFootprint.coordinates) as MultiPolygon : shapes[a.id] ?? [], ids: this.ids(a) })))
-      while (this.snapshots.size > 4) this.snapshots.delete(this.snapshots.keys().next().value!)
-      ;(this.map.getSource(this.sourceId) as VectorTileSource).setTiles([this.template()])
-    }, 150)
+    this.timer = setTimeout(this.apply, 150)
+  }
+
+  private apply = () => {
+    if (this.disposed) return
+    // MapLibre never fetches a tile's new URL if the URL changes while the
+    // tile is loading: it parses the old data again, and the replaced
+    // buildings stay. So change it only when no tile is loading.
+    if (!this.map.isSourceLoaded(this.sourceId)) {
+      this.timer = setTimeout(this.apply, 150)
+      return
+    }
+    this.revision++
+    this.loadedTiles.clear()
+    this.map.getCanvas().dataset.buildingTiles = '0'
+    this.snapshots.set(this.revision, this.active.map(a => ({ geometry: a.replacementFootprint ? (a.replacementFootprint.type === 'Polygon' ? [a.replacementFootprint.coordinates] : a.replacementFootprint.coordinates) as MultiPolygon : shapes[a.id] ?? [], ids: this.ids(a) })))
+    while (this.snapshots.size > 4) this.snapshots.delete(this.snapshots.keys().next().value!)
+    ;(this.map.getSource(this.sourceId) as VectorTileSource).setTiles([this.template()])
   }
 
   dispose() {

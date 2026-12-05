@@ -1,0 +1,26 @@
+{
+  "id": "brasilia-national-congress",
+  "name": "National Congress of Brazil",
+  "model": "brasilia-national-congress",
+  "place": "brasilia",
+  "lng": -47.8641536,
+  "lat": -15.7996969,
+  "bearing": 17.8,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q949699",
+  "replaces": [
+    "way/124198934",
+    "way/825499918",
+    "way/825499919",
+    "way/825499920",
+    "way/825499921",
+    "way/825499922",
+    "way/128360953",
+    "way/128360954",
+    "way/230362386",
+    "way/230844490",
+    "way/230844491",
+    "way/429913466"
+  ]
+}

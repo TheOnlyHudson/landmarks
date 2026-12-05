@@ -1,0 +1,90 @@
+{
+  "id": "brasilia-cathedral",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "religious",
+    "cathedral",
+    "modernist",
+    "niemeyer",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/brasilia-cathedral.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q201720",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Brasilia Catedral 08 2005 03.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brasilia_Catedral_08_2005_03.jpg",
+      "author": "Mariordo (Mario Roberto Durán Ortiz)",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Brasilia Cathedral Bell Tower.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brasilia_Cathedral_Bell_Tower.jpg",
+      "author": "Cayambe",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Brasilia Cathedral wide.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brasilia_Cathedral_wide.jpg",
+      "author": "Cayambe",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Cathedral and the bell tower.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathedral_and_the_bell_tower.JPG",
+      "author": "Leon petrosyan",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vista Aérea da Catedral Metropolitana e Esplanada (14476179555).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_A%C3%A9rea_da_Catedral_Metropolitana_e_Esplanada_(14476179555).jpg",
+      "author": "Mercado Viagens",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Catedral Metropolitana de Brasília - Brasília - 20150603150521.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Bras%C3%ADlia_-_Bras%C3%ADlia_-_20150603150521.jpg",
+      "author": "Donatas Dabravolskas",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Catedral de Brasília - DSC00233.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_de_Bras%C3%ADlia_-_DSC00233.JPG",
+      "author": "Daderot",
+      "license": "CC0"
+    },
+    {
+      "title": "Catedral Metropolitana de Brasília (16422768494).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Bras%C3%ADlia_(16422768494).jpg",
+      "author": "Agência Brasília",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Catedral de Brasília - DSC00257.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_de_Bras%C3%ADlia_-_DSC00257.JPG",
+      "author": "Daderot",
+      "license": "CC0"
+    }
+  ],
+  "file": "models/brasilia-cathedral.glb",
+  "source": "generators/brasilia-cathedral.ts"
+}

@@ -1,0 +1,77 @@
+{
+  "id": "bilbao-guggenheim",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "modern",
+    "museum",
+    "deconstructivism",
+    "gehry"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/bilbao-guggenheim.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q179199",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Museo Guggenheim -- 2021 -- Bilbao, Euskadi, España.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Museo_Guggenheim_--_2021_--_Bilbao,_Euskadi,_España.jpg",
+      "author": "José Ligero Loarte",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bilbao 05 2012 Guggenheim Aerial Panorama 2007.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bilbao_05_2012_Guggenheim_Aerial_Panorama_2007.jpg",
+      "author": "Mariordo (Mario Roberto Durán Ortiz)",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Guggenheim Bilbao aerial view.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Guggenheim_Bilbao_aerial_view.jpg",
+      "author": "Mikel Arrazola",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "North view of the Guggenheim Museum, Bilbao, Spain (PPL3-Altered) julesvernex2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:North_view_of_the_Guggenheim_Museum,_Bilbao,_Spain_(PPL3-Altered)_julesvernex2.jpg",
+      "author": "Jules Verne Times Two",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Guggenheim Bilbao. Exterior.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Guggenheim_Bilbao._Exterior.jpg",
+      "author": "José Luis Filpo Cabana",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Guggenheim Museum Bilbao 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Guggenheim_Museum_Bilbao_2.jpg",
+      "author": "kallerna",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bilbao - Puente La Salve, Guggenheim, Torre Iberdrola 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Puente_La_Salve,_Guggenheim,_Torre_Iberdrola_01.jpg",
+      "author": "Basotxerri",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/bilbao-guggenheim.glb",
+  "source": "generators/bilbao-guggenheim.ts"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "haifa-shrine-of-the-bab",
+  "name": "Shrine of the Báb",
+  "model": "haifa-shrine-of-the-bab",
+  "place": "haifa",
+  "lng": 34.987142,
+  "lat": 32.8145946,
+  "bearing": 28.7,
+  "elevation": 0,
+  "minzoom": 15,
+  "replaces": [
+    "way/91970948"
+  ],
+  "wikidata": "Q1462314"
+}

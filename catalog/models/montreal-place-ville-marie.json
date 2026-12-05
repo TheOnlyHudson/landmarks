@@ -1,0 +1,62 @@
+{
+  "id": "montreal-place-ville-marie",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "skyscraper",
+    "office",
+    "modernist"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "I. M. Pei's 188 m cruciform office tower of 1962: four equal aluminium-clad arms over a tall glazed lobby, on a low stone podium whose roof is the plaza, with the rotating beacon on its roof.",
+  "references": [
+    {
+      "title": "1 Place Ville-Marie, Montreal, Canadá, 2017-08-11, DD 41.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:1_Place_Ville-Marie,_Montreal,_Canadá,_2017-08-11,_DD_41.jpg",
+      "author": "Diego Delso",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Place Ville Marie (Montreal).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Place_Ville_Marie_(Montreal).jpg",
+      "author": "Quintin Soloviev",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "title": "Place Ville Marie, Montreal, Quebec (29954001272).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Place_Ville_Marie,_Montreal,_Quebec_(29954001272).jpg",
+      "author": "Ken Lund",
+      "license": "CC-BY-SA-2.0"
+    },
+    {
+      "title": "Place Ville-Marie (Unsplash).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Place_Ville-Marie_(Unsplash).jpg",
+      "author": "Emile Séguin",
+      "license": "CC0-1.0"
+    },
+    {
+      "title": "Place Ville Marie.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Place_Ville_Marie.jpg",
+      "author": "Ancien et moderne",
+      "license": "CC-BY-SA-3.0"
+    }
+  ],
+  "file": "models/montreal-place-ville-marie.glb",
+  "source": "generators/montreal-place-ville-marie.ts"
+}

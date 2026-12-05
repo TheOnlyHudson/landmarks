@@ -1,0 +1,20 @@
+{
+  "id": "bran-castle",
+  "name": "Bran Castle",
+  "model": "bran-castle",
+  "place": "bran",
+  "lng": 25.367088,
+  "lat": 45.51508,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 15,
+  "wikidata": "Q390275",
+  "replaces": [
+    "relation/3300200",
+    "way/394381215",
+    "way/394381218",
+    "way/394381222",
+    "way/394381225",
+    "way/394381228"
+  ]
+}

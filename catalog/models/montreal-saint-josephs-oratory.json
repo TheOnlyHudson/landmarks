@@ -1,0 +1,72 @@
+{
+  "id": "montreal-saint-josephs-oratory",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "church",
+    "basilica",
+    "dome"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Basilica on the slope of Mount Royal (1914–1967): a huge green copper dome on a tall drum over a granite basilica with a Corinthian portico and two brown-roofed towers, above the crypt church whose roof is the forecourt.",
+  "references": [
+    {
+      "title": "Oratoire Saint-Joseph du Mont-Royal - Montreal.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oratoire_Saint-Joseph_du_Mont-Royal_-_Montreal.jpg",
+      "author": "Paolo Costa Baldi",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "Oratoire Saint-Joseph du Mont-Royal) (8391140129).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oratoire_Saint-Joseph_du_Mont-Royal)_(8391140129).jpg",
+      "author": "shankar s.",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Oratoire Saint-Joseph du Mont-Royal - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oratoire_Saint-Joseph_du_Mont-Royal_-_panoramio.jpg",
+      "author": "Daniel Hu",
+      "license": "CC-BY-3.0"
+    },
+    {
+      "title": "Oratoire-Saint-Joseph-du-Mont-Royal.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oratoire-Saint-Joseph-du-Mont-Royal.jpg",
+      "author": "abdallahh",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Oratoire Saint-Joseph-du-Mont-Royal, juillet 2017 (224278467).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oratoire_Saint-Joseph-du-Mont-Royal,_juillet_2017_(224278467).jpg",
+      "author": "Nicolas Leboeuf",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "Oratoire Saint-Joseph du Mont-Royal 3.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oratoire_Saint-Joseph_du_Mont-Royal_3.jpg",
+      "author": "Acarpentier",
+      "license": "CC-BY-3.0"
+    }
+  ],
+  "wikidata": "Q284716",
+  "detail": "models/montreal-saint-josephs-oratory.detail.glb",
+  "detailZoom": 16,
+  "file": "models/montreal-saint-josephs-oratory.glb",
+  "source": "generators/montreal-saint-josephs-oratory.ts"
+}

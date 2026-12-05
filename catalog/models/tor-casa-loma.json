@@ -1,0 +1,76 @@
+{
+  "id": "tor-casa-loma",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "castle",
+    "gothic-revival",
+    "museum"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Casa Loma, Toronto, Ontario (29709456570).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Loma,_Toronto,_Ontario_(29709456570).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Casa Loma, Toronto, Ontario (29709454510).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Loma,_Toronto,_Ontario_(29709454510).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Casa Loma - Toronto (5044182454).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Loma_-_Toronto_(5044182454).jpg",
+      "author": "Mark",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Casa Loma @ Toronto (5106240461).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Loma_@_Toronto_(5106240461).jpg",
+      "author": "Guilhem Vellut",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Casa Loma Toronto de coté.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Loma_Toronto_de_coté.jpg",
+      "author": "Simonparis9",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Casa Loma, Toronto Laslovarga03.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Loma,_Toronto_Laslovarga03.JPG",
+      "author": "Laslovarga",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Casa Loma Exterior at night.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Loma_Exterior_at_night.JPG",
+      "author": "Maestroso simplo",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "detail": "models/tor-casa-loma.detail.glb",
+  "detailZoom": 16,
+  "file": "models/tor-casa-loma.glb",
+  "source": "generators/tor-casa-loma.ts"
+}
