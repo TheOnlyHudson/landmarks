@@ -1,0 +1,22 @@
+{
+  "id": "edmonton-muttart-conservatory",
+  "name": "Muttart Conservatory",
+  "model": "edmonton-muttart-conservatory",
+  "place": "edmonton",
+  "wikidata": "Q6944087",
+  "lng": -113.4773,
+  "lat": 53.5352,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 15,
+  "replaces": [
+    "relation/17644228",
+    "way/714340898",
+    "way/714340899",
+    "way/714340900",
+    "way/714340901",
+    "way/714340902",
+    "way/714340904",
+    "relation/9926433"
+  ]
+}

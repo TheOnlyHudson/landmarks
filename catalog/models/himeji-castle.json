@@ -1,0 +1,82 @@
+{
+  "id": "himeji-castle",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "castle",
+    "historic",
+    "world-heritage"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/himeji-castle.detail.glb",
+  "detailZoom": 16,
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Himeji Castle The Keep Towers.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Himeji_Castle_The_Keep_Towers.jpg",
+      "author": "Reggaeman",
+      "license": "Public domain"
+    },
+    {
+      "title": "Himeji Castle, November 2016 -02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Himeji_Castle,_November_2016_-02.jpg",
+      "author": "Martin Falbisoner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Himeji Castle, November 2016 -01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Himeji_Castle,_November_2016_-01.jpg",
+      "author": "Martin Falbisoner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Himeji Castle, Japan, 20240819 1038 4728.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Himeji_Castle,_Japan,_20240819_1038_4728.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Himeji Castle, Japan, 20240819 1029 4714.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Himeji_Castle,_Japan,_20240819_1029_4714.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Château de Himeji02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Himeji02.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Himeji castle in may 2015.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Himeji_castle_in_may_2015.jpg",
+      "author": "Nikos Kitsakis",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Himeji Castle 00s3200.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Himeji_Castle_00s3200.jpg",
+      "author": "663highland",
+      "license": "CC BY 2.5"
+    }
+  ],
+  "wikidata": "Q188754",
+  "file": "models/himeji-castle.glb",
+  "source": "generators/himeji-castle.ts"
+}

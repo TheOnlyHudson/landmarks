@@ -1,0 +1,16 @@
+{
+  "id": "tor-td-centre",
+  "name": "Toronto-Dominion Centre",
+  "model": "tor-td-centre",
+  "place": "toronto",
+  "wikidata": "Q9360189",
+  "lng": -79.3810709,
+  "lat": 43.647528,
+  "bearing": 343.7,
+  "elevation": 0,
+  "minzoom": 13,
+  "replaces": [
+    "way/141693728",
+    "way/110166031"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "hamburg-elbphilharmonie",
+  "name": "Elbphilharmonie",
+  "model": "hamburg-elbphilharmonie",
+  "place": "hamburg",
+  "lng": 9.98421,
+  "lat": 53.54129,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q673223",
+  "replaces": [
+    "way/24981342",
+    "way/525401027",
+    "way/527238886",
+    "way/527238887"
+  ]
+}

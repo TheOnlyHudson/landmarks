@@ -1,0 +1,15 @@
+{
+  "id": "bangkok-grand-palace",
+  "name": "Grand Palace (Chakri Maha Prasat)",
+  "model": "bangkok-grand-palace",
+  "place": "bangkok",
+  "lng": 100.4912766,
+  "lat": 13.7500529,
+  "bearing": 357,
+  "elevation": 0,
+  "minzoom": 15,
+  "wikidata": "Q873769",
+  "replaces": [
+    "relation/18593471"
+  ]
+}

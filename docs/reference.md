@@ -18,6 +18,9 @@ every tool in `tools/`, see [`workflow.md`](workflow.md).
 | `src/` | The release build: validation, placement baking, the published format |
 | `test/` | Tests for the build and the catalog |
 | `web/app.ts`, `index.html`, `style.css` | Collection browser and model inspector |
+| `web/landmark-map.ts` | The map setup the website and the standalone viewer share |
+| `web/viewer.html`, `viewer.ts`, `viewer-source.ts` | Standalone viewer for one model, alone or on the map, from files or a link |
+| `tools/viewer.ts`, `viewer-links.ts`, `src/viewer-link.ts` | Open that viewer locally, and link to it from a pull request |
 | `web/credits.ts` | Contributor profiles, GitHub avatars, and initials |
 | `web/model-details.ts`, `src/model-info.ts` | Metadata presentation and GLB statistics |
 | `web/theme.ts`, `night-model.ts` | Interface/map themes and transient night rendering |
@@ -248,8 +251,10 @@ bearing and a scale alone:
 The website labels the base file **Low LOD** and `detail` **High LOD**.
 
 A model is one GLB, its low level of detail, held to the budget in
-`STYLE.md`. A model whose identity is in parts too thin or too many for that
-budget, such as a bridge's suspenders, may add a finer GLB in the same frame:
+`STYLE.md`. A model with features too fine or too many for that budget
+(a bridge's suspenders, a facade's bays and storeys, a colonnade's real
+columns, a sculpture group's figures) adds a finer GLB in the same frame, as
+"The detail bar" in `STYLE.md` describes:
 
     "detail": "models/<id>.detail.glb", "detailZoom": 16
 
@@ -381,6 +386,13 @@ park, usually 20 to 50 models.
   Mapterhorn terrain at its real height, placed whole as the map places it
   (fill, base sink and `elevation`), with the ground around it drawn;
   always pass it.
+
+- **3D viewer links, if you like.** After pushing the models, put the output of
+  `bun run viewer-links` under the sheets. Each link opens a landmark at that
+  commit in the website's viewer, so a reviewer can look at it from any side,
+  and on the map's terrain, without a checkout. Links from a fork work once its pull request is open.
+  They add to the contact sheets and don't replace them. Like the sheets,
+  redo them after any change to a model.
 
 Where several models share one site (a dam, its spillways and its bridge),
 add a combined view too, every model on one patch of terrain:

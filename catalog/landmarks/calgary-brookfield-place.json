@@ -1,0 +1,16 @@
+{
+  "id": "calgary-brookfield-place",
+  "name": "Brookfield Place",
+  "model": "calgary-brookfield-place",
+  "place": "calgary",
+  "wikidata": "Q15789968",
+  "lng": -114.0660216,
+  "lat": 51.0471804,
+  "bearing": 2.5,
+  "elevation": 0,
+  "minzoom": 13,
+  "replaces": [
+    "way/252560101",
+    "way/575090048"
+  ]
+}

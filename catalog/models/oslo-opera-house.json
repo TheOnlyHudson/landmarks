@@ -1,0 +1,89 @@
+{
+  "id": "oslo-opera-house",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "modern",
+    "opera-house",
+    "theatre",
+    "culture"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/oslo-opera-house.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q43280",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Oslo Opera House 2023 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oslo_Opera_House_2023_2.jpg",
+      "author": "kallerna",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Oslo Opera House, December 2024.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oslo_Opera_House,_December_2024.jpg",
+      "author": "Nurtenge",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Oslo opera house - 52473171930.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oslo_opera_house_-_52473171930.jpg",
+      "author": "Francisco Anzola",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Oslo Opera House (Den Norske Opera & Ballett), Norway.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oslo_Opera_House_(Den_Norske_Opera_%26_Ballett),_Norway.jpg",
+      "author": "Christian David",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Oslo Opera Huset, Opera House Oslo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oslo_Opera_Huset,_Opera_House_Oslo.jpg",
+      "author": "Bino Bose",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Air opera barcode.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Air_opera_barcode.jpg",
+      "author": "GAD",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Air operaen.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Air_operaen.jpg",
+      "author": "GAD",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Bjorvika Aerial.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bjorvika_Aerial.jpg",
+      "author": "Wilhelm Joys Andersen",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Oslo opera house (19612578563).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Oslo_opera_house_(19612578563).jpg",
+      "author": "Tobiasvde",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "file": "models/oslo-opera-house.glb",
+  "source": "generators/oslo-opera-house.ts"
+}

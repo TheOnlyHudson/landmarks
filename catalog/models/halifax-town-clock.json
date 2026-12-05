@@ -1,0 +1,50 @@
+{
+  "id": "halifax-town-clock",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "tower",
+  "tags": [
+    "clock-tower",
+    "palladian",
+    "historic"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Halifax Town Clock seen from Carmichael Street.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Halifax_Town_Clock_seen_from_Carmichael_Street.jpg",
+      "author": "Danieljmacdonald",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Halifax Town Clock (3609859570).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Halifax_Town_Clock_(3609859570).jpg",
+      "author": "CP Hoffman",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Halifax - NS - Uhrturm.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Halifax_-_NS_-_Uhrturm.jpg",
+      "author": "Wladyslaw",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "wikidata": "Q1725585",
+  "file": "models/halifax-town-clock.glb",
+  "source": "generators/halifax-town-clock.ts"
+}

@@ -1,0 +1,63 @@
+{
+  "id": "edmonton-art-gallery-of-alberta",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "art-museum",
+    "contemporary",
+    "deconstructivist"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Art Gallery of Alberta, Edmonton, Alberta, 2026-09-27.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Art_Gallery_of_Alberta,_Edmonton,_Alberta,_2026-09-27.jpg",
+      "author": "Chris Woodrich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Art Gallery of Alberta exterior.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Art_Gallery_of_Alberta_exterior.jpg",
+      "author": "Sdkb",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "AGA on Churchill Square.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:AGA_on_Churchill_Square.jpg",
+      "author": "Stella Blu",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Edmonton - Art Gallery of Alberta",
+      "url": "https://www.flickr.com/photos/46021126@N00/15015846212",
+      "author": "IQRemix",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Art Gallery of Alberta",
+      "url": "https://www.flickr.com/photos/46021126@N00/23624003515",
+      "author": "IQRemix",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "detail": "models/edmonton-art-gallery-of-alberta.detail.glb",
+  "detailZoom": 16,
+  "file": "models/edmonton-art-gallery-of-alberta.glb",
+  "source": "generators/edmonton-art-gallery-of-alberta.ts"
+}

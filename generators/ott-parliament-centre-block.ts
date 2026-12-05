@@ -93,8 +93,10 @@
  * Ground: Mapterhorn (tools/terrain.ts grid) is flat on the hilltop round
  * the building, 27.3–28.5 m, falling to the river only beyond the Library;
  * elevation 0. The front terrace and steps at the tower are OSM's 1.5 m.
- * The terrain dips about 4.5 m at the front-east corner, outside the walls
- * (likely the welcome-centre dig); `tools/terrain.ts check` passes.
+ * The terrain dips about 3.5 m at the front-east corner (likely the
+ * welcome-centre dig), and the map stands the model's y = 0 there, so the
+ * whole building is lifted 3.5 m onto the hilltop with its walls' feet left
+ * at y = 0 (see LIFT at the end).
  *
  * Night: the sandstone is floodlit all round (the Peace Tower most), the
  * clock faces glow white (`entrance`), windows glow.
@@ -491,6 +493,16 @@ const flood = (p: V3, n: V3) => {
   if (Math.abs(p[0]) < 8 && p[1] < -28) return 1
   return 0.8
 }
+// Built for the ground it stands on (docs/reference.md, Elevation): the map
+// puts y = 0 at the lowest ground under the footprint, the bottom of the
+// welcome-centre dig at the front-east corner, about 3.5 m below the hilltop
+// the building stands on (Mapterhorn grid: hilltop 4.5-6.5, dig 2.3, over the
+// table's zero). Everything is drawn over the hilltop as y = 0 and lifted
+// here by that depth; the walls' feet stay at y = 0, so they run down into
+// the dig and are buried everywhere else. (Before, the whole building stood
+// in the dig: the front terrace and steps were 3-3.5 m under the hilltop.)
+const LIFT = 3.5
+for (const part of [stone, trim, win, green, dark, lit]) for (let i = 1; i < part.pos.length; i += 3) if (part.pos[i] > 0.001) part.pos[i] += LIFT
 await save(ID, 'Centre Block, Parliament of Canada', [
   { part: stone, material: { ...finish('nepean-sandstone', 0xdccab0), floodlight: flood } },
   { part: trim, material: { ...finish('ohio-sandstone', 0xece1cd), floodlight: flood } },
@@ -498,4 +510,4 @@ await save(ID, 'Centre Block, Parliament of Canada', [
   { part: green, material: finish('copper-patina', 0x7fa48f) },
   { part: dark, material: finish('dark-copper', 0x6f6661) },
   { part: lit, material: PALETTE.entrance },
-], { height: 94.5, anchor: [45.4250798, -75.699879], bearing: 329.2 }, 6500)
+], { height: 94.5 + LIFT, anchor: [45.4250798, -75.699879], bearing: 329.2 }, 6500)

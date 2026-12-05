@@ -1,0 +1,15 @@
+{
+  "id": "lahore-badshahi-mosque",
+  "name": "Badshahi Mosque",
+  "model": "lahore-badshahi-mosque",
+  "place": "lahore",
+  "lng": 74.3099502,
+  "lat": 31.5880904,
+  "bearing": 348.8,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "relation/12271286"
+  ],
+  "wikidata": "Q330872"
+}

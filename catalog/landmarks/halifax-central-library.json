@@ -1,0 +1,21 @@
+{
+  "id": "halifax-central-library",
+  "name": "Halifax Central Library",
+  "model": "halifax-central-library",
+  "place": "halifax",
+  "lng": -63.5752884,
+  "lat": 44.6428536,
+  "bearing": 340,
+  "elevation": 0,
+  "minzoom": 15,
+  "wikidata": "Q16983129",
+  "replaces": [
+    "way/122433025",
+    "way/636632405",
+    "way/971166350",
+    "way/971166351",
+    "way/971166352",
+    "way/971166353",
+    "way/1104740883"
+  ]
+}

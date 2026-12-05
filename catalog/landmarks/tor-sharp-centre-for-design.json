@@ -1,0 +1,17 @@
+{
+  "id": "tor-sharp-centre-for-design",
+  "name": "Sharp Centre for Design",
+  "model": "tor-sharp-centre-for-design",
+  "place": "toronto",
+  "wikidata": "Q111798791",
+  "lng": -79.3911837,
+  "lat": 43.652956,
+  "bearing": 343,
+  "elevation": 0,
+  "minzoom": 15,
+  "replaces": [
+    "way/27616814",
+    "way/961216771",
+    "way/961216772"
+  ]
+}

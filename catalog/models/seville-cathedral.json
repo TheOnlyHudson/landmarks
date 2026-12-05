@@ -1,0 +1,98 @@
+{
+  "id": "seville-cathedral",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "cathedral",
+    "church",
+    "gothic",
+    "mudejar",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/seville-cathedral.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q231606",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Seville Cathedral.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Seville_Cathedral.jpg",
+      "author": "Paul VanDerWerf",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Seville April 2019-11.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Seville_April_2019-11.jpg",
+      "author": "Alvesgaspar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "CATEDRAL DE SEVILLA.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:CATEDRAL_DE_SEVILLA.jpg",
+      "author": "Pepe Gadeiras",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Catedral desde Av.Constitucion.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_desde_Av.Constitucion.JPG",
+      "author": "Orangetree3",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "View of roof of Cathedral from Giralda of Seville on March 9 2017.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_roof_of_Cathedral_from_Giralda_of_Seville_on_March_9_2017.jpg",
+      "author": "Tim Adams",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Catedral de Sevilla desde Torre del Oro (1).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_de_Sevilla_desde_Torre_del_Oro_(1).jpg",
+      "author": "Gzzz",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Catedral Giralda e Iglesia del Salvador.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_Giralda_e_Iglesia_del_Salvador.jpg",
+      "author": "Takashi Kurita",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "5.1 Fachada Oeste de la Catedral de Sevilla. Sevilla..JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:5.1_Fachada_Oeste_de_la_Catedral_de_Sevilla._Sevilla..JPG",
+      "author": "Roberto Chamoso G",
+      "license": "CC BY-SA 3.0 es"
+    },
+    {
+      "title": "Puerta del Perdón, Catedral de Sevilla, Sevilla, España, 2015-12-06, DD 90.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Puerta_del_Perdón,_Catedral_de_Sevilla,_Sevilla,_España,_2015-12-06,_DD_90.JPG",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Plaza Virgen de los Reyes, Seville, Spain - Sep 2009.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Plaza_Virgen_de_los_Reyes,_Seville,_Spain_-_Sep_2009.jpg",
+      "author": "Diliff",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/seville-cathedral.glb",
+  "source": "generators/seville-cathedral.ts"
+}

@@ -1,0 +1,72 @@
+{
+  "id": "teotihuacan-pyramid-of-the-sun",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "monument",
+  "tags": [
+    "historic",
+    "pyramid",
+    "mesoamerican",
+    "archaeological-site",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/teotihuacan-pyramid-of-the-sun.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q29238",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Teotihuacan Pyramid of the Sun (15867895603).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Teotihuacan_Pyramid_of_the_Sun_(15867895603).jpg",
+      "author": "Gary Todd",
+      "license": "CC0"
+    },
+    {
+      "title": "Teotihuacan Sun Front.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Teotihuacan_Sun_Front.jpg",
+      "author": "Malkowo",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Teotihuacan Pyramid of the sun from the front.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Teotihuacan_Pyramid_of_the_sun_from_the_front.jpg",
+      "author": "HighVibrationStation",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Pyramid of the Sun, Teotihuacan, from path to parking lot.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Pyramid_of_the_Sun,_Teotihuacan,_from_path_to_parking_lot.jpg",
+      "author": "Daniel Case",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Teotihuacan Pyramid of the sun 5.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Teotihuacan_Pyramid_of_the_sun_5.jpg",
+      "author": "Polimerek",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Teotihuacan Pyramid of the Sun (9783151562).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Teotihuacan_Pyramid_of_the_Sun_(9783151562).jpg",
+      "author": "Gary Todd",
+      "license": "CC0"
+    }
+  ],
+  "file": "models/teotihuacan-pyramid-of-the-sun.glb",
+  "source": "generators/teotihuacan-pyramid-of-the-sun.ts"
+}

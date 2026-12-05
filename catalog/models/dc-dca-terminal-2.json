@@ -1,0 +1,98 @@
+{
+  "id": "dc-dca-terminal-2",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "airport",
+    "terminal",
+    "control-tower",
+    "postmodern"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Aerial view of Ronald Reagan Washington National Airport, Washington, D.C",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Ronald_Reagan_Washington_National_Airport,_Washington,_D.C_LCCN2011634628.tif",
+      "author": "Carol M. Highsmith",
+      "license": "Public domain"
+    },
+    {
+      "title": "ReganNationalDCA-PaxTerminalAndTower (29029032314).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:ReganNationalDCA-PaxTerminalAndTower_(29029032314).jpg",
+      "author": "formulanone",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Ronald Reagan Washington National Airport (7088924069).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ronald_Reagan_Washington_National_Airport_(7088924069).jpg",
+      "author": "redlegsfan21",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Air Traffic Control (87386298).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Air_Traffic_Control_(87386298).jpg",
+      "author": "dbking",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "DCA Control Tower & Terminal C DCA 07 2010 9837.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:DCA_Control_Tower_%26_Terminal_C_DCA_07_2010_9837.JPG",
+      "author": "Mariordo (Mario Roberto Duran Ortiz)",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "DCA 12 2014 670.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:DCA_12_2014_670.JPG",
+      "author": "Mariordo (Mario Roberto Duran Ortiz)",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "NewConcourse-RonaldReaganWashingtonNationalAirport.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:NewConcourse-RonaldReaganWashingtonNationalAirport.jpg",
+      "author": "Duane Lempke",
+      "license": "Public domain"
+    },
+    {
+      "title": "Ronald Reagan Washington National Airport - entrance and control tower.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ronald_Reagan_Washington_National_Airport_-_entrance_and_control_tower.jpg",
+      "author": "dbking",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Washington National terminal B/C airside, 1990s",
+      "url": "https://www.flickr.com/photos/69502324@N00/40620109223",
+      "author": "airbus777",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "22.WMATA.RRWNA.VA.08mar07 (night)",
+      "url": "https://www.flickr.com/photos/95413346@N00/419072482",
+      "author": "Elvert Barnes",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Ronald Reagan National Airport Metro station (night)",
+      "url": "https://www.flickr.com/photos/39908901@N06/8363352912",
+      "author": "m01229",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "file": "models/dc-dca-terminal-2.glb",
+  "source": "generators/dc-dca-terminal-2.ts"
+}

@@ -1,0 +1,79 @@
+{
+  "id": "mont-saint-michel-abbey",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "abbey",
+    "gothic",
+    "romanesque",
+    "unesco-world-heritage"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/mont-saint-michel-abbey.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q651388",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Mont Saint-Michel aerial.png",
+      "url": "https://commons.wikimedia.org/wiki/File:Mont_Saint-Michel_aerial.png",
+      "author": "Lieven Smits",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Mont-Saint-Michel vu du ciel.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg",
+      "author": "Amaustan",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Fr Mont-Saint-Michel View from South.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Fr_Mont-Saint-Michel_View_from_South.JPG",
+      "author": "Pethrus",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Le Mont-Saint-Michel Abbaye de Mont-Saint-Michel Südseite 03.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Le_Mont-Saint-Michel_Abbaye_de_Mont-Saint-Michel_S%C3%BCdseite_03.jpg",
+      "author": "Zairon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Mont St. Michel Spire.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Mont_St._Michel_Spire.JPG",
+      "author": "Nilington",
+      "license": "Public domain"
+    },
+    {
+      "title": "Mont Saint-Michel vu à contre-jour du large au nord (été 2019).JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Mont_Saint-Michel_vu_%C3%A0_contre-jour_du_large_au_nord_(%C3%A9t%C3%A9_2019).JPG",
+      "author": "Florian Pépellin",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "West terrace of Mont Saint-Michel Abbey 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:West_terrace_of_Mont_Saint-Michel_Abbey_01.jpg",
+      "author": "John Samuel",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/mont-saint-michel-abbey.glb",
+  "source": "generators/mont-saint-michel-abbey.ts"
+}

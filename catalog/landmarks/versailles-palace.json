@@ -1,0 +1,18 @@
+{
+  "id": "versailles-palace",
+  "name": "Palace of Versailles",
+  "model": "versailles-palace",
+  "place": "versailles",
+  "lng": 2.121381,
+  "lat": 48.804473,
+  "bearing": 22,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q2946",
+  "replaces": [
+    "relation/1149002",
+    "relation/9087585",
+    "relation/9087586",
+    "relation/9087588"
+  ]
+}
