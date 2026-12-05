@@ -27,8 +27,10 @@
  *
  * Evidence
  * - OSM way/496123124 (outline, 22 levels) and its part way/500386606
- *   (multi-storey parking, 6 levels, height 20). The tower itself has no
- *   part; its plan is read from the lidar.
+ *   (multi-storey parking, 6 levels, height 20), moved 3.5 m east and 2 m
+ *   south onto the lidar (the OSM edges around Bishop Street sit that far
+ *   off the lidar buildings). The tower itself has no part; its plan is read
+ *   from the lidar.
  * - Lidar: USGS 3DEP / NOAA HI_NOAAMauiOahu_2_B20 (2020), 1 m grid. Base:
  *   the lowest ground at the footprint, NAVD88 2.5 m (z = 0). Measured
  *   above z = 0: the tower a 54 x 30.6 m rectangle, long axis at bearing
@@ -157,7 +159,10 @@ function tower(m: M, det: boolean) {
 }
 
 function parking(m: M, det: boolean) {
-  const r = ccw([[-24.8, -11.9], [-26.5, -13.2], [-1.6, -45.4], [51.6, -2.0], [20.9, 25.4], [17.7, 22.7], [7.8, 34.9], [-12.1, 18.8], [8.9, -6.9], [-13.8, -25.3]])
+  // the OSM part way/500386606, moved onto the lidar: OSM around Bishop
+  // Street is drawn about 3.5 m west and 2 m north of the buildings
+  const OSM_RING: XY[] = [[-24.8, -11.9], [-26.5, -13.2], [-1.6, -45.4], [51.6, -2.0], [20.9, 25.4], [17.7, 22.7], [7.8, 34.9], [-12.1, 18.8], [8.9, -6.9], [-13.8, -25.3]]
+  const r = ccw(OSM_RING.map(([x, y]) => [x + 3.5, y - 2.0] as XY))
   walls(m.conc, r, 0, 20.5)
   cap(m.roof, r, 19.0)
   for (let i = 0; i < r.length; i++) {
