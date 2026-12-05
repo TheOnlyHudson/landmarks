@@ -1,0 +1,142 @@
+{
+  "id": "hamburg-elbphilharmonie",
+  "file": "models/hamburg-elbphilharmonie.glb",
+  "detail": "models/hamburg-elbphilharmonie.detail.glb",
+  "detailZoom": 16,
+  "source": "generators/hamburg-elbphilharmonie.ts",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "concert-hall",
+    "contemporary",
+    "warehouse",
+    "waterfront"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "Malte Hilpert",
+      "kind": "person",
+      "role": "creator",
+      "github": "malte9799"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Sonnet 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Elbphilharmonie from south, 2024",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie_from_south,_2024.jpg",
+      "author": "Tdn70",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Elbphilharmonie from north, 2024",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie_from_north,_2024.jpg",
+      "author": "Tdn70",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Elbphilharmonie from south-2025-msu-4907-",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie_from_south-2025-msu-4907-.jpg",
+      "author": "Matthias Süßen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Elbphilharmonie msu 2018 N-7526",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie_msu_2018_N-7526.jpg",
+      "author": "Matthias Süßen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Elbphilharmonie Hamburg August 2023",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie_Hamburg_August_2023.jpg",
+      "author": "Niels Johannes",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hubschrauberflug Hamburg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hubschrauberflug_Hamburg.jpg",
+      "author": "Mario Lang",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "\"Cap San Diego\" & Elbphilharmonie elbseitig (Hamburg, 2019)",
+      "url": "https://commons.wikimedia.org/wiki/File:%22Cap_San_Diego%22_%26_Elbphilharmonie_elbseitig_(Hamburg,_2019).jpg",
+      "author": "JoachimKohler-HB",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hamburg, Elbphilharmonie -- 2023 -- 6565",
+      "url": "https://commons.wikimedia.org/wiki/File:Hamburg,_Elbphilharmonie_--_2023_--_6565.jpg",
+      "author": "Dietmar Rabich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hamburg, Elbphilharmonie -- 2023 -- 6568",
+      "url": "https://commons.wikimedia.org/wiki/File:Hamburg,_Elbphilharmonie_--_2023_--_6568.jpg",
+      "author": "Dietmar Rabich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Elbphilharmonie Hamburg",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie_Hamburg.jpg",
+      "author": "Thomas Wolf, www.foto-tw.de",
+      "license": "CC BY-SA 3.0 de"
+    },
+    {
+      "title": "Elbphilharmonie South facade 2017",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie_South_facade_2017.jpg",
+      "author": "sophiabrandenburg",
+      "license": "CC0"
+    },
+    {
+      "title": "Elbphilharmonie-Nacht-(Hamburg)-msu-2021-4955-",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie-Nacht-(Hamburg)-msu-2021-4955-.jpg",
+      "author": "Matthias Süßen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Digitales Höhenmodell Hamburg bDOM 2022",
+      "url": "https://suche.transparenz.hamburg.de/dataset/digitales-hoehenmodell-hamburg-bdom",
+      "author": "Freie und Hansestadt Hamburg, LGV",
+      "license": "dl-de/by-2-0"
+    },
+    {
+      "title": "DOP Zeitreihe unbelaubt, orthophoto 2025",
+      "url": "https://geodienste.hamburg.de/wms_dop_zeitreihe_unbelaubt",
+      "author": "Freie und Hansestadt Hamburg, LGV",
+      "license": "dl-de/by-2-0"
+    },
+    {
+      "title": "Hamburg, Elbphilharmonie -- 2023 -- 6569",
+      "url": "https://commons.wikimedia.org/wiki/File:Hamburg,_Elbphilharmonie_--_2023_--_6569.jpg",
+      "author": "Dietmar Rabich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hamburg, Elbphilharmonie -- 2023 -- 6602",
+      "url": "https://commons.wikimedia.org/wiki/File:Hamburg,_Elbphilharmonie_--_2023_--_6602.jpg",
+      "author": "Dietmar Rabich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Elbphilharmonie, Februar 2015-4962",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie,_Februar_2015-4962.jpg",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Elbphilharmonie - Hamburg 03",
+      "url": "https://commons.wikimedia.org/wiki/File:Elbphilharmonie_-_Hamburg_03.jpg",
+      "author": "H. Zell",
+      "license": "CC BY-SA 3.0"
+    }
+  ]
+}

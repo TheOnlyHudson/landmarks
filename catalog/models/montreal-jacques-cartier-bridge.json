@@ -1,0 +1,70 @@
+{
+  "id": "montreal-jacques-cartier-bridge",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "bridge",
+  "tags": [
+    "cantilever",
+    "truss",
+    "historic"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "The 1930 steel cantilever truss bridge from Montréal across Île Sainte-Hélène to Longueuil: a 334 m main span with four finialled peaks 104 m over the river, green steel lit in colour at night, and deck-truss viaducts on both sides.",
+  "references": [
+    {
+      "title": "Pont Jacques-Cartier, Montréal, south view from Plage de l'Horloge 20170410 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Pont_Jacques-Cartier,_Montréal,_south_view_from_Plage_de_l'Horloge_20170410_1.jpg",
+      "author": "DXR",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Montreal - Pont Jacques-Cartier - Panorama - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Montreal_-_Pont_Jacques-Cartier_-_Panorama_-_panoramio.jpg",
+      "author": "giggel",
+      "license": "CC-BY-3.0"
+    },
+    {
+      "title": "Pont Jacques Cartier, Montreal.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Pont_Jacques_Cartier,_Montreal.jpg",
+      "author": "Ajmir Kandola",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Jacques Cartier Bridge at Night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Jacques_Cartier_Bridge_at_Night.jpg",
+      "author": "Smillerjr3",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Pont Jacques-Cartier 03.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Pont_Jacques-Cartier_03.JPG",
+      "author": "Jeangagnon",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "Montréal Pont Jacques-Cartier en 2017.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Montréal_Pont_Jacques-Cartier_en_2017.jpg",
+      "author": "Pierre André",
+      "license": "CC-BY-SA-4.0"
+    }
+  ],
+  "detail": "models/montreal-jacques-cartier-bridge.detail.glb",
+  "detailZoom": 16,
+  "file": "models/montreal-jacques-cartier-bridge.glb",
+  "source": "generators/montreal-jacques-cartier-bridge.ts"
+}

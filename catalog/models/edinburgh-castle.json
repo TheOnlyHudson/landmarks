@@ -1,0 +1,101 @@
+{
+  "id": "edinburgh-castle",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "castle",
+    "fortress",
+    "palace"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/edinburgh-castle.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q212065",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Edinburgh Castle - aerial - 2025-04-19 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_-_aerial_-_2025-04-19_01.jpg",
+      "author": "瑞丽江的河水",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Edinburgh Castle - aerial - 2025-04-19 03.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_-_aerial_-_2025-04-19_03.jpg",
+      "author": "瑞丽江的河水",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Edinburgh Castle - aerial - 2025-04-19 06.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_-_aerial_-_2025-04-19_06.jpg",
+      "author": "瑞丽江的河水",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Edinburgh Castle - aerial - 2025-04-19 10.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_-_aerial_-_2025-04-19_10.jpg",
+      "author": "瑞丽江的河水",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Edinburgh Castle - aerial - 2025-04-19 12.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_-_aerial_-_2025-04-19_12.jpg",
+      "author": "瑞丽江的河水",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Half Moon Battery and Palace Block, Edinburgh Castle.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Half_Moon_Battery_and_Palace_Block,_Edinburgh_Castle.jpg",
+      "author": "Kim Traynor",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Edinburgh Castle dec.23 (2).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_dec.23_(2).jpg",
+      "author": "Peulle",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Edinburgh Castle from Esplanade 20211019.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_from_Esplanade_20211019.jpg",
+      "author": "Daniel Kraft",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "South side of Edinburgh Castle in the snow.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:South_side_of_Edinburgh_Castle_in_the_snow.jpg",
+      "author": "Mike Shaw",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Edinburgh Castle from Princes Street, 2006 (02).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_from_Princes_Street,_2006_(02).jpg",
+      "author": "Bahnfrend",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Edinburgh Castle Rock.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_Rock.jpg",
+      "author": "Saffron Blaze",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/edinburgh-castle.glb",
+  "source": "generators/edinburgh-castle.ts"
+}

@@ -1,0 +1,80 @@
+{
+  "id": "van-lions-gate-bridge",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "bridge",
+  "tags": [
+    "suspension-bridge",
+    "historic",
+    "art-deco"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Lions Gate Bridge south side.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lions_Gate_Bridge_south_side.jpg",
+      "author": "Emma0mb",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Lions Gate Bridge, Vancouver, Canada.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lions_Gate_Bridge,_Vancouver,_Canada.jpg",
+      "author": "ThomasLendt",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Lions Gate Bridge (air).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lions_Gate_Bridge_(air).jpg",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "View of Lions Gate Bridge.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Lions_Gate_Bridge.jpg",
+      "author": "Poidabro",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "View to Lions Gate Bridge.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:View_to_Lions_Gate_Bridge.jpg",
+      "author": "Poidabro",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Lion's Gate Bridge.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lion's_Gate_Bridge.jpg",
+      "author": "David J Laporte",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Lions Gate Bridge North Approach.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lions_Gate_Bridge_North_Approach.jpg",
+      "author": "Thank You (21 Millions+) views",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Lions Gate Bridge Night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lions_Gate_Bridge_Night.jpg",
+      "author": "Alexey Golubev",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "detail": "models/van-lions-gate-bridge.detail.glb",
+  "detailZoom": 16,
+  "file": "models/van-lions-gate-bridge.glb",
+  "source": "generators/van-lions-gate-bridge.ts"
+}

@@ -1,0 +1,114 @@
+{
+  "id": "angkor-wat",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "temple",
+    "khmer",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/angkor-wat.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q43473",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Angkor Wat with its reflection.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_with_its_reflection.jpg",
+      "author": "Satdeep Gill",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "20171126 Angkor Wat 4712 DxO.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20171126_Angkor_Wat_4712_DxO.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Angkor Wat from north pond.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_from_north_pond.JPG",
+      "author": "Gisling",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Angkor Wat Aerial View Siem Reap Cambodia 2011.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_Aerial_View_Siem_Reap_Cambodia_2011.jpg",
+      "author": "Mark Fischer",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Angkor Wat aerial view.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_aerial_view.jpg",
+      "author": "Steve Jurvetson",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "East side of Angkor Wat 2023-03-24-2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:East_side_of_Angkor_Wat_2023-03-24-2.jpg",
+      "author": "Alexey Komarov",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "First and second level façades - Angkor Wat (6201907061).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:First_and_second_level_façades_-_Angkor_Wat_(6201907061).jpg",
+      "author": "Jorge Láscar",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "View of the second-level entrance and the towers - Angkor Wat (6201894221).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_the_second-level_entrance_and_the_towers_-_Angkor_Wat_(6201894221).jpg",
+      "author": "Jorge Láscar",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Angkor Wat upper level.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_upper_level.JPG",
+      "author": "BrightRaven",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Angkor Wat, Bakan 03.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat,_Bakan_03.jpg",
+      "author": "LBM1948",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Angkor Wat, Bakan 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat,_Bakan_01.jpg",
+      "author": "LBM1948",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Angkor Wat 027.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_027.jpg",
+      "author": "Krzysztof Golik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Angkor Wat 069.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_069.jpg",
+      "author": "Krzysztof Golik",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/angkor-wat.glb",
+  "source": "generators/angkor-wat.ts"
+}

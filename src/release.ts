@@ -42,6 +42,7 @@ import { DEFAULT_MIN_ZOOM, creditsFor, licenseFor, validateCatalog, type Catalog
 import { bakePlacement, glbBounds, invertedFaces, triangleCount } from './glb'
 import { inspectGlb, type ModelInfo } from './model-info'
 import { readCatalog } from './catalog-files'
+import { osmRef, placementBounds, type OsmRef } from './placement'
 
 export const SCHEMA_VERSION = 1
 export const AXES = 'X east / Y up / Z south'
@@ -66,7 +67,6 @@ type Lod = {
   info?: ModelInfo
   gzip: { url: string; bytes: number; sha256: string; encoding: 'gzip-file' }
 }
-type OsmRef = { type: string; id: number; url: string }
 
 /** One asset record, as published in assets.json. */
 export type Asset = {
@@ -132,12 +132,6 @@ export type Release = {
 const sha256 = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex')
 const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value))
 const round = (v: number, places = 7) => Number(v.toFixed(places))
-
-/** "way/123" → Open Landmarks' { type, id, url }. */
-export function osmRef(ref: string): OsmRef {
-  const [type, id] = ref.split('/')
-  return { type, id: Number(id), url: `https://www.openstreetmap.org/${type}/${id}` }
-}
 
 /** The z12 tile an anchor falls in, as Open Landmarks' index names it. */
 export function indexTile(lng: number, lat: number, z = INDEX_ZOOM): [number, number] {
@@ -259,8 +253,6 @@ export function buildRelease(root: string, catalog: Catalog = readCatalog(root),
       placeParents.push(p)
       parent = p.parent
     }
-    const dLat = radius / 111_320
-    const dLng = radius / (111_320 * Math.cos((l.lat * Math.PI) / 180))
     const record: Omit<Asset, 'revision' | 'metadata'> = {
       id: l.id,
       name: l.name,
@@ -296,7 +288,7 @@ export function buildRelease(root: string, catalog: Catalog = readCatalog(root),
       placement,
       ...(source ? { source } : {}),
       ...(model.sourcePage ? { sourcePage: model.sourcePage } : {}),
-      bounds: [round(l.lng - dLng), round(l.lat - dLat), round(l.lng + dLng), round(l.lat + dLat)],
+      bounds: placementBounds(l.lng, l.lat, radius),
     }
     // A revision names this exact record, as Open Landmarks' does, so its
     // standalone copy is as immutable as the models.

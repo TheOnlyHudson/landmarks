@@ -1,0 +1,72 @@
+{
+  "id": "dubai-atlantis-the-palm",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "resort"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Atlantis and The Pointe at Palm Jumeirah.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atlantis_and_The_Pointe_at_Palm_Jumeirah.jpg",
+      "author": "Aidan-dubai2024",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Atlantis Hotel @ On the Palm Jumeirah Monorail @ Dubai - 15689952998.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atlantis_Hotel_@_On_the_Palm_Jumeirah_Monorail_@_Dubai_-_15689952998.jpg",
+      "author": "Guilhem Vellut",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Atlantis auf Palm Jumeirah - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atlantis_auf_Palm_Jumeirah_-_%D8%A3%D8%AA%D9%84%D8%A7%D9%86%D8%AA%D9%8A%D8%B3_%D9%81%D9%8A_%D9%86%D8%AE%D9%84%D8%A9_%D8%AC%D9%85%D9%8A%D8%B1%D8%A7_-_panoramio.jpg",
+      "author": "Edgar El",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Atlantis The Palm on 8 May 2008 Pict 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atlantis_The_Palm_on_8_May_2008_Pict_1.jpg",
+      "author": "Imre Solt",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Atlantis The Palm on 8 May 2008 Pict 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atlantis_The_Palm_on_8_May_2008_Pict_2.jpg",
+      "author": "Imre Solt",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Vereinigte Arabische Emirate - Atlantis on Palm Jumeirah - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vereinigte_Arabische_Emirate_-_Atlantis_on_Palm_Jumeirah_-_%D8%A3%D8%AA%D9%84%D8%A7%D9%86%D8%AA%D9%8A%D8%B3_%D9%81%D9%8A_%D9%86%D8%AE%D9%84%D8%A9_%D8%AC%D9%85%D9%8A%D8%B1%D8%A7_-_panoramio.jpg",
+      "author": "giggel",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "The Atlantis (5519695758).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Atlantis_(5519695758).jpg",
+      "author": "Aleem Yousaf",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "file": "models/dubai-atlantis-the-palm.glb",
+  "source": "generators/dubai-atlantis-the-palm.ts"
+}

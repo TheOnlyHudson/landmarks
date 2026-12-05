@@ -1,0 +1,18 @@
+{
+  "id": "himeji-castle",
+  "name": "Himeji Castle",
+  "model": "himeji-castle",
+  "place": "himeji",
+  "lng": 134.6939,
+  "lat": 34.8394,
+  "bearing": 5.3,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/23707900",
+    "way/512413531",
+    "way/694001001",
+    "way/694007588"
+  ],
+  "wikidata": "Q188754"
+}

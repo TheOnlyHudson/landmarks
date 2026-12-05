@@ -1,0 +1,27 @@
+{
+  "id": "regina-saskatchewan-legislative",
+  "name": "Saskatchewan Legislative Building",
+  "model": "regina-saskatchewan-legislative",
+  "place": "regina",
+  "lng": -104.6151571,
+  "lat": 50.4324732,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q3579114",
+  "replaces": [
+    "way/71153155",
+    "way/1296767953",
+    "way/1296767954",
+    "way/1296767955",
+    "way/1296767956",
+    "way/1296767957",
+    "way/1296767958",
+    "way/1296767959",
+    "way/1296767960",
+    "way/1296767962",
+    "way/1296767963",
+    "way/1296767964",
+    "relation/17775647"
+  ]
+}

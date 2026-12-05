@@ -1,0 +1,58 @@
+{
+  "id": "bangkok-grand-palace",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "palace",
+    "royal"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/bangkok-grand-palace.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q873769",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Phra Thinang Chakri Maha Prasat (II) BKK.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Phra_Thinang_Chakri_Maha_Prasat_(II)_BKK.jpg",
+      "author": "Supanut Arunoprayote",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Phra Thinang Chakri Maha Prasat (1).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Phra_Thinang_Chakri_Maha_Prasat_(1).jpg",
+      "author": "Radosław Botev",
+      "license": "CC BY 3.0 pl"
+    },
+    {
+      "title": "Chakri Maha Prasat Hall (8418515167).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chakri_Maha_Prasat_Hall_(8418515167).jpg",
+      "author": "Francisco Anzola",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Grand Palace Bangkok, Thailand.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Grand_Palace_Bangkok,_Thailand.jpg",
+      "author": "Andy Marchand",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/bangkok-grand-palace.glb",
+  "source": "generators/bangkok-grand-palace.ts"
+}

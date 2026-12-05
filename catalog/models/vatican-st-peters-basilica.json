@@ -1,0 +1,87 @@
+{
+  "id": "vatican-st-peters-basilica",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "church",
+    "basilica",
+    "renaissance",
+    "baroque",
+    "dome",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/vatican-st-peters-basilica.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q12512",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Basilica di San Pietro in Vaticano September 2015-1a.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg",
+      "author": "Alvesgaspar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "St. Peter's Basilica (Basilica Sancti Petri) seen from St. Angelo (cropped).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:St._Peter%27s_Basilica_(Basilica_Sancti_Petri)_seen_from_St._Angelo_(cropped).jpg",
+      "author": "JanST",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Basilique Saint-Pierre Vatican dome.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique_Saint-Pierre_Vatican_dome.jpg",
+      "author": "Myrabella",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Cupola di San Pietro.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Cupola_di_San_Pietro.jpg",
+      "author": "Thecri95",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "St. Peter's Basilica and Gardens of Vatican City (46800323691).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:St._Peter%27s_Basilica_and_Gardens_of_Vatican_City_(46800323691).jpg",
+      "author": "Sonse",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "St. Peter's Basilica and Gardens of Vatican City (32924687158).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:St._Peter%27s_Basilica_and_Gardens_of_Vatican_City_(32924687158).jpg",
+      "author": "Sonse",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Aerial shot of St. Peter's Basilica, the Vatican, Rome, by Fedele Azari (Getty 108JM1).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_shot_of_St._Peter%27s_Basilica,_the_Vatican,_Rome,_by_Fedele_Azari_(Getty_108JM1).jpg",
+      "author": "Fedele Azari",
+      "license": "CC0"
+    },
+    {
+      "title": "Vatican City (VA), Petersdom -- 2013 -- 3656.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vatican_City_(VA),_Petersdom_--_2013_--_3656.jpg",
+      "author": "Dietmar Rabich",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/vatican-st-peters-basilica.glb",
+  "source": "generators/vatican-st-peters-basilica.ts"
+}

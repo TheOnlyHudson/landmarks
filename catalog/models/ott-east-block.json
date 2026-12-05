@@ -1,0 +1,85 @@
+{
+  "id": "ott-east-block",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "parliament",
+    "government",
+    "historic",
+    "gothic-revival",
+    "clock-tower"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Gothic Revival departmental block (1859–66) round a courtyard, with its great south-west clock tower under a green copper roof and iron crown.",
+  "references": [
+    {
+      "title": "Ottawa - ON - Parlamentsgebäude (East Block).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Parlamentsgebäude_(East_Block).jpg",
+      "author": "Wladyslaw",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Ottawa East Block seen from the southeast.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ottawa_East_Block_seen_from_the_southeast.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "East Block, Parliament Hill, Ottawa, Ontario (29440272533).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:East_Block,_Parliament_Hill,_Ottawa,_Ontario_(29440272533).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "East Block, Parliament Hill, Ottawa, Ontario (29441407864).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:East_Block,_Parliament_Hill,_Ottawa,_Ontario_(29441407864).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "East Block, Parliament Hill, Ottawa, Ontario (29985719061).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:East_Block,_Parliament_Hill,_Ottawa,_Ontario_(29985719061).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Canadian Parliament, East Block, Ottawa.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Canadian_Parliament,_East_Block,_Ottawa.jpg",
+      "author": "Tullia",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "East Block, Parliament Hill.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:East_Block,_Parliament_Hill.jpg",
+      "author": "D. Gordon E. Robertson",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Chateau Laurier from the Peace Tower - image 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chateau_Laurier_from_the_Peace_Tower_-_image_1.jpg",
+      "author": "Cbuske46",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "wikidata": "Q5327883",
+  "detail": "models/ott-east-block.detail.glb",
+  "detailZoom": 16,
+  "file": "models/ott-east-block.glb",
+  "source": "generators/ott-east-block.ts"
+}

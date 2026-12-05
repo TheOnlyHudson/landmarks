@@ -1,0 +1,32 @@
+{
+  "id": "brasilia-cathedral",
+  "name": "Cathedral of Brasília",
+  "model": "brasilia-cathedral",
+  "place": "brasilia",
+  "lng": -47.8755465,
+  "lat": -15.7983445,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 15,
+  "wikidata": "Q201720",
+  "replaces": [
+    "way/66379902",
+    "way/826574368",
+    "way/826574369",
+    "way/826574370",
+    "way/826574396",
+    "way/826574397",
+    "way/826574398",
+    "way/826574399",
+    "way/826574400",
+    "way/826574401",
+    "way/826574403",
+    "way/826574404",
+    "way/826574405",
+    "way/826574406",
+    "way/826574407",
+    "way/826574408",
+    "way/826574413",
+    "way/826854710"
+  ]
+}

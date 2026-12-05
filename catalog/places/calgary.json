@@ -1,0 +1,7 @@
+{
+  "id": "calgary",
+  "name": "Calgary",
+  "kind": "city",
+  "parent": "canada",
+  "wikidata": "Q36312"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "hiroshima-atomic-bomb-dome",
+  "name": "Atomic Bomb Dome",
+  "model": "hiroshima-atomic-bomb-dome",
+  "place": "hiroshima",
+  "lng": 132.4536,
+  "lat": 34.3955,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 15,
+  "wikidata": "Q231140",
+  "replaces": [
+    "relation/1506282",
+    "relation/19626967",
+    "way/1431530183",
+    "way/1431530184",
+    "way/1431530185",
+    "way/1431530186",
+    "way/1431530187",
+    "way/1431530188",
+    "way/1431530189",
+    "way/1431530190",
+    "way/1431530191",
+    "way/1431530192"
+  ]
+}

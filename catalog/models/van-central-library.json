@@ -1,0 +1,75 @@
+{
+  "id": "van-central-library",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "library",
+    "postmodern",
+    "colonnade",
+    "roof-garden"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Vancouver Public Central Library (37319131610).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Public_Central_Library_(37319131610).jpg",
+      "author": "GoToVan",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Vancouver Public Central Library (23725336608).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Public_Central_Library_(23725336608).jpg",
+      "author": "GoToVan",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Vancouver Public Central Library (45148686691).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Public_Central_Library_(45148686691).jpg",
+      "author": "GoToVan",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Vancouver Public Library Roof Garden 2018.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Public_Library_Roof_Garden_2018.jpg",
+      "author": "GoToVan",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Vancouver Public Library - Library Square.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Public_Library_-_Library_Square.jpg",
+      "author": "Ash-M-Bishop",
+      "license": "CC0"
+    },
+    {
+      "title": "Vancouver Public Library Central Branch.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Public_Library_Central_Branch.jpg",
+      "author": "Selmo",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Vancouver Library Square July 2004.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Library_Square_July_2004.jpg",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "detail": "models/van-central-library.detail.glb",
+  "detailZoom": 16,
+  "file": "models/van-central-library.glb",
+  "source": "generators/van-central-library.ts"
+}

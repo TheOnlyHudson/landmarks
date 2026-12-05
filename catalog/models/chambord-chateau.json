@@ -1,0 +1,84 @@
+{
+  "id": "chambord-chateau",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "castle",
+    "chateau",
+    "renaissance",
+    "unesco-world-heritage"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/chambord-chateau.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q205367",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Chambord Castle Northwest facade.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chambord_Castle_Northwest_facade.jpg",
+      "author": "Benh LIEU SONG",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Aerial image of Château de Chambord (view from the northwest).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Ch%C3%A2teau_de_Chambord_(view_from_the_northwest).jpg",
+      "author": "Carsten Steger",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aerial image of Château de Chambord (view from the southeast).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Ch%C3%A2teau_de_Chambord_(view_from_the_southeast).jpg",
+      "author": "Carsten Steger",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Chambord castle, aerial view.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chambord_castle,_aerial_view.jpg",
+      "author": "Lieven Smits",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "South-West facade of the Castle of Chambord 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:South-West_facade_of_the_Castle_of_Chambord_01.jpg",
+      "author": "Krzysztof Golik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "South-East facade of the Castle of Chambord.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:South-East_facade_of_the_Castle_of_Chambord.jpg",
+      "author": "Krzysztof Golik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Chambord Castle Roof.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chambord_Castle_Roof.jpg",
+      "author": "Telemaque MySon",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Chateau de Chambord, roof.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chateau_de_Chambord,_roof.jpg",
+      "author": "Latch Gordon",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "file": "models/chambord-chateau.glb",
+  "source": "generators/chambord-chateau.ts"
+}

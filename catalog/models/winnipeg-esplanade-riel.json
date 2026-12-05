@@ -1,0 +1,63 @@
+{
+  "id": "winnipeg-esplanade-riel",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "bridge",
+  "tags": [
+    "cable-stayed-bridge",
+    "pedestrian-bridge",
+    "restaurant"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Esplanade Riel (6875260965).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esplanade_Riel_(6875260965).jpg",
+      "author": "Thomas Quine",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Esplanade Riel Pedestrian Bridge- Winnipeg- Manitoba-20060627.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esplanade_Riel_Pedestrian_Bridge-_Winnipeg-_Manitoba-20060627.jpg",
+      "author": "Mhsheikholeslami",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Esplanade Riel, Winnipeg (471508) (9444802399).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esplanade_Riel,_Winnipeg_(471508)_(9444802399).jpg",
+      "author": "Robert Linsdell",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Esplanade Riel.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esplanade_Riel.jpg",
+      "author": "Samsmachado",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Esplanade Riel Night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Esplanade_Riel_Night.jpg",
+      "author": "JacobTwo",
+      "license": "Public domain"
+    }
+  ],
+  "detail": "models/winnipeg-esplanade-riel.detail.glb",
+  "detailZoom": 16,
+  "file": "models/winnipeg-esplanade-riel.glb",
+  "source": "generators/winnipeg-esplanade-riel.ts"
+}

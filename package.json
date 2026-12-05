@@ -11,6 +11,8 @@
     "sync:sources": "bun tools/sync-sources.ts",
     "validate": "bun src/build.ts --check",
     "preview": "bun tools/preview.ts",
+    "viewer": "bun tools/viewer.ts",
+    "viewer-links": "bun tools/viewer-links.ts",
     "sheet": "bun tools/sheet.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"

@@ -1,0 +1,28 @@
+{
+  "id": "oslo-opera-house",
+  "name": "Oslo Opera House",
+  "model": "oslo-opera-house",
+  "place": "oslo",
+  "lng": 10.7526853,
+  "lat": 59.9074989,
+  "bearing": 22.4,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/810259696",
+    "way/810259693",
+    "way/935939345",
+    "way/910589017",
+    "way/397360403",
+    "way/397360404",
+    "way/397360405",
+    "way/397360407",
+    "way/397511591",
+    "way/910545060",
+    "way/910163883",
+    "way/910884295",
+    "way/910589015",
+    "way/910589016"
+  ],
+  "wikidata": "Q43280"
+}

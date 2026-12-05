@@ -1,0 +1,16 @@
+{
+  "id": "montreal-place-ville-marie",
+  "name": "Place Ville Marie",
+  "model": "montreal-place-ville-marie",
+  "place": "montreal",
+  "lng": -73.5686283,
+  "lat": 45.5015826,
+  "bearing": 34.5,
+  "elevation": 0,
+  "minzoom": 13,
+  "wikidata": "Q1344856",
+  "replaces": [
+    "way/108457145",
+    "way/19898461"
+  ]
+}
