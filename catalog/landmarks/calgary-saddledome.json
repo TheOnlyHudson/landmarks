@@ -1,0 +1,15 @@
+{
+  "id": "calgary-saddledome",
+  "name": "Scotiabank Saddledome",
+  "model": "calgary-saddledome",
+  "place": "calgary",
+  "wikidata": "Q1140083",
+  "lng": -114.051966,
+  "lat": 51.0374005,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/4397328"
+  ]
+}

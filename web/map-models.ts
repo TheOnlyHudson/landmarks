@@ -1,5 +1,5 @@
 import { MercatorCoordinate, type CustomLayerInterface, type CustomRenderMethodInput, type Map as LibreMap, type MapMouseEvent } from 'maplibre-gl'
-import { AnimationMixer, AmbientLight, Box3, Camera, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, Raycaster, Scene, Vector3, WebGLRenderer,
+import { AnimationMixer, AmbientLight, Box3, Camera, DirectionalLight, Group, InstancedMesh, LoaderUtils, Matrix4, Mesh, Raycaster, Scene, Vector3, WebGLRenderer,
   type AnimationClip, type Material, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Asset } from '../src/release'
@@ -264,7 +264,7 @@ export class LandmarkModels implements CustomLayerInterface {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const original = new Uint8Array(await response.arrayBuffer())
       const bytes = url.endsWith('#night') ? nightGlb(original) : original
-      const gltf = await this.loader.parseAsync(bytes.buffer as ArrayBuffer, new URL('.', url).href)
+      const gltf = await this.loader.parseAsync(bytes.buffer as ArrayBuffer, LoaderUtils.extractUrlBase(url))
       const root = new Group()
       root.add(gltf.scene)
       root.userData.asset = asset
@@ -328,6 +328,14 @@ export class LandmarkModels implements CustomLayerInterface {
     model.root.position.set((anchor.x - this.origin.x) / unit, anchor.z / unit, (anchor.y - this.origin.y) / unit)
     model.root.scale.setScalar(anchor.meterInMercatorCoordinateUnits() / unit)
     model.root.updateMatrixWorld(true)
+  }
+
+  /** The height of a shown model's y = 0 above sea level, its elevation included; undefined until it stands on loaded terrain. */
+  floor(id: string): number | undefined {
+    const model = this.models.get(id)
+    const terrain = this.map.getTerrain()
+    if (!model?.root.visible || !terrain || !this.map.isSourceLoaded(terrain.source)) return undefined
+    return model.base + (model.asset.elevation ?? 0)
   }
 
   /** The plans of the models shown now. */

@@ -1,0 +1,54 @@
+{
+  "id": "victoria-bc-parliament",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "legislature",
+    "government",
+    "historic",
+    "dome",
+    "night-lights"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "British Columbia Parliament Buildings illuminated at dusk.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:British_Columbia_Parliament_Buildings_illuminated_at_dusk.jpg",
+      "author": "Dllu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "British Columbia Parliament Buildings across the harbor.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:British_Columbia_Parliament_Buildings_across_the_harbor.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "BC Parliament Buildings at night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:BC_Parliament_Buildings_at_night.jpg",
+      "author": "Merv Johnstone",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "wikidata": "Q3365509",
+  "detail": "models/victoria-bc-parliament.detail.glb",
+  "detailZoom": 16,
+  "file": "models/victoria-bc-parliament.glb",
+  "source": "generators/victoria-bc-parliament.ts"
+}

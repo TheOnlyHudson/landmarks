@@ -1,0 +1,58 @@
+{
+  "id": "winnipeg-human-rights-museum",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "museum",
+    "contemporary",
+    "glass",
+    "tower"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Canadian Museum for Human Rights (Winnipeg, MB).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Canadian_Museum_for_Human_Rights_(Winnipeg,_MB).jpg",
+      "author": "Quintin Soloviev",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Canadian Museum for Human Rights at night, Winnipeg, Manitoba, Canada.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Canadian_Museum_for_Human_Rights_at_night,_Winnipeg,_Manitoba,_Canada.jpg",
+      "author": "Ethan Sahagun",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Human Rights Museum from the Esplanade Riel.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Human_Rights_Museum_from_the_Esplanade_Riel.jpg",
+      "author": "Samsmachado",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Canadian Museum for Human Rights.2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Canadian_Museum_for_Human_Rights.2.jpg",
+      "author": "Milorad Dimić",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "detail": "models/winnipeg-human-rights-museum.detail.glb",
+  "detailZoom": 16,
+  "file": "models/winnipeg-human-rights-museum.glb",
+  "source": "generators/winnipeg-human-rights-museum.ts"
+}

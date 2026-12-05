@@ -97,7 +97,7 @@ const licenseFiles = [...new Bun.Glob('**/{LICENSE,LICENSE.*,LICENSE-*,LICENCE,L
 writeFileSync(join(out, 'third-party-licenses.txt'), licenseFiles.map(file =>
   `===== ${file} =====\n${readFileSync(join(dependencyRoot, file), 'utf8')}`,
 ).join('\n\n'))
-for (const file of ['index.html', 'style.css', 'favicon.svg', 'claude.ico', 'og-image.jpg', 'open-landmarks.json'])
+for (const file of ['index.html', 'viewer.html', 'style.css', 'favicon.svg', 'claude.ico', 'og-image.jpg', 'open-landmarks.json'])
   copyFileSync(join(root, 'web', file), join(out, file))
 for (const file of ['maplibre-gl.css', 'maplibre-gl-worker.mjs'])
   copyFileSync(join(root, 'node_modules/maplibre-gl/dist', file), join(out, file))
@@ -108,11 +108,11 @@ for (const [family, weights] of [['geist-sans', [400, 500, 600]], ['geist-mono',
     copyFileSync(join(root, `node_modules/@fontsource/${family}/files`, file), join(out, 'fonts', file))
   }
 const browser = await Bun.build({
-  entrypoints: [join(root, 'web/app.ts')],
+  entrypoints: [join(root, 'web/app.ts'), join(root, 'web/viewer.ts')],
   outdir: out,
   target: 'browser',
   minify: true,
-  naming: 'app-[hash].js',
+  naming: '[name]-[hash].js',
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
 })
 if (!browser.success) {
@@ -121,15 +121,16 @@ if (!browser.success) {
 }
 // GitHub Pages caches assets for ten minutes. Content-addressed URLs prevent
 // a newly deployed page from running an older cached app or stylesheet.
-const entry = browser.outputs.find(output => output.kind === 'entry-point')!
-const script = basename(entry.path)
+const script = (name: string) => basename(browser.outputs.find(output => output.kind === 'entry-point' && basename(output.path).startsWith(`${name}-`))!.path)
 const css = readFileSync(join(out, 'style.css'))
 const stylesheet = `style-${createHash('sha256').update(css).digest('hex').slice(0, 12)}.css`
 writeFileSync(join(out, stylesheet), css)
-const html = readFileSync(join(out, 'index.html'), 'utf8')
-  .replace('./app.js', `./${script}`)
-  .replace('./style.css', `./${stylesheet}`)
-writeFileSync(join(out, 'index.html'), html)
+for (const [page, name] of [['index.html', 'app'], ['viewer.html', 'viewer']]) {
+  const html = readFileSync(join(out, page), 'utf8')
+    .replace(`./${name}.js`, `./${script(name)}`)
+    .replace('./style.css', `./${stylesheet}`)
+  writeFileSync(join(out, page), html)
+}
 // Older cached HTML can still find its entrypoint during the transition.
-writeFileSync(join(out, 'app.js'), `import './${script}';\n`)
+writeFileSync(join(out, 'app.js'), `import './${script('app')}';\n`)
 console.log(`wrote ${release.files.size} dataset files and the demo to ${out}`)

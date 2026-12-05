@@ -2,5 +2,6 @@
   "id": "montreal",
   "name": "Montreal",
   "kind": "city",
+  "parent": "canada",
   "wikidata": "Q340"
 }

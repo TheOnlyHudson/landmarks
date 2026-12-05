@@ -1,0 +1,16 @@
+{
+  "id": "banff-springs-hotel",
+  "name": "Fairmont Banff Springs",
+  "model": "banff-springs-hotel",
+  "place": "banff",
+  "lng": -115.5615598,
+  "lat": 51.164127,
+  "bearing": 331,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q806429",
+  "replaces": [
+    "way/24823886",
+    "way/1323284979"
+  ]
+}

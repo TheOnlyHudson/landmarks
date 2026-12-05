@@ -1,0 +1,17 @@
+{
+  "id": "florence-giottos-campanile",
+  "name": "Giotto's Campanile",
+  "model": "florence-giottos-campanile",
+  "place": "florence",
+  "lng": 11.255697,
+  "lat": 43.772849,
+  "bearing": 1.35,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q1140023",
+  "replaces": [
+    "way/251650632",
+    "way/251650638",
+    "way/251650630"
+  ]
+}

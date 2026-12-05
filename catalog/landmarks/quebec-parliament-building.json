@@ -1,0 +1,15 @@
+{
+  "id": "quebec-parliament-building",
+  "name": "Parliament Building (Hôtel du Parlement)",
+  "model": "quebec-parliament-building",
+  "place": "quebec-city",
+  "lng": -71.2141589,
+  "lat": 46.8086882,
+  "bearing": 228.9,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "relation/196002"
+  ],
+  "wikidata": "Q1067302"
+}

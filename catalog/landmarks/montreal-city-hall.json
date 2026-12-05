@@ -1,0 +1,15 @@
+{
+  "id": "montreal-city-hall",
+  "name": "Montreal City Hall",
+  "model": "montreal-city-hall",
+  "place": "montreal",
+  "lng": -73.55414,
+  "lat": 45.508825,
+  "bearing": 299.2,
+  "elevation": 0,
+  "minzoom": 15,
+  "replaces": [
+    "way/20919180"
+  ],
+  "wikidata": "Q1151208"
+}

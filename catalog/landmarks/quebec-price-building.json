@@ -1,0 +1,15 @@
+{
+  "id": "quebec-price-building",
+  "name": "Price Building (Édifice Price)",
+  "model": "quebec-price-building",
+  "place": "quebec-city",
+  "lng": -71.2080722,
+  "lat": 46.8129276,
+  "bearing": 182,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/27336877"
+  ],
+  "wikidata": "Q373143"
+}

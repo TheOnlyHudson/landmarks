@@ -1,0 +1,89 @@
+{
+  "id": "tehran-azadi-tower",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "monument",
+  "tags": [
+    "modern",
+    "monument",
+    "gateway",
+    "tower"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/tehran-azadi-tower.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q1140026",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Azadi Tower, Tehran.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Azadi_Tower,_Tehran.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "2018-09-26 Iran, Tehran, Azadi Tower (2).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:2018-09-26_Iran,_Tehran,_Azadi_Tower_(2).jpg",
+      "author": "Laurens R. Krol",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "2018-09-26 Iran, Tehran, Azadi Tower (4).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:2018-09-26_Iran,_Tehran,_Azadi_Tower_(4).jpg",
+      "author": "Laurens R. Krol",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Azadi Tower, Tehran, 2013.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Azadi_Tower,_Tehran,_2013.jpg",
+      "author": "JulianLas",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "\"Azadi(Shahyad)\" tower full view.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:%22Azadi(Shahyad)%22_tower_full_view.jpg",
+      "author": "Mojde fr",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Azadi Tower - Tehran, Iran.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Azadi_Tower_-_Tehran,_Iran.jpg",
+      "author": "Stefano Vigorelli",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Azadi Tower in the spring.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Azadi_Tower_in_the_spring.jpg",
+      "author": "بهادر های زاده",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Azadi Tower Darafsh (72).JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Azadi_Tower_Darafsh_(72).JPG",
+      "author": "درفش کاویانی",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Azadi Tower by Amir Mehnati 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Azadi_Tower_by_Amir_Mehnati_1.jpg",
+      "author": "Amir mehnati",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/tehran-azadi-tower.glb",
+  "source": "generators/tehran-azadi-tower.ts"
+}

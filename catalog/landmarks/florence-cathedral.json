@@ -1,0 +1,27 @@
+{
+  "id": "florence-cathedral",
+  "name": "Florence Cathedral",
+  "model": "florence-cathedral",
+  "place": "florence",
+  "lng": 11.256628,
+  "lat": 43.773128,
+  "bearing": 1.35,
+  "elevation": 0,
+  "minzoom": 13,
+  "wikidata": "Q191739",
+  "replaces": [
+    "way/43768260",
+    "way/358335221",
+    "way/397848200",
+    "way/398015279",
+    "way/398010693",
+    "way/398010694",
+    "way/398010695",
+    "way/398010696",
+    "way/398010697",
+    "way/398010698",
+    "way/398010699",
+    "way/756472867",
+    "way/756472868"
+  ]
+}

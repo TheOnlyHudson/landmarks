@@ -1,0 +1,24 @@
+{
+  "id": "tor-city-hall",
+  "name": "Toronto City Hall",
+  "model": "tor-city-hall",
+  "place": "toronto",
+  "wikidata": "Q1093941",
+  "lng": -79.3839547,
+  "lat": 43.6535302,
+  "bearing": 343.5,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/198500761",
+    "way/27767543",
+    "way/27767544",
+    "way/27767545",
+    "way/293907515",
+    "way/963504341",
+    "way/963504342",
+    "way/963504343",
+    "way/963504344",
+    "way/963504345"
+  ]
+}

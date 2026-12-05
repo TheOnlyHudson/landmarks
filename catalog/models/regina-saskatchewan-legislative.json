@@ -1,0 +1,54 @@
+{
+  "id": "regina-saskatchewan-legislative",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "legislature",
+    "government",
+    "beaux-arts",
+    "historic",
+    "dome"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Legislative Building Dome (8237248754).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Legislative_Building_Dome_(8237248754).jpg",
+      "author": "daryl_mitchell",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Saskatchewan Legislative Assembly - Regina (29125835427).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Saskatchewan_Legislative_Assembly_-_Regina_(29125835427).jpg",
+      "author": "Haydn Blackey",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Saskatchewan Legislative Building (1582664914).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Saskatchewan_Legislative_Building_(1582664914).jpg",
+      "author": "Daniel Paquet",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "wikidata": "Q3579114",
+  "detail": "models/regina-saskatchewan-legislative.detail.glb",
+  "detailZoom": 16,
+  "file": "models/regina-saskatchewan-legislative.glb",
+  "source": "generators/regina-saskatchewan-legislative.ts"
+}

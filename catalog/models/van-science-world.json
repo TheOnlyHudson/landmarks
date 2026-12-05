@@ -1,0 +1,76 @@
+{
+  "id": "van-science-world",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "museum",
+    "geodesic-dome",
+    "expo-86",
+    "science-centre"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Science World, Vancouver, south view 20240901 3.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Science_World,_Vancouver,_south_view_20240901_3.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Science World, Vancouver, southeast view 20240901 5.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Science_World,_Vancouver,_southeast_view_20240901_5.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Science World, Vancouver, west view 20240901 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Science_World,_Vancouver,_west_view_20240901_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vancouver Science World Dome.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_Science_World_Dome.jpg",
+      "author": "Janusz Sobolewski",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Vancouver - Science World from False Creek 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vancouver_-_Science_World_from_False_Creek_01.jpg",
+      "author": "Joe Mabel",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Science World and Cambie Street Bridge from the False Creek 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Science_World_and_Cambie_Street_Bridge_from_the_False_Creek_2.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Science World \"SANTA\" Sign, Evening.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Science_World_\"SANTA\"_Sign,_Evening.jpg",
+      "author": "JazzHandsIncarnate",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "detail": "models/van-science-world.detail.glb",
+  "detailZoom": 16,
+  "file": "models/van-science-world.glb",
+  "source": "generators/van-science-world.ts"
+}

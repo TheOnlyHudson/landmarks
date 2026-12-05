@@ -1,0 +1,18 @@
+{
+  "id": "calgary-tower",
+  "name": "Calgary Tower",
+  "model": "calgary-tower",
+  "place": "calgary",
+  "wikidata": "Q1026689",
+  "lng": -114.0631343,
+  "lat": 51.0443027,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 13,
+  "replaces": [
+    "way/25719793",
+    "way/1502697873",
+    "way/1502697874",
+    "way/1502697875"
+  ]
+}

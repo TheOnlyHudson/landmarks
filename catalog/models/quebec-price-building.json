@@ -1,0 +1,51 @@
+{
+  "id": "quebec-price-building",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "art-deco",
+    "skyscraper",
+    "office"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Art Deco limestone office tower (1929–31), 82 m to its steep copper roof, the tallest building in Old Quebec.",
+  "references": [
+    {
+      "title": "Édifice Price 2024.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%89difice_Price_2024.jpg",
+      "author": "Gabriel Picard",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Édifice Price.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%89difice_Price.jpg",
+      "author": "Hayden Soloviev",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "title": "Édifice Price above the City Hall gardens, Vieux-Québec.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%89difice_Price_above_the_City_Hall_gardens,_Vieux-Qu%C3%A9bec.jpg",
+      "author": "Wilfredor",
+      "license": "CC-BY-SA-4.0"
+    }
+  ],
+  "wikidata": "Q373143",
+  "file": "models/quebec-price-building.glb",
+  "source": "generators/quebec-price-building.ts"
+}

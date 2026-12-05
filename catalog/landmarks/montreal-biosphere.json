@@ -1,0 +1,15 @@
+{
+  "id": "montreal-biosphere",
+  "name": "Biosphère",
+  "model": "montreal-biosphere",
+  "place": "montreal",
+  "lng": -73.5314665,
+  "lat": 45.5141022,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q864789",
+  "replaces": [
+    "way/26288030"
+  ]
+}

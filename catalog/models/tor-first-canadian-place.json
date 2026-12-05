@@ -1,0 +1,64 @@
+{
+  "id": "tor-first-canadian-place",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "skyscraper",
+    "office",
+    "skyline",
+    "modernist"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "First Canadian Place August 2017 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:First_Canadian_Place_August_2017_01.jpg",
+      "author": "Arild Vågen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "First Canadian Place (January 2023).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:First_Canadian_Place_(January_2023).jpg",
+      "author": "TooMuchFrixion",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "First Canadian Place 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:First_Canadian_Place_01.jpg",
+      "author": "Halava",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "First Canadian Place (1).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:First_Canadian_Place_(1).jpg",
+      "author": "Andrew Rivett",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "First Canadian Place, Toronto, Ontario (29708834570).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:First_Canadian_Place,_Toronto,_Ontario_(29708834570).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "detail": "models/tor-first-canadian-place.detail.glb",
+  "detailZoom": 16,
+  "file": "models/tor-first-canadian-place.glb",
+  "source": "generators/tor-first-canadian-place.ts"
+}

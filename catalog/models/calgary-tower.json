@@ -1,0 +1,65 @@
+{
+  "id": "calgary-tower",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "tower",
+  "tags": [
+    "observation-tower",
+    "concrete",
+    "revolving-restaurant",
+    "skyline",
+    "1960s"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "detail": "models/calgary-tower.detail.glb",
+  "detailZoom": 16,
+  "references": [
+    {
+      "title": "Calgary Tower (8033515499) straightened 2012.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Calgary_Tower_(8033515499)_straightened_2012.jpg",
+      "author": "Tony Hisgett",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Calgary Tower with flame 1-cropped.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Calgary_Tower_with_flame_1-cropped.jpg",
+      "author": "User:Thivierr, cropped by Qyd",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Calgary Tower Alberta (CA) September 2019 (50090620618).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Calgary_Tower_Alberta_(CA)_September_2019_(50090620618).jpg",
+      "author": "Ron Cogswell",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Calgary Tower (31942837987).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Calgary_Tower_(31942837987).jpg",
+      "author": "eileenmak",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Olympic Plaza and the Calgary tower.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Olympic_Plaza_and_the_Calgary_tower.jpg",
+      "author": "Alberta Authentic",
+      "license": "CC0"
+    }
+  ],
+  "file": "models/calgary-tower.glb",
+  "source": "generators/calgary-tower.ts"
+}

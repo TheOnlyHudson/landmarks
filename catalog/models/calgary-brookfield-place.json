@@ -1,0 +1,58 @@
+{
+  "id": "calgary-brookfield-place",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "skyscraper",
+    "office",
+    "glass",
+    "skyline"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "detail": "models/calgary-brookfield-place.detail.glb",
+  "detailZoom": 16,
+  "references": [
+    {
+      "title": "Brookfield Place, Calgary, southeast view from Calgary Tower 20240819 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brookfield_Place,_Calgary,_southeast_view_from_Calgary_Tower_20240819_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Brookfield Place from Calgary Tower, Calgary, Alberta, 2025-07-14.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brookfield_Place_from_Calgary_Tower,_Calgary,_Alberta,_2025-07-14.jpg",
+      "author": "Chris Woodrich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Brookfield Place, Calgary, Alberta 2017.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brookfield_Place,_Calgary,_Alberta_2017.jpg",
+      "author": "Malcolm",
+      "license": "Public domain"
+    },
+    {
+      "title": "Brookfield Place and Telus Sky 2020.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brookfield_Place_and_Telus_Sky_2020.jpg",
+      "author": "Alex Szczuczko",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "file": "models/calgary-brookfield-place.glb",
+  "source": "generators/calgary-brookfield-place.ts"
+}

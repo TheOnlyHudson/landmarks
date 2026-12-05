@@ -1,0 +1,15 @@
+{
+  "id": "victoria-fairmont-empress",
+  "name": "Fairmont Empress",
+  "model": "victoria-fairmont-empress",
+  "place": "victoria-bc",
+  "lng": -123.3673475,
+  "lat": 48.4218241,
+  "bearing": 8.5,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q1139845",
+  "replaces": [
+    "relation/1371841"
+  ]
+}
