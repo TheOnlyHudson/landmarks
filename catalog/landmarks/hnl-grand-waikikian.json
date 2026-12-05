@@ -1,0 +1,16 @@
+{
+  "id": "hnl-grand-waikikian",
+  "name": "The Grand Waikikian",
+  "model": "hnl-grand-waikikian",
+  "place": "honolulu",
+  "lng": -157.8372933,
+  "lat": 21.2840786,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q111393285",
+  "replaces": [
+    "way/61720213"
+  ]
+}

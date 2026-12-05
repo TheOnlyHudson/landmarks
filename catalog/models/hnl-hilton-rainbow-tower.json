@@ -1,0 +1,83 @@
+{
+  "id": "hnl-hilton-rainbow-tower",
+  "file": "models/hnl-hilton-rainbow-tower.glb",
+  "source": "generators/hnl-hilton-rainbow-tower.ts",
+  "detail": "models/hnl-hilton-rainbow-tower.detail.glb",
+  "detailZoom": 16,
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "resort",
+    "skyscraper",
+    "mosaic"
+  ],
+  "reviewStatus": "unreviewed",
+  "description": "The 31-storey Rainbow Tower (1968) in the Hilton Hawaiian Village resort on Waikiki Beach, with its floor-to-roof rainbow tile mosaics on both end walls, its podium and lobby wing.",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Rainbow Tower Waikiki (16178632002).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Rainbow_Tower_Waikiki_(16178632002).jpg",
+      "author": "Edmund Garman",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Hilton Hawaiian Village, Kalia Road, Waikiki, Honolulu",
+      "url": "https://www.flickr.com/photos/59081381@N03/52270945470",
+      "author": "w_lemay",
+      "license": "CC-BY-SA-2.0"
+    },
+    {
+      "title": "The Hilton and its lagoon. (4559500103).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Hilton_and_its_lagoon._(4559500103).jpg",
+      "author": "Daniel Ramirez",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Hilton Hawaiian Village Rainbow Tower, from aside of Ala Wai Boat Harbor",
+      "url": "https://commons.wikimedia.org/wiki/File:Hilton_Hawaiian_Village_Rainbow_Tower,_Oahu,_Hawaii,_United_States_of_America,_from_aside_of_Ala_Wai_Boat_Harbor_view,_clear_sky,_Summer,_2006.jpg",
+      "author": "Antonio Salsedo",
+      "license": "CC-BY-3.0"
+    },
+    {
+      "title": "Rainbow Tower.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Rainbow_Tower.jpg",
+      "author": "Sullynyflhi",
+      "license": "PD"
+    },
+    {
+      "title": "Hilton Hawaiian Village from sea, Rainbow tower - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hilton_Hawaiian_Village_from_sea,_Rainbow_tower_-_panoramio.jpg",
+      "author": "verygreen",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "Hilton Waikiki Hawaii. (16545672009).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hilton_Waikiki_Hawaii._(16545672009).jpg",
+      "author": "Bernard Spragg",
+      "license": "CC0-1.0"
+    },
+    {
+      "title": "Waikiki (night, Rainbow Tower)",
+      "url": "https://www.flickr.com/photos/43546149@N00/497384892",
+      "author": "mandolin davis",
+      "license": "CC-BY-SA-2.0"
+    }
+  ]
+}

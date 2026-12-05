@@ -1,0 +1,17 @@
+{
+  "id": "hnl-hilton-kalia-tower",
+  "name": "Kalia Tower",
+  "model": "hnl-hilton-kalia-tower",
+  "place": "honolulu",
+  "lng": -157.8362112,
+  "lat": 21.2839475,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/61720207",
+    "way/1112158413",
+    "way/496908767"
+  ]
+}

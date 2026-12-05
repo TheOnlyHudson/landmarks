@@ -1,0 +1,15 @@
+{
+  "id": "hnl-hilton-parking",
+  "name": "Hilton Hawaiian Village Parking",
+  "model": "hnl-hilton-parking",
+  "place": "honolulu",
+  "lng": -157.8371371,
+  "lat": 21.2836393,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/61720208"
+  ]
+}

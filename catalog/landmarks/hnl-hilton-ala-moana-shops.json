@@ -1,0 +1,15 @@
+{
+  "id": "hnl-hilton-ala-moana-shops",
+  "name": "Ala Moana Boulevard shops",
+  "model": "hnl-hilton-ala-moana-shops",
+  "place": "honolulu",
+  "lng": -157.8369128,
+  "lat": 21.2842684,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/1112158414"
+  ]
+}

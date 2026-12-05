@@ -1,0 +1,15 @@
+{
+  "id": "hnl-hilton-diamond-head-tower",
+  "name": "Diamond Head Tower",
+  "model": "hnl-hilton-diamond-head-tower",
+  "place": "honolulu",
+  "lng": -157.8362991,
+  "lat": 21.2821531,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/496908763"
+  ]
+}

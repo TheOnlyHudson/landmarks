@@ -1,0 +1,15 @@
+{
+  "id": "hnl-hilton-white-beach-chapel",
+  "name": "White Beach Chapel",
+  "model": "hnl-hilton-white-beach-chapel",
+  "place": "honolulu",
+  "lng": -157.8391244,
+  "lat": 21.283364,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/1112158420"
+  ]
+}

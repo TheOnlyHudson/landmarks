@@ -1,0 +1,15 @@
+{
+  "id": "hnl-hilton-rainbow-bazaar-kiosk-north",
+  "name": "Rainbow Bazaar kiosk (north)",
+  "model": "hnl-hilton-rainbow-bazaar-kiosk-north",
+  "place": "honolulu",
+  "lng": -157.8372809,
+  "lat": 21.2830646,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/1112158424"
+  ]
+}

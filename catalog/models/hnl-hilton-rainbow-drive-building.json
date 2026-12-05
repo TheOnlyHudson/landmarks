@@ -1,0 +1,44 @@
+{
+  "id": "hnl-hilton-rainbow-drive-building",
+  "file": "models/hnl-hilton-rainbow-drive-building.glb",
+  "source": "generators/hnl-hilton-rainbow-drive-building.ts",
+  "detail": "models/hnl-hilton-rainbow-drive-building.detail.glb",
+  "detailZoom": 16,
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "resort"
+  ],
+  "reviewStatus": "unreviewed",
+  "description": "The low-rise on Rainbow Drive in the Hilton Hawaiian Village resort on Waikiki Beach, between the Lagoon Tower, the parking deck and the Grand Waikikian.",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Rainbow Tower Waikiki (16178632002).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Rainbow_Tower_Waikiki_(16178632002).jpg",
+      "author": "Edmund Garman",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Hilton hawaiian village.jpg (view over the Grand Lobby)",
+      "url": "https://commons.wikimedia.org/wiki/File:Hilton_hawaiian_village.jpg",
+      "author": "Janine from Mililani, Hawaii",
+      "license": "CC-BY-2.0"
+    }
+  ]
+}
