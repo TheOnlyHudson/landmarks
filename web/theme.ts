@@ -14,6 +14,20 @@ export function recolor(value: unknown, key: string): unknown {
   return `#${color.getHexString()}`
 }
 
+type PaintKey = Parameters<LibreMap['setPaintProperty']>[1]
+type PaintValue = Parameters<LibreMap['setPaintProperty']>[2]
+
+/**
+ * Set a layer's colour at once, without MapLibre's 300 ms fade. With terrain
+ * on, MapLibre keeps the ground as textures and redraws them only on the
+ * fade's first frame, while the colour is still the old one, so a fade would
+ * leave the ground in the previous theme.
+ */
+export function setThemeColor(map: LibreMap, layer: string, key: string, value: unknown) {
+  map.setPaintProperty(layer, `${key}-transition` as PaintKey, { duration: 0, delay: 0 } as PaintValue)
+  map.setPaintProperty(layer, key as PaintKey, value as PaintValue)
+}
+
 const originalPaint = new WeakMap<LibreMap, { id: string; key: string; value: unknown }[]>()
 /** Recolor the existing basemap in place, preserving custom layers and the camera. */
 export function applyMapTheme(map: LibreMap, dark: boolean) {
@@ -25,5 +39,5 @@ export function applyMapTheme(map: LibreMap, dark: boolean) {
       .map(([key, value]) => ({ id: layer.id, key, value: structuredClone(value) })))
     originalPaint.set(map, original)
   }
-  for (const paint of original) if (map.getLayer(paint.id)) map.setPaintProperty(paint.id, paint.key as Parameters<LibreMap['setPaintProperty']>[1], (dark ? recolor(paint.value, paint.key) : paint.value) as Parameters<LibreMap['setPaintProperty']>[2])
+  for (const paint of original) if (map.getLayer(paint.id)) setThemeColor(map, paint.id, paint.key, dark ? recolor(paint.value, paint.key) : paint.value)
 }

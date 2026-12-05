@@ -1,0 +1,78 @@
+{
+  "id": "pisa-leaning-tower",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "tower",
+  "tags": [
+    "historic",
+    "religious",
+    "bell-tower",
+    "romanesque",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/pisa-leaning-tower.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q39054",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Exterior of the Leaning Tower (Pisa) in April 2024.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_Leaning_Tower_(Pisa)_in_April_2024.jpg",
+      "author": "PaestumPaestum",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "The Leaning Tower of Pisa SB.jpeg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Leaning_Tower_of_Pisa_SB.jpeg",
+      "author": "Saffron Blaze",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Loggia - Leaning Tower of Pisa - Pisa 2014.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Loggia_-_Leaning_Tower_of_Pisa_-_Pisa_2014.jpg",
+      "author": "José Luiz",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Leaning Tower of Pisa, 2023.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Leaning_Tower_of_Pisa,_2023.jpg",
+      "author": "Julian Lupyan",
+      "license": "CC0"
+    },
+    {
+      "title": "Pisa - Leaning Tower.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Pisa_-_Leaning_Tower.jpg",
+      "author": "Ingo Mehling",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Tower of Pisa from Piazza Arcivescovado - Pisa 2014.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Tower_of_Pisa_from_Piazza_Arcivescovado_-_Pisa_2014.jpg",
+      "author": "José Luiz",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Exterior of the Leaning Tower (Pisa) at night.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_Leaning_Tower_(Pisa)_at_night.jpg",
+      "author": "PaestumPaestum",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "file": "models/pisa-leaning-tower.glb",
+  "source": "generators/pisa-leaning-tower.ts"
+}

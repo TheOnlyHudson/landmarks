@@ -1,0 +1,71 @@
+{
+  "id": "kyoto-kinkaku-ji",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "religious",
+    "temple",
+    "buddhist",
+    "historic",
+    "pagoda"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/kyoto-kinkaku-ji.detail.glb",
+  "detailZoom": 16,
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Kinkaku-ji in November 2016 -01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Kinkaku-ji_in_November_2016_-01.jpg",
+      "author": "Martin Falbisoner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Shariden, Kinkaku-ji, Kyoto, East View 20130811 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shariden,_Kinkaku-ji,_Kyoto,_East_View_20130811_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Shariden, Kinkaku-ji, Kyoto, North View 20190416 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shariden,_Kinkaku-ji,_Kyoto,_North_View_20190416_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Shariden, Kinkaku-ji, Kyoto, East View 20190416 1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shariden,_Kinkaku-ji,_Kyoto,_East_View_20190416_1.jpg",
+      "author": "DXR",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Water reflection of Kinkaku-ji Temple, side view, a cloudy day, Kyoto, Japan.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Water_reflection_of_Kinkaku-ji_Temple,_side_view,_a_cloudy_day,_Kyoto,_Japan.jpg",
+      "author": "Basile Morin",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Golden Pavilion Kinkaku-ji 2024.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Golden_Pavilion_Kinkaku-ji_2024.jpg",
+      "author": "Nacaru",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/kyoto-kinkaku-ji.glb",
+  "source": "generators/kyoto-kinkaku-ji.ts"
+}

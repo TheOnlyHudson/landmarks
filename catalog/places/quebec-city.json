@@ -1,0 +1,7 @@
+{
+  "id": "quebec-city",
+  "name": "Quebec City",
+  "kind": "city",
+  "parent": "canada",
+  "wikidata": "Q2145"
+}

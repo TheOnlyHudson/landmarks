@@ -1,0 +1,89 @@
+{
+  "id": "lahore-badshahi-mosque",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "mosque",
+    "mughal"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/lahore-badshahi-mosque.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q330872",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Badshahi Mosque, Lahore I.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque,_Lahore_I.jpg",
+      "author": "Fassifarooq",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Badshahi Mosque front picture.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_front_picture.jpg",
+      "author": "Romero Maia",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Badshahi Mosque in Lahore ,Pakistan 07.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_in_Lahore_,Pakistan_07.jpg",
+      "author": "Harvinder Chandigarh",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Badshahi Mosque in Lahore ,Pakistan 03.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_in_Lahore_,Pakistan_03.jpg",
+      "author": "Harvinder Chandigarh",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Badshahi Mosque in Lahore ,Pakistan 05.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_in_Lahore_,Pakistan_05.jpg",
+      "author": "Harvinder Chandigarh",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Badshahi mosque of Lahore, Pakistan.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Badshahi_mosque_of_Lahore,_Pakistan.jpg",
+      "author": "Zapata1000",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Badshahi Mosque LRMEXPORT 147088764068678 20200706 163521843.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_LRMEXPORT_147088764068678_20200706_163521843.jpg",
+      "author": "Shahzaib Damn Cruze",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Badshahi Mosque 16.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_16.jpg",
+      "author": "Shahbaz Aslam",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Badshahi Mosque -Lahore 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_-Lahore_02.jpg",
+      "author": "Harvinder Chandigarh",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/lahore-badshahi-mosque.glb",
+  "source": "generators/lahore-badshahi-mosque.ts"
+}

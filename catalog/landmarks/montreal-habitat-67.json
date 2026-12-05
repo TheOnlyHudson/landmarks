@@ -1,0 +1,15 @@
+{
+  "id": "montreal-habitat-67",
+  "name": "Habitat 67",
+  "model": "montreal-habitat-67",
+  "place": "montreal",
+  "lng": -73.5436815,
+  "lat": 45.4998967,
+  "bearing": 3.97,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q1032248",
+  "replaces": [
+    "way/440195613"
+  ]
+}

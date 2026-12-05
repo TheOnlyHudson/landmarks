@@ -1,0 +1,83 @@
+{
+  "id": "brussels-atomium",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "monument",
+  "tags": [
+    "modern",
+    "expo-1958",
+    "observation",
+    "tourist-attraction"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/brussels-atomium.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q180901",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Atomium, Bruselas, Bélgica, 2021-12-15, DD 148-150 HDR.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atomium,_Bruselas,_Bélgica,_2021-12-15,_DD_148-150_HDR.jpg",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Atomium, Bruselas, Bélgica, 2021-12-15, DD 157-159 HDR.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atomium,_Bruselas,_Bélgica,_2021-12-15,_DD_157-159_HDR.jpg",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "The Atomium, Brussels - 54578545913.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Atomium,_Brussels_-_54578545913.jpg",
+      "author": "Pierre Blaché",
+      "license": "CC0"
+    },
+    {
+      "title": "The Atomium's North face with a Smurf (DSCF1216).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Atomium's_North_face_with_a_Smurf_(DSCF1216).jpg",
+      "author": "Trougnouf (Benoit Brummer)",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Laeken Atomium 06.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Laeken_Atomium_06.jpg",
+      "author": "Zairon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Atomium - Brussels, Belgium - DSC07634.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atomium_-_Brussels,_Belgium_-_DSC07634.jpg",
+      "author": "Daderot",
+      "license": "CC0"
+    },
+    {
+      "title": "The Atomium during civil twilight (DSCF1135).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Atomium_during_civil_twilight_(DSCF1135).jpg",
+      "author": "Trougnouf (Benoit Brummer)",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Atomium sphere (DSCF1211).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Atomium_sphere_(DSCF1211).jpg",
+      "author": "Trougnouf (Benoit Brummer)",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/brussels-atomium.glb",
+  "source": "generators/brussels-atomium.ts"
+}

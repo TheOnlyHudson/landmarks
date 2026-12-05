@@ -1,0 +1,60 @@
+{
+  "id": "quebec-parliament-building",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "government",
+    "legislature",
+    "second-empire"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Second Empire seat of the National Assembly of Quebec (1877–86): a grey stone quadrangle under slate mansards and steep crested pavilion roofs, with a central clock tower and tall pointed roof on its statue-lined front.",
+  "references": [
+    {
+      "title": "Parliament Building (Hôtel du Parlement) in Quebec City.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Parliament_Building_(H%C3%B4tel_du_Parlement)_in_Quebec_City.jpg",
+      "author": "Hayden Soloviev",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "title": "Hôtel du Parlement du Québec - Vue aérienne 11-2024 (4).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:H%C3%B4tel_du_Parlement_du_Qu%C3%A9bec_-_Vue_a%C3%A9rienne_11-2024_(4).jpg",
+      "author": "Gabriel Picard",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Hôtel du Parlement du Québec - Vue aérienne 11-2024 (2).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:H%C3%B4tel_du_Parlement_du_Qu%C3%A9bec_-_Vue_a%C3%A9rienne_11-2024_(2).jpg",
+      "author": "Gabriel Picard",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Hôtel du Parlement - Québec, façade.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:H%C3%B4tel_du_Parlement_-_Qu%C3%A9bec,_fa%C3%A7ade.jpg",
+      "author": "Marc-Lautenbacher",
+      "license": "CC-BY-SA-4.0"
+    }
+  ],
+  "wikidata": "Q1067302",
+  "detail": "models/quebec-parliament-building.detail.glb",
+  "detailZoom": 16,
+  "file": "models/quebec-parliament-building.glb",
+  "source": "generators/quebec-parliament-building.ts"
+}

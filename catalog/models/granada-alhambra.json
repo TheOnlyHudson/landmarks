@@ -1,0 +1,87 @@
+{
+  "id": "granada-alhambra",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "palace",
+    "castle",
+    "fortress",
+    "moorish",
+    "nasrid",
+    "renaissance",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/granada-alhambra.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q47476",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Vista de la Alhambra desde el mirador de San Nicolás, Granada.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_de_la_Alhambra_desde_el_mirador_de_San_Nicolás,_Granada.jpg",
+      "author": "Dionisioortiz",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Alhambra in the evening.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Alhambra_in_the_evening.jpg",
+      "author": "Jebulon",
+      "license": "Public domain"
+    },
+    {
+      "title": "Torre de la Vela Alhambra.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_de_la_Vela_Alhambra.jpg",
+      "author": "Jebulon",
+      "license": "CC0"
+    },
+    {
+      "title": "Alcazaba remparts Alhambra Grenade.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Alcazaba_remparts_Alhambra_Grenade.jpg",
+      "author": "Jebulon",
+      "license": "CC0"
+    },
+    {
+      "title": "Palacio de Carlos V en Granada.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Palacio_de_Carlos_V_en_Granada.jpg",
+      "author": "Pepe Gadeiras",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Patio del Palacio de Carlos V (Granada).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Patio_del_Palacio_de_Carlos_V_(Granada).jpg",
+      "author": "José Luis Filpo Cabana",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Torre de Comares.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_de_Comares.jpg",
+      "author": "Yair Haklai",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "La torre de la vela desde las torres bermejas.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:La_torre_de_la_vela_desde_las_torres_bermejas.jpg",
+      "author": "Raul Pérez Soto",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "file": "models/granada-alhambra.glb",
+  "source": "generators/granada-alhambra.ts"
+}

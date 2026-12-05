@@ -1,0 +1,32 @@
+{
+  "id": "isfahan-shah-mosque",
+  "name": "Shah Mosque (Imam Mosque)",
+  "model": "isfahan-shah-mosque",
+  "place": "isfahan",
+  "lng": 51.6778393,
+  "lat": 32.6548159,
+  "bearing": 32,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "relation/1627974",
+    "way/599146023",
+    "way/599146025",
+    "way/462926957",
+    "way/805401440",
+    "way/804961910",
+    "way/804961911",
+    "way/602161615",
+    "way/602161616",
+    "way/805110484",
+    "way/805110482",
+    "way/805110483",
+    "way/805110485",
+    "way/805110486",
+    "way/805110487",
+    "way/805110481",
+    "way/805110479",
+    "way/805110480"
+  ],
+  "wikidata": "Q643098"
+}

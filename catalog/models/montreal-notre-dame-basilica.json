@@ -1,0 +1,66 @@
+{
+  "id": "montreal-notre-dame-basilica",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "church",
+    "gothic-revival",
+    "basilica"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Gothic Revival basilica (James O'Donnell, 1824–1829; towers 1841–1843) on Place d'Armes: twin square grey limestone towers with corner pinnacles and crenellations, a three-arched portico and statue niches, long buttressed sides under a low grey metal roof.",
+  "references": [
+    {
+      "title": "Basilique Notre-Dame de Montréal, Vieux-Montreal, Montreal, Quebec (29954826332).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique_Notre-Dame_de_Montréal,_Vieux-Montreal,_Montreal,_Quebec_(29954826332).jpg",
+      "author": "Ken Lund",
+      "license": "CC-BY-SA-2.0"
+    },
+    {
+      "title": "Basilique Notre-Dame de Montréal, Vieux-Montreal, Montreal, Quebec (29774084290).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique_Notre-Dame_de_Montréal,_Vieux-Montreal,_Montreal,_Quebec_(29774084290).jpg",
+      "author": "Ken Lund",
+      "license": "CC-BY-SA-2.0"
+    },
+    {
+      "title": "Basilique Notre-Dame de Montréal, Vieux-Montreal, Montreal, Quebec (29440478954).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique_Notre-Dame_de_Montréal,_Vieux-Montreal,_Montreal,_Quebec_(29440478954).jpg",
+      "author": "Ken Lund",
+      "license": "CC-BY-SA-2.0"
+    },
+    {
+      "title": "Notre-Dame Basilica (Montreal) P7180653.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Notre-Dame_Basilica_(Montreal)_P7180653.jpg",
+      "author": "Intermedichbo-Milorad Dimić",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "title": "Basílica de Notre-Dame, Montreal, Canadá, 2017-08-11, DD 20-22 HDR.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Basílica_de_Notre-Dame,_Montreal,_Canadá,_2017-08-11,_DD_20-22_HDR.jpg",
+      "author": "Diego Delso",
+      "license": "CC-BY-SA-4.0"
+    }
+  ],
+  "wikidata": "Q887686",
+  "detail": "models/montreal-notre-dame-basilica.detail.glb",
+  "detailZoom": 16,
+  "file": "models/montreal-notre-dame-basilica.glb",
+  "source": "generators/montreal-notre-dame-basilica.ts"
+}

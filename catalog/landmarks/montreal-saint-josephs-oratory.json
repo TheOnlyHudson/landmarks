@@ -1,0 +1,17 @@
+{
+  "id": "montreal-saint-josephs-oratory",
+  "name": "Saint Joseph's Oratory",
+  "model": "montreal-saint-josephs-oratory",
+  "place": "montreal",
+  "lng": -73.616811,
+  "lat": 45.492025,
+  "bearing": 124.6,
+  "elevation": 0,
+  "minzoom": 13,
+  "replaces": [
+    "relation/6275154",
+    "way/132499526",
+    "way/132499529"
+  ],
+  "wikidata": "Q284716"
+}

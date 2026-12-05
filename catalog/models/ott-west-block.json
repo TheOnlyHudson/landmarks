@@ -1,0 +1,85 @@
+{
+  "id": "ott-west-block",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "parliament",
+    "government",
+    "historic",
+    "gothic-revival",
+    "clock-tower"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "description": "Gothic Revival parliamentary block (1859–65, Mackenzie Tower 1878) with dark new-copper roofs and the 2018 glass roof over the courtyard chamber of the House of Commons.",
+  "references": [
+    {
+      "title": "West Block, Parliament Hill, Ottawa, Ontario (29442366923).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:West_Block,_Parliament_Hill,_Ottawa,_Ontario_(29442366923).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "West Block, Parliament Hill, Ottawa, Ontario (30069044195).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:West_Block,_Parliament_Hill,_Ottawa,_Ontario_(30069044195).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "West Block, Parliament Hill, Ottawa, Ontario (29955678182).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:West_Block,_Parliament_Hill,_Ottawa,_Ontario_(29955678182).jpg",
+      "author": "Ken Lund",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "West Block, Parliament of Canada (April 2019).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:West_Block,_Parliament_of_Canada_(April_2019).jpg",
+      "author": "WildComet",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Parliament Hill West Block (front) - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Parliament_Hill_West_Block_(front)_-_panoramio.jpg",
+      "author": "Daniel Hu",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "West Block North Towers.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:West_Block_North_Towers.JPG",
+      "author": "Jajoma001",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "The Parliament of Canada, Ottawa 17.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada,_Ottawa_17.jpg",
+      "author": "Fabian Roudra Baroi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "House of Commons at West Block.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:House_of_Commons_at_West_Block.jpg",
+      "author": "Takipoint123",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "wikidata": "Q7984482",
+  "detail": "models/ott-west-block.detail.glb",
+  "detailZoom": 16,
+  "file": "models/ott-west-block.glb",
+  "source": "generators/ott-west-block.ts"
+}

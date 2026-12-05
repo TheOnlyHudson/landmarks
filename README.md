@@ -70,6 +70,8 @@ bun install
 |---|---|
 | `bun generators/<id>.ts` | Build one model into `models/<id>.glb` |
 | `bun run preview <id> [--night]` | Render a model from every side into `preview/<id>/` |
+| `bun run viewer <id>` | Open one model in the website's 3D viewer and on its map, without building the site |
+| `bun run viewer-links` | 3D viewer links to this branch's models, for a pull request |
 | `bun run sheet --terrain <id ...>` | Contact sheets for a list of landmarks, on the map's terrain |
 | `bun run sync:sources` | Refresh the checked-in OpenLandmarks metadata snapshot |
 | `bun run validate` | Check the catalog, and the models this branch adds or changes (`--all` for every model) |
@@ -140,6 +142,8 @@ model from boxes, prisms and curves, and writes a GLB.
    copy from: `eiffel-tower.ts`, `chrysler-building.ts`,
    `carowinds-fury-325.ts`. Then run `bun generators/<id>.ts`.
 4. **Look at it** with `bun run preview <id>`, and compare against photos.
+   `bun run viewer <id>` opens it in 3D, to check it from any side and, once
+   it is in the catalog, its position and floor height on the map.
 5. **Add it to the catalog**: `catalog/models/<id>.json`, a model with `type`, `tags`, `collection`,
    license (default CC0-1.0), and structured `credits`. Give each AI credit a
    separate `model` field; use `github` for known contributor usernames. Add a

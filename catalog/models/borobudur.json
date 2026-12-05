@@ -1,0 +1,73 @@
+{
+  "id": "borobudur",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "historic",
+    "religious",
+    "temple",
+    "buddhist",
+    "stupa",
+    "unesco"
+  ],
+  "reviewStatus": "unreviewed",
+  "detail": "models/borobudur.detail.glb",
+  "detailZoom": 16,
+  "wikidata": "Q42798",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Borobudur-Nothwest-view.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Borobudur-Nothwest-view.jpg",
+      "author": "Gunawan Kartapranata",
+      "license": "Public domain"
+    },
+    {
+      "title": "Borobudur, Java, Indonesia, 20220817 1013 8738.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Borobudur,_Java,_Indonesia,_20220817_1013_8738.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Borobudur Magelang.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Borobudur_Magelang.jpg",
+      "author": "Zaenulihsan91",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Panoramic views of Borobudur.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Panoramic_views_of_Borobudur.jpg",
+      "author": "Unknown author",
+      "license": "CC0"
+    },
+    {
+      "title": "Borobudur-Temple-Park Indonesia Stupas-of-Borobudur-01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Borobudur-Temple-Park_Indonesia_Stupas-of-Borobudur-01.jpg",
+      "author": "CEphoto, Uwe Aranas",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Borobudur Indonesia 13.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Borobudur_Indonesia_13.jpg",
+      "author": "Philip Nalangan",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "file": "models/borobudur.glb",
+  "source": "generators/borobudur.ts"
+}

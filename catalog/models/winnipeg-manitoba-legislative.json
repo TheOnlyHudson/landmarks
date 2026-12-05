@@ -1,0 +1,54 @@
+{
+  "id": "winnipeg-manitoba-legislative",
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "legislature",
+    "government",
+    "neoclassical",
+    "historic",
+    "statue"
+  ],
+  "reviewStatus": "unreviewed",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Manitoba Legislative Building July 2024.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Manitoba_Legislative_Building_July_2024.jpg",
+      "author": "Sharon Hahn Darlin",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Manitoba Legislative Building, Winnipeg, Canada (35918422850).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Manitoba_Legislative_Building,_Winnipeg,_Canada_(35918422850).jpg",
+      "author": "Tony Webster",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Golden Boy 2012.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Golden_Boy_2012.jpg",
+      "author": "ajbatac",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "wikidata": "Q6750086",
+  "detail": "models/winnipeg-manitoba-legislative.detail.glb",
+  "detailZoom": 16,
+  "file": "models/winnipeg-manitoba-legislative.glb",
+  "source": "generators/winnipeg-manitoba-legislative.ts"
+}

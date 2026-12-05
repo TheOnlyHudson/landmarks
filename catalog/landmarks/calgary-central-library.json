@@ -1,0 +1,15 @@
+{
+  "id": "calgary-central-library",
+  "name": "Calgary Central Library",
+  "model": "calgary-central-library",
+  "place": "calgary",
+  "wikidata": "Q24262318",
+  "lng": -114.0550183,
+  "lat": 51.045394,
+  "bearing": 0,
+  "elevation": 0,
+  "minzoom": 15,
+  "replaces": [
+    "way/496824026"
+  ]
+}
