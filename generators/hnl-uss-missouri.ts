@@ -415,16 +415,17 @@ function build(det: boolean): Mat {
   // ---- the white tent amidships on the starboard side (Linsdell 503633;
   // the 2012 lidar shows a surface at 16 m here)
   {
-    const x0 = 12.8, x1 = 16.3, y0 = -8, y1 = 6, ze = 14.6, zr = 16.2, xr = (x0 + x1) / 2
+    const x0 = 12.5, x1 = 16.3, y0 = -8, y1 = 6, ze = 14.6, zr = 16.2, xr = (x0 + x1) / 2
     for (const [xa, xb] of [[x0, xr], [xr, x1]]) {
       const za = xa === x0 ? ze : zr, zb = xb === x1 ? ze : zr
       const nm: V3 = [-(zb - za), 0, xb - xa]
       face(m.white, [[xa, y0, za], [xb, y0, zb], [xb, y1, zb], [xa, y1, za]], nm)
       face(m.white, [[xa, y0, za - 0.05], [xb, y0, zb - 0.05], [xb, y1, zb - 0.05], [xa, y1, za - 0.05]], [-nm[0], 0, -nm[2]])
     }
-    for (const [y, ny] of [[y0, -1], [y1, 1]] as [number, number][]) face(m.white, [[x0, y, ze - 1.2], [x1, y, ze - 1.2], [x1, y, ze], [xr, y, zr], [x0, y, ze]], [0, ny, 0])
-    face(m.white, [[x1, y0, ze - 1.2], [x1, y1, ze - 1.2], [x1, y1, ze], [x1, y0, ze]], [1, 0, 0])
-    for (const y of [y0, (y0 + y1) / 2, y1]) box(m.white, x1 - 0.3, x1 - 0.12, y - 0.09, y + 0.09, deck(y), ze - 1.2, 'tb')
+    // walled down to the deck, its inner edge against the 01 level, so it
+    // stands on the ship instead of hanging in the air
+    for (const [y, ny] of [[y0, -1], [y1, 1]] as [number, number][]) face(m.white, [[x0, y, deck(y)], [x1, y, deck(y)], [x1, y, ze], [xr, y, zr], [x0, y, ze]], [0, ny, 0])
+    face(m.white, [[x1, y0, deck(y0)], [x1, y1, deck(y1)], [x1, y1, ze], [x1, y0, ze]], [1, 0, 0])
   }
 
   // ---- the white awning over the fantail: a shallow barrel vault on posts

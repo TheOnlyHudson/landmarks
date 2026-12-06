@@ -29,7 +29,8 @@
  *   outside the OSM outline, north-west x -39.5 to -33.5, y -22 to +17.5,
  *   5.3 m at the wall to 4.0 m at the eave; south-east x +35.3 to +41.5,
  *   y -19.5 to +20.5, 5.1 to 3.9 m; door hoods at about 8.2 m projecting
- *   1.5-2 m over x -39 to +24 at both ends.
+ *   1.5-2 m over x -39 to +24 at both ends; the model stops them at the
+ *   main wall (x -33.5), since past it nothing holds them up.
  * - Estimated from the photos against those heights: door panel widths,
  *   door height 7.6 m, awning size and slope, window bands on the
  *   lean-tos.
@@ -160,7 +161,7 @@ function build(det: boolean): M {
     }
     // the door-track hood
     const yh = y + ny * 1.7
-    box(m.wall, DX0 - 5.5, DX1, Math.min(y, yh), Math.max(y, yh), HOOD0, HOOD1, ny < 0 ? 'n' : 's', m.roof)
+    box(m.wall, X0, DX1, Math.min(y, yh), Math.max(y, yh), HOOD0, HOOD1, ny < 0 ? 'n' : 's', m.roof)
     if (det) for (const x of [DX0 - 0.2, D1 + 0.2, (DX0 + D1) / 2]) box(m.wall, x - 0.2, x + 0.2, Math.min(y, yh - ny * 0.2), Math.max(y, yh - ny * 0.2), 0, HOOD0, 'tb')
   }
   // roof: four shallow planes, 0.5 m eaves, with a thin edge
@@ -207,6 +208,8 @@ function build(det: boolean): M {
       for (const x of [xa + 0.3, xb - 0.3]) for (const t of [0.0]) box(m.white, x - 0.06, x + 0.06, yv - 0.4 - t, yv - 0.3 - t, 0, z1 - 0.2, 'tb')
       face(m.ent, [[xa + 1.5, Y1 + 0.3, 0], [xb - 1.5, Y1 + 0.3, 0], [xb - 1.5, Y1 + 0.3, 3.2], [xa + 1.5, Y1 + 0.3, 3.2]], [0, 1, 0])
     } else {
+      // the awning's two front posts, so it never reads as floating
+      for (const x of [xa + 0.3, xb - 0.3]) box(m.white, x - 0.1, x + 0.1, yv - 0.45, yv - 0.25, 0, z1 - 0.2, 'tb')
       face(m.red, [[xa, yv + 0.02, z1 - 0.9], [xb, yv + 0.02, z1 - 0.9], [xb, yv + 0.02, z1], [xa, yv + 0.02, z1]], [0, 1, 0])
       face(m.ent, [[xa + 1.5, Y1 + 0.3, 0], [xb - 1.5, Y1 + 0.3, 0], [xb - 1.5, Y1 + 0.3, 3.2], [xa + 1.5, Y1 + 0.3, 3.2]], [0, 1, 0])
     }
