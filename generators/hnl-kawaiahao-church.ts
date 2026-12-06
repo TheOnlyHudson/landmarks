@@ -197,7 +197,7 @@ function hall(m: Mat, det: boolean) {
       for (let i = 0; i < n; i++) {
         const s = (i + 0.5) * pitch
         upper(s); lower(s)
-        if (det) wquad(m.win, w, s - 0.5, s + 0.5, 0.11, PL + 0.4, PL + 1.1) // basement windows in the render
+        if (det) wquad(m.win, w, s - 0.5, s + 0.5, 0.17, PL + 0.4, PL + 1.1) // basement windows in the render
       }
     } else {
       // the rear gable: two tiers of three, and a round window in the gable
@@ -282,14 +282,14 @@ function tower(m: Mat, det: boolean) {
     for (let i = 0; i < segc; i++) { const j = (i + 1) % segc; face(m.trim, [fr[i], fr[j], d[j], d[i]], [n[0], n[1], 0]) }
     if (det) {
       // hands and the twelve hour marks, in white
-      const P = (s: number, z: number, o = 0.13): V3 => [cx + w.u[0] * s + n[0] * o, cy + w.u[1] * s + n[1] * o, CLK + z]
+      const P = (s: number, z: number, o = 0.17): V3 => [cx + w.u[0] * s + n[0] * o, cy + w.u[1] * s + n[1] * o, CLK + z]
       for (const [ang, ln, wd] of [[Math.PI * 0.5, 0.95, 0.05], [Math.PI * 1.0, 0.65, 0.07]] as [number, number, number][]) {
         const ex = Math.cos(ang) * ln, ez = Math.sin(ang) * ln, px = -Math.sin(ang) * wd, pz = Math.cos(ang) * wd
         face(m.trim, [P(px, pz), P(ex + px, ez + pz), P(ex - px, ez - pz), P(-px, -pz)], [n[0], n[1], 0])
       }
       for (let k = 0; k < 12; k++) {
         const t = (2 * Math.PI * k) / 12, r0 = CLK_R - 0.28, r1 = CLK_R - 0.08, px = -Math.sin(t) * 0.05, pz = Math.cos(t) * 0.05
-        face(m.trim, [P(Math.cos(t) * r0 + px, Math.sin(t) * r0 + pz, 0.12), P(Math.cos(t) * r1 + px, Math.sin(t) * r1 + pz, 0.12), P(Math.cos(t) * r1 - px, Math.sin(t) * r1 - pz, 0.12), P(Math.cos(t) * r0 - px, Math.sin(t) * r0 - pz, 0.12)], [n[0], n[1], 0])
+        face(m.trim, [P(Math.cos(t) * r0 + px, Math.sin(t) * r0 + pz, 0.17), P(Math.cos(t) * r1 + px, Math.sin(t) * r1 + pz, 0.17), P(Math.cos(t) * r1 - px, Math.sin(t) * r1 - pz, 0.17), P(Math.cos(t) * r0 - px, Math.sin(t) * r0 - pz, 0.17)], [n[0], n[1], 0])
       }
       // the small arched vent low on the front, over the roof line
       if (side === 0) archPanel(m.win, w, c, 0.9, PL + 15.4, PL + 15.6, 0.04, 6)

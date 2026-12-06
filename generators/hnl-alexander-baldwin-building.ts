@@ -95,10 +95,10 @@ function body(m: M, det: boolean) {
     if (det) { const c: XY[] = [[X - 1.5, y - 0.8], [X, y - 0.8], [X, y + 0.8], [X - 1.5, y + 0.8]]; walls(m.stone, c, S2 - 0.6, S2); cap(m.stone, c, S2 - 0.6, false) }
   }
   // the portico's back wall stands in shade behind the columns
-  quad(m.shade, back, 0, 2 * PY, 0.03, 0, S2)
+  quad(m.shade, back, 0, 2 * PY, 0.06, 0, S2)
   for (const y of [-3.6, 0, 3.6]) {
-    quad(m.door, back, y + PY - 0.9, y + PY + 0.9, 0.05, 0, 3.6)
-    quad(m.win, back, y + PY - 1.1, y + PY + 1.1, 0.05, 4.8, 8.4)
+    quad(m.door, back, y + PY - 0.9, y + PY + 0.9, 0.12, 0, 3.6)
+    quad(m.win, back, y + PY - 1.1, y + PY + 1.1, 0.12, 4.8, 8.4)
   }
   if (det) {
     const f = frame([X, -PY - 1.2], [0, 1])

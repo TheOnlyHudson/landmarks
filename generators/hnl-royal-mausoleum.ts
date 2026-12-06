@@ -230,16 +230,16 @@ function porch(m: M, det: boolean) {
   const fp = frame([0, 0], [1, 0])
   roof(m, fp, PX, PWT, PRZ, -(NY0 - 0.1), -(PY0 + 0.12), det)
   // doorway: the lit opening behind black gates
-  lancet(m.trim, f, PX, 1.75, 0.3, 1.55, 0.03)
-  lancet(m.door, f, PX, 1.45, 0.3, 1.55, 0.05)
+  lancet(m.trim, f, PX, 1.75, 0.3, 1.55, 0.06)
+  lancet(m.door, f, PX, 1.45, 0.3, 1.55, 0.12)
   const bars = det ? 14 : 7
   for (let i = 1; i < bars; i++) {
     const s = PX - 0.72 + (1.44 * i) / bars
     const bw = det ? 0.025 : 0.045
-    fbox(m.iron, f, s - bw, s + bw, 0.05, 0.09, 0.3, 1.55 + Math.sqrt(Math.max(0, 1.45 ** 2 - (Math.abs(s - PX) + 0.725) ** 2)) - 0.05, 'bk')
+    fbox(m.iron, f, s - bw, s + bw, 0.18, 0.22, 0.3, 1.55 + Math.sqrt(Math.max(0, 1.45 ** 2 - (Math.abs(s - PX) + 0.725) ** 2)) - 0.05, 'bk')
   }
-  fbox(m.iron, f, PX - 0.72, PX + 0.72, 0.05, 0.09, 1.45, 1.55, 'bk')
-  for (const z of det ? [0.45, 0.8, 1.15] : [0.7]) fbox(m.iron, f, PX - 0.72, PX + 0.72, 0.05, 0.09, z, z + 0.06, 'bk')
+  fbox(m.iron, f, PX - 0.72, PX + 0.72, 0.18, 0.22, 1.45, 1.55, 'bk')
+  for (const z of det ? [0.45, 0.8, 1.15] : [0.7]) fbox(m.iron, f, PX - 0.72, PX + 0.72, 0.18, 0.22, z, z + 0.06, 'bk')
   // oculus over the door
   disc(m.trim, f, PX, 3.45, 0.32, 0.04, 10)
   disc(m.win, f, PX, 3.45, 0.2, 0.07, 10)
@@ -258,7 +258,7 @@ function porch(m: M, det: boolean) {
   }
   for (const sx of [-1, 1]) {
     const x0 = sx < 0 ? -2.15 : 1.8, x1 = sx < 0 ? -1.8 : 2.15
-    slab(m.stone, frame([x0, 0], [0, 1]), [[PY0 - n * tread, BASE], [PY0, BASE], [PY0, 0.45], [PY0 - n * tread, -rise * (n - 1) + 0.35]], -(x1 - x0), 0)
+    slab(m.stone, frame([x0, 0], [0, 1]), [[PY0 - n * tread, BASE], [PY0, BASE], [PY0, 0.45], [PY0 - n * tread, -rise * (n - 1) + 0.35]], 0, x1 - x0)
     if (det) {
       // a handrail on posts
       const zt = (y: number) => 0.9 - ((PY0 - y) / (n * tread)) * rise * n

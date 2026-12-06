@@ -145,7 +145,7 @@ const REAR: XY[] = [[KX0, MY1], [TX0, MY1], [TX0, 22.23], [-2.46, 22.21], [-2.46
 
 function house(m: Mat, det: boolean) {
   // the house's own walls inside the lanai
-  const K = rect(KX0, KY0, KX1, MY1)
+  const K = rect(KX0, KY0, KX1, MY1 - 0.06) // its north face stops short of the lanai plinth's, inside the rear wing
   walls(m.wall, K, 0, EAVE)
   // the lanai floor (a white plinth) and the upper lanai floor slab, round three sides
   walls(m.trim, rect(MX0, MY0, MX1, MY1), 0, FL)

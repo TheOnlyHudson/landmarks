@@ -190,18 +190,18 @@ function pedestal(m: Mat, det: boolean) {
       const n = cross(sub(b, a), sub(c, a))
       if (n[0] * f[0] + n[1] * f[1] >= 0) p.quad(a, b, c, d); else p.quad(d, c, b, a)
     }
-    const o = 0.74 + (det ? 0.03 : 0.02), zl = 1.33, zm = 1.72, zh = 2.11
+    const o = 0.8, zl = 1.33, zm = 1.72, zh = 2.11
     quad(m.bronze, -0.38, 0.38, o, zl, zm)
     quad(m.gold, -0.38, 0.38, o, zm, zh)
     if (det) {
       // the relief's dark masses rising into the gilt sky: a hill or a sail, a palm
-      quad(m.bronze, -0.38, 0.05, o + 0.004, zm, zm + 0.12)
-      quad(m.bronze, -0.3, -0.24, o + 0.006, zm, zh - 0.08)
-      quad(m.bronze, -0.36, -0.16, o + 0.008, zh - 0.16, zh - 0.08)
-      quad(m.bronze, 0.12, 0.3, o + 0.004, zm + 0.16, zm + 0.26)
+      quad(m.bronze, -0.38, 0.05, o + 0.06, zm, zm + 0.12)
+      quad(m.bronze, -0.3, -0.24, o + 0.06, zm, zh - 0.08)
+      quad(m.bronze, -0.36, -0.16, o + 0.06, zh - 0.16, zh - 0.08)
+      quad(m.bronze, 0.12, 0.3, o + 0.06, zm + 0.16, zm + 0.26)
       // a raised white frame round the panel
       for (const [u0, u1, z0, z1] of [[-0.45, 0.45, zl - 0.07, zl], [-0.45, 0.45, zh, zh + 0.07], [-0.45, -0.38, zl, zh], [0.38, 0.45, zl, zh]]) {
-        quad(m.white, u0, u1, o + 0.03, z0, z1)
+        quad(m.white, u0, u1, o + 0.06, z0, z1)
       }
     }
   }

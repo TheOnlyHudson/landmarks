@@ -89,8 +89,9 @@ function build(det: boolean): D {
     }
     for (let j = 0; j < NF; j++) {
       const z = GF + j * FL
-      fbox(d.trim, f, 0, L, -BD, 0, z - 0.25, z, det ? '' : 'kt')
-      rail(m, f, 0, L, z, 0, false, 1.0) // solid fronts in both models, as the photo shows
+      // the slab and rail stop 0.06 m inside the end walls, which hide their ends
+      fbox(d.trim, f, 0.06, L - 0.06, -BD, 0, z - 0.25, z, det ? '' : 'kt')
+      rail(m, f, 0.06, L - 0.06, z, 0, false, 1.0) // solid fronts in both models, as the photo shows
     }
     fbox(d.wall, f, -0.1, L + 0.1, -BD, 0.2, EDGE - 0.9, EDGE, 'b') // the top band
     for (const s of spaced(0.6, L - 0.6, 4.0)) panel(d.win, faces(X0, X1, Y0 + BD, Y1 - BD)[k].f, s - 1.4, s + 1.4, 0.6, 4.0) // ground glass

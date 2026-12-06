@@ -150,7 +150,7 @@ function build(det: boolean): M {
   // ---- the low base over the whole outline: links, wings, portico
   walls(m.wall, ccw(OUT), 0, BASE)
   cap(m.flat, OUT, BASE)
-  if (det) walls(m.glass, offset(ccw(OUT), 0.03), 0.4, 2.6)
+  if (det) walls(m.glass, offset(ccw(OUT), 0.06), 0.4, 2.6)
 
   // ---- the hall: white walls, the folded-plate roof, glazed gables
   walls(m.wall, rect(x0, x1, y0, y1), 0, VAL)
@@ -177,7 +177,7 @@ function build(det: boolean): M {
   if (det) {
     // panel joints and doors on the pond wall
     for (let y = y0 + 3; y < y1; y += 3) face(m.flat, [[x1 + 0.03, y - 0.06, 0], [x1 + 0.03, y + 0.06, 0], [x1 + 0.03, y + 0.06, VAL], [x1 + 0.03, y - 0.06, VAL]], [1, 0, 0])
-    for (let k = 0; k < NB; k += 2) { const y = y0 + (k + 0.5) * BAY; panel(m.glass, [x1, y1], [x1, y0], y1 - y - 0.8, y1 - y + 0.8, 0, 2.4, 0.05) }
+    for (let k = 0; k < NB; k += 2) { const y = y0 + (k + 0.5) * BAY; panel(m.glass, [x1, y1], [x1, y0], y1 - y - 0.8, y1 - y + 0.8, 0, 2.4, 0.12) }
     // mullions in the gables
     for (let k = 0; k < NB; k++) for (const f of [-0.3, -0.15, 0, 0.15, 0.3]) {
       const y = y0 + (k + 0.5 + f) * BAY, zt = zr(y)
@@ -191,17 +191,17 @@ function build(det: boolean): M {
   const G = ccw(GAL)
   walls(m.wall, G, 0, GALH)
   cap(m.flat, G, GALH)
-  for (const P of [G, ccw(ARM)]) for (const [z0, z1] of [[0.6, 3.4], [4.6, 7.4], [8.6, 11.2]]) walls(m.glass, offset(P, 0.04), z0, z1)
+  for (const P of [G, ccw(ARM)]) for (const [z0, z1] of [[0.6, 3.4], [4.6, 7.4], [8.6, 11.2]]) walls(m.glass, offset(P, 0.06), z0, z1)
   // piers every ~6 m across the window bands
   for (const P of [G, ccw(ARM)]) for (let i = 0; i < P.length; i++) {
     const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 6))
-    for (let k = 0; k <= n; k++) panel(m.wall, a, b, Math.max(0, (L * k) / n - 0.6), Math.min(L, (L * k) / n + 0.6), 0, GALH, 0.1)
+    for (let k = 0; k <= n; k++) panel(m.wall, a, b, Math.max(0, (L * k) / n - 0.6), Math.min(L, (L * k) / n + 0.6), 0, GALH, 0.12)
   }
   if (det) {
     // floor bands and roof-top portal frames
     for (const P of [G, ccw(ARM)]) for (let i = 0; i < P.length; i++) {
       const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1])
-      for (const z of [4, 8]) panel(m.wall, a, b, 0, L, z, z + 0.6, 0.12)
+      for (const z of [4, 8]) panel(m.wall, a, b, 0, L, z, z + 0.6, 0.18)
     }
     for (const [x, y] of [[-24, -26], [8, -26], [-25, 15], [8, 15], [-25, 33], [8, 33]] as P2[]) {
       walls(m.wall, rect(x - 0.4, x + 0.4, y - 3, y - 2.2), GALH, GALH + 3)
@@ -229,8 +229,10 @@ function build(det: boolean): M {
     // the east end, closed in white above the galleria roof
     face(m.wall, ([[ax1, ay0, GALH], [ax1, ay1, GALH], ...Array.from({ length: N + 1 }, (_, i) => { const [y, z] = arc(N - i); return [ax1, y, Math.max(z, GALH)] as V3 })] as V3[]).slice(0, N + 3), [1, 0, 0])
     if (det) for (let i = 1; i < N; i++) {
-      const [y, z] = arc(i)
-      for (let x = ax0 + 4; x < ax1; x += 4) face(m.wall, [[x - 0.12, y, z + 0.05], [x + 0.12, y, z + 0.05], [x + 0.12, arc(i + 1)[0], arc(i + 1)[1] + 0.05], [x - 0.12, arc(i + 1)[0], arc(i + 1)[1] + 0.05]], [0, y - cy, z - spring])
+      // ribs stand 0.12 m out along the vault's normal
+      const out = (k: number): [number, number] => { const [yy, zz] = arc(k), r = 1 + 0.12 / rr; return [cy + (yy - cy) * r, spring + (zz - spring) * r] }
+      const [y, z] = out(i), [yb, zb] = out(i + 1)
+      for (let x = ax0 + 4; x < ax1; x += 4) face(m.wall, [[x - 0.12, y, z], [x + 0.12, y, z], [x + 0.12, yb, zb], [x - 0.12, yb, zb]], [0, y - cy, z - spring])
     }
     // the portico before it
     const P = rect(-35.1, -29.2, 23.6, 27.7)

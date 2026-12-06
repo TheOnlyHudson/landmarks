@@ -171,7 +171,7 @@ function build(det: boolean): M {
     box(m.cream, BX1, FX, y0, y1, 0, PAR, 'bwsne')
     face(m.cream, [[BX1, y0, TOP], [BX1, y1, TOP], [BX1, y1, PAR], [BX1, y0, PAR]], [-1, 0, 0])
     // end walls with a sloping top
-    for (const [ya, yb, dn] of [[y0 - 0.4, y0, -1], [y1, y1 + 0.4, 1]] as const) {
+    for (const [ya, yb, dn] of [[y0 - 0.4, y0 + 0.06, -1], [y1 - 0.06, y1 + 0.4, 1]] as const) { // inner faces 0.06 into the stand, off the deck and court faces
       const prof: [number, number][] = [[BX0 - 0.4, 0], [FX, 0], [FX, PAR + 0.1], [BX1, PAR + 0.1], [BX0 - 0.4, DECK + 0.9]]
       const P = (y: number) => prof.map(([x, z]) => [x, y, z] as V3)
       face(m.cream, P(dn > 0 ? yb : ya), [0, dn, 0])
@@ -197,12 +197,12 @@ function build(det: boolean): M {
 
   // ---- the street face: an arcade of deep arches between plain piers,
   // tall windows by the arch block, projecting piers and pavilions, urns
-  const fx = FX + 0.02, ZS = 4.75, D = 1.1
+  const fx = FX + 0.07, ZS = 4.75, D = 1.1
   const tallWins = (ya: number) => {
     for (let i = 0; i < 3; i++) {
       const y = ya + 0.9 + i * 1.6
       face(m.glass, [[fx, y, 2.6], [fx, y + 0.9, 2.6], [fx, y + 0.9, 6.3], [fx, y, 6.3]], [1, 0, 0])
-      if (det) for (const z of [3.5, 4.5, 5.5]) box(m.cream, fx, fx + 0.04, y, y + 0.9, z, z + 0.06, 'bw')
+      if (det) for (const z of [3.5, 4.5, 5.5]) box(m.cream, fx, fx + 0.06, y, y + 0.9, z, z + 0.06, 'bw')
     }
   }
   /** One recessed arch: spandrel, reveals, soffit, a shaded back wall glazed in green. */
@@ -218,11 +218,11 @@ function build(det: boolean): M {
       face(m.shade, [[xb, ya, za], [FX, ya, za], [FX, yb, zb], [xb, yb, zb]], [0, yc - (ya + yb) / 2, ZS - (za + zb) / 2])
     }
     archPanel(m.shade, xb, yc, w, STREET, ZS, aseg)
-    archPanel(m.glass, xb + 0.03, yc, w - 0.3, STREET + 0.15, ZS, aseg)
+    archPanel(m.glass, xb + 0.07, yc, w - 0.3, STREET + 0.15, ZS, aseg)
     if (det) {
       // mullions and a transom over the doors
-      box(m.cream, xb + 0.03, xb + 0.08, yc - r + 0.15, yc + r - 0.15, 3.6, 3.68, 'bw')
-      for (const dy of [-0.5, 0, 0.5]) box(m.cream, xb + 0.03, xb + 0.08, yc + dy * (w - 0.4) / 1.5 - 0.03, yc + dy * (w - 0.4) / 1.5 + 0.03, STREET + 0.15, ZS + (dy === 0 ? r - 0.2 : r * 0.8), 'bw')
+      box(m.cream, xb + 0.07, xb + 0.13, yc - r + 0.15, yc + r - 0.15, 3.6, 3.68, 'bw')
+      for (const dy of [-0.5, 0, 0.5]) box(m.cream, xb + 0.07, xb + 0.13, yc + dy * (w - 0.4) / 1.5 - 0.03, yc + dy * (w - 0.4) / 1.5 + 0.03, STREET + 0.15, ZS + (dy === 0 ? r - 0.2 : r * 0.8), 'bw')
     }
   }
   /** The street face of a section: plain wall with arches cut into it. */
@@ -248,14 +248,14 @@ function build(det: boolean): M {
   pier(21.0, 0.8)
   pier(42.0, 0.8)
   box(m.cream, FX, FX + 0.4, 46.2, NY1, 0, PAR + 0.3, 'bw')
-  for (const y of [47.0, 48.4]) face(m.glass, [[FX + 0.42, y, 2.6], [FX + 0.42, y + 0.7, 2.6], [FX + 0.42, y + 0.7, 6.3], [FX + 0.42, y, 6.3]], [1, 0, 0])
+  for (const y of [47.0, 48.4]) face(m.glass, [[FX + 0.47, y, 2.6], [FX + 0.47, y + 0.7, 2.6], [FX + 0.47, y + 0.7, 6.3], [FX + 0.47, y, 6.3]], [1, 0, 0])
   urn(m.cream, FX - 0.5, 48.6, PAR + 0.3, useg)
   // south section: 7 arches
   facade(SY0, SY1, -48.5, -16.6, 7, 3.2)
   tallWins(SY1 - 5.6)
   pier(-16.1, 1.0)
   box(m.cream, FX, FX + 0.4, SY0, -48.5, 0, PAR + 0.3, 'bw')
-  for (const y of [-51.6, -50.2]) face(m.glass, [[FX + 0.42, y, 2.6], [FX + 0.42, y + 0.7, 2.6], [FX + 0.42, y + 0.7, 6.3], [FX + 0.42, y, 6.3]], [1, 0, 0])
+  for (const y of [-51.6, -50.2]) face(m.glass, [[FX + 0.47, y, 2.6], [FX + 0.47, y + 0.7, 2.6], [FX + 0.47, y + 0.7, 6.3], [FX + 0.47, y, 6.3]], [1, 0, 0])
   urn(m.cream, FX - 0.5, -51.0, PAR + 0.3, useg)
   if (det) {
     // the tall flagpoles bracketed to the street face

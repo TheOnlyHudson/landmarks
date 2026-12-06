@@ -125,13 +125,13 @@ function build(det: boolean): M {
       face(m.white, [P(R0 - 0.6, i, ze), P(R1 + 0.6, i, ze), P(R1 + 0.6, i + 1, ze), P(R0 - 0.6, i + 1, ze)], [0, 0, -1])
       face(m.roof, [P(R0 - 0.6, i, zt), P(R1 + 0.6, i, zt), P(R1 + 0.6, i + 1, zt), P(R0 - 0.6, i + 1, zt)], [0, 0, 1])
       // the upper louvre band, outside and towards the court
-      for (const [r, nn] of [[R1 + 0.03, no], [R0 - 0.03, ni]] as const) {
+      for (const [r, nn] of [[R1 + 0.08, no], [R0 - 0.08, ni]] as const) {
         face(m.brown, [P(r, i + 0.08, PL + 3.6), P(r, i + 0.92, PL + 3.6), P(r, i + 0.92, PL + 5.0), P(r, i + 0.08, PL + 5.0)], nn)
         if (det) face(m.glass, [P(r, i + 0.1, PL + 1.0), P(r, i + 0.9, PL + 1.0), P(r, i + 0.9, PL + 2.4), P(r, i + 0.1, PL + 2.4)], nn)
       }
       if (det) for (let k = 1; k < 5; k++) {
         const z = PL + 3.6 + k * 0.28
-        for (const [r, nn] of [[R1 + 0.06, no], [R0 - 0.06, ni]] as const)
+        for (const [r, nn] of [[R1 + 0.15, no], [R0 - 0.15, ni]] as const)
           face(m.white, [P(r, i + 0.08, z), P(r, i + 0.92, z), P(r, i + 0.92, z + 0.05), P(r, i + 0.08, z + 0.05)], nn)
       }
     }
@@ -154,7 +154,7 @@ function build(det: boolean): M {
   // brown fascia between the pylons, the sign band
   box(m.brown, EX - 0.2, EX + 0.5, -11, 0.4, PL + 3.45, PL + 5.0, 'bw')
   // stone pylons
-  for (const y0 of [-12.6, 0.4]) box(m.stone, EX - 1.0, EX + 0.6, y0, y0 + 1.6, 0, PL + 6.2)
+  for (const y0 of [-12.6, 0.46]) box(m.stone, EX - 1.0, EX + 0.6, y0, y0 + 1.6, 0, PL + 6.2) // the north pylon's face 0.06 past the wing wall
   // glazing and doors under the canopy
   face(m.glass, [[EX + 0.02, -10.6, PL], [EX + 0.02, 0.2, PL], [EX + 0.02, 0.2, PL + 3.0], [EX + 0.02, -10.6, PL + 3.0]], [1, 0, 0])
   // the main canopy, north along the low wing, and the lower one south
@@ -163,11 +163,11 @@ function build(det: boolean): M {
   // canopy posts
   for (const y of [-6.5, -3, 0.5, 6, 12]) box(m.white, EX + 3.4, EX + 3.6, y - 0.1, y + 0.1, PL, PL + 3.0, 'bt')
   // low wings: louvre panels on the street
-  for (const y of [4, 8, 12, 16]) box(m.brown, 25.5, 25.55, y - 1.4, y + 1.4, PL + 1.0, PL + 2.4, 'bw')
-  face(m.glass, [[25.53, 4.3, PL], [25.53, 7.6, PL], [25.53, 7.6, PL + 2.6], [25.53, 4.3, PL + 2.6]], [1, 0, 0])
-  for (const y of [-26, -22, -18, -14.5]) box(m.brown, 26.5, 26.55, y - 1.3, y + 1.3, PL + 1.1, PL + 2.2, 'bw')
+  for (const y of [4, 8, 12, 16]) box(m.brown, 25.5, 25.57, y - 1.4, y + 1.4, PL + 1.0, PL + 2.4, 'bw')
+  face(m.glass, [[25.57, 5.45, PL], [25.57, 6.55, PL], [25.57, 6.55, PL + 2.6], [25.57, 5.45, PL + 2.6]], [1, 0, 0]) // the door between the louvres
+  for (const y of [-26, -22, -18, -14.5]) box(m.brown, 26.5, 26.57, y - 1.3, y + 1.3, PL + 1.1, PL + 2.2, 'bw')
   // the tank halls' upper windows to the east
-  box(m.brown, -8.0, -7.97, 1, 8.5, PL + 4.6, PL + 6.0, 'bw')
+  box(m.brown, -8.0, -7.93, 1, 8.5, PL + 4.6, PL + 6.0, 'bw')
 
   if (det) {
     // AQUARIUM letters (as a band of white blocks) on struts above the fascia
@@ -184,9 +184,9 @@ function build(det: boolean): M {
     for (let y = -10.6; y <= 0.3; y += 1.8) box(m.white, EX + 0.02, EX + 0.1, y - 0.05, y + 0.05, PL, PL + 3.0, 'bw')
     box(m.white, EX + 0.02, EX + 0.1, -10.6, 0.2, PL + 2.2, PL + 2.28, 'bw')
     // stone coursing on the pylons
-    for (const y0 of [-12.6, 0.4]) for (let z = PL + 0.8; z < PL + 6; z += 0.8) box(m.brown, EX + 0.6, EX + 0.62, y0 + 0.05, y0 + 1.55, z, z + 0.04, 'bw')
+    for (const y0 of [-12.6, 0.4]) for (let z = PL + 0.8; z < PL + 6; z += 0.8) box(m.brown, EX + 0.6, EX + 0.67, y0 + 0.05, y0 + 1.55, z, z + 0.04, 'bw')
     // louvre slats on the low wings
-    for (const y of [4, 8, 12, 16]) for (let k = 1; k < 5; k++) box(m.white, 25.55, 25.6, y - 1.4, y + 1.4, PL + 1.0 + k * 0.28, PL + 1.04 + k * 0.28, 'bw')
+    for (const y of [4, 8, 12, 16]) for (let k = 1; k < 5; k++) box(m.white, 25.57, 25.64, y - 1.4, y + 1.4, PL + 1.0 + k * 0.28, PL + 1.04 + k * 0.28, 'bw')
     // roof plant
     for (const [x, y] of [[-12, 4], [0, 3], [15, 10], [20, 6], [-24, -2], [22, -20]]) box(m.roof, x - 1.2, x + 1.2, y - 0.8, y + 0.8, PL + 3.4, PL + 4.4)
   }

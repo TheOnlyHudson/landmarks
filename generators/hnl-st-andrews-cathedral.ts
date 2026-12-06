@@ -192,7 +192,7 @@ function nave(m: Mat, det: boolean) {
       if (i === 1) {
         // the gabled porch: pointed door, gable over the aisle eaves
         const y0 = PORCH[0] + 0.3, y1 = PORCH[1] - 0.3, yc = (y0 + y1) / 2
-        lancet(m.bronze, a, b, sa, 1.6, 0, 2.4, 0.04, det ? 4 : 2)
+        lancet(m.bronze, a, b, sa, 1.6, 0, 2.4, 0.12, det ? 4 : 2) // proud of the plinth band
         face(m.stone, [[xo, y0, AISLE_E], [xo, y1, AISLE_E], [xo, yc, 8.4]], [s, 0, 0])
         const kk = (8.4 - AISLE_E) / ((y1 - y0) / 2)
         for (const t of [-1, 1]) {
@@ -203,7 +203,7 @@ function nave(m: Mat, det: boolean) {
         if (det) lancet(m.win, a, b, sa, 0.5, 5.9, 6.6, 0.04, 3)
       } else if (sa < L - 0.5 && !(s < 0 && y > -2.2 && y < 13)) {
         lancet(m.win, a, b, sa, 1.0, 1.4, 3.5, 0.04, det ? 4 : 2)
-        if (det) for (const d of [-0.25, 0.25]) pane(m.coping, a, b, sa + d - 0.03, sa + d + 0.03, 1.4, 3.6, 0.06)
+        if (det) for (const d of [-0.25, 0.25]) pane(m.coping, a, b, sa + d - 0.03, sa + d + 0.03, 1.4, 3.6, 0.12)
       }
       for (const d of [-0.9, 0, 0.9]) lancet(m.win, c0, c1, sc + d, 0.5, 8.3, 9.4, 0.04, det ? 3 : 1)
       if (det) pane(m.coping, c0, c1, sc - 1.35, sc + 1.35, 8.15, 8.3, 0.08)
@@ -239,9 +239,9 @@ function apse(m: Mat, det: boolean, yA: number) {
     face(m.roof, [[oA[1][0], oA[1][1], AMB_E - 0.2], [oA[2][0], oA[2][1], AMB_E - 0.2], [ib[0], ib[1], 8.05], [ia[0], ia[1], 8.05]], [0, 0, 1])
     // paired lancets under a hood, buttresses at the angles
     const { L } = onWall(a, b)
-    for (const d of [-0.55, 0.55]) lancet(m.win, a, b, L / 2 + d, 0.8, 1.6, 3.6, 0.04, det ? 4 : 2)
+    for (const d of [-0.55, 0.55]) lancet(m.win, a, b, L / 2 + d, 0.8, 1.6, 3.6, 0.12, det ? 4 : 2) // in front of the hood
     if (det) {
-      lancet(m.coping, a, b, L / 2, 2.6, 1.45, 3.45, 0.02, 4)
+      lancet(m.coping, a, b, L / 2, 2.6, 1.45, 3.45, 0.06, 4)
       wbox(m.stone, a, b, -0.35, 0.35, 0.55, Z0, 4.8)
     }
     // the upper polygon with one lancet a face
@@ -312,7 +312,7 @@ function tower(m: Mat, det: boolean) {
     if (i !== 1) for (const d of [-0.5, 0.5]) lancet(m.win, a, b, L / 2 + d, 0.6, 11.4, 13.8, 0.04, det ? 3 : 1)
     for (const d of [-1.05, 1.05]) {
       lancet(m.bronze, a, b, L / 2 + d, 1.15, 18.2, 23.6, 0.04, det ? 4 : 2)
-      if (det) pane(m.coping, a, b, L / 2 + d - 0.04, L / 2 + d + 0.04, 18.2, 24.4, 0.06)
+      if (det) pane(m.coping, a, b, L / 2 + d - 0.04, L / 2 + d + 0.04, 18.2, 24.4, 0.12)
     }
   }
   // octagonal corner turrets on buttresses
@@ -331,9 +331,9 @@ function tower(m: Mat, det: boolean) {
 
 function north(m: Mat, det: boolean) {
   // the vestry between the tower and the cloister
-  box(m.stone, -2.8, 1.65, Z0, AX0, TY0, 4.4, 'be')
+  box(m.stone, -2.8, 1.65, Z0, AX0, TY0, 4.4, 'ben') // its north face is inside the tower
   cap(m.roof, rect(-2.6, 1.85, AX0, TY0), 4.45)
-  box(m.coping, -2.85, 1.6, 4.1, AX0, TY0, 4.6, 'bet')
+  box(m.coping, -2.85, 1.6, 4.1, AX0, TY0, 4.6, 'bent')
   lancet(m.win, [-2.8, TY0], [-2.8, 1.65], 1.95, 0.7, 1.3, 2.7, 0.04, det ? 3 : 1)
   // the cloister walk: an arcade under a low gable
   const CW0 = -17.6, CY0 = -1.5, CY1 = 1.65

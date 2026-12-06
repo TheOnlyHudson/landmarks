@@ -190,7 +190,7 @@ function body(m: M, det: boolean) {
     }
     // the clerestory: a strip of windows under the yellow frieze, red posts
     quad(m.win, f, 0.4, L - 0.4, 0.05, LOW_TOP + 0.1, LOW_TOP + 0.5)
-    fbox(m.yellow, f, -0.1, L + 0.1, 0, 0.06, LOW_TOP + 0.55, CLER - 0.05, 'bk')
+    fbox(m.yellow, f, -0.04, L + 0.04, 0, 0.06, LOW_TOP + 0.55, CLER - 0.05, 'bk') // ends hidden in the corner posts
     for (let j = 0; j <= 4; j++) fbox(m.red, f, j * pt - 0.18, j * pt + 0.18, 0, 0.1, LOW_TOP, CLER, 'bk')
   }
   walls(m.cream, rect(HALL.hx, HALL.hy), LOW_TOP, CLER)

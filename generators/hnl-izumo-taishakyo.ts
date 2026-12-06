@@ -163,12 +163,13 @@ function roof(m: M, det: boolean) {
   const f = frame([0, YF], [1, 0]) // s = x, o toward -y
   slab(m.roof, f, prof, -(YB - YF), 0)
   // copper verges on both gable ends, eave fascias, ridge
-  const band: XY[] = [...top, ...top.slice().reverse().map(([x, z]) => [x, z - 0.6] as XY)]
+  const wx = 1 + 0.07 / SEC[0][0]
+  const band: XY[] = [...top.map(([x, z]) => [x * wx, z + 0.07] as XY), ...top.slice().reverse().map(([x, z]) => [x * wx, z - 0.6] as XY)] // stands 0.07 proud of the shingle
   slab(m.copper, f, band, -0.12, 0.08)
   slab(m.copper, f, band, -(YB - YF) - 0.08, -(YB - YF) + 0.12)
   for (const sx of [-1, 1]) {
     const x = sx * SEC[0][0]
-    box(m.copper, Math.min(x, x - sx * 0.15), Math.max(x, x - sx * 0.15), YF, YB, SEC[0][1] - 0.45, SEC[0][1] + 0.02, false)
+    box(m.copper, Math.min(x + sx * 0.07, x - sx * 0.1), Math.max(x + sx * 0.07, x - sx * 0.1), YF - 0.07, YB + 0.07, SEC[0][1] - 0.45, SEC[0][1] + 0.02, false) // its face 0.07 out from the shingle's edge
   }
   box(m.copper, -0.5, 0.5, YF + 0.1, YB - 0.1, 12.15, 12.75)
   // chigi: two boards crossing over each gable end
@@ -187,7 +188,8 @@ function porch(m: M, det: boolean) {
   const Y0 = -7.2, Y1 = -11.7
   const f = frame([0, Y1], [1, 0])
   slab(m.roof, f, [...top, ...top.slice().reverse().map(([x, z]) => [x, z - 0.3] as XY)], -(Y0 - Y1), 0)
-  slab(m.copper, f, [...top, ...top.slice().reverse().map(([x, z]) => [x, z - 0.65] as XY)], -0.1, 0.12)
+  const k = 1 + 0.07 / 4.0
+  slab(m.copper, f, [...top.map(([x, z]) => [x * k, z + 0.07] as XY), ...top.slice().reverse().map(([x, z]) => [x * k, z - 0.65] as XY)], -0.1, 0.12)
   for (const x of [-3.3, 3.3]) for (const y of [-8.3, -11.1]) box(m.brown, x - 0.17, x + 0.17, y - 0.17, y + 0.17, y < -10 ? TERR + 0.6 : DECK, 6.0, false)
   fbox(m.brown, frame([0, -11.1], [1, 0]), -3.5, 3.5, -0.15, 0.15, 5.6, 6.0, '') // the tie beam
   if (det) {

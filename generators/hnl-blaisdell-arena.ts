@@ -207,7 +207,7 @@ function build(det: boolean): M {
       face(m.conc, [[...W[i], 3.8], [...W[j], 3.8], [...B[j], 3.8], [...B[i], 3.8]], [0, 0, -1])
     }
     if (det) for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n, a = offset(W, 1.2)[i], b = offset(W, 1.2)[j]
+      const j = (i + 1) % n, a = offset(W, 1.1)[i], b = offset(W, 1.1)[j] // posts 0.1 inside the band
       for (const t of [0.25, 0.75]) {
         const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t
         walls(m.orange, [[x - 0.2, y - 0.2], [x + 0.2, y - 0.2], [x + 0.2, y + 0.2], [x - 0.2, y + 0.2]], 0, soffitZ(0.75))

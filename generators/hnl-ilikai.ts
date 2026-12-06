@@ -184,7 +184,7 @@ function build(det: boolean): M {
   for (const { P, h } of POD) {
     const Q = ccw(P)
     walls(m.white, Q, 0, h)
-    walls(m.glass, offset(Q, 0.03), 0.6, 3.4)
+    walls(m.glass, offset(Q, 0.07), 0.6, 3.4)
     if (det) walls(m.white, offset(Q, 0.15), h - 0.9, h + 0.4)
     cap(m.roof, Q, h)
   }
@@ -192,8 +192,8 @@ function build(det: boolean): M {
   // ---- penthouse, crown, plant
   const PN = ccw(PENT), CR = ccw(CROWN)
   walls(m.white, PN, ROOF, 81.5)
-  if (det) for (let z = ROOF + 1.5; z < 81; z += 2.6) walls(m.glass, offset(PN, 0.02), z, z + 1.4)
-  else walls(m.glass, offset(PN, 0.02), ROOF + 1.6, 80.5)
+  if (det) for (let z = ROOF + 1.5; z < 81; z += 2.6) walls(m.glass, offset(PN, 0.08), z, z + 1.4)
+  else walls(m.glass, offset(PN, 0.08), ROOF + 1.6, 80.5)
   // the cantilevered crown: soffit, a glass band, a white fascia, the roof
   cap(m.white, CR, 81.5, false)
   walls(m.glass, CR, 81.5, 84.3)

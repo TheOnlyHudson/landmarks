@@ -161,10 +161,10 @@ function build(det: boolean): M {
     const a = (2 * Math.PI * (i + 0.5)) / ls, r = LR * Math.cos(Math.PI / ls) + 0.02
     if (det || i % 2 === 0) box(m.dark, r * Math.cos(a) - 0.05, r * Math.cos(a) + 0.05, r * Math.sin(a) - 0.05, r * Math.sin(a) + 0.05, Z + LB, Z + LT)
   }
-  for (const z of [LB, (LB + LT) / 2, LT]) band(m.dark, LR + 0.03, Z + z - 0.05, Z + z + 0.05, ls)
+  for (const z of [LB, (LB + LT) / 2, LT]) band(m.dark, LR + 0.12, Z + z - 0.05, Z + z + 0.05, ls) // proud of the glass and the base
   if (det) for (let i = 0; i < ls; i++) {
     // diagonal astragals
-    const a0 = (2 * Math.PI * i) / ls, a1 = (2 * Math.PI * (i + 1)) / ls, r = LR + 0.035
+    const a0 = (2 * Math.PI * i) / ls, a1 = (2 * Math.PI * (i + 1)) / ls, r = LR + 0.07
     for (const [za, zb] of [[Z + LB, Z + (LB + LT) / 2], [Z + (LB + LT) / 2, Z + LT]]) {
       const A: V3 = [r * Math.cos(a0), r * Math.sin(a0), za], B: V3 = [r * Math.cos(a1), r * Math.sin(a1), zb]
       const n: V3 = [Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2), 0]

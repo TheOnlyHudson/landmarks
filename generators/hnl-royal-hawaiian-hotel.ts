@@ -437,7 +437,7 @@ function build(det: boolean): M {
   }
 
   // the belfry bay across the spine, with Mission shoulders on both long faces
-  flat(m, SX0, SX1, 12, 20, 31.4, 31.8, '', false)
+  flat(m, SX0, SX1, 12, 20, 31.4, 31.86, '', false) // coping 0.06 over the shoulder gables' tops
   for (const sd of [-1, 1]) {
     const f = sd > 0 ? frame([SX1, 0], [0, 1]) : frame([SX0, 0], [0, -1])
     const c = sd > 0 ? 16 : -16
@@ -451,7 +451,7 @@ function build(det: boolean): M {
 
   // the mauka belvedere on the spine's Ewa corner, and the raised mauka parapet
   domedTower(m, 0.25, 55.5, 2.75, S_PAR - 0.2, 32.4, null, 2.2, 35.6, det)
-  flat(m, 3.0, SX1, 54.5, SY1, 26.9, 27.5, 'N', false)
+  flat(m, 3.0, SX1 - 0.06, 54.5, SY1, 26.9, 27.5, 'N', false) // kept off the spine parapet's inner face
   // the two hip-roofed towers behind the ocean gable
   hipTower(m, 0.0, 8.5, -16.5, -9.5, S_ROOF, 32.0, 33.5, det)
   hipTower(m, 15.5, 20.25, -16.5, -9.5, S_ROOF, 31.6, 32.4, det)
@@ -491,7 +491,7 @@ function build(det: boolean): M {
     // Mission parapet gables along the ocean front, two each side of the spine
     for (const x of [-20.5, -9.0, 30.0, 41.5]) {
       const s = x + 40
-      gable(m, fs.S.f, missionProfile(s, 2.8, 20.6, 23.2, 0.8, 4), 0.45)
+      gable(m, fs.S.f, missionProfile(s, 2.8, 20.6, 23.2, 0.8, 4), 0.52) // deeper than the coping, off its back face
       if (det) disc(m.tile, fs.S.f, s, 21.6, 0.45, 0.05, 8)
     }
   }

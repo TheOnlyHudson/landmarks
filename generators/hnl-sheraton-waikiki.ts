@@ -204,7 +204,10 @@ function block(m: M, r: XY[], z0: number, z1: number, det: boolean, winBand?: [n
     const L = Math.hypot(b[0] - a[0], b[1] - a[1])
     if (L < 0.5) continue
     const f = frame(a, [(b[0] - a[0]) / L, (b[1] - a[1]) / L])
-    fbox(m.trim, f, 0, L, -0.25, 0.12, z1 - 0.6, z1 + 0.3, det ? 'b' : 'bk')
+    // the coping's ends: past a convex corner by its own projection, back from a concave one by the neighbour's, so no end lies in a wall's plane
+    const turn = (p: XY, q: XY, t: XY) => (q[0] - p[0]) * (t[1] - q[1]) - (q[1] - p[1]) * (t[0] - q[0]) > 0
+    const s0 = turn(r[(i - 1 + r.length) % r.length], a, b) ? -0.3 : 0.3, s1 = turn(a, b, r[(i + 2) % r.length]) ? L + 0.3 : L - 0.3
+    fbox(m.trim, f, s0, s1, -0.25, 0.12, z1 - 0.6, z1 + 0.3, det ? 'b' : 'bk')
     if (winBand && L > 5) {
       const [w0, w1] = winBand
       if (!det) face(m.win, [P(f, 1, 0.05, w0), P(f, L - 1, 0.05, w0), P(f, L - 1, 0.05, w1), P(f, 1, 0.05, w1)], N(f, 0, 1, 0))
@@ -225,7 +228,7 @@ function junction(m: M, det: boolean) {
   // the 32-storey block west of the drum (OSM way/245567930, lidar 93.5)
   const A: XY[] = ccw([[-14.3, -29.5], [-7.9, -20.2], [2.5, -27.3], [-4.0, -36.6]])
   walls(m.wall, A, ROOF, 92.6)
-  walls(m.win, offset(A, 0.02), 90.0, 91.9)
+  walls(m.win, offset(A, 0.08), 90.0, 91.9)
   const Ao = offset(A, 1.0)
   walls(m.trim, Ao, 92.6, 93.5)
   ringBand(m.trim, A, Ao, 92.6, false)

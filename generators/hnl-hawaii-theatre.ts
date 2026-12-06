@@ -256,7 +256,7 @@ function sign(m: M, det: boolean) {
   ]
   slab(m.grey, f, prof, 0, ST)
   // brackets and the ladder's stiles back to the wall
-  for (const z of [10.0, 15.0, 19.4]) fbox(m.grey, f, -0.8, 0.02, ST / 2 - 0.05, ST / 2 + 0.05, z, z + 0.12, '')
+  for (const z of [10.0, 15.0, 19.4]) fbox(m.grey, f, -0.86, 0.02, ST / 2 - 0.05, ST / 2 + 0.05, z, z + 0.12, '') // run into the wall
   if (det) for (const d of [-0.35, 0.35]) fbox(m.grey, f, -0.45, -0.39, ST / 2 + d - 0.03, ST / 2 + d + 0.03, 8.4, 20.0, 'b')
   // per face: the white border, then the letters (white edge, red neon)
   const border = new Pen()
@@ -279,7 +279,8 @@ function sign(m: M, det: boolean) {
     strokes(m.white, border.paths, { width: 0.09, depth: 0.04, place: placeB })
     const placeL = (u: number, v: number, w: number): V3 => [mirror(u * LH), yF + side * w * LH, v * LH]
     strokes(m.white, word.paths, { width: 0.2, depth: 0.025, place: placeL })
-    strokes(m.red, word.paths, { width: 0.09, depth: 0.06, place: placeL })
+    // the red tube stands off the white edge, so their end caps never share a plane
+    strokes(m.red, word.paths, { width: 0.09, depth: 0.06, place: (u, v, w) => placeL(u, v, w + 0.03) })
   }
 }
 

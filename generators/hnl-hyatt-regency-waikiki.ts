@@ -221,6 +221,14 @@ function ringPanels(p: Part, r: XY[], z0: number, z1: number, o: number, minL: n
     }
   }
 }
+/** Where a band along edge i of a counter-clockwise ring should end: past a
+ * convex corner by d, short of a concave one by d, so no end face lies in
+ * the neighbouring wall's plane. */
+function bandEnds(r: XY[], i: number, L: number, d: number): [number, number] {
+  const n = r.length, a = r[i], b = r[(i + 1) % n]
+  const turn = (p: XY, q: XY, t: XY) => (q[0] - p[0]) * (t[1] - q[1]) - (q[1] - p[1]) * (t[0] - q[0]) > 0
+  return [turn(r[(i - 1 + n) % n], a, b) ? -d : d, turn(a, b, r[(i + 2) % n]) ? L + d : L - d]
+}
 /** A flat roof from a counter-clockwise ring, with a coping band round its edge. */
 function deck(m: M, r: XY[], z0: number, z1: number, det: boolean) {
   walls(m.wall, r, z0, z1)
@@ -229,7 +237,8 @@ function deck(m: M, r: XY[], z0: number, z1: number, det: boolean) {
     const a = r[i], b = r[(i + 1) % r.length]
     const L = Math.hypot(b[0] - a[0], b[1] - a[1])
     const f = frame(a, [(b[0] - a[0]) / L, (b[1] - a[1]) / L])
-    fbox(m.trim, f, 0, L, -0.25, 0.1, z1 - 0.5, z1 + 0.35, det ? 'b' : 'bk')
+    const [e0, e1] = bandEnds(r, i, L, 0.3)
+    fbox(m.trim, f, e0, e1, -0.25, 0.1, z1 - 0.5, z1 + 0.35, det ? 'b' : 'bk')
   }
 }
 
@@ -240,8 +249,9 @@ function podium(m: M, det: boolean) {
     const a = OUT[i], b = OUT[(i + 1) % OUT.length]
     const L = Math.hypot(b[0] - a[0], b[1] - a[1])
     const f = frame(a, [(b[0] - a[0]) / L, (b[1] - a[1]) / L])
-    fbox(m.trim, f, 0, L, -0.3, 0.12, PODIUM - 0.6, PODIUM + 0.3, det ? 'b' : 'bk')
-    fbox(m.trim, f, 0, L, -0.3, 0.5, 4.2, 4.6, det ? '' : 'k')
+    const [e0, e1] = bandEnds(OUT, i, L, 0.3), [c0, c1] = bandEnds(OUT, i, L, 0.6)
+    fbox(m.trim, f, e0, e1, -0.3, 0.12, PODIUM - 0.6, PODIUM + 0.3, det ? 'b' : 'bk')
+    fbox(m.trim, f, c0, c1, -0.3, 0.5, 4.2, 4.6, det ? '' : 'k')
   }
   ringPanels(m.win, OUT, 0.4, 3.9, 0.05, 6, det ? 6 : 0)
   ringPanels(m.win, OUT, 5.4, 7.8, 0.05, 6, det ? 3 : 0, 0.3)
