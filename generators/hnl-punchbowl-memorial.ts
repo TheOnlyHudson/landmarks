@@ -202,7 +202,7 @@ function terraces(m: Mat, det: boolean) {
       sbox(m.stone, s, xo - t, y0 + t, f, xo, y1 - t, f + H, 'b')
       if (det) {
         // the name panels on the inner faces, a shade darker
-        for (const [ya, n] of [[y0 + t + 0.02, 1], [y1 - t - 0.02, -1]] as [number, number][]) {
+        for (const [ya, n] of [[y0 + t + 0.07, 1], [y1 - t - 0.07, -1]] as [number, number][]) {
           const xa = s * (xi + 0.6), xb = s * (xo - t - 0.4)
           face(m.stair, [[xa, ya, f + 0.6], [xb, ya, f + 0.6], [xb, ya, f + 3.0], [xa, ya, f + 3.0]], [0, n, 0])
         }
@@ -247,24 +247,24 @@ function court(m: Mat, det: boolean) {
     // the loggia on the court side: a dark recess between piers
     const [a, b] = toward(r(GA), r(GB), [0, 30])
     const { L, P, n } = onWall(a, b), z0 = zc(41)
-    face(m.dark, [P(0.6, z0 - 0.3, 0.02), P(L - 0.6, z0 - 0.3, 0.02), P(L - 0.6, z0 + 4.4, 0.02), P(0.6, z0 + 4.4, 0.02)], [n[0], n[1], 0])
+    face(m.dark, [P(0.6, z0 - 0.3, 0.07), P(L - 0.6, z0 - 0.3, 0.07), P(L - 0.6, z0 + 4.4, 0.07), P(0.6, z0 + 4.4, 0.07)], [n[0], n[1], 0])
     const bays = det ? 7 : 4
     for (let i = 0; i <= bays; i++) {
       const c = 0.6 + ((L - 1.2) * i) / bays
-      wbox(m.stone, a, b, c - 0.4, c + 0.4, det ? 0.6 : 0.05, z0 - 0.3, z0 + 4.4, det)
+      wbox(m.stone, a, b, c - 0.4, c + 0.4, det ? 0.6 : 0.16, z0 - 0.3, z0 + 4.4, det)
     }
     if (det) wbox(m.stone, a, b, 0, L, 0.7, ROOF - 1.6, ROOF - 0.4) // the lintel over the loggia
     // the end block: a tall portal into the gallery on the court side, an eagle facing the stairway
     const [e, f] = toward(r([EB[0], EB[1]]), r([EB[0], EB[3]]), [0, 32])
     const o = onWall(e, f), M = o.L / 2, ze = zc(32)
-    face(m.dark, [o.P(M - 1.4, ze, 0.02), o.P(M + 1.4, ze, 0.02), o.P(M + 1.4, ze + 4.6, 0.02), o.P(M - 1.4, ze + 4.6, 0.02)], [o.n[0], o.n[1], 0])
+    face(m.dark, [o.P(M - 1.4, ze, 0.07), o.P(M + 1.4, ze, 0.07), o.P(M + 1.4, ze + 4.6, 0.07), o.P(M - 1.4, ze + 4.6, 0.07)], [o.n[0], o.n[1], 0])
     if (det) {
       wbox(m.stone, e, f, M - 1.8, M + 1.8, 0.3, ze + 4.9, ze + 6.4)
       sbox(m.stone, s, EB[0] + 1.6, EB[1] - 0.3, ze + 3.2, EB[2] - 1.6, EB[1], ze + 5.4) // eagle relief
       sbox(m.stone, s, EB[0] - 0.1, EB[1] - 0.1, ROOF - 0.2, EB[2] + 0.1, EB[3] + 0.1, ROOF + 0.6)
     }
     // the door beside the pylon, an eagle over it
-    face(m.dark, [[s * 5.8, 45.98, CB], [s * 8.2, 45.98, CB], [s * 8.2, 45.98, CB + 3.2], [s * 5.8, 45.98, CB + 3.2]].map((v) => v as V3), [0, -1, 0])
+    face(m.dark, [[s * 5.8, 45.93, CB], [s * 8.2, 45.93, CB], [s * 8.2, 45.93, CB + 3.2], [s * 5.8, 45.93, CB + 3.2]].map((v) => v as V3), [0, -1, 0])
     if (det) sbox(m.stone, s, 5.6, 45.7, CB + 3.5, 8.4, 46, CB + 4.7)
     if (det) sbox(m.stone, s, 4.4, 45.8, ROOF - 0.5, 9.6, 46, ROOF)
     // the flagpoles behind the gallery ends
@@ -312,7 +312,7 @@ function pylon(m: Mat, det: boolean) {
   if (det) box(m.stone, -6.15, PY1, 18.0, 6.15, 61.15, 18.6, 'b')
   both((s) => {
     const [a, b] = toward([s * 6, PY1], [s * 6, 61], [s * 9, 56])
-    for (const c of [2.2, 4.75, 7.3]) arch(m.win, a, b, c, 1.4, REAR + 0.8, REAR + 4.4, 0.03, det ? 6 : 3)
+    for (const c of [2.2, 4.75, 7.3]) arch(m.win, a, b, c, 1.4, REAR + 0.8, REAR + 4.4, 0.07, det ? 6 : 3)
   })
 }
 

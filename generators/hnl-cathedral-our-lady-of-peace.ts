@@ -115,7 +115,7 @@ function hall(m: Mat, det: boolean) {
   // walls run 1.2 m below y = 0: the map's terrain falls away to the makai side
   walls(m.wall, rect(-HX, FW, HX, Y1), -1.2, EAVE)
   // the plinth and the cornice round the hall
-  walls(m.trim, rect(-HX - 0.08, FW, HX + 0.08, Y1 + 0.08), -1.2, PLINTH)
+  walls(m.trim, rect(-HX - 0.08, FW - 0.08, HX + 0.08, Y1 + 0.08), -1.2, PLINTH)
   walls(m.trim, rect(-HX - 0.2, Y0, HX + 0.2, Y1 + 0.2), EAVE - 0.5, EAVE)
   cap(m.trim, rect(-HX - 0.2, Y0, HX + 0.2, Y1 + 0.2), EAVE - 0.5, false)
   // the gable roof: the front pediment's raking cornice carries it to y = Y0
@@ -193,8 +193,8 @@ function front(m: Mat, det: boolean) {
   cap(m.trim, rect(-HX, Y0, HX, FW), 8.2, false)
   // the three doors and the lamp bracket
   const fa: XY = [-HX, FW], fb: XY = [HX, FW]
-  arch(m.door, fa, fb, HX, 2.2, 0.7, 2.9, 0.04, det ? 10 : 6)
-  if (det) arch(m.trim, fa, fb, HX, 2.6, 2.9, 2.9, 0.02, 10)
+  arch(m.door, fa, fb, HX, 2.2, 0.7, 2.9, 0.13, det ? 10 : 6)
+  if (det) arch(m.trim, fa, fb, HX, 2.6, 2.9, 2.9, 0.06, 10)
   for (const d of [-4.3, 4.3]) pane(m.door, fa, fb, HX + d - 0.9, HX + d + 0.9, 0.7, 2.9)
   // pilasters at the front wall's corners
   for (const x of [-HX + 0.4, HX - 0.4]) box(m.trim, x - 0.4, FW - 0.15, 0.7, x + 0.4, FW, 8.2, 'bn')

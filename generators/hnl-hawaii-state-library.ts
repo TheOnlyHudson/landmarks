@@ -211,8 +211,8 @@ function roofs(m: Mat, det: boolean) {
   box(m.win, -lx, ly0, FTOP, lx, ly1, LANT - 0.3, 'bt')
   roof(m, -lx, ly0, lx, ly1, LANT - 0.3, LANT, 1.0, 1.0, 0.2)
   if (det) for (let k = -lx + 1; k < lx - 0.5; k += 2) {
-    box(m.trim, k - 0.08, ly0 - 0.02, FTOP, k + 0.08, ly0 + 0.1, LANT - 0.3, 'bt')
-    box(m.trim, k - 0.08, ly1 - 0.1, FTOP, k + 0.08, ly1 + 0.02, LANT - 0.3, 'bt')
+    box(m.trim, k - 0.08, ly0 - 0.07, FTOP, k + 0.08, ly0 + 0.1, LANT - 0.3, 'bt')
+    box(m.trim, k - 0.08, ly1 - 0.1, FTOP, k + 0.08, ly1 + 0.07, LANT - 0.3, 'bt')
   }
   // the side wings, ridged along their middles
   roof(m, -21.4, CY0 - 2.5, CX0, 13.5, EAVE, WRIDGE, (CX0 + 21.4) / 2, 0)
@@ -237,12 +237,12 @@ function front(m: Mat, det: boolean) {
   cap(m.stone, rect(-LX, FY, LX, LY), PLAT)
   const back: [XY, XY] = [[-LX, LY], [LX, LY]]
   // the loggia's walls in shade, read as the grey of the stone
-  pane(m.stone, back[0], back[1], 0, 2 * LX, PLAT, 8.4, 0.02)
-  pane(m.stone, [-LX, FY], [-LX, LY], 0, 3.6, PLAT, 8.4, 0.02)
-  pane(m.stone, [LX, LY], [LX, FY], 0, 3.6, PLAT, 8.4, 0.02)
+  pane(m.stone, back[0], back[1], 0, 2 * LX, PLAT, 8.4, 0.07)
+  pane(m.stone, [-LX, FY], [-LX, LY], 0, 3.6, PLAT, 8.4, 0.07)
+  pane(m.stone, [LX, LY], [LX, FY], 0, 3.6, PLAT, 8.4, 0.07)
   for (const x of [-6.6, 0, 6.6]) {
-    arch(m.win, back[0], back[1], x + LX, 3.2, PLAT, 6.5, 0.04, seg)
-    if (det) arch(m.trim, back[0], back[1], x + LX, 3.7, PLAT + 5.4, 6.5, 0.02, seg)
+    arch(m.win, back[0], back[1], x + LX, 3.2, PLAT, 6.5, 0.16, seg)
+    if (det) arch(m.trim, back[0], back[1], x + LX, 3.7, PLAT + 5.4, 6.5, 0.1, seg)
   }
   // the loggia's ceiling under the entablature
   cap(m.trim, rect(-LX, FY, LX, LY), 8.4, false)
@@ -291,8 +291,8 @@ function sides(m: Mat, det: boolean) {
     if (Math.abs(a[1] - b[1]) < 0.5 && a[1] > 40 && a[1] < 41.5) {
       // the recessed rear centre: three great arched windows
       for (const s of [L / 2 - 5.4, L / 2, L / 2 + 5.4]) {
-        arch(m.win, a, b, s, 3.4, PLAT + 0.2, 6.2, 0.04, det ? 10 : 6)
-        if (det) arch(m.trim, a, b, s, 4.0, PLAT + 5.2, 6.2, 0.02, 10)
+        arch(m.win, a, b, s, 3.4, PLAT + 0.2, 6.2, 0.13, det ? 10 : 6)
+        if (det) arch(m.trim, a, b, s, 4.0, PLAT + 5.2, 6.2, 0.06, 10)
       }
       continue
     }
@@ -330,7 +330,7 @@ function court(m: Mat, det: boolean) {
         const { P, n } = onWall(a, b)
         for (let q = 0; q <= k; q++) {
           const s = 0.6 + ((L - 1.2) * q) / k
-          for (const [s0, s1, o0, o1] of [[s - 0.3, s + 0.3, 0.06, 0.06], [s - 0.3, s - 0.3, 0, 0.06], [s + 0.3, s + 0.3, 0, 0.06]] as const) {
+          for (const [s0, s1, o0, o1] of [[s - 0.3, s + 0.3, 0.12, 0.12], [s - 0.3, s - 0.3, 0, 0.12], [s + 0.3, s + 0.3, 0, 0.12]] as const) {
             if (s0 === s1) face(m.stone, [P(s0, PLAT + 4.8, o0), P(s0, PLAT + 4.8, o1), P(s0, CEAVE - 0.6, o1), P(s0, CEAVE - 0.6, o0)], s0 < s ? [-onWall(a, b).u[0], -onWall(a, b).u[1], 0] : [onWall(a, b).u[0], onWall(a, b).u[1], 0])
             else face(m.stone, [P(s0, PLAT + 4.8, o1), P(s1, PLAT + 4.8, o1), P(s1, CEAVE - 0.6, o1), P(s0, CEAVE - 0.6, o1)], [n[0], n[1], 0])
           }

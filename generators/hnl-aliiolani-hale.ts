@@ -265,8 +265,9 @@ const spread = (L: number, bay: number, end = 1.6) => {
 
 /** Bands that run round a wall: plinth, string course, main cornice. */
 function bands(m: Mat, w: W, s0: number, s1: number, det: boolean, cornice = true) {
-  wbox(m.trim, w, s0, s1, 0, 0.12, 0, PLINTH, 'bk')
-  wbox(m.trim, w, s0, s1, 0, 0.16, STR0, STR1, 'k')
+  // run past the ends by their own depth, so neighbouring bands close the corner
+  wbox(m.trim, w, s0 - 0.12, s1 + 0.12, 0, 0.12, 0, PLINTH, 'bk')
+  wbox(m.trim, w, s0 - 0.16, s1 + 0.16, 0, 0.16, STR0, STR1, 'k')
   if (cornice) {
     wbox(m.trim, w, s0, s1, 0, 0.22, COR0, COR0 + 0.3, 'k')
     wbox(m.trim, w, s0 - (det ? 0.55 : 0.5), s1 + (det ? 0.55 : 0.5), 0.22, 0.6, COR0 + 0.3, COR1, '')
@@ -339,9 +340,9 @@ function frontRange(m: Mat, det: boolean) {
     const fl = wallOf(x0, YL, x1, YLB, 0)
     // the balcony slab and its fascia (entablature) on the column line
     face(m.shade, [[x0, YL, STR0], [x1, YL, STR0], [x1, YLB, STR0], [x0, YLB, STR0]], [0, 0, -1])
-    face(m.stone, [[x0, YL, PL + 0.6], [x1, YL, PL + 0.6], [x1, YLB, PL + 0.6], [x0, YLB, PL + 0.6]], [0, 0, 1])
-    wbox(m.trim, fl, 0, L, -0.3, 0.12, STR0, STR1 + 0.2, 'b')
-    wbox(m.trim, fl, 0, L, -0.3, 0.12, 0, PL + 0.6, 'b')
+    face(m.stone, [[x0, YL + 0.3, PL + 0.6], [x1, YL + 0.3, PL + 0.6], [x1, YLB, PL + 0.6], [x0, YLB, PL + 0.6]], [0, 0, 1])
+    wbox(m.trim, fl, 0, L, -0.3, 0.12, STR0, STR1 + 0.2, 'blr')
+    wbox(m.trim, fl, 0, L, -0.3, 0.12, 0, PL + 0.6, 'blr')
     // the lanai ceiling under the main cornice, and its flat roof
     face(m.shade, [[x0, YL, COR0], [x1, YL, COR0], [x1, YLB, COR0], [x0, YLB, COR0]], [0, 0, -1])
     cap(m.flat, rect(x0, YL, x1, YLB), COR1)
@@ -353,8 +354,8 @@ function frontRange(m: Mat, det: boolean) {
       column(m, fl, s, -0.1, STR1 + 0.2, COR0, det, 0.25)
     }
     // the end piers against the wing and the tower
-    wbox(m.stone, fl, 0, 0.55, -0.4, 0.1, 0, COR0, 'bk')
-    wbox(m.stone, fl, L - 0.55, L, -0.4, 0.1, 0, COR0, 'bk')
+    wbox(m.stone, fl, 0, 0.55, -0.4, 0.1, 0, COR0, 'bkl')
+    wbox(m.stone, fl, L - 0.55, L, -0.4, 0.1, 0, COR0, 'bkr')
     // the balcony's balustrade between the columns, and the roof-line balustrade
     balustrade(m, fl, 0.55, L - 0.55, -0.12, STR1 + 0.2, STR1 + 1.15, det)
     balustrade(m, fl, 0, L, 0.3, COR1, BAL1, det, det ? cols.filter((_, i) => i === 0 || i === 5) : [])
@@ -420,7 +421,7 @@ function tower(m: Mat, det: boolean) {
       if (z0 > COR1 - 0.6 || side === 0) wbox(m.trim, w, -pr, Ls + pr, 0, pr, z0, z1, '')
     }
     // the frieze under the third stage's cornice and the clock stage's base
-    wbox(m.trim, w, 0, Ls, 0, 0.18, T2 + 0.2, T2 + 0.75, 'bk')
+    wbox(m.trim, w, 0.75, Ls - 0.75, 0, 0.18, T2 + 0.2, T2 + 0.75, 'bk') // between the corner piers
     // third stage: two tall arched windows between engaged columns
     for (const f of [0.29, 0.71]) {
       archPanel(m.win, w, f * Ls, 0.95, T2 + 1.2, T3 - 1.8, 0.05, seg)
@@ -449,7 +450,7 @@ function tower(m: Mat, det: boolean) {
     }
     for (const f of [0.17, 0.83]) {
       archPanel(m.win, w, f * Ls, 0.8, PL + 19.1, PL + 21.1, 0.05, det ? 8 : 6)
-      if (det) archBand(m.trim, w, f * Ls, 0.4, 0.58, PL + 21.1, 0, 0.12, 8)
+      if (det) archBand(m.trim, w, f * Ls, 0.4, 0.52, PL + 21.1, 0, 0.12, 8)
     }
     wbox(m.trim, w, 0.75, Ls - 0.75, 0, 0.16, T3 + 0.05, T3 + 0.45, 'bk')
     // the parapet: a balustrade with corner pedestals

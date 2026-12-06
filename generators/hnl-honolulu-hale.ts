@@ -48,8 +48,10 @@
  *   inside the footprint; elevation 0.
  * - Published: NRHP; Wikipedia "Honolulu Hale" (1928, courtyard modelled on
  *   the Bargello, two three-storey wings added 1951).
- * - Colours from the daylight photos: stucco cream #efe7d6, roof tile a
- *   salmon red drawn #bf6a56 (pulled light), flat roofs pale #d6d6d0, doors
+ * - Colours from the daylight photos: stucco cream #efe7d6, the 1928 roof
+ *   tile a salmon red drawn #c8705c, the 1951 wings' tile deeper #b0523e,
+ *   ridge and hip tiles darker, cast stone (balconettes, fins, grilles)
+ *   #d3c7ae, flat roofs pale #d6d6d0, doors
  *   dark bronze, the oriel hood copper.
  *
  * Photos (all evidence):
@@ -76,11 +78,14 @@
  *
  * Low model: every range as a hip-roofed block at its lidar heights, the
  * flat roofs, the raised court-hall roof, the tower with its chamfered top and
- * roof, the gallery piers, the loggia with its three arched portals and
- * doors, the Punchbowl entrance, windows as a panel per real window.
+ * roof, its balconettes, fins and paired openings, the gallery piers and
+ * dark openings, the loggia with its three arched portals and doors, the
+ * Punchbowl entrance, the paved rear court with planting beds, the 1951
+ * wings in a deeper tile, windows as a panel per real window.
  * Detail adds: sills, ridge tiles, eave fascias, grille panels, the tower's
- * balconettes, corbelled oriel with its copper hood, the shields over the
- * portals and the lanterns beside them, the gallery's arched heads.
+ * corbel pendants and carved panels, corbelled oriel with its copper hood, the shields over the
+ * portals and the lanterns beside them, the gallery's parapet rails,
+ * ribbed barrel tiles, eave brackets, the court's basin.
  *
  * Left out: the carved ornament, window joinery, gutters and downpipes.
  *
@@ -99,7 +104,7 @@ const ID = 'hnl-honolulu-hale'
 const ANCHOR: [number, number] = [21.3052831, -157.8569957]
 const BEARING = 51.45
 
-type Mat = { stucco: Part; tile: Part; win: Part; flat: Part; glass: Part; door: Part }
+type Mat = { stucco: Part; tile: Part; tile2: Part; ridge: Part; win: Part; flat: Part; glass: Part; door: Part; shade: Part; trim: Part; green: Part }
 
 function face(p: Part, pts: V3[], n: V3) {
   let gx = 0, gy = 0, gz = 0
@@ -134,6 +139,14 @@ function wbox(p: Part, w: W, s0: number, s1: number, o0: number, o1: number, z0:
   if (!skip.includes('t')) face(p, [A(s0, o0, z1), A(s1, o0, z1), A(s1, o1, z1), A(s0, o1, z1)], [0, 0, 1])
   if (!skip.includes('b')) face(p, [A(s0, o0, z0), A(s1, o0, z0), A(s1, o1, z0), A(s0, o1, z0)], [0, 0, -1])
 }
+/** A pierced grille: a cast-stone panel with a grid of dark holes. */
+function grille(m: Mat, w: W, s0: number, s1: number, z0: number, z1: number, o: number) {
+  wquad(m.trim, w, s0, s1, o, z0, z1)
+  const nx = Math.max(2, Math.round((s1 - s0) / 0.3)), nz = Math.max(2, Math.round((z1 - z0) / 0.3))
+  const ds = (s1 - s0) / nx, dz = (z1 - z0) / nz
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++)
+    wquad(m.shade, w, s0 + i * ds + ds * 0.25, s0 + (i + 1) * ds - ds * 0.25, o + 0.07, z0 + j * dz + dz * 0.25, z0 + (j + 1) * dz - dz * 0.25)
+}
 function warch(p: Part, w: W, s: number, wd: number, z0: number, zr: number, o: number, seg = 8) {
   const pts: V3[] = [WP(w, s - wd / 2, o, z0), WP(w, s + wd / 2, o, z0)]
   for (let i = 0; i <= seg; i++) { const t = (Math.PI * i) / seg; pts.push(WP(w, s + (wd / 2) * Math.cos(t), o, zr + (wd / 2) * Math.sin(t))) }
@@ -143,12 +156,13 @@ function warch(p: Part, w: W, s: number, wd: number, z0: number, zr: number, o: 
 // ---- blocks ----------------------------------------------------------------------
 type Block = {
   name: string; x0: number; y0: number; x1: number; y1: number; h: number
-  roof: 'hip' | 'flat'; ridge?: number; storeys?: number[]; sides?: number[]; bay?: number
+  roof: 'hip' | 'flat'; ridge?: number; storeys?: number[]; sides?: number[]; bay?: number; wing?: boolean
 }
 const FRONT_Y = -32.2
 const BLOCKS: Block[] = [
   // the King Street range, two tall storeys
-  { name: 'front', x0: -25.0, y0: FRONT_Y, x1: 23.5, y1: -25.5, h: 11.8, roof: 'hip', ridge: 14.1, storeys: [1.2, 6.6], sides: [0] },
+  // (its windows are drawn in front(); the range runs between the west pavilion and the south-east wing)
+  { name: 'front', x0: -12.0, y0: FRONT_Y, x1: 20.4, y1: -25.5, h: 11.8, roof: 'hip', ridge: 14.1, storeys: [1.2, 6.6], sides: [] },
   // the west end pavilion on King Street
   { name: 'west-pavilion', x0: -25.0, y0: FRONT_Y, x1: -12.0, y1: -21.5, h: 15.0, roof: 'hip', ridge: 19.1, storeys: [1.2, 5.6, 10.0], sides: [0, 3, 1] },
   // the west range
@@ -162,45 +176,84 @@ const BLOCKS: Block[] = [
   // the north range behind the court
   { name: 'north', x0: -30.0, y0: -2.0, x1: 24.5, y1: 10.0, h: 14.0, roof: 'hip', ridge: 16.7, storeys: [1.2, 5.4, 9.6], sides: [1, 3] },
   // the 1951 wings round the open rear court
-  { name: 'rear-west', x0: -21.0, y0: 10.0, x1: -8.0, y1: 33.4, h: 11.6, roof: 'hip', ridge: 13.8, storeys: [1.2, 4.8, 8.4], sides: [1, 2] },
-  { name: 'rear-north', x0: -8.0, y0: 25.0, x1: 10.0, y1: 33.6, h: 11.6, roof: 'hip', ridge: 13.8, storeys: [1.2, 4.8, 8.4], sides: [0, 2] },
-  { name: 'rear-east', x0: 10.0, y0: 10.0, x1: 24.5, y1: 33.6, h: 11.6, roof: 'hip', ridge: 13.8, storeys: [1.2, 4.8, 8.4], sides: [1, 2, 3] },
+  { name: 'rear-west', wing: true, x0: -21.0, y0: 10.0, x1: -8.0, y1: 33.4, h: 11.6, roof: 'hip', ridge: 13.8, storeys: [1.2, 4.8, 8.4], sides: [1, 2] },
+  { name: 'rear-north', wing: true, x0: -8.0, y0: 25.0, x1: 10.0, y1: 33.6, h: 11.6, roof: 'hip', ridge: 13.8, storeys: [1.2, 4.8, 8.4], sides: [0, 2] },
+  { name: 'rear-east', wing: true, x0: 10.0, y0: 10.0, x1: 24.5, y1: 33.6, h: 11.6, roof: 'hip', ridge: 13.8, storeys: [1.2, 4.8, 8.4], sides: [1, 2, 3] },
   // the Punchbowl Street wing's pavilion and its one-storey entrance block
-  { name: 'nw-pavilion', x0: -30.25, y0: 22.0, x1: -21.0, y1: 33.3, h: 13.6, roof: 'hip', ridge: 17.4, storeys: [1.2, 5.2, 9.2], sides: [3, 2, 0] },
+  { name: 'nw-pavilion', wing: true, x0: -30.25, y0: 22.0, x1: -21.0, y1: 33.3, h: 13.6, roof: 'hip', ridge: 17.4, storeys: [1.2, 5.2, 9.2], sides: [3, 2, 0] },
   { name: 'nw-entrance', x0: -29.4, y0: 10.0, x1: -21.0, y1: 22.0, h: 4.6, roof: 'flat', storeys: [], sides: [3] },
 ]
 const TOWER = { x0: -30.0, y0: -5.6, x1: -19.6, y1: 4.8, h: 30.4, cham: 2.8, top: 31.8, peak: 34.3 }
 
 /** A hip roof with eaves overhanging by `ov`; ridge along the long axis. */
-function hipRoof(m: Mat, x0: number, y0: number, x1: number, y1: number, ze: number, zr: number, ov: number, det: boolean) {
+/**
+ * Barrel tiles on a roof face (detail only): low ridged runs up the slope from
+ * the eave edge q[0]-q[1] until they meet a hip or the ridge. Same material as
+ * the roof, so they read by shading only.
+ */
+function ribs(p: Part, q: V3[], step = 0.55) {
+  const A = q[0], B = q[1], L = Math.hypot(B[0] - A[0], B[1] - A[1])
+  const u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L]
+  let cx = 0, cy = 0
+  for (const v of q) { cx += v[0] / q.length; cy += v[1] / q.length }
+  let n = [-u[1], u[0]]
+  if ((cx - A[0]) * n[0] + (cy - A[1]) * n[1] < 0) n = [-n[0], -n[1]]
+  const far = q.slice(2).reduce((a, v) => Math.max(a, (v[0] - A[0]) * n[0] + (v[1] - A[1]) * n[1]), 0)
+  const k = (q[2][2] - A[2]) / ((q[2][0] - A[0]) * n[0] + (q[2][1] - A[1]) * n[1])
+  const cnt = Math.floor(L / step)
+  for (let i = 0; i < cnt; i++) {
+    const t = (i + 0.5) * L / cnt, px = A[0] + u[0] * t, py = A[1] + u[1] * t
+    // distance up the slope to the first other edge of the face
+    let dm = far
+    for (let e = 1; e < q.length; e++) {
+      const a = q[e], b = q[(e + 1) % q.length], ex = b[0] - a[0], ey = b[1] - a[1]
+      const den = n[0] * ey - n[1] * ex
+      if (Math.abs(den) < 1e-9) continue
+      const d = ((a[0] - px) * ey - (a[1] - py) * ex) / den, w = ((a[0] - px) * n[1] - (a[1] - py) * n[0]) / den
+      if (d > 0.01 && w >= -1e-6 && w <= 1 + 1e-6) dm = Math.min(dm, d)
+    }
+    dm -= 0.2
+    if (dm < 0.4) continue
+    const hw = 0.12, h = 0.08
+    const P = (s: number, d: number, z: number): V3 => [px + u[0] * s + n[0] * d, py + u[1] * s + n[1] * d, A[2] + k * d + z]
+    const up: V3 = [0, 0, 1]
+    face(p, [P(-hw, 0, 0), P(-hw, dm, 0), P(0, dm, h), P(0, 0, h)], [-u[0] - n[0] * k * 0.3, -u[1] - n[1] * k * 0.3, 1])
+    face(p, [P(0, 0, h), P(0, dm, h), P(hw, dm, 0), P(hw, 0, 0)], [u[0] - n[0] * k * 0.3, u[1] - n[1] * k * 0.3, 1])
+    void up
+  }
+}
+
+function hipRoof(m: Mat, x0: number, y0: number, x1: number, y1: number, ze: number, zr: number, ov: number, det: boolean, tile: Part = m.tile): number {
   const X0 = x0 - ov, X1 = x1 + ov, Y0 = y0 - ov, Y1 = y1 + ov
   const dx = X1 - X0, dy = Y1 - Y0, run = Math.min(dx, dy) / 2, zt = zr, zeo = ze - ov * (zr - ze) / (Math.min(x1 - x0, y1 - y0) / 2)
   const cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2
   let r0: V3, r1: V3
   if (dx >= dy) { r0 = [X0 + run, cy, zt]; r1 = [X1 - run, cy, zt] } else { r0 = [cx, Y0 + run, zt]; r1 = [cx, Y1 - run, zt] }
   const A: V3 = [X0, Y0, zeo], B: V3 = [X1, Y0, zeo], C: V3 = [X1, Y1, zeo], D: V3 = [X0, Y1, zeo]
+  const rf = (q: V3[], n: V3) => { face(tile, q, n); if (det) ribs(tile, q) }
   if (dx >= dy) {
-    face(m.tile, [A, B, r1, r0], [0, -1, 1]); face(m.tile, [C, D, r0, r1], [0, 1, 1])
-    face(m.tile, [B, C, r1], [1, 0, 1]); face(m.tile, [D, A, r0], [-1, 0, 1])
+    rf([A, B, r1, r0], [0, -1, 1]); rf([C, D, r0, r1], [0, 1, 1])
+    rf([B, C, r1], [1, 0, 1]); rf([D, A, r0], [-1, 0, 1])
   } else {
-    face(m.tile, [B, C, r1, r0], [1, 0, 1]); face(m.tile, [D, A, r0, r1], [-1, 0, 1])
-    face(m.tile, [A, B, r0], [0, -1, 1]); face(m.tile, [C, D, r1], [0, 1, 1])
+    rf([B, C, r1, r0], [1, 0, 1]); rf([D, A, r0, r1], [-1, 0, 1])
+    rf([A, B, r0], [0, -1, 1]); rf([C, D, r1], [0, 1, 1])
   }
   // fascia and soffit
   const fz = det ? 0.25 : 0.18
-  walls(m.tile, rect(X0, Y0, X1, Y1), zeo - fz, zeo)
+  walls(tile, rect(X0, Y0, X1, Y1), zeo - fz, zeo)
   cap(m.stucco, rect(X0, Y0, X1, Y1), zeo - fz, false)
   if (det) {
     // ridge and hip tiles as low rounded bars
     const bar = (p: V3, q: V3) => {
       const d: V3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(d[0], d[1])
       const nx = l ? -d[1] / l * 0.14 : 0.14, ny = l ? d[0] / l * 0.14 : 0
-      face(m.tile, [[p[0] + nx, p[1] + ny, p[2] + 0.02], [q[0] + nx, q[1] + ny, q[2] + 0.02], [q[0], q[1], q[2] + 0.14], [p[0], p[1], p[2] + 0.14]], [nx, ny, 0.2])
-      face(m.tile, [[p[0], p[1], p[2] + 0.14], [q[0], q[1], q[2] + 0.14], [q[0] - nx, q[1] - ny, q[2] + 0.02], [p[0] - nx, p[1] - ny, p[2] + 0.02]], [-nx, -ny, 0.2])
+      face(m.ridge, [[p[0] + nx, p[1] + ny, p[2] + 0.02], [q[0] + nx, q[1] + ny, q[2] + 0.02], [q[0], q[1], q[2] + 0.14], [p[0], p[1], p[2] + 0.14]], [nx, ny, 0.2])
+      face(m.ridge, [[p[0], p[1], p[2] + 0.14], [q[0], q[1], q[2] + 0.14], [q[0] - nx, q[1] - ny, q[2] + 0.02], [p[0] - nx, p[1] - ny, p[2] + 0.02]], [-nx, -ny, 0.2])
     }
     bar(r0, r1)
     if (dx >= dy) { bar(A, r0); bar(D, r0); bar(B, r1); bar(C, r1) } else { bar(A, r0); bar(B, r0); bar(C, r1); bar(D, r1) }
   }
+  return zeo - fz
 }
 
 /** Window panels along a wall, one per bay and storey. */
@@ -218,8 +271,17 @@ function windows(m: Mat, w: W, storeys: number[], det: boolean, bay = 3.4, hgt =
 
 function block(m: Mat, b: Block, det: boolean) {
   walls(m.stucco, rect(b.x0, b.y0, b.x1, b.y1), 0, b.h)
-  if (b.roof === 'hip') hipRoof(m, b.x0, b.y0, b.x1, b.y1, b.h, b.ridge!, 0.85, det)
-  else {
+  if (b.roof === 'hip') {
+    const zs = hipRoof(m, b.x0, b.y0, b.x1, b.y1, b.h, b.ridge!, 0.85, det, b.wing ? m.tile2 : m.tile)
+    // the timber brackets under the deep eaves
+    if (det) for (const side of b.sides ?? []) {
+      const w = wallOf(b.x0, b.y0, b.x1, b.y1, side), n = Math.max(1, Math.round(w.L / 2.6))
+      for (let i = 0; i <= n; i++) {
+        const sc = 0.3 + (i * (w.L - 0.6)) / n
+        wbox(m.stucco, w, sc - 0.1, sc + 0.1, 0, 0.7, zs - 0.45, zs, 'kt')
+      }
+    }
+  } else {
     // parapet and flat roof
     const r = rect(b.x0, b.y0, b.x1, b.y1), ri = rect(b.x0 + 0.35, b.y0 + 0.35, b.x1 - 0.35, b.y1 - 0.35)
     walls(m.stucco, r, b.h, b.h + 0.6)
@@ -241,6 +303,25 @@ function rearCourt(m: Mat, det: boolean) {
   windows(m, wallOf(10.0, 10.0, 24.5, 33.6, 3), st, det, 3.4, 2.2, 1.5, 9.8, 22.4)
   windows(m, wallOf(-8.0, 25.0, 10.0, 33.6, 0), st, det)
   windows(m, wallOf(-30.0, -2.0, 24.5, 10.0, 2), [1.2, 5.4, 9.6], det, 3.4, 2.2, 1.5, 23.2, 39.8)
+  // the court itself: a paved terrace with planting beds and a round basin in
+  // the middle (NAIP shows paving and green in the court). The drawn terrain
+  // stands 1.5-1.7 m over the origin here, so the court is set at CG.
+  const CG = 1.75
+  const cr = rect(-8.0, 10.0, 10.0, 25.0)
+  walls(m.trim, cr, 0, CG)
+  cap(m.trim, cr, CG)
+  for (const [bx0, bx1] of [[-7.0, -1.6], [3.6, 9.0]]) for (const [by0, by1] of [[11.2, 16.4], [18.6, 23.8]]) {
+    const r = rect(bx0, by0, bx1, by1)
+    walls(m.stucco, r, CG, CG + 0.45)
+    cap(m.green, r, CG + 0.45)
+  }
+  if (det) {
+    const ring = (rr: number): XY[] => Array.from({ length: 16 }, (_, i) => [1.0 + rr * Math.cos((i * Math.PI) / 8), 17.5 + rr * Math.sin((i * Math.PI) / 8)] as XY)
+    walls(m.stucco, ring(1.6), CG, CG + 0.5)
+    cap(m.stucco, ring(1.6), CG + 0.5)
+    walls(m.trim, ring(0.3), CG + 0.5, CG + 1.35)
+    cap(m.trim, ring(0.3), CG + 1.35)
+  }
 }
 
 /** The King Street front: the projecting loggia with its three portals, and the gallery storey. */
@@ -270,7 +351,7 @@ function front(m: Mat, det: boolean) {
     wquad(m.door, lw, c - 1.05, c + 1.05, -REC + 0.04, 0, 3.4)
     if (det) {
       // the carved shield over the door, and lanterns beside the outer portals
-      wbox(m.stucco, lw, c - 0.4, c + 0.4, -REC, -REC + 0.2, 3.9, 4.9, 'k')
+      wbox(m.trim, lw, c - 0.4, c + 0.4, -REC, -REC + 0.2, 3.9, 4.9, 'k')
     }
     s = c + AW2
   }
@@ -288,22 +369,30 @@ function front(m: Mat, det: boolean) {
     cap(m.door, rect(p[0] - 0.22, p[1] - 0.22, p[0] + 0.22, p[1] + 0.22), 3.8)
   }
   // the gallery: the central block's front face over the front range, a row of piers with windows between
+  // (the photos: an open loggia of square piers, deep in shadow, under the
+  // tile roof of the court hall from the west pavilion to past the middle;
+  // east of it the pier tops stand up above the flat roof's parapet)
   const gw = wallOf(-12.0, -25.5, 14.0, -2.0, 0)
-  const n = 7, pitch = gw.L / n
+  const n = 7, pitch = gw.L / n, RX1 = 9.0
   for (let i = 0; i < n; i++) {
-    const c = (i + 0.5) * pitch
-    wquad(m.win, gw, c - pitch / 2 + 0.75, c + pitch / 2 - 0.75, 0.04, 13.4, 16.2)
-    if (det) warch(m.stucco, gw, c, pitch - 1.5, 15.6, 15.6, 0.05, 6)
+    const c = (i + 0.5) * pitch, ow = pitch - 1.1
+    wquad(m.shade, gw, c - ow / 2, c + ow / 2, 0.07, 13.2, 16.6) // square-headed in every photo
+    if (det) wbox(m.trim, gw, c - ow / 2, c + ow / 2, 0, 0.3, 13.2, 14.1, 'bklr') // the parapet rail
   }
   for (let i = 0; i <= n; i++) {
-    const c = i * pitch
-    wbox(m.stucco, gw, Math.max(0, c - 0.55), Math.min(gw.L, c + 0.55), 0, 0.5, 12.0, 17.8, 'bk')
+    const c = i * pitch, x = gw.a[0] + c
+    wbox(m.stucco, gw, Math.max(0, c - 0.55), Math.min(gw.L, c + 0.55), 0, 0.5, 12.0, x < RX1 - 0.6 ? 18.0 : 18.5, 'bk')
   }
-  // the raised tile hip roof over the court hall, behind the gallery piers
-  walls(m.stucco, rect(-7.0, -23.5, 9.0, -3.0), 17.2, 18.9)
-  hipRoof(m, -7.0, -23.5, 9.0, -3.0, 18.9, 21.1, 0.6, det)
-  // grille panels on the King Street ground floor, east of the loggia
-  if (det) for (const sx of [6.0, 9.0]) wquad(m.flat, fw, sx + 6.0, sx + 7.6, 0.05, 0.9, 2.6)
+  // the raised tile hip roof over the court hall, its eaves on the gallery piers;
+  // a clerestory of small windows under it on the other three sides
+  walls(m.stucco, rect(-12.0, -25.5, RX1, -3.0), 17.2, 18.6)
+  hipRoof(m, -12.0, -25.5, RX1, -3.0, 18.6, 21.1, 0.6, det)
+  for (const side of [1, 2]) {
+    const w = wallOf(-12.0, -25.5, RX1, -3.0, side), k = Math.round(w.L / 2.4)
+    for (let i = 0; i < k; i++) { const c = (i + 0.5) * w.L / k; wquad(m.win, w, c - 0.6, c + 0.6, 0.07, 17.5, 18.1) }
+  }
+  // pierced grille panels in the low walls under the King Street windows, east of the loggia
+  if (det) for (const sx of [6.0, 9.0]) grille(m, fw, sx + 6.0, sx + 7.6, 0.3, 1.6, 0.07)
 }
 
 /** The Punchbowl Street entrance: bronze doors in an arched surround. */
@@ -342,32 +431,47 @@ function tower(m: Mat, det: boolean) {
   for (let i = 0; i < 8; i++) {
     const a = oe[i], b = oe[(i + 1) % 8]
     face(m.tile, [[a[0], a[1], top], [b[0], b[1], top], [cx, cy, peak]], [(a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy, 3])
+    if (det) ribs(m.tile, [[a[0], a[1], top], [b[0], b[1], top], [cx, cy, peak]], 0.5)
   }
   walls(m.stucco, rect(cx - 0.9, cy - 0.9, cx + 0.9, cy + 0.9), peak - 0.8, peak + 0.6)
   cap(m.flat, rect(cx - 0.9, cy - 0.9, cx + 0.9, cy + 0.9), peak + 0.6)
   // openings: a pair of tall windows in the top stage of each face, small windows down the shaft
+  // (the photos: on each face of the top stage a cast-stone balconette on a
+  // tapering corbel, a pair of dark openings behind it, and a carved fin that
+  // runs up the middle through the eaves; small arched openings in the
+  // chamfers; pierced grilles beside the corbel)
+  for (let i = 1; i < 8; i += 2) {
+    const a = o[i], b = o[(i + 1) % 8], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const u: XY = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], cw: W = { a, u, n: [u[1], -u[0]], L }
+    warch(m.shade, cw, L / 2, 0.9, top - 2.6, top - 1.75, 0.07, det ? 8 : 4)
+  }
   for (let side = 0; side < 4; side++) {
     const w = wallOf(x0, y0, x1, y1, side)
-    for (const s of [hw - 0.75, hw + 0.75]) wquad(m.win, w, s - 0.45, s + 0.45, 0.04, z1 + 0.6, z1 + 2.4)
-    for (const z of [6.0, 11.0, 16.0, 21.0]) wquad(m.win, w, hw - 0.5, hw + 0.5, 0.04, z, z + 1.6)
-    // the corbelled balconette under the top windows
-    wbox(m.stucco, w, hw - 1.6, hw + 1.6, 0, det ? 0.9 : 0.7, z1 - 1.0, z1 + 0.4, 'k')
+    for (const s of [hw - 0.6, hw + 0.6]) warch(m.shade, w, s, 0.7, z1 + 0.7, z1 + 2.3, 0.07, det ? 6 : 3)
+    for (const z of [6.0, 11.0, 16.0, 21.0]) wquad(m.win, w, hw - 0.5, hw + 0.5, 0.07, z, z + 1.6)
+    // the balconette, and the fin over it
+    wbox(m.trim, w, hw - 1.3, hw + 1.3, 0, det ? 1.0 : 0.8, z1 - 0.2, z1 + 0.7, 'k')
+    wbox(m.trim, w, hw - 0.2, hw + 0.2, 0, 0.7, z1 + 0.7, top + 1.1, 'kb')
+    wbox(m.trim, w, hw - 0.8, hw + 0.8, 0, 0.6, z1 - 1.3, z1 - 0.2, 'kt')
     if (det) {
-      wbox(m.stucco, w, hw - 0.8, hw + 0.8, 0, 0.6, z1 - 2.2, z1 - 1.0, 'k')
+      wbox(m.trim, w, hw - 0.35, hw + 0.35, 0, 0.4, z1 - 2.3, z1 - 1.3, 'kt')
+      // the carved panel round the fin, with its two roundels
+      wquad(m.trim, w, hw - 1.0, hw + 1.0, 0.07, z1 + 2.8, top - 0.3)
+      for (const sg of [-1, 1]) wquad(m.shade, w, hw + sg * 0.6 - 0.18, hw + sg * 0.6 + 0.18, 0.14, z1 + 3.2, z1 + 3.56)
       // the oriel half-way up, with its copper hood
       wbox(m.stucco, w, hw - 1.2, hw + 1.2, 0, 0.75, 13.0, 13.6, 'k')
-      wquad(m.win, w, hw - 0.6, hw + 0.6, 0.04, 13.7, 15.8)
+      wquad(m.win, w, hw - 0.6, hw + 0.6, 0.07, 13.7, 15.8)
       wbox(m.stucco, w, hw - 1.0, hw + 1.0, 0, 0.6, 15.9, 16.5, 'k')
       const p0 = WP(w, hw - 1.0, 0, 16.5), p1 = WP(w, hw + 1.0, 0, 16.5), p2 = WP(w, hw + 1.0, 0.6, 16.5), p3 = WP(w, hw - 1.0, 0.6, 16.5), tip = WP(w, hw, 0.15, 18.0)
       face(m.door, [p3, p2, tip], WD(w, 0, 1, 0.5)); face(m.door, [p0, p3, tip], WD(w, -1, 0, 0.5)); face(m.door, [p2, p1, tip], WD(w, 1, 0, 0.5))
       // pierced grille panels flanking the balconette
-      for (const s of [hw - 3.2, hw + 2.4]) wquad(m.flat, w, s, s + 0.8, 0.05, z1 - 1.8, z1 - 0.6)
+      for (const s of [hw - 2.6, hw + 1.6]) grille(m, w, s, s + 1.0, z1 - 2.4, z1 - 0.8, 0.07)
     }
   }
 }
 
 function build(det: boolean): Mat {
-  const m: Mat = { stucco: new Part(), tile: new Part(), win: new Part(), flat: new Part(), glass: new Part(), door: new Part() }
+  const m: Mat = { stucco: new Part(), tile: new Part(), tile2: new Part(), ridge: new Part(), win: new Part(), flat: new Part(), glass: new Part(), door: new Part(), shade: new Part(), trim: new Part(), green: new Part() }
   for (const b of BLOCKS) block(m, b, det)
   rearCourt(m, det)
   front(m, det)
@@ -381,7 +485,12 @@ function save(det: boolean) {
   const m = build(det)
   const parts = [
     { part: m.stucco, material: { ...finish('hale-stucco', 0xefe7d6), floodlight: flood } },
-    { part: m.tile, material: finish('hale-tile', 0xbf6a56) },
+    { part: m.tile, material: finish('hale-tile', 0xc8705c) },
+    { part: m.tile2, material: finish('hale-tile-1951', 0xb0523e) },
+    { part: m.ridge, material: finish('hale-tile-ridge', 0x94463a) },
+    { part: m.trim, material: finish('hale-cast-stone', 0xd3c7ae) },
+    { part: m.shade, material: finish('hale-shade', 0x4e4943) },
+    { part: m.green, material: finish('hale-planting', 0x6f8a55) },
     { part: m.win, material: PALETTE.window },
     { part: m.flat, material: finish('hale-flat-roof', 0xd6d6d0) },
     { part: m.door, material: finish('hale-bronze', 0x7a6a55) },

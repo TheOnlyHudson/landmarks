@@ -153,7 +153,7 @@ function body(m: Mat, det: boolean) {
         if (det) pane(m.trim, a, b, s - 0.8, s + 0.8, z0 - 0.2, z0, 0.08)
       }
       pane(m.shade, a, b, s - 1.2, s + 1.2, ATTIC[0], ATTIC[1])
-      if (det) pane(m.win, a, b, s - 0.65, s + 0.65, ATTIC[0] + 0.2, ATTIC[1] - 0.2, 0.06)
+      if (det) pane(m.win, a, b, s - 0.65, s + 0.65, ATTIC[0] + 0.2, ATTIC[1] - 0.2, 0.1)
     }
     const { P, n } = onWall(a, b)
     face(m.trim, [P(0, ATTIC[0] - 0.5, 0.2), P(L, ATTIC[0] - 0.5, 0.2), P(L, ATTIC[0] - 0.15, 0.2), P(0, ATTIC[0] - 0.15, 0.2)], [n[0], n[1], 0])
@@ -178,14 +178,14 @@ function body(m: Mat, det: boolean) {
 
 function arcade(m: Mat, det: boolean) {
   const x0 = FC - AH, x1 = FC + AH, y0 = FY - AD
-  box(m.wall, x0, y0, 0, x1, FY, ARC, 'bn')
+  box(m.wall, x0, y0, 0, x1, FY, ARC, 'bnt')
   box(m.trim, x0 - 0.15, y0 - 0.15, ARC - 0.5, x1 + 0.15, FY, ARC, 'bn') // the parapet's coping band
   const fa: XY = [x0, y0], fb: XY = [x1, y0]
   // seven arches over the loggia, with their balustrade
   for (let i = 0; i < 7; i++) {
     const s = ((i + 0.5) * 2 * AH) / 7
     arch(m.shade, fa, fb, s, 2.6, LOG, LOG + 2.6, 0.04, det ? 10 : 6)
-    if (det) arch(m.win, fa, fb, s, 1.8, LOG + 1.0, LOG + 2.6, 0.06, 8)
+    if (det) arch(m.win, fa, fb, s, 1.8, LOG + 1.0, LOG + 2.6, 0.1, 8)
   }
   pane(m.trim, fa, fb, 0.4, 2 * AH - 0.4, LOG, LOG + 1.05, 0.12)
   // the triple entrance with its pilasters and the cartouche over it
@@ -221,7 +221,7 @@ function arcade(m: Mat, det: boolean) {
       const a: XY = [c[0] - u[0] * 1.5, c[1] - u[1] * 1.5], b: XY = [c[0] + u[0] * 1.5, c[1] + u[1] * 1.5]
       arch(m.shade, a, b, 1.5, 2.5, LOG, LOG + 2.5, 0, det ? 10 : 6)
       pane(m.win, a, b, 0.9, 2.1, 1.2, 3.2, 0)
-      if (det) pane(m.trim, a, b, 0.3, 2.7, LOG, LOG + 1.0, 0.02)
+      if (det) pane(m.trim, a, b, 0.3, 2.7, LOG, LOG + 1.0, 0.07)
     }
     for (let i = 0; i < R.length - 1; i++) {
       const a = R[i], b = R[i + 1]

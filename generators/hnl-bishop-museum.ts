@@ -218,7 +218,7 @@ function hawaiian(m: Mat, det: boolean) {
 
 function link(m: Mat, det: boolean) {
   walls(m.wall, rect(PX0, TY1, LX1, HY0), Z0, LINK_E)
-  walls(m.trim, rect(PX0 - 0.2, TY1, LX1 + 0.2, HY0), LINK_E - 0.5, LINK_E)
+  walls(m.trim, rect(PX0 - 0.2, TY1 + 0.07, LX1 + 0.2, HY0 - 0.07), LINK_E - 0.5, LINK_E)
   hip(m, PX0, TY1, LX1, HY0, LINK_E, LINK_TOP, 0.9, 0.35)
   const F: [number, number][] = [[2.4, 4.6], [5.8, 8.6]]
   bays(m, [LX1, TY1], [LX1, HY0], 3, F, 1.2, det)
@@ -228,7 +228,7 @@ function link(m: Mat, det: boolean) {
 function polynesian(m: Mat, det: boolean) {
   // the main body, west of the tower block and the pavilion
   walls(m.wall, rect(PX0, PY0, TX0, TY1), Z0, PH_E)
-  walls(m.trim, rect(PX0 - 0.25, PY0 - 0.25, TX0, TY1), PH_E - 0.5, PH_E)
+  walls(m.trim, rect(PX0 - 0.25, PY0 - 0.25, TX0 - 0.07, TY1 - 0.07), PH_E - 0.5, PH_E)
   hip(m, PX0, PY0, TX0, TY1, PH_E, PH_TOP, 1.0, 0.4)
   const F: [number, number][] = [[2.2, 4.4], [5.6, 8.4]]
   for (const [a, b, n] of [[[PX0, TY1], [PX0, PY0], 4], [[PX0, PY0], [TX0, PY0], 4]] as [XY, XY, number][]) {
@@ -254,7 +254,7 @@ function polynesian(m: Mat, det: boolean) {
 
 function tower(m: Mat, det: boolean) {
   walls(m.wall, rect(TX0, TY0, PX1, TY1), Z0, LINK_E)
-  walls(m.trim, rect(TX0, TY0 - 0.2, PX1 + 0.2, TY1), LINK_E - 0.5, LINK_E)
+  walls(m.trim, rect(TX0 + 0.07, TY0 - 0.2, PX1 + 0.2, TY1 - 0.07), LINK_E - 0.5, LINK_E)
   hip(m, TX0, TY0, PX1, TY1, LINK_E, LINK_TOP, 0.9, 0.35)
   const r = rect(QX0, QY0, PX1, QY1), xc = (QX0 + PX1) / 2, yc = (QY0 + QY1) / 2
   walls(m.wall, r, Z0, TW_E)
@@ -278,8 +278,8 @@ function tower(m: Mat, det: boolean) {
   const x0 = PX1 + 0.3, x1 = PX1 + 1.9, y0 = yc - 3.6, y1 = yc + 3.6
   box(m.wall, x0, y0, Z0, x1, y1, 4.6, 'bw')
   box(m.trim, x0 - 0.1, y0 - 0.15, 4.6, x1 + 0.15, y1 + 0.15, 4.95, 'bw')
-  for (const d of [-1.75, 1.75]) arch(m.wood, [x1, y0], [x1, y1], 3.6 + d, 2.6, 0, 2.3, 0.04, det ? 8 : 3)
-  if (det) for (const d of [-1.75, 1.75]) arch(m.trim, [x1, y0], [x1, y1], 3.6 + d, 3.2, 0.4, 2.2, 0.02, 8)
+  for (const d of [-1.75, 1.75]) arch(m.wood, [x1, y0], [x1, y1], 3.6 + d, 2.6, 0, 2.3, 0.13, det ? 8 : 3)
+  if (det) for (const d of [-1.75, 1.75]) arch(m.trim, [x1, y0], [x1, y1], 3.6 + d, 3.2, 0.4, 2.2, 0.06, 8)
   box(m.trim, x1, y0 + 0.6, Z0, x1 + 1.2, y1 - 0.6, 0.3, 'bw') // the steps
   // the other faces
   bays(m, [QX0, QY1], [QX0, QY0], 1, [[11.0, 12.6]], 1.2, det)

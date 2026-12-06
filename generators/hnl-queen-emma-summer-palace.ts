@@ -134,12 +134,12 @@ const COLS = [0.28, 3.25, 6.3, 9.27, 12.28, 15.26].map((c) => -HX + c)
 
 /** A tall French window: the opening, its green louvred shutters folded back either side. */
 function french(m: Mat, a: XY, b: XY, s: number, det: boolean, wd = 1.42, hgt = 2.5) {
-  pane(m.win, a, b, s - wd / 2, s + wd / 2, FLOOR, FLOOR + hgt, 0.03)
-  pane(m.shutter, a, b, s - wd / 2 - 0.72, s - wd / 2 - 0.02, FLOOR + 0.02, FLOOR + hgt, 0.05)
-  pane(m.shutter, a, b, s + wd / 2 + 0.02, s + wd / 2 + 0.72, FLOOR + 0.02, FLOOR + hgt, 0.05)
+  pane(m.win, a, b, s - wd / 2, s + wd / 2, FLOOR, FLOOR + hgt, 0.07)
+  pane(m.shutter, a, b, s - wd / 2 - 0.72, s - wd / 2 - 0.02, FLOOR + 0.02, FLOOR + hgt, 0.13)
+  pane(m.shutter, a, b, s + wd / 2 + 0.02, s + wd / 2 + 0.72, FLOOR + 0.02, FLOOR + hgt, 0.13)
   if (det) {
-    pane(m.trim, a, b, s - wd / 2 - 0.1, s + wd / 2 + 0.1, FLOOR + hgt, FLOOR + hgt + 0.18, 0.06)
-    pane(m.shutter, a, b, s - 0.03, s + 0.03, FLOOR, FLOOR + hgt, 0.05)
+    pane(m.trim, a, b, s - wd / 2 - 0.1, s + wd / 2 + 0.1, FLOOR + hgt, FLOOR + hgt + 0.18, 0.13)
+    pane(m.shutter, a, b, s - 0.03, s + 0.03, FLOOR, FLOOR + hgt, 0.13)
   }
 }
 
@@ -165,11 +165,11 @@ function house(m: Mat, det: boolean) {
   }
   // the front: the door with sidelights and transom, four French windows
   const fa: XY = [-HX, YW], fb: XY = [HX, YW]
-  pane(m.trim, fa, fb, HX - 1.3, HX + 1.3, FLOOR, FLOOR + 3.35, 0.03)
-  pane(m.shutter, fa, fb, HX - 0.7, HX + 0.7, FLOOR, FLOOR + 2.55, 0.05)
-  pane(m.win, fa, fb, HX - 1.12, HX - 0.8, FLOOR + 0.3, FLOOR + 2.55, 0.05)
-  pane(m.win, fa, fb, HX + 0.8, HX + 1.12, FLOOR + 0.3, FLOOR + 2.55, 0.05)
-  pane(m.win, fa, fb, HX - 1.12, HX + 1.12, FLOOR + 2.7, FLOOR + 3.2, 0.05)
+  pane(m.trim, fa, fb, HX - 1.3, HX + 1.3, FLOOR, FLOOR + 3.35, 0.07)
+  pane(m.shutter, fa, fb, HX - 0.7, HX + 0.7, FLOOR, FLOOR + 2.55, 0.14)
+  pane(m.win, fa, fb, HX - 1.12, HX - 0.8, FLOOR + 0.3, FLOOR + 2.55, 0.14)
+  pane(m.win, fa, fb, HX + 0.8, HX + 1.12, FLOOR + 0.3, FLOOR + 2.55, 0.14)
+  pane(m.win, fa, fb, HX - 1.12, HX + 1.12, FLOOR + 2.7, FLOOR + 3.2, 0.14)
   for (const x of [-6.21, -3.73, 3.48, 6.02]) french(m, fa, fb, HX + x, det)
   // the sides: three French windows each; the back
   const ewa: XY[] = [[-HX, YB], [-HX, YW]], ewaL = YB - YW
@@ -192,7 +192,7 @@ function house(m: Mat, det: boolean) {
 function edinburgh(m: Mat, det: boolean) {
   walls(m.wall, rect(WX0, YB, WX1, WY1), FLOOR, W_EAVE)
   walls(m.base, rect(WX0, YB, WX1, WY1), Z0, FLOOR)
-  walls(m.trim, rect(WX0 - 0.05, YB, WX1 + 0.05, WY1 + 0.05), W_EAVE - 0.35, W_EAVE)
+  walls(m.trim, rect(WX0 - 0.05, YB + 0.07, WX1 + 0.05, WY1 + 0.05), W_EAVE - 0.35, W_EAVE)
   const yc = (YB + WY1) / 2, half = (WY1 - YB) / 2
   face(m.wall, [[WX0, YB, W_EAVE], [WX0, WY1, W_EAVE], [WX0, yc, W_RIDGE]], [-1, 0, 0])
   face(m.wall, [[WX1, YB, W_EAVE], [WX1, WY1, W_EAVE], [WX1, yc, W_RIDGE]], [1, 0, 0])
