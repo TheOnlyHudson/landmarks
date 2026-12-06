@@ -229,12 +229,11 @@ function centre(m: M, det: boolean) {
   // ground storey to the veranda line, the upper storeys behind the lanais
   blk(m.wall, C0, C1, CY_SEA, CY_ST, 0, C_GF, 'EW')
   blk(m.wall, C0, C1, CY_LANAI, CY_ST, C_GF, C_EAVE, 'EW')
-  box(m.trim, C0, C1, CY_SEA, CY_LANAI, C_GF - 0.3, C_GF, 'b') // the lanai floor
+  box(m.trim, C0, C1, CY_SEA - 0.05, CY_LANAI, C_GF - 0.3, C_GF, 'b') // the lanai floor, its edge just proud of the wall
   // the roof: eaves at 16.5 both sides, rising to a flat deck at 24.2
   const prof: XY[] = [[CY_SEA - 1.0, C_EAVE], [CY_ST + 1.0, C_EAVE], [19.0, C_DECK], [15.0, C_DECK]]
   slab(m.roof, frame([C0, 0], [0, 1]), prof, 0, C1 - C0)
   eave(m.trim, C0, C1, CY_SEA, CY_ST, C_EAVE + 0.1, 1.0, 0.45)
-  cap(m.roof, [[C0, 15.0], [C1, 15.0], [C1, 19.0], [C0, 19.0]], C_DECK)
   // ocean face: two storeys of lanais with rails and posts over the Banyan Veranda
   const sea = faces(C0, C1, CY_SEA, CY_ST).S
   const seaIn = faces(C0, C1, CY_LANAI, CY_ST).S
@@ -274,8 +273,8 @@ function centre(m: M, det: boolean) {
 // -- the Banyan Veranda -----------------------------------------------------
 function veranda(m: M, det: boolean) {
   const y0 = 0.5, y1 = CY_SEA
-  box(m.trim, C0, 44.0, y0, y1, 5.7, 6.4, '')
-  cap(m.roof, [[C0, y0], [44.0, y0], [44.0, y1], [C0, y1]], 6.41)
+  box(m.trim, C0, 44.0, y0, y1, 5.7, 6.4, 't') // its top is the roof cap, drawn once
+  cap(m.roof, [[C0, y0], [44.0, y0], [44.0, y1], [C0, y1]], 6.4)
   const fs = faces(C0, 44.0, y0, y1)
   rail(m, fs.S.f, 0, fs.S.L, 6.4, 0, det, 0.85)
   rail(m, fs.W.f, 0, fs.W.L, 6.4, 0, det, 0.85)
@@ -342,9 +341,9 @@ function pavilion(m: M, det: boolean) {
   lathe(m.trim, (L0 + L1) / 2, (LY0 + LY1) / 2, det ? [[0.1, 29.6], [0.07, 38.0], [0.14, 38.1], [0.01, 38.3]] : [[0.16, 29.6], [0.12, 38.0], [0.01, 38.1]], det ? 6 : 4) // flagpole
   // the porte-cochère: four giant columns, a terrace with a balustrade
   const QX0 = 20.0, QX1 = 30.5, QY0 = PY1, QY1 = 39.0
-  box(m.trim, QX0, QX1, QY0, QY1, 8.6, 9.8, '')
-  if (det) box(m.trim, QX0 - 0.15, QX1 + 0.15, QY0, QY1 + 0.15, 9.5, 9.8, 'b')
-  cap(m.roof, [[QX0, QY0], [QX1, QY0], [QX1, QY1], [QX0, QY1]], 9.81)
+  box(m.trim, QX0, QX1, QY0, QY1, 8.6, 9.8, 't') // its top is the roof cap, drawn once
+  if (det) box(m.trim, QX0 - 0.15, QX1 + 0.15, QY0, QY1 + 0.15, 9.5, 9.75, 'b')
+  cap(m.roof, [[QX0, QY0], [QX1, QY0], [QX1, QY1], [QX0, QY1]], 9.8)
   const q = faces(QX0, QX1, QY0, QY1)
   for (const k of ['N', 'E', 'W'] as const) rail(m, q[k].f, 0.1, q[k].L - 0.1, 9.8, 0, det, 1.1)
   for (const x of [20.7, 23.8, 26.7, 29.8]) column(m.trim, x, 38.3, 0.48, 0, 8.6, det)

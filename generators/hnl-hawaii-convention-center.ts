@@ -218,7 +218,11 @@ function build(det: boolean): M {
   // ---- the east terraces and the low east wing
   prism(m.wall, m.roof, TERR, 0, 23)
   prism(m.wall, m.roof, LBAND, 0, 28)
-  prism(m.wall, m.roof, EAST, 0, 12)
+  // The map fills the ground inside the footprint from the ground just
+  // outside, which stands 4-7 m up along the Kapiolani side (Mapterhorn,
+  // terrain.ts grid), so the low wing is built 6 m taller than its 12 m to
+  // show its full height above that drawn ground instead of half burying.
+  prism(m.wall, m.roof, EAST, 0, 18)
   walls(m.glass, offset(ccw(TERR), 0.03), 14, 20)
 
   // ---- the atrium: glazed prisms to 27 m under fourteen glass pyramids

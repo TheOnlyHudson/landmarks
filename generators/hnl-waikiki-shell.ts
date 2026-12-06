@@ -158,7 +158,8 @@ function build(det: boolean): M {
   {
     const [, yb] = BANDS[BANDS.length - 1], [a, h] = BACK
     const pts: V3[] = []
-    for (let i = 0; i <= seg; i++) pts.push(E(a, h, (Math.PI * i) / seg, yb))
+    // 3 cm behind the last band's end ring, so the two never share a plane
+    for (let i = 0; i <= seg; i++) pts.push(E(a, h, (Math.PI * i) / seg, yb - 0.03))
     face(m.white, pts, [0, -1, 0])
     face(m.band, pts.map(([x, , z]) => [x, yb + 0.02, z] as V3), [0, 1, 0])
   }
@@ -166,7 +167,7 @@ function build(det: boolean): M {
   // ---- the stage: floor, back wall a third of the way in
   {
     const a0 = BANDS[0][2] - TH
-    box(m.roof, -a0, a0, BANDS[BANDS.length - 1][1], BANDS[0][0], 0, STAGE, 'b')
+    box(m.roof, -a0, a0, BANDS[BANDS.length - 1][1] - 0.08, BANDS[0][0], 0, STAGE, 'b') // its back face just proud of the back wall
     box(m.dark, -9, 9, -3.0, -2.6, STAGE, 5.5, 'b')
     // an apron in front of the first band, up to the rib
     box(m.roof, -16, 16, BANDS[0][0], RIB.yf, 0, STAGE, 'b')
