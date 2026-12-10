@@ -1,0 +1,58 @@
+{
+  "id": "hnl-hilton-tapa-tower",
+  "file": "models/hnl-hilton-tapa-tower.glb",
+  "source": "generators/hnl-hilton-tapa-tower.ts",
+  "detail": "models/hnl-hilton-tapa-tower.detail.glb",
+  "detailZoom": 16,
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "resort",
+    "skyscraper"
+  ],
+  "reviewStatus": "unreviewed",
+  "description": "The 34-storey Tapa Tower (1982) in the Hilton Hawaiian Village resort on Waikiki Beach: a T-plan slab with two red-and-white antenna masts over the Tapa Conference Center.",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Hilton Tapa Tower, Honolulu, Hawaii 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hilton_Tapa_Tower,_Honolulu,_Hawaii_01.jpg",
+      "author": "Jason Trbovich",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Rainbow Tower Waikiki (16178632002).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Rainbow_Tower_Waikiki_(16178632002).jpg",
+      "author": "Edmund Garman",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Hilton Waikiki Hawaii. (16545672009).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hilton_Waikiki_Hawaii._(16545672009).jpg",
+      "author": "Bernard Spragg",
+      "license": "CC0-1.0"
+    },
+    {
+      "title": "Hilton Hawaiian Village from sea, Rainbow tower - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hilton_Hawaiian_Village_from_sea,_Rainbow_tower_-_panoramio.jpg",
+      "author": "verygreen",
+      "license": "CC-BY-SA-3.0"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "hnl-hilton-grand-lobby",
+  "name": "Grand Lobby",
+  "model": "hnl-hilton-grand-lobby",
+  "place": "honolulu",
+  "lng": -157.8373284,
+  "lat": 21.2824397,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/61720481"
+  ]
+}

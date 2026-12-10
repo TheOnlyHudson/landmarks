@@ -1,0 +1,39 @@
+{
+  "id": "hnl-hilton-ala-moana-shops",
+  "file": "models/hnl-hilton-ala-moana-shops.glb",
+  "source": "generators/hnl-hilton-ala-moana-shops.ts",
+  "detail": "models/hnl-hilton-ala-moana-shops.detail.glb",
+  "detailZoom": 16,
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "shops",
+    "resort"
+  ],
+  "reviewStatus": "unreviewed",
+  "description": "The low shops on Ala Moana Boulevard at the north corner of the Hilton Hawaiian Village resort, beside the Grand Waikikian.",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Rainbow Tower Waikiki (16178632002).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Rainbow_Tower_Waikiki_(16178632002).jpg",
+      "author": "Edmund Garman",
+      "license": "CC-BY-2.0"
+    }
+  ]
+}

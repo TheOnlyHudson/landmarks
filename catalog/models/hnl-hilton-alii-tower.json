@@ -1,0 +1,51 @@
+{
+  "id": "hnl-hilton-alii-tower",
+  "file": "models/hnl-hilton-alii-tower.glb",
+  "source": "generators/hnl-hilton-alii-tower.ts",
+  "detail": "models/hnl-hilton-alii-tower.detail.glb",
+  "detailZoom": 16,
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "resort"
+  ],
+  "reviewStatus": "unreviewed",
+  "description": "The 14-storey L-plan Aliʻi Tower in the Hilton Hawaiian Village resort on Waikiki Beach, with its podium and pool deck.",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Rainbow Tower Waikiki (16178632002).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Rainbow_Tower_Waikiki_(16178632002).jpg",
+      "author": "Edmund Garman",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Hilton Hawaiian Village from sea, Rainbow tower - panoramio.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hilton_Hawaiian_Village_from_sea,_Rainbow_tower_-_panoramio.jpg",
+      "author": "verygreen",
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "title": "Hilton Waikiki Hawaii. (16545672009).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hilton_Waikiki_Hawaii._(16545672009).jpg",
+      "author": "Bernard Spragg",
+      "license": "CC0-1.0"
+    }
+  ]
+}

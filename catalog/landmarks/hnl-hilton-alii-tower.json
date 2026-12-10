@@ -1,0 +1,18 @@
+{
+  "id": "hnl-hilton-alii-tower",
+  "name": "Aliʻi Tower",
+  "model": "hnl-hilton-alii-tower",
+  "place": "honolulu",
+  "lng": -157.8371268,
+  "lat": 21.2817352,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/1112158434",
+    "way/496908766",
+    "way/469560075",
+    "way/1112158433"
+  ]
+}

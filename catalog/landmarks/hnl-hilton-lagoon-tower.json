@@ -1,0 +1,15 @@
+{
+  "id": "hnl-hilton-lagoon-tower",
+  "name": "Lagoon Tower",
+  "model": "hnl-hilton-lagoon-tower",
+  "place": "honolulu",
+  "lng": -157.8383417,
+  "lat": 21.2833181,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/61720209"
+  ]
+}

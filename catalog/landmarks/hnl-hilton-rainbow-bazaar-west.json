@@ -1,0 +1,15 @@
+{
+  "id": "hnl-hilton-rainbow-bazaar-west",
+  "name": "Rainbow Bazaar west building",
+  "model": "hnl-hilton-rainbow-bazaar-west",
+  "place": "honolulu",
+  "lng": -157.8374878,
+  "lat": 21.2830444,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/1112158422"
+  ]
+}

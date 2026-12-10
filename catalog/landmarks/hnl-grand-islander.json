@@ -1,0 +1,18 @@
+{
+  "id": "hnl-grand-islander",
+  "name": "The Grand Islander",
+  "model": "hnl-grand-islander",
+  "place": "honolulu",
+  "lng": -157.8356661,
+  "lat": 21.2826891,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "wikidata": "Q111395368",
+  "replaces": [
+    "way/1112158435",
+    "way/1112158436",
+    "relation/14871014"
+  ]
+}

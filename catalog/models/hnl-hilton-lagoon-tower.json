@@ -1,0 +1,58 @@
+{
+  "id": "hnl-hilton-lagoon-tower",
+  "file": "models/hnl-hilton-lagoon-tower.glb",
+  "source": "generators/hnl-hilton-lagoon-tower.ts",
+  "detail": "models/hnl-hilton-lagoon-tower.detail.glb",
+  "detailZoom": 16,
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "resort",
+    "skyscraper"
+  ],
+  "reviewStatus": "unreviewed",
+  "description": "The 24-storey Lagoon Tower in the Hilton Hawaiian Village resort on Waikiki Beach, beside the Duke Kahanamoku Lagoon.",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Lagoon Tower Night (30551030651).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lagoon_Tower_Night_(30551030651).jpg",
+      "author": "Tony Hisgett",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Lagoon Waikiki Beach (30541908381).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lagoon_Waikiki_Beach_(30541908381).jpg",
+      "author": "Tony Hisgett",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Lagoon Waikiki Beach 2 (30629813435).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lagoon_Waikiki_Beach_2_(30629813435).jpg",
+      "author": "Tony Hisgett",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "The Hilton and its lagoon. (4559500103).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Hilton_and_its_lagoon._(4559500103).jpg",
+      "author": "Daniel Ramirez",
+      "license": "CC-BY-2.0"
+    }
+  ]
+}

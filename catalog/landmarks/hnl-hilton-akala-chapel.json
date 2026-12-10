@@ -1,0 +1,15 @@
+{
+  "id": "hnl-hilton-akala-chapel",
+  "name": "AKALA Chapel & Gazebo",
+  "model": "hnl-hilton-akala-chapel",
+  "place": "honolulu",
+  "lng": -157.836692,
+  "lat": 21.2824437,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/1112158438"
+  ]
+}

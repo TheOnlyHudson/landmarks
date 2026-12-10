@@ -1,0 +1,17 @@
+{
+  "id": "hnl-hilton-tapa-tower",
+  "name": "Tapa Tower",
+  "model": "hnl-hilton-tapa-tower",
+  "place": "honolulu",
+  "lng": -157.8360642,
+  "lat": 21.2829658,
+  "bearing": 332,
+  "scale": 1,
+  "elevation": 0,
+  "minzoom": 14,
+  "replaces": [
+    "way/49342862",
+    "way/162197168",
+    "way/1112158437"
+  ]
+}

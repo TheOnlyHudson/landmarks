@@ -1,0 +1,52 @@
+{
+  "id": "hnl-grand-waikikian",
+  "file": "models/hnl-grand-waikikian.glb",
+  "source": "generators/hnl-grand-waikikian.ts",
+  "detail": "models/hnl-grand-waikikian.detail.glb",
+  "detailZoom": 16,
+  "license": "CC0-1.0",
+  "collection": "landmarks",
+  "type": "building",
+  "tags": [
+    "hotel",
+    "resort",
+    "skyscraper"
+  ],
+  "reviewStatus": "unreviewed",
+  "description": "The Grand Waikikian by Hilton Grand Vacations (2009) in the Hilton Hawaiian Village resort on Waikiki Beach, crowned by an eaved green hipped roof and lantern.",
+  "credits": [
+    {
+      "name": "OnlyHudson",
+      "kind": "person",
+      "role": "creator",
+      "github": "TheOnlyHudson"
+    },
+    {
+      "name": "Claude",
+      "kind": "ai",
+      "role": "procedural modeling",
+      "model": "Claude Opus 5.5",
+      "url": "https://claude.ai/"
+    }
+  ],
+  "references": [
+    {
+      "title": "Grand Waikikian by Hilton (29913073614).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Grand_Waikikian_by_Hilton_(29913073614).jpg",
+      "author": "Tony Hisgett",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Lagoon Waikiki Beach (30541908381).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lagoon_Waikiki_Beach_(30541908381).jpg",
+      "author": "Tony Hisgett",
+      "license": "CC-BY-2.0"
+    },
+    {
+      "title": "Lagoon Waikiki Beach 2 (30629813435).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lagoon_Waikiki_Beach_2_(30629813435).jpg",
+      "author": "Tony Hisgett",
+      "license": "CC-BY-2.0"
+    }
+  ]
+}
